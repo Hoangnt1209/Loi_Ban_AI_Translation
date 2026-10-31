@@ -9,6 +9,8 @@ __pycache__/
 *.so
 
 # Caches and environments
+node_modules/
+mobile_app_pkg/node_modules/
 .pytest_cache/
 .coverage
 htmlcov/
@@ -77,3 +79,4 @@ tmp/
 temp/
 scratch/
 test.txt
+

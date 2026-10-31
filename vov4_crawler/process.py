@@ -370,8 +370,8 @@ def process_article(rec, args, fout):
         w16 = v16[int(st * 16000): int(en * 16000)]
         f0_hz, gender = estimate_f0_and_gender(w16)
         sf.write(os.path.join(OUT, "wav16", sid + ".wav"), w16 / max(1e-4, np.abs(w16).max()) * 0.9, 16000, subtype="PCM_16")
-        tts_male_ok = (music_ratio < 0.05) and (gender == "male")
-        if music_ratio < 0.05:
+        tts_male_ok = (music_ratio < 0.08) and (gender == "male")
+        if music_ratio < 0.08:
             w22 = o22[int(st * 22050): int(en * 22050)]
             sf.write(os.path.join(OUT, "wav22", sid + ".wav"), w22 / max(1e-4, np.abs(w22).max()) * 0.85, 22050, subtype="PCM_16")
         fout.write(json.dumps({

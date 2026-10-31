@@ -24,6 +24,8 @@ def parse_args():
     parser.add_argument("--adapter-path", type=str, default=None, help="Optional LoRA adapter path (if model-path is base model)")
     parser.add_argument("--direction", choices=["vi2mvn", "mvn2vi"], default="vi2mvn", help="Translation direction")
     parser.add_argument("--text", type=str, default="Chào bạn, hôm nay bạn có khỏe không?", help="Text to translate")
+    parser.add_argument("--num-beams", type=int, default=3, help="Beam search size (default: 3)")
+    parser.add_argument("--repetition-penalty", type=float, default=1.15, help="Repetition penalty (default: 1.15)")
     return parser.parse_args()
 
 
@@ -67,6 +69,9 @@ def main():
         outputs = model.generate(
             **inputs,
             max_new_tokens=256,
+            num_beams=args.num_beams,
+            repetition_penalty=args.repetition_penalty,
+            no_repeat_ngram_size=3,
             do_sample=False,
             eos_token_id=tokenizer.encode("<|im_end|>")[-1],
         )

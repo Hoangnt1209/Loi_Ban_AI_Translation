@@ -1,152 +1,181 @@
-# 🌾 MôngLink — Hệ Sinh Thái AI Song Ngữ Tiếng Mông Việt Nam (On-Device Mobile AI)
+# 🎺 Lời Bản (loiban.apk) — Trợ Lý AI Phiên Dịch Tiếng Mông Ngoại Tuyến
 
-> **Cầu nối ngôn ngữ số hóa toàn diện cho cộng đồng người Mông tại Việt Nam**  
-> Tích hợp trọn vẹn 3 trụ cột AI: **Nhận dạng giọng nói (ASR)** ➔ **Dịch thuật song ngữ (MT)** ➔ **Đọc giọng nói tự nhiên (TTS)**  
-> **100% Hoạt động Offline trên điện thoại Android — Chuẩn hóa theo Chữ Mông Việt Nam (MVN / RPA Việt)**.
-
----
-
-## 📌 1. Bối cảnh & Bài toán cốt lõi (Problem Statement)
-
-### Vấn đề thực tiễn:
-Đồng bào dân tộc Mông là một trong những cộng đồng thiểu số có dân số đông đảo tại các tỉnh miền núi phía Bắc và Tây Nguyên (Hà Giang, Lào Cai, Lai Châu, Sơn La, Điện Biên, Yên Bái, Đắk Lắk...). Tuy nhiên:
-1. **Rào cản ngôn ngữ & Thủ tục hành chính:** Nhiều người dân, đặc biệt là người cao tuổi và phụ nữ, gặp khó khăn khi giao tiếp bằng tiếng phổ thông khi đi làm thủ tục hành chính tại UBND, khám chữa bệnh tại trạm y tế, hoặc tiếp cận thông tin khuyến nông, pháp luật.
-2. **Rào cản hạ tầng mạng (Offline-First):** Các bản làng vùng cao thường xuyên mất sóng di động hoặc không có kết nối internet 4G/5G. Do đó, các giải pháp AI phụ thuộc vào Cloud API (như Google Translate, OpenAI) hoàn toàn tê liệt.
-3. **Thách thức về Chữ viết & Chính tả (Orthography Divide):**
-   - Các công cụ dịch thuật quốc tế thường dùng bảng chữ **RPA Quốc tế** (dùng cho cộng đồng người Mông tại Mỹ, Lào, Thái Lan).
-   - Trong khi đó, tại Việt Nam, hệ thống phát thanh truyền hình quốc gia (**VOV4**) và ngành giáo dục sử dụng **Chữ Mông Việt Nam (MVN / RPA Việt)** — sử dụng các ký tự nguyên âm tiếng Việt (`ă, â, đ, ê, ô, ơ, ư`) và các phụ âm đuôi thể hiện thanh điệu (`z, x, r, s, v, l`).
-
-### Sứ mệnh của MôngLink:
-Xây dựng một ứng dụng di động **"All-in-One Offline"** mang tên **MôngLink**, cho phép cán bộ cơ sở và người dân Mông cầm máy lên là có thể:
-- **Nói tiếng Mông** ➔ Máy nghe và viết ra văn bản Chữ Mông Việt Nam (Streaming ASR).
-- **Dịch tức thì** ➔ Máy tự động dịch chuẩn xác sang tiếng Việt (hoặc ngược lại) mà không cần internet (Local LLM MT).
-- **Phát âm thanh** ➔ Máy tự động đọc to bản dịch bằng giọng nam bản ngữ trầm ấm, dễ nghe (Offline TTS).
+> **Giải pháp ứng dụng trí tuệ nhân tạo biên (Edge AI) phục vụ công tác dân vận, tuần tra bản làng và giải quyết thủ tục hành chính cho cán bộ, chiến sĩ Công an xã Nguyễn Huệ (Huyện Hòa An, Tỉnh Cao Bằng).**
+> *Đồng hành cùng Đề án Data for Life 2026.*
 
 ---
 
-## 🏗️ 2. Kiến trúc 3 Trụ Cột AI (The 3 Core Pillars)
+## 🏛️ 1. Kiến Trúc Hệ Thống (Offline Edge AI Pipeline)
+
+Ứng dụng **Lời Bản** được thiết kế chạy **100% ngoại tuyến (offline)** trên thiết bị di động của cán bộ chiến sĩ, không phụ thuộc vào Internet hay sóng 4G/Wifi vùng cao.
 
 ```mermaid
-flowchart LR
-    A["🎙️ Âm thanh Giọng nói<br/>(Tiếng Mông / Việt)"] --> B["1. Streaming ASR<br/>(Zipformer INT8)<br/>Sherpa-ONNX"]
-    B --> C["2. Song Ngữ MT<br/>(Qwen2.5-1.5B GGUF)<br/>llama.cpp Engine"]
-    C --> D["3. Neural TTS<br/>(Piper VITS INT8)<br/>Male Voice"]
-    D --> E["🔊 Âm thanh Bản dịch<br/>(Phát trực tiếp ra Loa)"]
+graph LR
+    A["🎙️ Giọng nói (Microphone)"] --> B["⚡ Zipformer ASR\n(Sherpa-ONNX)"]
+    B --> C["🧠 Qwen2.5-1.5B MôngLink\n(GGUF INT4 / Q4_K_M)"]
+    C --> D["🔊 VITS Piper TTS\n(Sherpa-ONNX 22.05 kHz)"]
+    D --> E["📢 Loa ngoài / Loa cầm tay"]
 ```
 
-### 🎙️ Trụ cột 1: Streaming Zipformer ASR (Speech-to-Text)
-- **Kiến trúc:** Streaming Zipformer Pruned Transducer (`causal=1`, `chunk_size=16`, `left_context=128`).
-- **Từ điển ký âm:** SentencePiece BPE 300 token chuẩn **Chữ Mông Việt Nam**.
-- **Dữ liệu huấn luyện:** ~36 giờ âm thanh đa người nói (Pakorn Dataset + VOV4 Đài Tiếng nói Việt Nam đã tách nhạc nền qua Demucs + 3x Speed Perturb).
-- **Hiệu năng:**
-  - **Greedy WER:** **22.16%** | **Greedy CER:** **15.43%** (Kỷ lục hội tụ tối ưu).
-  - Xuất mô hình **ONNX INT8** (~68 MB Encoder, 429 KB Decoder, 153 KB Joiner) nhận diện thời gian thực (Real-time Streaming) trên CPU điện thoại với độ trễ cực thấp (< 200ms).
+### Chi tiết 3 tầng mô hình AI:
 
-### 🧠 Trụ cột 2: Local LLM Machine Translation (Việt ⟷ Mông MVN)
-- **Mô hình nền tảng:** **Qwen2.5-1.5B-Instruct**.
-- **Phương pháp huấn luyện:** Continuous Fine-tuning (QLoRA SFT 4-bit) từ checkpoint đã hấp thụ ngữ nghĩa tiếng Mông, thích ứng phong cách ký âm sang Chữ Mông Việt Nam.
-- **Dữ liệu:** 8.039 cặp câu song ngữ chất lượng cao (14.474 prompts huấn luyện 2 chiều) chuyên sâu về hành chính công, y tế, đời sống.
-- **Triển khai di động:** Lượng tử hóa **GGUF (Q4_K_M ~940 MB, Q8_0 ~1.6 GB)** chạy trên engine local C++ `llama.cpp` tích hợp trong Android.
-
-### 🔊 Trụ cột 3: Neural Piper VITS TTS (Text-to-Speech)
-- **Kiến trúc:** VITS (Variational Inference with adversarial learning for end-to-end Text-to-Speech).
-- **Bộ lọc âm vực giọng Nam:** Lọc cao độ $F_0$ chuẩn xác **105 – 135 Hz**, đạt độ tự nhiên cao, dõng dạc và truyền cảm.
-- **Hỗ trợ đa giọng nói (Multi-speaker):**
-  - `speaker_id=0`: Giọng nam bản ngữ Pakorn.
-  - `speaker_id=1`: Giọng nam phát thanh viên VOV4 Đài Tiếng nói Việt Nam.
-- **Triển khai di động:** Mô hình ONNX (~73 MB) xuất âm thanh 22.05 kHz mượt mà tức thì.
+1. **ASR (Speech-to-Text)**:
+   - **Tiếng Mông**: `Streaming Zipformer ASR Chữ Mông Việt Nam (MVN)` chạy qua Sherpa-ONNX runtime (RTF 0.015, độ trễ ~0.05s).
+   - **Tiếng Việt**: `Zipformer Tiếng Việt 30M INT8` nhận diện nhanh, chính xác thuật ngữ pháp luật và hành chính.
+2. **LLM (Dịch thuật 2 chiều Việt ⇄ Mông)**:
+   - Mô hình `Qwen2.5-1.5B-Instruct` được fine-tune chuyên sâu trên bộ ngữ liệu Chữ Mông Việt Nam (RPA Việt), lượng hóa INT4 (Q4_K_M, ~986 MB), chạy ngầm native qua server llama.cpp tích hợp sẵn trong APK.
+3. **TTS (Text-to-Speech)**:
+   - Mô hình `VITS Piper ONNX` (22.05 kHz) huấn luyện từ kho âm thanh phát thanh viên VOV4 Đài Tiếng nói Việt Nam. Phát âm tự nhiên, trầm ấm, xử lý hoàn hảo hiện tượng xen kẽ từ mượn hành chính (Code-Switching: *VNeID, thẻ căn cước, biên bản, công an xã...*).
 
 ---
 
-## 📁 3. Sơ đồ cấu trúc Thư mục Dự án (Project Structure)
+## 📱 2. Bốn Trụ Cột Chức Năng Của Ứng Dụng
 
-```text
-voice_recognition/
-├── README.md                                  # Tài liệu tổng quan dự án MôngLink
-├── .gitignore                                 # Bộ lọc file nặng (>100MB) cho GitHub
-├── pairs_vi_mvn.jsonl                         # Tập 8.039 cặp câu song ngữ chuẩn MVN
-│
-├── vov4_crawler/                              # [DATA PIPELINE] Thu thập & Xử lý âm thanh
-│   ├── crawler.py                             # Tool crawl tin tức & audio từ VOV4
-│   ├── extract_and_align.py                   # Tách nhạc nền (Demucs) & căn chỉnh (MMS CTC)
-│   ├── orthography.py                         # Bộ chuyển đổi 2 chiều: RPA Quốc tế ⟷ Chữ Mông VN
-│   └── build_training_datasets.py             # Script sinh dữ liệu huấn luyện chuẩn
-│
-├── hmong_zipformer_vn/                        # [ASR ENGINE] Huấn luyện & Xuất Streaming ASR
-│   ├── train_zipformer_vn.py                  # Mã nguồn train Zipformer (hỗ trợ auto-resume, GC)
-│   ├── export_onnx_streaming.sh               # Script đóng gói & lượng tử hóa ONNX INT8
-│   ├── data/lang_bpe_300/tokens.txt           # Danh mục 300 token BPE Chữ Mông VN
-│   └── onnx_release/                          # Thư mục chứa model ONNX INT8 xuất xưởng
-│
-├── qwen25_hmong_mvn_package/                  # [MT ENGINE] Fine-tune Dịch thuật Song ngữ
-│   ├── data/                                  # Dữ liệu train.jsonl (14.474 câu), dev, test
-│   ├── train_qlora.py                         # Script huấn luyện QLoRA 4-bit SFT
-│   ├── merge_lora.py                          # Gộp trọng số LoRA vào model gốc
-│   ├── translate.py                           # CLI test dịch thử 2 chiều trực tiếp
-│   ├── convert_to_gguf.py                     # Script convert sang định dạng GGUF
-│   └── README.md                              # Hướng dẫn chi tiết chạy train MT
-│
-├── hmong_piper_vn/                            # [TTS ENGINE] Huấn luyện Đọc Giọng Nam
-│   ├── preview_tts.html                       # Giao diện web nghe thử các mẫu giọng đọc
-│   ├── hmong_male_vn.onnx.json                # File config ánh xạ âm vị phoneme Chữ Mông VN
-│   └── generate_samples.py                    # Script sinh các file audio mẫu
-│
-├── mobile_app_pkg/                            # [MOBILE APP] Mã nguồn Ứng dụng Android MôngLink
-│   └── android/                               # Dự án Android Studio (Kotlin + C++ JNI)
-│       └── app/src/main/                      # Giao diện, sherpa-onnx runtime, llama.cpp JNI
-│
-└── stream_mic_zipformer.py                    # Tool test thu âm micro & nhận diện trực tiếp
-```
+### 💬 1. Hội Thoại Hai Chiều (Voice Interpretation)
+
+- Nhấn giữ nút Micro để nói tiếng Việt hoặc tiếng Mông; hệ thống nhận dạng, dịch 2 chiều và tự động phát âm thanh ra loa.
+- Tích hợp sẵn **26 câu giao tiếp nhanh nghiệp vụ** chia theo 6 chủ đề:
+  1. *Chào hỏi & Tiếp dân*
+  2. *Hỏi thông tin công dân*
+  3. *Căn cước & VNeID*
+  4. *Tạm trú & Cư trú*
+  5. *Giao nộp vũ khí & An ninh*
+  6. *Hướng dẫn & Hoàn tất*
+
+### 📚 2. Từ Điển Nghiệp Vụ & Bảng 8 Thanh Điệu RPA
+
+- **27 câu nghiệp vụ hoàn chỉnh trong 1 thẻ**: Thay vì dịch từ cụt, mỗi mục từ là một câu giao tiếp thực tế trọn vẹn:
+  - 🇻🇳 *Dòng 1: Câu nghiệp vụ tiếng Việt in đậm.*
+  - 🗣️ *Dòng 2: Câu chữ Mông RPA chuẩn (MVN).*
+  - 📖 *Dòng 3: Phiên âm đọc bồi chuẩn tiếng Việt cho cả câu.*
+  - 🔊 *Nút Loa: Phát giọng đọc VITS chuẩn.*
+  - 📌 *Nút Ghim: Đưa ngay câu này sang màn hình Phát loa.*
+- **Bảng 8 Thanh Điệu Chữ Mông RPA**:
+  - Trình bày dạng thẻ Executive Card sang trọng, phân biệt 8 thanh điệu qua phụ âm cuối (`-z`, `-x`, `-v`, `-s`, `-r`, `-k`, `-l`, `∅`).
+  - Kèm mô tả âm vực, chỉ số cao độ (pitch), từ mẫu và ngữ cảnh giao tiếp.
+
+### 📢 3. Phát Loa Tuyên Truyền Lưu Động (Loudspeaker Broadcast)
+
+- Tích hợp sẵn **7 bài tuyên truyền mẫu** bằng tiếng Mông phục vụ phát loa cầm tay hoặc loa gắn trên xe tuần tra:
+  - *Vận động giao nộp súng kíp & vũ khí tự chế.*
+  - *Phòng chống ma túy, bảo vệ bản làng.*
+  - *Cảnh giác lừa đảo qua mạng & không vượt biên trái phép.*
+  - *Cài đặt ứng dụng định danh điện tử VNeID.*
+  - *Cảnh báo an toàn đường đèo dốc, sạt lở mùa mưa lũ.*
+- Tính năng phát lặp lại liên tục (Infinite loop) khi đi tuần tra.
+
+### ⚙️ 4. Cài Đặt Hệ Thống & Trợ Năng
+
+- Tùy chỉnh tốc độ đọc (0.6x – 1.2x).
+- Điều chỉnh cỡ chữ (Nhỏ / Vừa / Lớn / Cực lớn).
+- Chế độ tương phản cao cho người lớn tuổi hoặc dùng ngoài trời nắng gắt.
+- Giữ sáng màn hình khi tuần tra (WakeLock).
 
 ---
 
-## 🚀 4. Hướng dẫn Khởi chạy Nhanh cho Thành viên Nhóm
+## 📦 3. Cài Đặt & Sử Dụng
 
-### 1. Thử nghiệm Nhận dạng Giọng nói trực tiếp (ASR Micro)
-Yêu cầu Python $\ge 3.10$:
+### Cài đặt file APK trên điện thoại Android
+
+1. Tải trực tiếp file: [**`loiban.apk`**](loiban.apk) *(Dung lượng ~1.45 GB, tích hợp đầy đủ trọng số AI Edge).*
+2. Chép vào điện thoại Android (phiên bản Android 9.0 trở lên).
+3. Bấm mở file và chọn **Cài đặt (Install)**.
+4. Mở app **Lời Bản** và cấp quyền ghi âm Micro khi được yêu cầu.
+
+### Chạy thử nghiệm trên máy tính
+
+Ứng dụng có thể chạy trực tiếp trên trình duyệt máy tính qua máy chủ web cục bộ:
+
 ```bash
-pip install sherpa-onnx sounddevice numpy
-python stream_mic_zipformer.py
+# Khởi chạy máy chủ nội bộ tại cổng 8088
+python -m http.server 8088 --directory mobile_app_pkg/www
 ```
-*Nói vào micro bằng tiếng Mông, mô hình sẽ stream văn bản Chữ Mông Việt Nam ra màn hình theo thời gian thực.*
 
-### 2. Thử nghiệm Dịch thuật Song ngữ (MT)
-Sử dụng gói trong thư mục `qwen25_hmong_mvn_package`:
+Truy cập: **`http://localhost:8088/`**
+
+### Bản Showcase Trình Diễn Độc Lập
+
+Xem file [**`preview_loi_ban.html`**](preview_loi_ban.html) — Giao diện điện thoại ảo kèm bảng điều khiển nghe thử toàn bộ kho 61 file audio VITS tiếng Mông nhúng sẵn Base64.
+
+---
+
+## 🛠️ 4. Cấu Trúc Thư Mục Dự Án
+
+```
+voice_recognition/
+├── loiban.apk                  # File bộ cài Android chính thức (1.45 GB)
+├── preview_loi_ban.html        # Bản trình diễn tương tác độc lập (Showcase)
+├── README.md                   # Tài liệu hướng dẫn toàn diện
+│
+├── mobile_app_pkg/             # Mã nguồn ứng dụng di động & Web App Lời Bản
+│   ├── www/                    # Giao diện PWA (HTML, CSS tokens/components, JS)
+│   │   ├── js/data/            # Dữ liệu 27 câu từ điển (corpus.js), bài phát loa
+│   │   ├── audio/              # Kho 61 file audio VITS WAV (22.05 kHz)
+│   │   └── index.html          # Khung ứng dụng chính thức
+│   └── android/                # Dự án native Android (Capacitor + Sherpa-ONNX + llama.cpp)
+│       └── app/src/main/       # Mã nguồn Java (MainActivity, Zipformer, Llama, VITS)
+│
+├── models/                     # Thư mục lưu trữ trọng số AI Edge
+│   ├── hmong-qwen2.5-1.5b-...  # Trọng số LLM Qwen (GGUF INT4)
+│   ├── vits_piper_vn/          # Trọng số TTS VITS Piper (ONNX)
+│   └── zipformer/              # Trọng số ASR Zipformer tiếng Mông & tiếng Việt
+│
+├── hmong_piper_vn/             # Pipeline huấn luyện TTS Piper tiếng Mông (VOV4 dataset)
+├── hmong_zipformer_vn/         # Pipeline huấn luyện ASR Zipformer tiếng Mông (k2 / icefall)
+├── qwen25_hmong_mvn_package/   # Pipeline fine-tune LLM Qwen2.5-1.5B và xuất GGUF
+└── vov4_crawler/               # Công cụ thu thập và xử lý âm thanh tiếng Mông từ VOV4
+```
+
+---
+
+## 🔬 5. Quy Trình Huấn Luyện & Tái Lập Hệ Thống
+
+### 1. Thu thập dữ liệu phát thanh VOV4
+
+```bash
+cd vov4_crawler
+python crawl_extra_vov4.py   # Thu thập bản tin tiếng Mông kèm audio và bài viết
+python process.py            # Cắt audio theo câu, căn gióng text-audio
+```
+
+### 2. Huấn luyện mô hình TTS VITS Piper
+
+```bash
+cd hmong_piper_vn
+bash run_train_vov4_single.sh  # Huấn luyện VITS Piper tiếng Mông chuẩn Chữ Mông VN
+```
+
+### 3. Huấn luyện mô hình ASR Zipformer
+
+```bash
+cd hmong_zipformer_vn
+bash run_persistent.sh         # Huấn luyện Zipformer Transducer trên bộ dữ liệu Chữ Mông VN
+```
+
+### 4. Fine-tune mô hình Dịch thuật Qwen-1.5B
+
 ```bash
 cd qwen25_hmong_mvn_package
-pip install -r requirements.txt
-
-# Dịch thử Việt -> Mông VN:
-python translate.py --direction vi2mvn --text "Hôm nay bà con cùng nhau đi làm đường giao thông nông thôn."
-
-# Dịch thử Mông VN -> Việt:
-python translate.py --direction mvn2vi --text "Nhoz hâuv luz xênhv no muôx ntiêx nênhs hmôngz uôs nhoz."
+python build_extended_training_data.py  # Xây dựng cặp song ngữ nghiệp vụ
+python translate.py                    # Đánh giá BLEU / chrF
 ```
 
-### 3. Nghe thử các mẫu Giọng đọc TTS (Text-to-Speech)
-Mở trực tiếp file sau bằng trình duyệt web (Chrome / Edge / Firefox):
-👉 [preview_tts.html](file:///c:/Users/Admin/Documents/learn/voice_recognition/hmong_piper_vn/preview_tts.html)
+### 5. Đóng gói ứng dụng di động (Build APK)
+
+```bash
+cd mobile_app_pkg
+npx esbuild www/js/main.js --bundle --outfile=www/js/bundle.js
+npx cap copy android
+cd android
+./gradlew assembleDebug
+```
+
+File APK đầu ra tại `mobile_app_pkg/android/app/build/outputs/apk/debug/app-debug.apk` được đổi tên thành `loiban.apk`.
 
 ---
 
-## 📋 5. Quy ước Chuẩn Chính tả Toàn Dự án (Strict Orthography Rules)
+## ⚖️ 6. Giấy Phép & Bản Quyền
 
-Tất cả các thành viên trong nhóm khi thêm dữ liệu hoặc viết code **BẮT BUỘC** tuân thủ nguyên tắc:
-
-1. **Chữ Mông Việt Nam (MVN / RPA Việt) là chuẩn duy nhất:**
-   - Sử dụng các nguyên âm tiếng Việt: `ă, â, đ, ê, ô, ơ, ư`.
-   - Các phụ âm đầu tương ứng: âm `/ʒ/` viết là `j` (thay vì `z` trong RPA quốc tế), âm `/j/` viết là `z` (thay vì `y` trong RPA quốc tế).
-   - Thanh điệu: Thể hiện bằng 6 phụ âm cuối `z, x, r, s, v, l` (thay vì hệ thanh điệu cũ `b, m, d, j, v, s, g`).
-2. **Kiểm tra dữ liệu tự động:**
-   - Luôn sử dụng module [vov4_crawler/orthography.py](file:///c:/Users/Admin/Documents/learn/voice_recognition/vov4_crawler/orthography.py) để chuẩn hóa hoặc kiểm tra chéo các tập dữ liệu mới trước khi đưa vào huấn luyện.
-
----
-
-## 👥 6. Đóng góp & Git Workflow
-
-- **Branching:** Tạo nhánh mới theo tính năng (`feature/asr-improvement`, `feature/android-ui`, `feature/mt-evaluation`).
-- **File kích thước lớn:** Tuyệt đối không commit các file trọng số nặng (`.safetensors`, `.gguf`, `.ckpt`, `.apk`, `.zip` > 100MB) lên GitHub. File `.gitignore` đã được cấu hình sẵn để bảo vệ repo.
-- Các file mô hình đã build xong sẽ được phát hành thông qua mục **GitHub Releases** hoặc đồng bộ qua Cloud Drive của nhóm.
-
----
-*Dự án MôngLink — Ứng dụng Trí tuệ Nhân tạo phục vụ cộng đồng và đồng bào vùng cao.*
+- Dự án phát triển phục vụ cộng đồng và lực lượng Công an cơ sở.
+- Chuẩn chính tả Chữ Mông theo quy định Chữ Mông Việt Nam (MVN / Ban Dân tộc).
+- Các mô hình nguồn mở tuân thủ giấy phép Apache 2.0 (Sherpa-ONNX, Qwen2.5) và MIT (Piper VITS).

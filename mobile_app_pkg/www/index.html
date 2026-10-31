@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Lời Bản — Trợ Lý Phiên Dịch Tiếng Mông Ngoại Tuyến</title>
+  
+  <!-- PWA & Mobile Meta -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#F6F4EF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lời Bản">
+  <meta name="description" content="Trợ lý AI phiên dịch tiếng Mông 2 chiều ngoại tuyến.">
+
+  <!-- Design System & Component Stylesheets -->
+  <link rel="stylesheet" href="css/tokens.css?v=6">
+  <link rel="stylesheet" href="css/base.css?v=6">
+  <link rel="stylesheet" href="css/components.css?v=6">
+  <link rel="stylesheet" href="css/government-theme.css?v=6">
+</head>
+<body>
+
+  <div id="app-bootstrap-screen" class="app-bootstrap-screen" role="status" aria-live="polite">
+    <div class="bootstrap-brand-lockup">
+      <img class="bootstrap-brand-logo" src="logo_loi_ban.png" alt="Lời Bản">
+    </div>
+    <div class="bootstrap-title">Lời Bản</div>
+    <div class="bootstrap-subtitle">TRỢ LÝ PHIÊN DỊCH NGOẠI TUYẾN</div>
+    <div class="bootstrap-drum-wrapper" aria-hidden="true">
+      <img class="bootstrap-spinning-drum" src="trong_dong.svg" alt="Trống đồng Đông Sơn">
+    </div>
+    <div class="bootstrap-divider" aria-hidden="true"></div>
+    <div class="bootstrap-progress" aria-hidden="true"><span></span></div>
+    <div class="bootstrap-status">Đang mở ứng dụng...</div>
+    <p class="bootstrap-note">Các mô hình AI được tích hợp sẵn trên thiết bị.</p>
+    <div class="bootstrap-footer">ĐỒNG HÀNH DATA FOR LIFE <span></span> CAO BẰNG</div>
+  </div>
+
+  <!-- Central Mobile Container (360x800 Mobile / Max 430px Desktop) -->
+  <div id="app-root">
+
+    <!-- Top Application Bar (Navy) -->
+    <header id="app-header"></header>
+
+    <!-- Main Viewport containing 4 Tab Panels -->
+    <div class="main-viewport">
+      <!-- Tab 1: Hội thoại (Voice Interpretation) -->
+      <section id="tab-chat-content" class="tab-content" role="tabpanel" aria-labelledby="nav-btn-chat"></section>
+
+      <!-- Tab 2: Từ điển song ngữ (Bilingual Police Dictionary) -->
+      <section id="tab-dict-content" class="tab-content" role="tabpanel" aria-labelledby="nav-btn-dict"></section>
+
+      <!-- Tab 3: Phát loa (Hands-free Loudspeaker Broadcast) -->
+      <section id="tab-broadcast-content" class="tab-content" role="tabpanel" aria-labelledby="nav-btn-broadcast"></section>
+
+      <!-- Tab 4: Cài đặt (Global Settings & Accessibility) -->
+      <section id="tab-settings-content" class="tab-content" role="tabpanel" aria-labelledby="nav-btn-settings"></section>
+    </div>
+
+    <!-- Persistent Mini Player Bar (Visible on all tabs when broadcast is active) -->
+    <div id="mini-player-slot"></div>
+
+    <!-- Fixed Bottom Tab Bar (4 Destinations) -->
+    <nav id="bottom-nav"></nav>
+
+    <!-- Clear Conversation Confirmation Modal -->
+    <div id="modal-clear-history"></div>
+
+  </div>
+
+  <!-- Web Bridge & Main ES6 Modules Entrypoint -->
+  <script src="js/web_bridge.js?v=6"></script>
+  <script defer src="js/bundle.js?v=6"></script>
+
+</body>
+</html>

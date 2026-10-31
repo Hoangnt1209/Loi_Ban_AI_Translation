@@ -1,0 +1,74 @@
+:root {
+  /* Dynamic Font Scale (controlled via settingsService) */
+  --font-scale: 1.0;
+
+  /* Brand colors */
+  --navy: #17324D;
+  --navy-dark: #0F2338;
+  --navy-light: #22476B;
+  --teal: #168C83;
+  --teal-hover: #12736B;
+  --teal-light: #E0F2F1;
+  --teal-bubble: #2DD4BF;
+  --bg: #F7F8F5;
+  --surface: #FFFFFF;
+  --amber: #E9A23B;
+  --amber-light: #FEF3C7;
+  --amber-border: #F59E0B;
+  --text: #17324D;
+  --text-on-navy: #FFFFFF;
+  --muted: #6B7A88;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --error: #DC2626;
+
+  /* Typography scaled dynamically by --font-scale */
+  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --text-xs: calc(12px * var(--font-scale));
+  --text-sm: calc(14px * var(--font-scale));
+  --text-base: calc(16px * var(--font-scale));
+  --text-lg: calc(18px * var(--font-scale));
+  --text-xl: calc(20px * var(--font-scale));
+  --text-2xl: calc(24px * var(--font-scale));
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-card: 16px;
+  --radius-bubble: 20px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(23, 50, 77, 0.08);
+  --shadow-md: 0 4px 12px rgba(23, 50, 77, 0.1);
+  --shadow-lg: 0 10px 25px rgba(23, 50, 77, 0.15);
+  --shadow-mic: 0 8px 24px rgba(22, 140, 131, 0.35);
+
+  /* Touch & Sizing */
+  --touch-target: 48px;
+  --mic-size: 86px;
+  --header-height: 58px;
+  --bottom-nav-height: 64px;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* High Contrast Theme (data-theme="contrast") >= 7:1 Contrast */
+[data-theme="contrast"] {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --text: #000000;
+  --navy: #0A1926;
+  --navy-dark: #000000;
+  --teal: #0D6962;
+  --teal-hover: #084D47;
+  --teal-light: #CCECE9;
+  --teal-bubble: #0D6962;
+  --border: #64748B;
+  --border-strong: #000000;
+  --muted: #1E293B;
+  --amber: #D97706;
+  --amber-light: #FEF3C7;
+  --amber-border: #B45309;
+}

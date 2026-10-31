@@ -1,0 +1,19 @@
+{
+  "name": "Lời Bản — Trợ Lý Phiên Dịch Tiếng Mông",
+  "short_name": "Lời Bản",
+  "description": "Trợ lý AI phiên dịch tiếng Mông 2 chiều ngoại tuyến cho Cán bộ Công an xã.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F4EF",
+  "theme_color": "#403A36",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
