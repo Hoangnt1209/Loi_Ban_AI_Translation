@@ -12,7 +12,7 @@
 ```mermaid
 graph LR
     A["🎙️ Giọng nói (Microphone)"] --> B["⚡ Zipformer ASR\n(Sherpa-ONNX)"]
-    B --> C["🧠 Qwen2.5-1.5B MôngLink\n(GGUF INT4 / Q4_K_M)"]
+    B --> C["🧠 Qwen2.5-1.5B Lời Bản\n(GGUF INT4 / Q4_K_M)"]
     C --> D["🔊 VITS Piper TTS\n(Sherpa-ONNX 22.05 kHz)"]
     D --> E["📢 Loa ngoài / Loa cầm tay"]
 ```

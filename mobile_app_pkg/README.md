@@ -7,7 +7,7 @@
 
 ## 1. Kiến Trúc Hệ Thống Đã Tích Hợp (Assembled Architecture)
 
-Ứng dụng **Lời Bản** (trước đây là MôngLink) hoạt động **100% ngoại tuyến (Standalone)**, không cần Internet hay 4G/Wifi. Toàn bộ các mô hình AI chạy trực tiếp bằng phần cứng thiết bị Android (CPU ARM64 & NPU).
+Ứng dụng **Lời Bản** hoạt động **100% ngoại tuyến (Standalone)**, không cần Internet hay 4G/Wifi. Toàn bộ các mô hình AI chạy trực tiếp bằng phần cứng thiết bị Android (CPU ARM64 & NPU).
 
 ```
 [Người dùng nói]
@@ -52,13 +52,13 @@
 1. **Tiếng Mông (Chiều Người Dân):**
    - **Mô hình:** Streaming Zipformer Emformer (Sherpa-ONNX).
    - **Tệp nạp:** `assets/zipformer/` gồm `encoder.int8.onnx` (67.2 MB), `decoder.int8.onnx` (0.42 MB), `joiner.int8.onnx` (0.15 MB), `tokens.txt` (300 BPE tokens Chữ Mông VN).
-   - **Quản lý bởi:** [`ZipformerEngineManager.java`](android/app/src/main/java/vn/caobang/police/monglink/ZipformerEngineManager.java).
+   - **Quản lý bởi:** [`ZipformerEngineManager.java`](android/app/src/main/java/vn/caobang/police/loiban/ZipformerEngineManager.java).
    - **Ưu điểm:** Khử bỏ hoàn toàn độ trễ 4–6s của Whisper Large; nhận diện trực tiếp dạng luồng thời gian thực với độ trễ chỉ ~0.05 giây.
 
 2. **Tiếng Việt (Chiều Cán Bộ Công An):**
    - **Mô hình:** Offline Zipformer Transducer 30M INT8.
    - **Tệp nạp:** `assets/zipformer_vi/` gồm `encoder.int8.onnx` (26.4 MB), `decoder.onnx` (4.9 MB), `joiner.int8.onnx` (1.0 MB), `tokens.txt` (bảng từ vị tiếng Việt chuẩn).
-   - **Quản lý bởi:** [`ZipformerViEngineManager.java`](android/app/src/main/java/vn/caobang/police/monglink/ZipformerViEngineManager.java).
+   - **Quản lý bởi:** [`ZipformerViEngineManager.java`](android/app/src/main/java/vn/caobang/police/loiban/ZipformerViEngineManager.java).
    - **Ưu điểm:** Nhận diện câu nói của cán bộ trong chớp mắt (<100ms), loại bỏ phụ thuộc vào Google Speech Service hoặc Whisper Tiny nặng nề.
 
 ### B. Bộ Dịch Thuật 2 Chiều (MT): ĐÃ CHUYỂN ĐỔI GGUF Q4_K_M

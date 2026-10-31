@@ -219,10 +219,10 @@ class App {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
           .then((reg) => {
-            console.log('[MôngLink PWA] Service Worker registered:', reg.scope);
+            console.log('[Lời Bản PWA] Service Worker registered:', reg.scope);
           })
           .catch((err) => {
-            console.warn('[MôngLink PWA] Service Worker registration failed:', err);
+            console.warn('[Lời Bản PWA] Service Worker registration failed:', err);
           });
       });
     }
@@ -231,8 +231,8 @@ class App {
 
 // Bootstrap once DOM is ready
 function startApp() {
-  if (!window.__monglinkApp) {
-    window.__monglinkApp = new App();
+  if (!window.__loibanApp) {
+    window.__loibanApp = new App();
   }
 }
 if (document.readyState === 'loading') {

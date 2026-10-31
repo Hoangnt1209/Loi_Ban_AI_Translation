@@ -1,12 +1,12 @@
 /**
  * js/state.js
- * Tiny pub/sub state store for MôngLink with 4 tabs, settings, and broadcast state.
+ * Tiny pub/sub state store for Lời Bản with 4 tabs, settings, and broadcast state.
  */
 
 import { settingsService } from './services/settingsService.js';
 import { broadcastService } from './services/broadcastService.js';
 
-const STORAGE_KEY = 'monglink.history.v2';
+const STORAGE_KEY = 'loiban.history.v2';
 
 class Store {
   constructor() {

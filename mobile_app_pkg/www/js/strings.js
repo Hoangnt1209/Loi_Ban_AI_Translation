@@ -1,6 +1,6 @@
 /**
  * js/strings.js
- * Vietnamese UI strings for the entire MôngLink application.
+ * Vietnamese UI strings for the entire Lời Bản application.
  * All user-facing texts are centralized here for easy review and future localization.
  */
 

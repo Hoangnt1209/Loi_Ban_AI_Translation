@@ -487,7 +487,7 @@
   // mobile_app_pkg/www/js/services/translatorService.js
   function playNativeAndWait(startPlayback) {
     return new Promise((resolve) => {
-      const id = `monglink-speech-${Date.now()}-${++nativeSpeechSequence}`;
+      const id = `loiban-speech-${Date.now()}-${++nativeSpeechSequence}`;
       let settled = false;
       const finish = (played) => {
         if (settled) return;
@@ -677,7 +677,7 @@
           }
         }
         /**
-         * Translate text between Vietnamese and Hmong using Neural AI Engine (Llama-3.2-1B MôngLink)
+         * Translate text between Vietnamese and Hmong using Neural AI Engine (Qwen2.5-1.5B Lời Bản)
          * Does NOT query the dictionary corpus.
          */
         async translate(text, direction = "vi_to_hmong") {
@@ -1392,7 +1392,7 @@ ${cleanInput}` }
     "mobile_app_pkg/www/js/state.js"() {
       init_settingsService();
       init_broadcastService();
-      STORAGE_KEY = "monglink.history.v2";
+      STORAGE_KEY = "loiban.history.v2";
       Store = class {
         constructor() {
           this.state = {
@@ -4353,17 +4353,17 @@ ${cleanInput}` }
           if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
               navigator.serviceWorker.register("./sw.js").then((reg) => {
-                console.log("[M\xF4ngLink PWA] Service Worker registered:", reg.scope);
+                console.log("[L\u1EDDi B\u1EA3n PWA] Service Worker registered:", reg.scope);
               }).catch((err) => {
-                console.warn("[M\xF4ngLink PWA] Service Worker registration failed:", err);
+                console.warn("[L\u1EDDi B\u1EA3n PWA] Service Worker registration failed:", err);
               });
             });
           }
         }
       };
       function startApp() {
-        if (!window.__monglinkApp) {
-          window.__monglinkApp = new App();
+        if (!window.__loibanApp) {
+          window.__loibanApp = new App();
         }
       }
       if (document.readyState === "loading") {

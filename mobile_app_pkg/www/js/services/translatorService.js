@@ -2,7 +2,7 @@
  * js/services/translatorService.js
  * Translation, Speech Recognition, and Speech Synthesis Service.
  *
- * Connected strictly to the Neural AI Engine (Llama-3.2-1B MôngLink & Whisper Edge).
+ * Connected strictly to the Neural AI Engine (Zipformer & Qwen2.5-1.5B Lời Bản).
  * NOTE: The dictionary/corpus is strictly reserved for user study and reference,
  * and is NEVER used to fake or hardcode translations here.
  *
@@ -15,7 +15,7 @@ let nativeSpeechSequence = 0;
 
 function playNativeAndWait(startPlayback) {
   return new Promise((resolve) => {
-    const id = `monglink-speech-${Date.now()}-${++nativeSpeechSequence}`;
+    const id = `loiban-speech-${Date.now()}-${++nativeSpeechSequence}`;
     let settled = false;
     const finish = (played) => {
       if (settled) return;
@@ -235,7 +235,7 @@ export class TranslatorService {
   }
 
   /**
-   * Translate text between Vietnamese and Hmong using Neural AI Engine (Llama-3.2-1B MôngLink)
+   * Translate text between Vietnamese and Hmong using Neural AI Engine (Qwen2.5-1.5B Lời Bản)
    * Does NOT query the dictionary corpus.
    */
   async translate(text, direction = 'vi_to_hmong') {
