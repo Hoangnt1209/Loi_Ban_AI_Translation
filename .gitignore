@@ -1,0 +1,79 @@
+# ==============================================================================
+# Git Ignore Rules for MôngLink Project
+# ==============================================================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Caches and environments
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Large Model Weights and Checkpoints (>100MB)
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.gguf
+*.bin
+*.onnx
+base_model/*.safetensors
+exp/
+exp_*/
+checkpoint*/
+
+# Large archives and build outputs
+*.zip
+*.tar
+*.tar.gz
+*.tar.bz2
+*.7z
+*.rar
+*.apk
+*.aab
+
+# Logs and training monitoring
+*.log
+train_zipformer.log
+train_piper.log
+tensorboard/
+runs/
+wandb/
+
+# Android build outputs
+mobile_app_pkg/android/.gradle/
+mobile_app_pkg/android/app/build/
+mobile_app_pkg/android/build/
+mobile_app_pkg/android/local.properties
+mobile_app_pkg/android/.idea/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Intermediate crawler & audio files
+vov4_crawler/vov4_raw/
+vov4_crawler/vov4_audio/
+vov4_crawler/vov4_segments/
+vov4_crawler/vov4_cleaned/
+vov4_crawler/*.mp3
+vov4_crawler/*.wav
+*.mp3
+*.wav
+
+# Scratch & temporary files
+tmp/
+temp/
+scratch/
+test.txt
