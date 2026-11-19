@@ -53,7 +53,14 @@ async function loadNativeAudioManifest() {
     try {
       const jsonRes = await fetch('./audio/manifest.json');
       if (jsonRes.ok) {
-        nativeAudioManifest = await jsonRes.json();
+        const rawList = await jsonRes.json();
+        nativeAudioManifest = rawList.map((entry) => ({
+          id: entry.id,
+          text_vi: entry.vi || entry.text_vi || '',
+          text_hmong: entry.hmong || entry.text_hmong || '',
+          file: entry.filename || entry.file || '',
+          duration: parseFloat(entry.duration) || 0,
+        }));
         console.log(`[TTS] Loaded native audio manifest (JSON): ${nativeAudioManifest.length} entries`);
         return nativeAudioManifest;
       }
@@ -118,28 +125,31 @@ function findNativeAudio(text, manifest) {
 
   // 1. Exact match on Hmong text first
   for (const entry of manifest) {
-    if (entry.text_hmong) {
-      const hmongNorm = normalizeForAudioMatch(entry.text_hmong);
+    const hmong = entry.text_hmong || entry.hmong;
+    if (hmong) {
+      const hmongNorm = normalizeForAudioMatch(hmong);
       if (hmongNorm === clean) return entry;
-      const firstOpt = normalizeForAudioMatch(entry.text_hmong.split('/')[0]);
+      const firstOpt = normalizeForAudioMatch(hmong.split('/')[0]);
       if (firstOpt === clean) return entry;
     }
   }
 
   // 2. Exact match on Vietnamese text
   for (const entry of manifest) {
-    if (entry.text_vi) {
-      const viNorm = normalizeForAudioMatch(entry.text_vi);
+    const vi = entry.text_vi || entry.vi;
+    if (vi) {
+      const viNorm = normalizeForAudioMatch(vi);
       if (viNorm === clean) return entry;
-      const firstOptVi = normalizeForAudioMatch(entry.text_vi.split('/')[0]);
+      const firstOptVi = normalizeForAudioMatch(vi.split('/')[0]);
       if (firstOptVi === clean) return entry;
     }
   }
 
   // 3. Strict Near / Substring match (ONLY if length ratio >= 0.85)
   for (const entry of manifest) {
-    if (entry.text_hmong) {
-      const hmongNorm = normalizeForAudioMatch(entry.text_hmong);
+    const hmong = entry.text_hmong || entry.hmong;
+    if (hmong) {
+      const hmongNorm = normalizeForAudioMatch(hmong);
       if (hmongNorm.length > 5 && clean.length > 5) {
         const ratio = Math.min(hmongNorm.length, clean.length) / Math.max(hmongNorm.length, clean.length);
         if (ratio >= 0.85 && (clean.includes(hmongNorm) || hmongNorm.includes(clean))) {
@@ -147,8 +157,9 @@ function findNativeAudio(text, manifest) {
         }
       }
     }
-    if (entry.text_vi) {
-      const viNorm = normalizeForAudioMatch(entry.text_vi);
+    const vi = entry.text_vi || entry.vi;
+    if (vi) {
+      const viNorm = normalizeForAudioMatch(vi);
       if (viNorm.length > 5 && clean.length > 5) {
         const ratio = Math.min(viNorm.length, clean.length) / Math.max(viNorm.length, clean.length);
         if (ratio >= 0.85 && (clean.includes(viNorm) || viNorm.includes(clean))) {
@@ -189,8 +200,9 @@ export class TranslatorService {
       return '';
     }
 
-    // 1. Chạy Native Whisper trên Android khi thiết bị có sẵn engine:
-    if (window.AndroidLlama) {
+    // 1. Chạy Native Zipformer ASR trên Android khi thiết bị có sẵn engine:
+    const isRealAndroid = typeof window.AndroidLlama !== 'undefined' && !window.AndroidLlama._isWebMock;
+    if (isRealAndroid) {
       if (direction === 'hmong_to_vi' && typeof window.AndroidLlama.transcribeHmongWav === 'function') {
         try {
           console.log('[*] Đang gọi Native Streaming Zipformer ASR Chữ Mông VN offline trên thiết bị...');
@@ -216,6 +228,13 @@ export class TranslatorService {
           console.warn('[!] Lỗi gọi Zipformer Tiếng Việt:', e);
         }
       }
+    } else if (window.AndroidLlama && window.AndroidLlama._isWebMock) {
+      try {
+        const b64 = await this.blobToBase64(audioBlob);
+        const fn = direction === 'hmong_to_vi' ? window.AndroidLlama.transcribeHmongWav : window.AndroidLlama.transcribeViWav;
+        const text = fn(b64);
+        if (text && text.trim().length > 0) return text.trim();
+      } catch (e) {}
     }
 
     return '';
@@ -336,14 +355,15 @@ export class TranslatorService {
         matchEntry = findNativeAudio(text.trim(), manifest);
       }
       if (matchEntry) {
-        console.log(`[TTS] ✓ Khớp audio bản địa: ${matchEntry.file} cho câu "${originalText || text}"`);
+        const audioFile = matchEntry.file || matchEntry.filename;
+        console.log(`[TTS] ✓ Khớp audio bản địa: ${audioFile} cho câu "${originalText || text}"`);
         if (hasAndroid && typeof window.AndroidLlama.playNativeAudioFile === 'function') {
           const success = await playNativeAndWait((id) =>
-            window.AndroidLlama.playNativeAudioFile(`audio/${matchEntry.file}`, id)
+            window.AndroidLlama.playNativeAudioFile(`audio/${audioFile}`, id)
           );
           if (success) return;
         }
-        return this.playLocalAudio(`./audio/${matchEntry.file}`, rate);
+        return this.playLocalAudio(`./audio/${audioFile}`, rate);
       }
     }
 

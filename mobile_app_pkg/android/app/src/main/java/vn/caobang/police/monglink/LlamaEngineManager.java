@@ -24,6 +24,7 @@ public class LlamaEngineManager {
     public static volatile String statusMessage = "Chưa khởi động";
     public static volatile String detectedModelPath = "";
     public static volatile boolean isRunning = false;
+    public static volatile boolean hasError = false;
 
     public static synchronized void initAndStart(final Context context) {
         if (serverProcess != null && isPortOpen("127.0.0.1", 8080)) {
@@ -102,37 +103,72 @@ public class LlamaEngineManager {
                             if (tempModel.exists()) {
                                 tempModel.delete();
                             }
-                            InputStream assetStream = context.getAssets().open(BUNDLED_MODEL_ASSET);
-                            FileOutputStream fos = new FileOutputStream(tempModel);
-                            byte[] buffer = new byte[65536]; // 64KB buffer for speed
-                            int bytesRead;
-                            long totalCopied = 0;
-                            while ((bytesRead = assetStream.read(buffer)) != -1) {
-                                fos.write(buffer, 0, bytesRead);
-                                totalCopied += bytesRead;
-                                // Update status every ~50MB
-                                if (totalCopied % (50 * 1024 * 1024) < 65536) {
-                                    long mb = totalCopied / (1024 * 1024);
-                                    statusMessage = "Đang giải nén model Qwen (" + mb + " MB / ~940 MB)...";
+
+                            // Thử dùng AssetFileDescriptor và FileChannel transferTo để zero-copy siêu tốc
+                            boolean fastCopied = false;
+                            try {
+                                android.content.res.AssetFileDescriptor afd = context.getAssets().openFd(BUNDLED_MODEL_ASSET);
+                                java.io.FileInputStream fis = afd.createInputStream();
+                                java.nio.channels.FileChannel inChannel = fis.getChannel();
+                                java.io.FileOutputStream fos = new java.io.FileOutputStream(tempModel);
+                                java.nio.channels.FileChannel outChannel = fos.getChannel();
+                                long length = afd.getLength();
+                                long transferred = 0;
+                                while (transferred < length) {
+                                    long count = inChannel.transferTo(transferred, Math.min(32 * 1024 * 1024, length - transferred), outChannel);
+                                    if (count <= 0) break;
+                                    transferred += count;
+                                    long mb = transferred / (1024 * 1024);
+                                    statusMessage = "Đang giải nén model AI (" + mb + " MB / 940 MB)...";
                                 }
+                                fos.flush();
+                                fos.close();
+                                fis.close();
+                                afd.close();
+                                fastCopied = (tempModel.length() >= MIN_MODEL_SIZE);
+                                if (fastCopied) {
+                                    Log.i(TAG, "[✓] Zero-copy transferTo thành công!");
+                                }
+                            } catch (Exception exFd) {
+                                Log.i(TAG, "[*] openFd không khả dụng, dùng Stream buffer 1MB: " + exFd.getMessage());
                             }
-                            fos.flush();
-                            fos.close();
-                            assetStream.close();
+
+                            if (!fastCopied) {
+                                InputStream assetStream = context.getAssets().open(BUNDLED_MODEL_ASSET);
+                                FileOutputStream fos = new FileOutputStream(tempModel);
+                                byte[] buffer = new byte[1048576]; // 1MB buffer siêu tốc (thay vì 64KB)
+                                int bytesRead;
+                                long totalCopied = 0;
+                                while ((bytesRead = assetStream.read(buffer)) != -1) {
+                                    fos.write(buffer, 0, bytesRead);
+                                    totalCopied += bytesRead;
+                                    if (totalCopied % (32 * 1024 * 1024) < 1048576) {
+                                        long mb = totalCopied / (1024 * 1024);
+                                        statusMessage = "Đang giải nén model AI (" + mb + " MB / 940 MB)...";
+                                    }
+                                }
+                                fos.flush();
+                                fos.close();
+                                assetStream.close();
+                            }
 
                             if (tempModel.exists() && tempModel.length() >= MIN_MODEL_SIZE) {
+                                if (extractedModel.exists()) {
+                                    extractedModel.delete();
+                                }
                                 if (tempModel.renameTo(extractedModel)) {
                                     modelFile = extractedModel;
                                     Log.i(TAG, "[✓] Giải nén model bundled thành công và hoàn tất nguyên tử: " + extractedModel.getAbsolutePath());
                                 } else {
-                                    Log.e(TAG, "[!] Không thể đổi tên file .tmp sang " + extractedModel.getName());
+                                    Log.w(TAG, "[!] Không thể đổi tên file .tmp, dùng trực tiếp tempModel");
+                                    modelFile = tempModel;
                                 }
                             } else {
                                 Log.e(TAG, "[!] Kích thước file giải nén không đạt chuẩn (" + (tempModel.exists() ? tempModel.length() : 0) + " bytes)");
                                 tempModel.delete();
                             }
                         } catch (Exception assetEx) {
-                            Log.w(TAG, "[!] Không thể giải nén model từ APK assets: " + assetEx.getMessage());
+                            Log.w(TAG, "[!] Không thể giải nén model từ APK assets: " + assetEx.getMessage(), assetEx);
                             if (tempModel.exists()) {
                                 tempModel.delete();
                             }
@@ -153,8 +189,8 @@ public class LlamaEngineManager {
                     }
 
                     detectedModelPath = modelFile.getAbsolutePath();
-                    statusMessage = "Đang khởi động model: " + modelFile.getName() + "...";
-                    Log.i(TAG, "[*] " + statusMessage);
+                    statusMessage = "Đang nạp mô hình vào bộ nhớ RAM...";
+                    Log.i(TAG, "[*] " + statusMessage + " (" + modelFile.getName() + ")");
 
                     ProcessBuilder pb = new ProcessBuilder(
                             serverBin.getAbsolutePath(),
@@ -180,14 +216,26 @@ public class LlamaEngineManager {
 
                     serverProcess = pb.start();
 
-                    // Chờ kiểm tra port 8080 mở
-                    for (int i = 0; i < 25; i++) {
+                    // Chờ kiểm tra port 8080 mở (tối đa 30s)
+                    for (int i = 0; i < 60; i++) {
+                        try {
+                            int exitCode = serverProcess.exitValue();
+                            statusMessage = "Lỗi khởi động llama-server (exit code: " + exitCode + ")";
+                            Log.e(TAG, "[!] Server process đã thoát sớm với exit code: " + exitCode);
+                            hasError = true;
+                            break;
+                        } catch (IllegalThreadStateException ignored) {
+                            // Process vẫn đang chạy bình thường
+                        }
+
                         Thread.sleep(500);
                         if (isPortOpen("127.0.0.1", 8080)) {
                             isRunning = true;
-                            statusMessage = "✅ AI MôngLink đang chạy offline - " + modelFile.getName();
-                            Log.i(TAG, "[✓] " + statusMessage);
+                            statusMessage = "READY";
+                            Log.i(TAG, "[✓] AI MôngLink port 8080 đã mở và sẵn sàng!");
                             break;
+                        } else if (i % 2 == 0) {
+                            statusMessage = "Đang nạp AI vào RAM (" + (i / 2 + 1) + "s)...";
                         }
                     }
 
@@ -201,6 +249,7 @@ public class LlamaEngineManager {
                     }
 
                 } catch (Exception e) {
+                    hasError = true;
                     statusMessage = "Lỗi khởi động: " + e.getMessage();
                     Log.e(TAG, "[!] " + statusMessage, e);
                 } finally {

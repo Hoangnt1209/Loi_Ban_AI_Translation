@@ -174,7 +174,64 @@ File APK đầu ra tại `mobile_app_pkg/android/app/build/outputs/apk/debug/app
 
 ---
 
-## ⚖️ 6. Giấy Phép & Bản Quyền
+## 📊 6. Kết Quả Huấn Luyện & Đánh Giá Thực Nghiệm (3 Mô Hình Edge AI)
+
+Toàn bộ 3 tầng mô hình của **Lời Bản** được huấn luyện/tinh chỉnh trên GPU `NVIDIA GeForce RTX 5070 Ti` và lượng tử hóa để chạy ngoại tuyến trên thiết bị Android.
+
+### 1. Streaming Zipformer ASR (Nhận Dạng Giọng Nói Chữ Mông Việt Nam)
+
+- **Kiến trúc & Cấu hình**: Streaming Zipformer2 Transducer (`k2` / `icefall`), `65,700,731` tham số, bộ từ vựng BPE `300` tokens chuẩn Chữ Mông Việt Nam (`blank_id=0`), `chunk_size=16`, `left_context_frames=128`, `causal=True`.
+- **Dữ liệu & Tăng cường**: `6,423` mẫu trong manifest (`hmong_zipformer_vn/dataset/manifests.jsonl`), SpecAugment (Time warp factor `80`, Num frame mask `10`), khởi tạo chuyển giao `832/839` tensor từ `pretrained_streaming.pt`.
+
+| Epoch | Train Total Loss | Simple Loss | Pruned Loss | Val Loss | Greedy WER | Greedy CER | Ghi chú |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **1** | `0.8603` | `0.9619` | `0.3796` | `0.7802` | `40.92%` | `24.10%` | Bắt đầu thích nghi âm vị MVN |
+| **5** | `0.2441` | `0.2414` | `0.1234` | **`0.3526`** | `25.43%` | `17.73%` | **Best Validation Loss** |
+| **10** | `0.1170` | `0.1035` | `0.0652` | `0.3842` | `24.17%` | `16.37%` | WER giảm sâu dưới 25% |
+| **18** | `0.0684` | `0.0572` | `0.0397` | `0.4259` | `22.16%` | `15.43%` | Hội tụ ổn định |
+| **22** | `0.0571` | `0.0463` | `0.0340` | `0.4388` | **`21.50%`** | **`14.90%`** | **Best Greedy WER & CER** |
+| **31** | `0.0455` | `0.0367` | `0.0271` | `0.4609` | **`21.50%`** | `15.22%` | Đạt ngưỡng WER tối ưu lặp lại |
+| **35 (Avg-5)** | **`0.0399`** | **`0.0323`** | **`0.0237`** | `0.4719` | `21.76%` | `15.39%` | Checkpoint xuất ONNX cuối (`epoch-35-avg-5`) |
+
+- **Triển khai INT8 ONNX (`hmong_zipformer_vn/onnx_release/`)**: `encoder.int8.onnx` (`70.49 MB` / `67.22 MiB`, nén từ `261.02 MB` FP32), `decoder.int8.onnx` (`438 KB`), `joiner.int8.onnx` (`156 KB`). Xem chi tiết tại [hmong_zipformer_vn/README.md](hmong_zipformer_vn/README.md).
+
+---
+
+### 2. Qwen2.5-1.5B-Instruct (LLM Dịch Thuật Song Ngữ 2 Chiều Việt ⇄ Mông MVN)
+
+- **Cấu hình Fine-tune**: QLoRA 4-bit NF4 (`r=16`, `lora_alpha=32`, `lora_dropout=0.05`, Cosine LR `1e-4`, `completion_only_loss=True`, ChatML Prompt chuẩn MVN).
+- **Quy mô dữ liệu (`qwen25_hmong_mvn_package/data/`)**:
+  - **Train (`train.jsonl`)**: **19,454** mẫu câu 2 chiều (`9,727` `vi_to_mvn` + `9,727` `mvn_to_vi`), mở rộng từ 8,039 cặp gốc và bổ sung ngữ liệu hành chính, pháp luật, y tế, code-switching & tên riêng.
+  - **Validation (`dev.jsonl`)**: **1,202** mẫu 2 chiều (`601` cặp).
+  - **Test (`test.jsonl`)**: **802** mẫu 2 chiều độc lập (`401` cặp).
+- **Lượng tử hóa GGUF (`models/gguf/`)**: Merged F16 (`3.09 GB`) ➔ `Q8_0` (`1.65 GB`) / `Q5_K_M` (`1.13 GB`) / **`Q4_K_M` (`~986 MB` / `940.37 MiB`)** tích hợp trong APK chạy qua `libllama-server.so`.
+- **Kết quả kiểm thử thực tế trên `hmong-qwen2.5-1.5b-q4_k_m.gguf` (End-to-End Zipformer ➔ Qwen2.5)**:
+  - **Chiều Việt ➔ Mông MVN**: Dịch tự nhiên câu nghiệp vụ có thuật ngữ hành chính & giữ nguyên tên riêng (*"Chào bà con, chúng tôi là Công an xã Nguyễn Huệ."* ➔ `Nyob trâu pêx xênhv, pêz zos công an xã Nguyễn Huệ.`; *"Hôm nay tôi muốn làm thẻ căn cước."* ➔ `Hnuz no cur xar uô thẻ căn cước.`; *"Tù Cong A đang ở đâu?"* ➔ `Tù Cong A nhoz kror tưs?`).
+  - **Chiều Mông MVN ➔ Việt**: Phản hồi chính xác ngữ nghĩa và ý định (*"Cur xar uô thẻ căn cước."* ➔ `Tôi muốn làm thẻ căn cước.`).
+  - Xem chi tiết bảng mẫu dịch & kiểm thử tên riêng tại [qwen25_hmong_mvn_package/README.md](qwen25_hmong_mvn_package/README.md).
+
+---
+
+### 3. VITS Piper TTS (Tổng Hợp Tiếng Nói Tiếng Mông Việt Nam 22.05 kHz)
+
+- **Cấu hình**: VITS Multi-Speaker Medium (`22,050 Hz`), fine-tune cho 2 giọng Nam (`Speaker 0`: Pakorn, `Speaker 1`: Phát thanh viên VOV4) trên **1,928** mẫu audio-text chuẩn Chữ Mông Việt Nam (`949` mẫu VOV4 thuần), tiếp tục từ pretrained `epoch=545` tới `epoch=684` (`step=773,249` / checkpoint `epoch=679-step=1545498.ckpt`).
+- **Tiến trình Loss**: `val_loss` giảm từ `48.06` (Epoch 546) xuống mức tốt nhất **`40.79`** tại Epoch 653 (`loss_gen_all = 38.93`, `loss_disc_all = 1.85`); tại Epoch 684 đạt `loss_gen_all = 37.80`, `loss_disc_all = 1.89`.
+- **Chỉ số âm học trên tập kiểm thử (`hmong_piper_vn/eval_samples/` & `hmong_male_vn.onnx` — `77.28 MB`)**:
+
+| Giọng nói (Speaker) | Câu kiểm thử (MVN) | Thời lượng | Peak | RMS | Tần số cơ bản $F_0$ |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Spk 0 (Pakorn)** | `Nôngx mênhx zuôr tsuv pâuz...` | `2.18s` | `0.82` | `0.159` | `119.5 Hz` (Nam) |
+| **Spk 0 (Pakorn)** | `Đảng haz Nhà nước tưz muôx...` | `3.05s` | `0.82` | `0.157` | `130.9 Hz` (Nam) |
+| **Spk 0 (Pakorn)** | `Pêz tênhv Lai Châu muôx ntâu...` | `2.60s` | `0.82` | `0.160` | `129.7 Hz` (Nam) |
+| **Spk 1 (VOV4)** | `Nôngx mênhx zuôr tsuv pâuz...` | `3.18s` | `0.75` | `0.141` | `118.9 Hz` (Nam) |
+| **Spk 1 (VOV4)** | `Đảng haz Nhà nước tưz muôx...` | `3.87s` | `0.91` | `0.165` | `104.0 Hz` (Nam) |
+| **Spk 1 (VOV4)** | `Pêz tênhv Lai Châu muôx ntâu...` | `2.86s` | `0.81` | `0.145` | `108.9 Hz` (Nam) |
+
+Xem thêm báo cáo chi tiết và trang nghe thử tại [hmong_piper_vn/README.md](hmong_piper_vn/README.md).
+
+---
+
+## ⚖️ 7. Giấy Phép & Bản Quyền
 
 - Dự án phát triển phục vụ cộng đồng và lực lượng Công an cơ sở.
 - Chuẩn chính tả Chữ Mông theo quy định Chữ Mông Việt Nam (MVN / Ban Dân tộc).

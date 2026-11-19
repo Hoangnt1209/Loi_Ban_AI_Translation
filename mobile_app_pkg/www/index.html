@@ -14,10 +14,10 @@
   <meta name="description" content="Trợ lý AI phiên dịch tiếng Mông 2 chiều ngoại tuyến.">
 
   <!-- Design System & Component Stylesheets -->
-  <link rel="stylesheet" href="css/tokens.css?v=7">
-  <link rel="stylesheet" href="css/base.css?v=7">
-  <link rel="stylesheet" href="css/components.css?v=7">
-  <link rel="stylesheet" href="css/government-theme.css?v=7">
+  <link rel="stylesheet" href="css/tokens.css?v=9">
+  <link rel="stylesheet" href="css/base.css?v=9">
+  <link rel="stylesheet" href="css/components.css?v=9">
+  <link rel="stylesheet" href="css/government-theme.css?v=9">
 </head>
 <body>
 
@@ -25,7 +25,6 @@
     <div class="bootstrap-brand-lockup">
       <img class="bootstrap-brand-logo" src="logo_loi_ban.png" alt="Lời Bản">
     </div>
-    <div class="bootstrap-title">Lời Bản</div>
     <div class="bootstrap-subtitle">TRỢ LÝ PHIÊN DỊCH NGOẠI TUYẾN</div>
     <div class="bootstrap-drum-wrapper" aria-hidden="true">
       <img class="bootstrap-spinning-drum" src="trong_dong.svg" alt="Trống đồng Đông Sơn">
@@ -36,6 +35,14 @@
     <p class="bootstrap-note">Các mô hình AI được tích hợp sẵn trên thiết bị.</p>
     <div class="bootstrap-footer">ĐỒNG HÀNH DATA FOR LIFE <span></span> CAO BẰNG</div>
   </div>
+
+  <script>
+    // Fail-safe auto dismiss: ensures splash screen is NEVER stuck
+    setTimeout(function() {
+      var s = document.getElementById('app-bootstrap-screen');
+      if (s) { s.classList.add('is-hidden'); setTimeout(function() { s.remove(); }, 240); }
+    }, 800);
+  </script>
 
   <!-- Central Mobile Container (360x800 Mobile / Max 430px Desktop) -->
   <div id="app-root">
@@ -70,8 +77,8 @@
   </div>
 
   <!-- Web Bridge & Main ES6 Modules Entrypoint -->
-  <script src="js/web_bridge.js?v=7"></script>
-  <script defer src="js/bundle.js?v=7"></script>
+  <script src="js/web_bridge.js?v=9"></script>
+  <script defer src="js/bundle.js?v=9"></script>
 
 </body>
 </html>

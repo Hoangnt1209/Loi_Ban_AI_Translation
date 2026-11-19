@@ -21,6 +21,7 @@ public class VitsPiperEngineManager {
     private static volatile boolean isInitialized = false;
     private static volatile boolean isInitializing = false;
     public static volatile String statusMessage = "Chưa khởi tạo giọng đọc ngoại tuyến";
+    public static volatile boolean hasError = false;
     private static MediaPlayer mediaPlayer = null;
 
     public static synchronized void init(Context context) {
@@ -92,6 +93,8 @@ public class VitsPiperEngineManager {
                 statusMessage = "Giọng đọc ngoại tuyến đã sẵn sàng";
                 Log.i(TAG, "[✓] VITS Piper Voice Clone ONNX Engine đã sẵn sàng! Tần số mẫu: " + vitsTts.sampleRate() + "Hz");
             } catch (Throwable e) {
+                hasError = true;
+                isInitialized = true;
                 statusMessage = "Lỗi nạp giọng đọc: " + e.getMessage();
                 Log.e(TAG, "[!] Lỗi nạp VITS Piper Voice Clone: " + e.getMessage(), e);
             } finally {
@@ -105,6 +108,15 @@ public class VitsPiperEngineManager {
     }
 
     public static synchronized boolean speakPhonetic(Context context, String text, float rate, Runnable onComplete) {
+        if (!isReady() && isInitializing) {
+            Log.i(TAG, "[*] VITS Piper đang trong quá trình nạp, chờ tối đa 5 giây...");
+            long start = System.currentTimeMillis();
+            while (!isReady() && isInitializing && (System.currentTimeMillis() - start < 5000)) {
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException ignored) {}
+            }
+        }
         if (!isReady()) {
             Log.w(TAG, "[!] VITS Piper chưa sẵn sàng!");
             return false;
@@ -137,9 +149,10 @@ public class VitsPiperEngineManager {
             }
             mediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
                     .build());
             mediaPlayer.setDataSource(wavFile.getAbsolutePath());
+            mediaPlayer.setVolume(1.0f, 1.0f);
             mediaPlayer.setOnCompletionListener(player -> {
                 if (onComplete != null) onComplete.run();
             });

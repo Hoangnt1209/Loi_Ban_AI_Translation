@@ -1,7 +1,7 @@
 /**
  * js/services/webSpeechService.js
  * Speech Recognition service using Web Speech API (Chrome, Edge, Safari).
- * Enables voice recognition directly in browser environments when Android native Whisper is unavailable.
+ * Enables voice recognition directly in browser environments with automatic Voice Activity Detection (VAD).
  */
 
 export class WebSpeechService {
@@ -14,10 +14,12 @@ export class WebSpeechService {
     this.currentTranscript = '';
     this.isListening = false;
     this.onResultCallback = null;
+    this.onAutoStopCallback = null;
     this.resolvePromise = null;
+    this.autoStopTimer = null;
   }
 
-  start(lang = 'vi-VN', onInterim = null) {
+  start(lang = 'vi-VN', onInterim = null, onAutoStop = null) {
     if (!this.isSupported) {
       console.warn('[WebSpeech] Trình duyệt không hỗ trợ Web Speech API.');
       return false;
@@ -26,6 +28,10 @@ export class WebSpeechService {
     try {
       if (this.isListening && this.recognition) {
         try { this.recognition.abort(); } catch (e) {}
+      }
+      if (this.autoStopTimer) {
+        clearTimeout(this.autoStopTimer);
+        this.autoStopTimer = null;
       }
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -37,6 +43,7 @@ export class WebSpeechService {
       this.currentTranscript = '';
       this.isListening = true;
       this.onResultCallback = onInterim;
+      this.onAutoStopCallback = onAutoStop;
 
       this.recognition.onresult = (event) => {
         let interim = '';
@@ -54,6 +61,19 @@ export class WebSpeechService {
         if (this.onResultCallback && this.currentTranscript) {
           this.onResultCallback(this.currentTranscript);
         }
+
+        // Auto-stop after 1.1s of silence once a transcript is received
+        if (this.currentTranscript && this.currentTranscript.length > 0 && this.onAutoStopCallback) {
+          if (this.autoStopTimer) clearTimeout(this.autoStopTimer);
+          this.autoStopTimer = setTimeout(() => {
+            if (this.isListening && this.onAutoStopCallback) {
+              console.log('[WebSpeech VAD] Phát hiện ngưng nói (1.1s im lặng), tự động gửi dịch!');
+              const cb = this.onAutoStopCallback;
+              this.onAutoStopCallback = null;
+              cb(this.currentTranscript);
+            }
+          }, 1100);
+        }
       };
 
       this.recognition.onerror = (event) => {
@@ -62,6 +82,10 @@ export class WebSpeechService {
 
       this.recognition.onend = () => {
         this.isListening = false;
+        if (this.autoStopTimer) {
+          clearTimeout(this.autoStopTimer);
+          this.autoStopTimer = null;
+        }
         if (this.resolvePromise) {
           const res = this.resolvePromise;
           this.resolvePromise = null;
@@ -81,6 +105,10 @@ export class WebSpeechService {
 
   stop() {
     return new Promise((resolve) => {
+      if (this.autoStopTimer) {
+        clearTimeout(this.autoStopTimer);
+        this.autoStopTimer = null;
+      }
       if (!this.isListening || !this.recognition) {
         resolve(this.currentTranscript);
         return;
@@ -97,7 +125,7 @@ export class WebSpeechService {
           this.resolvePromise = null;
           res(this.currentTranscript);
         }
-      }, 1200);
+      }, 1000);
     });
   }
 }

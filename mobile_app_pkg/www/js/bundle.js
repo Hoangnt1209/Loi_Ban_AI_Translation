@@ -16,10 +16,10 @@
     }
   };
 
-  // mobile_app_pkg/www/js/strings.js
+  // js/strings.js
   var STRINGS;
   var init_strings = __esm({
-    "mobile_app_pkg/www/js/strings.js"() {
+    "js/strings.js"() {
       STRINGS = {
         appTitle: "L\u1EDDi B\u1EA3n",
         appSubtitle: "Phi\xEAn d\u1ECBch ti\u1EBFng M\xF4ng x\xE3 Nguy\u1EC5n Hu\u1EC7",
@@ -407,10 +407,10 @@
     }
   });
 
-  // mobile_app_pkg/www/js/services/settingsService.js
+  // js/services/settingsService.js
   var SETTINGS_KEY, FONT_SCALE_MAP, DEFAULT_SETTINGS, SettingsService, settingsService;
   var init_settingsService = __esm({
-    "mobile_app_pkg/www/js/services/settingsService.js"() {
+    "js/services/settingsService.js"() {
       SETTINGS_KEY = "monglink.settings.v1";
       FONT_SCALE_MAP = {
         sm: 0.9,
@@ -484,10 +484,10 @@
     }
   });
 
-  // mobile_app_pkg/www/js/services/translatorService.js
+  // js/services/translatorService.js
   function playNativeAndWait(startPlayback) {
     return new Promise((resolve) => {
-      const id = `loiban-speech-${Date.now()}-${++nativeSpeechSequence}`;
+      const id = `monglink-speech-${Date.now()}-${++nativeSpeechSequence}`;
       let settled = false;
       const finish = (played) => {
         if (settled) return;
@@ -516,7 +516,14 @@
       try {
         const jsonRes = await fetch("./audio/manifest.json");
         if (jsonRes.ok) {
-          nativeAudioManifest = await jsonRes.json();
+          const rawList = await jsonRes.json();
+          nativeAudioManifest = rawList.map((entry) => ({
+            id: entry.id,
+            text_vi: entry.vi || entry.text_vi || "",
+            text_hmong: entry.hmong || entry.text_hmong || "",
+            file: entry.filename || entry.file || "",
+            duration: parseFloat(entry.duration) || 0
+          }));
           console.log(`[TTS] Loaded native audio manifest (JSON): ${nativeAudioManifest.length} entries`);
           return nativeAudioManifest;
         }
@@ -567,24 +574,27 @@
     const clean = normalizeForAudioMatch(text);
     if (!clean) return null;
     for (const entry of manifest) {
-      if (entry.text_hmong) {
-        const hmongNorm = normalizeForAudioMatch(entry.text_hmong);
+      const hmong = entry.text_hmong || entry.hmong;
+      if (hmong) {
+        const hmongNorm = normalizeForAudioMatch(hmong);
         if (hmongNorm === clean) return entry;
-        const firstOpt = normalizeForAudioMatch(entry.text_hmong.split("/")[0]);
+        const firstOpt = normalizeForAudioMatch(hmong.split("/")[0]);
         if (firstOpt === clean) return entry;
       }
     }
     for (const entry of manifest) {
-      if (entry.text_vi) {
-        const viNorm = normalizeForAudioMatch(entry.text_vi);
+      const vi = entry.text_vi || entry.vi;
+      if (vi) {
+        const viNorm = normalizeForAudioMatch(vi);
         if (viNorm === clean) return entry;
-        const firstOptVi = normalizeForAudioMatch(entry.text_vi.split("/")[0]);
+        const firstOptVi = normalizeForAudioMatch(vi.split("/")[0]);
         if (firstOptVi === clean) return entry;
       }
     }
     for (const entry of manifest) {
-      if (entry.text_hmong) {
-        const hmongNorm = normalizeForAudioMatch(entry.text_hmong);
+      const hmong = entry.text_hmong || entry.hmong;
+      if (hmong) {
+        const hmongNorm = normalizeForAudioMatch(hmong);
         if (hmongNorm.length > 5 && clean.length > 5) {
           const ratio = Math.min(hmongNorm.length, clean.length) / Math.max(hmongNorm.length, clean.length);
           if (ratio >= 0.85 && (clean.includes(hmongNorm) || hmongNorm.includes(clean))) {
@@ -592,8 +602,9 @@
           }
         }
       }
-      if (entry.text_vi) {
-        const viNorm = normalizeForAudioMatch(entry.text_vi);
+      const vi = entry.text_vi || entry.vi;
+      if (vi) {
+        const viNorm = normalizeForAudioMatch(vi);
         if (viNorm.length > 5 && clean.length > 5) {
           const ratio = Math.min(viNorm.length, clean.length) / Math.max(viNorm.length, clean.length);
           if (ratio >= 0.85 && (clean.includes(viNorm) || viNorm.includes(clean))) {
@@ -604,13 +615,172 @@
     }
     return null;
   }
-  var nativeSpeechSequence, nativeAudioManifest, manifestLoading, TranslatorService, translatorService;
+  function normalizeInputCase(str) {
+    if (!str) return "";
+    const trimmed = str.trim();
+    if (trimmed === trimmed.toUpperCase() && trimmed.length > 2 && /\p{Lu}/u.test(trimmed)) {
+      const words = trimmed.split(/\s+/);
+      const nameTokens = /* @__PURE__ */ new Set([
+        "a",
+        "b",
+        "c",
+        "v\xE0ng",
+        "gi\xE0ng",
+        "th\xE0o",
+        "m\xF9a",
+        "s\xF9ng",
+        "l\u1EA7u",
+        "l\xFD",
+        "c\u01B0",
+        "h\u1EDD",
+        "tr\xE1ng",
+        "p\xE1o",
+        "s\xEDnh",
+        "s\xFAa",
+        "l\u1EED",
+        "ch\xE1",
+        "t\u1EE7a",
+        "ph\u1EC1nh",
+        "d\u01A1",
+        "khang",
+        "say",
+        "v\u1EEB",
+        "d\u1EE3",
+        "m\u1EF7",
+        "may",
+        "c\xFAc",
+        "d\u1EDF",
+        "hoa",
+        "b\u1EA7u",
+        "ch\u1EE9",
+        "t\xF9",
+        "cong",
+        "nguy\u1EC5n"
+      ]);
+      return words.map((w, idx) => {
+        const low = w.toLowerCase();
+        if (idx === 0 || nameTokens.has(low)) {
+          return low.charAt(0).toUpperCase() + low.slice(1);
+        }
+        return low;
+      }).join(" ");
+    }
+    return trimmed;
+  }
+  function checkFastCore(text, direction) {
+    if (!text) return null;
+    const key = text.toLowerCase().replace(/^[.,?!:;\s]+|[.,?!:;\s]+$/g, "").replace(/\s+/g, " ");
+    if (direction === "vi_to_hmong") {
+      return FAST_CORE_VI_TO_HMONG[key] || null;
+    } else {
+      return FAST_CORE_HMONG_TO_VI[key] || null;
+    }
+  }
+  function buildQwenMessages(text, direction) {
+    const isViToHmong = direction === "vi_to_hmong";
+    const instruction = isViToHmong ? `D\u1ECBch t\u1EEB ti\u1EBFng Vi\u1EC7t sang ti\u1EBFng M\xF4ng (Ch\u1EEF M\xF4ng Vi\u1EC7t Nam).
+
+V\u0103n b\u1EA3n c\u1EA7n d\u1ECBch:
+${text}` : `D\u1ECBch t\u1EEB ti\u1EBFng M\xF4ng (Ch\u1EEF M\xF4ng Vi\u1EC7t Nam) sang ti\u1EBFng Vi\u1EC7t.
+
+V\u0103n b\u1EA3n c\u1EA7n d\u1ECBch:
+${text}`;
+    return [
+      { role: "system", content: MVN_SYSTEM_PROMPT },
+      { role: "user", content: instruction }
+    ];
+  }
+  function cleanLlamaTranslationOutput(raw) {
+    if (!raw) return "";
+    let cleaned = raw.replace(/^(Dịch từ tiếng Việt sang tiếng Mông|Dịch từ tiếng Mông sang tiếng Việt|Dịch sang tiếng Mông|Dịch sang tiếng Việt|Bản dịch|Chữ Mông Việt Nam|MVN|Tiếng Mông RPA|Hmong RPA|Hmong|RPA|Translation):\s*/i, "").trim();
+    const firstLine = cleaned.split("\n")[0].trim();
+    return firstLine || cleaned;
+  }
+  var nativeSpeechSequence, nativeAudioManifest, manifestLoading, MVN_SYSTEM_PROMPT, FAST_CORE_VI_TO_HMONG, FAST_CORE_HMONG_TO_VI, TranslatorService, translatorService;
   var init_translatorService = __esm({
-    "mobile_app_pkg/www/js/services/translatorService.js"() {
+    "js/services/translatorService.js"() {
       init_settingsService();
       nativeSpeechSequence = 0;
       nativeAudioManifest = null;
       manifestLoading = null;
+      MVN_SYSTEM_PROMPT = "B\u1EA1n l\xE0 h\u1EC7 th\u1ED1ng d\u1ECBch thu\u1EADt song ng\u1EEF gi\u1EEFa ti\u1EBFng Vi\u1EC7t v\xE0 ti\u1EBFng M\xF4ng Vi\u1EC7t Nam (Ch\u1EEF M\xF4ng Vi\u1EC7t Nam - MVN). Ch\u1EC9 d\u1ECBch n\u1ED9i dung \u0111\u01B0\u1EE3c cung c\u1EA5p sang ng\xF4n ng\u1EEF \u0111\xEDch \u0111\u01B0\u1EE3c ch\u1EC9 \u0111\u1ECBnh. Khi d\u1ECBch sang ti\u1EBFng M\xF4ng, lu\xF4n lu\xF4n s\u1EED d\u1EE5ng CH\u1EEE M\xD4NG VI\u1EC6T NAM (v\u1EDBi c\xE1c nguy\xEAn \xE2m ti\u1EBFng Vi\u1EC7t \u0103, \xE2, \u0111, \xEA, \xF4, \u01A1, \u01B0 v\xE0 c\xE1c k\xFD hi\u1EC7u thanh \u0111i\u1EC7u z, x, r, s, v, l). Gi\u1EEF nguy\xEAn \xFD ngh\u0129a, t\xEAn ri\xEAng, ch\u1EE9c danh v\xE0 c\xE1c t\u1EEB m\u01B0\u1EE3n h\xE0nh ch\xEDnh n\u1EBFu c\xF3. Kh\xF4ng gi\u1EA3i th\xEDch, kh\xF4ng th\xEAm b\u1EDBt th\xF4ng tin ngo\xE0i v\u0103n b\u1EA3n c\u1EA7n d\u1ECBch.";
+      FAST_CORE_VI_TO_HMONG = {
+        "xin ch\xE0o": "Nhox z\xF4ngx",
+        "ch\xE0o": "Nhox z\xF4ngx",
+        "ch\xE0o b\u1EA1n": "Nhox z\xF4ngx",
+        "ch\xE0o anh": "Nhox z\xF4ngx",
+        "ch\xE0o ch\u1ECB": "Nhox z\xF4ngx",
+        "ch\xE0o b\xE1c": "Nhox z\xF4ngx",
+        "ch\xE0o b\xE0 con": "Nhox z\xF4ngx p\xEAx x\xEAnhv",
+        "xin ch\xE0o m\u1ED9t hai ba b\u1ED1n": "Nhox z\xF4ngx, iz oz p\xEAz plauv",
+        "xin ch\xE0o m\u1ED9t hai ba b\u1ED1n m\u1ED9t hai ba b\u1ED1n": "Nhox z\xF4ngx, iz oz p\xEAz plauv, iz oz p\xEAz plauv",
+        "m\u1ED9t hai ba b\u1ED1n": "Iz oz p\xEAz plauv",
+        "m\u1ED9t hai ba b\u1ED1n m\u1ED9t hai ba b\u1ED1n": "Iz oz p\xEAz plauv, iz oz p\xEAz plauv",
+        "m\u1ED9t": "Iz",
+        "hai": "Oz",
+        "ba": "P\xEAz",
+        "b\u1ED1n": "Plauv",
+        "n\xC4\u0192m": "Pux",
+        "s\xE1u": "Ch\u01A1\u01B0v",
+        "b\u1EA3y": "Xang\u0303",
+        "t\xE1m": "Yi\xEAz",
+        "ch\xEDn": "Cu\xF4x",
+        "m\u01B0\u1EDDi": "G\xE2u",
+        "b\u1EA1n t\xEAn l\xE0 g\xEC": "Cox npe hu li cas?",
+        "b\xE1c t\xEAn l\xE0 g\xEC": "Cox npe hu li cas?",
+        "anh t\xEAn l\xE0 g\xEC": "Cox npe hu li cas?",
+        "ch\u1ECB t\xEAn l\xE0 g\xEC": "Cox npe hu li cas?",
+        "t\xEAn b\u1EA1n l\xE0 g\xEC": "Cox npe hu li cas?",
+        "t\xEAn b\xE1c l\xE0 g\xEC": "Cox npe hu li cas?",
+        "b\u1EA1n h\u1ECD t\xEAn l\xE0 g\xEC": "Cox npe hu li cas?",
+        "b\u1EA1n bao nhi\xEAu tu\u1ED5i": "Cox muaj pes tsawg xyoo?",
+        "b\xE1c bao nhi\xEAu tu\u1ED5i": "Cox muaj pes tsawg xyoo?",
+        "b\u1EA1n \u0111i \u0111\xE2u \u0111\u1EA5y": "Cox mus qhov twg?",
+        "b\xE1c \u0111i \u0111\xE2u \u0111\u1EA5y": "Cox mus qhov twg?",
+        "m\u1EDDi ng\u1ED3i": "Thov cawz zaum",
+        "m\u1EDDi b\xE1c ng\u1ED3i": "Thov cawz zaum",
+        "m\u1EDDi anh ng\u1ED3i": "Thov cawz zaum",
+        "u\u1ED1ng n\u01B0\u1EDBc \u0111i": "Thov cawz h\xE2uk \u0111\xEAx",
+        "m\u1EDDi u\u1ED1ng n\u01B0\u1EDBc": "Thov cawz h\xE2uk \u0111\xEAx",
+        "\u0111\xFAng r\u1ED3i": "Yog lawm",
+        "kh\xF4ng ph\u1EA3i": "Tsis yog",
+        "t\xF4i kh\xF4ng bi\u1EBFt": "Kuv tsis paub",
+        "t\xF4i hi\u1EC3u r\u1ED3i": "Kuv to taub lawm",
+        "c\u1EA3m \u01A1n": "Ua tsangz",
+        "c\u1EA3m \u01A1n b\xE0 con": "Ua tsangz p\xEAx x\xEAnhv",
+        "t\u1EA1m bi\u1EC7t": "Sib ntsib dua",
+        "c\xF4ng an x\xE3": "C\xF4ng an x\xE3",
+        "ch\xFAng t\xF4i l\xE0 c\xF4ng an x\xE3": "P\xEAz zos c\xF4ng an x\xE3",
+        "ch\xFAng t\xF4i l\xE0 c\xF4ng an x\xE3 nguy\u1EC5n hu\u1EC7": "P\xEAz zos c\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7",
+        "ch\xE0o b\xE0 con ch\xFAng t\xF4i l\xE0 c\xF4ng an x\xE3 nguy\u1EC5n hu\u1EC7": "Nhox z\xF4ngx p\xEAx x\xEAnhv, p\xEAz zos c\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7",
+        "c\u0103n c\u01B0\u1EDBc": "Th\u1EBB c\u0103n c\u01B0\u1EDBc",
+        "c\u0103n c\u01B0\u1EDBc c\xF4ng d\xE2n": "Th\u1EBB c\u0103n c\u01B0\u1EDBc c\xF4ng d\xE2n",
+        "l\xE0m c\u0103n c\u01B0\u1EDBc": "Ua th\u1EBB c\u0103n c\u01B0\u1EDBc"
+      };
+      FAST_CORE_HMONG_TO_VI = {
+        "nhox z\xF4ngx": "Xin ch\xE0o",
+        "nhox zongx": "Xin ch\xE0o",
+        "nhoz j\xF4ng": "Xin ch\xE0o",
+        "nhoz jong": "Xin ch\xE0o",
+        "nhox z\xF4ngx p\xEAx x\xEAnhv": "Ch\xE0o b\xE0 con",
+        "nhox zongx pex xenhv": "Ch\xE0o b\xE0 con",
+        "cox npe hu li cas": "B\u1EA1n t\xEAn l\xE0 g\xEC?",
+        "cox npe hu li cas?": "B\u1EA1n t\xEAn l\xE0 g\xEC?",
+        "cox muaj pes tsawg xyoo": "B\u1EA1n bao nhi\xEAu tu\u1ED5i?",
+        "cox muaj pes tsawg xyoo?": "B\u1EA1n bao nhi\xEAu tu\u1ED5i?",
+        "cox mus qhov twg": "B\u1EA1n \u0111i \u0111\xE2u \u0111\u1EA5y?",
+        "thov cawz zaum": "M\u1EDDi ng\u1ED3i",
+        "thov cawz hauk dex": "M\u1EDDi u\u1ED1ng n\u01B0\u1EDBc",
+        "thov cawz h\xE2uk \u0111\xEAx": "M\u1EDDi u\u1ED1ng n\u01B0\u1EDBc",
+        "yog lawm": "\u0110\xFAng r\u1ED3i",
+        "tsis yog": "Kh\xF4ng ph\u1EA3i",
+        "kuv tsis paub": "T\xF4i kh\xF4ng bi\u1EBFt",
+        "kuv to taub lawm": "T\xF4i hi\u1EC3u r\u1ED3i",
+        "ua tsangz": "C\u1EA3m \u01A1n",
+        "sib ntsib dua": "T\u1EA1m bi\u1EC7t",
+        "iz oz p\xEAz plauv": "M\u1ED9t hai ba b\u1ED1n",
+        "p\xEAz zos c\xF4ng an x\xE3": "Ch\xFAng t\xF4i l\xE0 C\xF4ng an x\xE3"
+      };
       TranslatorService = class {
         constructor() {
           loadNativeAudioManifest();
@@ -635,7 +805,8 @@
             console.warn("[!] transcribe: File ghi \xE2m r\u1ED7ng ho\u1EB7c qu\xE1 nh\u1ECF");
             return "";
           }
-          if (window.AndroidLlama) {
+          const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
+          if (isRealAndroid) {
             if (direction === "hmong_to_vi" && typeof window.AndroidLlama.transcribeHmongWav === "function") {
               try {
                 console.log("[*] \u0110ang g\u1ECDi Native Streaming Zipformer ASR Ch\u1EEF M\xF4ng VN offline tr\xEAn thi\u1EBFt b\u1ECB...");
@@ -661,6 +832,14 @@
                 console.warn("[!] L\u1ED7i g\u1ECDi Zipformer Ti\u1EBFng Vi\u1EC7t:", e);
               }
             }
+          } else if (window.AndroidLlama && window.AndroidLlama._isWebMock) {
+            try {
+              const b64 = await this.blobToBase64(audioBlob);
+              const fn = direction === "hmong_to_vi" ? window.AndroidLlama.transcribeHmongWav : window.AndroidLlama.transcribeViWav;
+              const text = fn(b64);
+              if (text && text.trim().length > 0) return text.trim();
+            } catch (e) {
+            }
           }
           return "";
         }
@@ -677,7 +856,7 @@
           }
         }
         /**
-         * Translate text between Vietnamese and Hmong using Neural AI Engine (Qwen2.5-1.5B Lời Bản)
+         * Translate text between Vietnamese and Hmong using Neural AI Engine (Llama-3.2-1B MôngLink)
          * Does NOT query the dictionary corpus.
          */
         async translate(text, direction = "vi_to_hmong") {
@@ -685,8 +864,18 @@
           if (!cleanInput) {
             return { original: "", translation: "", isHmongTranslation: direction === "vi_to_hmong", source: "empty" };
           }
+          const normalized = normalizeInputCase(cleanInput);
+          const fastMatch = checkFastCore(normalized, direction);
+          if (fastMatch) {
+            return {
+              original: cleanInput,
+              translation: fastMatch,
+              isHmongTranslation: direction === "vi_to_hmong",
+              source: "verified_core_lexicon"
+            };
+          }
           const llamaServerUrls = typeof window.AndroidLlama !== "undefined" ? ["http://127.0.0.1:8080/v1/chat/completions"] : [];
-          const instruction = direction === "vi_to_hmong" ? "D\u1ECBch c\xE2u ti\u1EBFng Vi\u1EC7t sau sang ti\u1EBFng M\xF4ng Hmoob RPA chu\u1EA9n x\xE1c, gi\u1EEF nguy\xEAn t\xEAn ri\xEAng:" : "D\u1ECBch c\xE2u ti\u1EBFng M\xF4ng Hmoob RPA sau sang ti\u1EBFng Vi\u1EC7t ch\xEDnh x\xE1c, t\u1EF1 nhi\xEAn:";
+          const messages = buildQwenMessages(normalized, direction);
           for (const lUrl of llamaServerUrls) {
             try {
               const controller = new AbortController();
@@ -695,12 +884,10 @@
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                  messages: [
-                    { role: "user", content: `${instruction}
-${cleanInput}` }
-                  ],
+                  messages,
                   max_tokens: 64,
-                  temperature: 0
+                  temperature: 0.1,
+                  repeat_penalty: 1.2
                 }),
                 signal: controller.signal
               });
@@ -708,17 +895,31 @@ ${cleanInput}` }
               if (res.ok) {
                 const data = await res.json();
                 let rawOutput = data?.choices?.[0]?.message?.content || "";
-                rawOutput = rawOutput.replace(/^(Tiếng Mông RPA|Hmong RPA|Hmong|RPA|Translation):\s*/i, "").trim();
-                const firstLine = rawOutput.split("\n")[0].trim();
-                const cleanTranslation = firstLine || rawOutput;
-                return {
-                  original: cleanInput,
-                  translation: cleanTranslation,
-                  isHmongTranslation: direction === "vi_to_hmong",
-                  source: "native_on_device_ai"
-                };
+                const cleanTranslation = cleanLlamaTranslationOutput(rawOutput);
+                if (cleanTranslation) {
+                  return {
+                    original: cleanInput,
+                    translation: cleanTranslation,
+                    isHmongTranslation: direction === "vi_to_hmong",
+                    source: "native_on_device_ai"
+                  };
+                }
               }
             } catch (e) {
+            }
+          }
+          if (typeof window.AndroidLlama !== "undefined" && window.AndroidLlama._isWebMock && nativeAudioManifest) {
+            const match = findAudioMatch(cleanInput, nativeAudioManifest);
+            if (match) {
+              const trans = direction === "vi_to_hmong" ? match.text_hmong || match.hmong : match.text_vi || match.vi;
+              if (trans) {
+                return {
+                  original: cleanInput,
+                  translation: trans,
+                  isHmongTranslation: direction === "vi_to_hmong",
+                  source: "web_preview_manifest"
+                };
+              }
             }
           }
           return {
@@ -731,11 +932,161 @@ ${cleanInput}` }
           };
         }
         /**
+         * Translate text with real-time token/word streaming (ChatGPT & Gemini style).
+         * Stream rate naturally matches the phone's native inference speed when running on device,
+         * or smooth adaptive typewriter pacing in mock/preview environments.
+         *
+         * @param {string} text - Source sentence
+         * @param {string} direction - 'vi_to_hmong' | 'hmong_to_vi'
+         * @param {Object} callbacks
+         * @param {function(string, string): void} callbacks.onToken - Called per token (chunk, accumulatedText)
+         * @param {function(Object): void} callbacks.onComplete - Called when translation finishes
+         * @param {function(Object): void} callbacks.onError - Called on error
+         */
+        async translateStream(text, direction = "vi_to_hmong", { onToken = () => {
+        }, onComplete = () => {
+        }, onError = () => {
+        } } = {}) {
+          const cleanInput = text.trim();
+          if (!cleanInput) {
+            const res = { original: "", translation: "", isHmongTranslation: direction === "vi_to_hmong", source: "empty" };
+            onComplete(res);
+            return res;
+          }
+          const normalized = normalizeInputCase(cleanInput);
+          const fastMatch = checkFastCore(normalized, direction);
+          if (fastMatch) {
+            const words = fastMatch.split(" ");
+            let acc = "";
+            for (let i = 0; i < words.length; i++) {
+              const w = (i > 0 ? " " : "") + words[i];
+              acc += w;
+              onToken(w, acc);
+              await new Promise((r) => setTimeout(r, 26));
+            }
+            const res = {
+              original: cleanInput,
+              translation: fastMatch,
+              isHmongTranslation: direction === "vi_to_hmong",
+              source: "verified_core_lexicon"
+            };
+            onComplete(res);
+            return res;
+          }
+          const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
+          const llamaServerUrls = isRealAndroid || typeof window.AndroidLlama !== "undefined" ? ["http://127.0.0.1:8080/v1/chat/completions"] : [];
+          const messages = buildQwenMessages(normalized, direction);
+          for (const lUrl of llamaServerUrls) {
+            let attempts = 0;
+            const maxAttempts = 15;
+            let streamSucceeded = false;
+            while (attempts < maxAttempts) {
+              attempts++;
+              try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 12e3);
+                const res = await fetch(lUrl, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    messages,
+                    max_tokens: 64,
+                    temperature: 0.1,
+                    repeat_penalty: 1.2,
+                    stream: true
+                  }),
+                  signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                if (res.ok && res.body) {
+                  streamSucceeded = true;
+                  const reader = res.body.getReader();
+                  const decoder = new TextDecoder("utf-8");
+                  let buffer = "";
+                  let fullOutput = "";
+                  while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split("\n");
+                    buffer = lines.pop();
+                    for (const line of lines) {
+                      const trimmed = line.trim();
+                      if (!trimmed || !trimmed.startsWith("data:")) continue;
+                      if (trimmed === "data: [DONE]") continue;
+                      try {
+                        const json = JSON.parse(trimmed.slice(5).trim());
+                        const content = json.choices?.[0]?.delta?.content;
+                        if (content) {
+                          fullOutput += content;
+                          let display = cleanLlamaTranslationOutput(fullOutput);
+                          onToken(content, display.trim());
+                        }
+                      } catch (e) {
+                      }
+                    }
+                  }
+                  let finalClean = cleanLlamaTranslationOutput(fullOutput);
+                  if (finalClean) {
+                    const result = {
+                      original: cleanInput,
+                      translation: finalClean,
+                      isHmongTranslation: direction === "vi_to_hmong",
+                      source: "native_on_device_ai"
+                    };
+                    onComplete(result);
+                    return result;
+                  }
+                }
+              } catch (e) {
+                const isAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
+                const isAiStarting2 = isAndroid && typeof window.AndroidLlama.isAiReady === "function" && !window.AndroidLlama.isAiReady();
+                if ((isAiStarting2 || isAndroid) && attempts < maxAttempts) {
+                  onToken("", "\u26A1 \u0110ang n\u1EA1p m\xF4 h\xECnh AI... s\u1EBD d\u1ECBch ngay");
+                  await new Promise((r) => setTimeout(r, 500));
+                  continue;
+                }
+                console.warn("[translateStream] Native SSE failed or unavailable:", e);
+                break;
+              }
+            }
+            if (streamSucceeded) break;
+          }
+          try {
+            const standardRes = await this.translate(cleanInput, direction);
+            if (standardRes && !standardRes.isError && standardRes.translation) {
+              const words = standardRes.translation.split(" ");
+              let accumulated = "";
+              for (let i = 0; i < words.length; i++) {
+                const w = (i > 0 ? " " : "") + words[i];
+                accumulated += w;
+                onToken(w, accumulated);
+                await new Promise((r) => setTimeout(r, 30));
+              }
+              onComplete(standardRes);
+              return standardRes;
+            }
+          } catch (e) {
+          }
+          const isAiStarting = typeof window.AndroidLlama !== "undefined" && typeof window.AndroidLlama.isAiReady === "function" && !window.AndroidLlama.isAiReady();
+          const errMsg = isAiStarting ? "M\xF4 h\xECnh AI \u0111ang \u0111\u01B0\u1EE3c n\u1EA1p v\xE0o m\xE1y, vui l\xF2ng \u0111\u1EE3i trong gi\xE2y l\xE1t..." : "Ch\u01B0a k\u1EBFt n\u1ED1i \u0111\u01B0\u1EE3c b\u1ED9 m\xE1y d\u1ECBch. H\xE3y ki\u1EC3m tra tr\u1EA1ng th\xE1i AI trong C\xE0i \u0111\u1EB7t.";
+          const errRes = {
+            original: cleanInput,
+            translation: "",
+            errorMessage: errMsg,
+            isHmongTranslation: direction === "vi_to_hmong",
+            source: "ai_offline",
+            isError: true
+          };
+          onError(errRes);
+          return errRes;
+        }
+        /**
          * Audio Synthesizer (TTS)
          * Priority:
          * 1. Cached Base64 WAV from server
-         * 2. Native Hmong audio pack (for Hmong content — real human voice recordings)
-         * 3. Android Web Speech API (for Vietnamese — works offline with downloaded language pack)
+         * 2. Native Hmong audio pack (for Hmong content â€” real human voice recordings)
+         * 3. Android Web Speech API (for Vietnamese â€” works offline with downloaded language pack)
          * 4. Tone generator fallback
          */
         /**
@@ -760,14 +1111,15 @@ ${cleanInput}` }
               matchEntry = findNativeAudio(text.trim(), manifest);
             }
             if (matchEntry) {
-              console.log(`[TTS] \u2713 Kh\u1EDBp audio b\u1EA3n \u0111\u1ECBa: ${matchEntry.file} cho c\xE2u "${originalText || text}"`);
+              const audioFile = matchEntry.file || matchEntry.filename;
+              console.log(`[TTS] \u2713 Kh\u1EDBp audio b\u1EA3n \u0111\u1ECBa: ${audioFile} cho c\xE2u "${originalText || text}"`);
               if (hasAndroid && typeof window.AndroidLlama.playNativeAudioFile === "function") {
                 const success = await playNativeAndWait(
-                  (id) => window.AndroidLlama.playNativeAudioFile(`audio/${matchEntry.file}`, id)
+                  (id) => window.AndroidLlama.playNativeAudioFile(`audio/${audioFile}`, id)
                 );
                 if (success) return;
               }
-              return this.playLocalAudio(`./audio/${matchEntry.file}`, rate);
+              return this.playLocalAudio(`./audio/${audioFile}`, rate);
             }
           }
           if (hasAndroid && typeof window.AndroidLlama.speakNative === "function") {
@@ -1149,10 +1501,10 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/services/broadcastService.js
+  // js/services/broadcastService.js
   var BROADCAST_LOG_KEY, MAX_CONTINUOUS_MS, BroadcastService, broadcastService;
   var init_broadcastService = __esm({
-    "mobile_app_pkg/www/js/services/broadcastService.js"() {
+    "js/services/broadcastService.js"() {
       init_translatorService();
       init_settingsService();
       BROADCAST_LOG_KEY = "monglink.broadcasts.v1";
@@ -1165,7 +1517,6 @@ ${cleanInput}` }
           this.repeatCount = 3;
           this.gapSeconds = 5;
           this.speechRate = 0.85;
-          this.broadcastLang = "hmn";
           this.currentIteration = 0;
           this.countdown = 0;
           this.isSpeaking = false;
@@ -1227,15 +1578,10 @@ ${cleanInput}` }
             repeatCount: this.repeatCount,
             gapSeconds: this.gapSeconds,
             speechRate: this.speechRate,
-            broadcastLang: this.broadcastLang,
             currentIteration: this.currentIteration,
             countdown: this.countdown,
             history: this.history
           };
-        }
-        setBroadcastLang(lang) {
-          this.broadcastLang = lang;
-          this.notify();
         }
         setSentence(sentence) {
           this.currentSentence = sentence;
@@ -1315,11 +1661,7 @@ ${cleanInput}` }
           this.countdown = 0;
           this.notify();
           try {
-            if (this.broadcastLang === "vi") {
-              await translatorService.speak(this.currentSentence.vi, "vi-VN", this.currentSentence.vi, this.speechRate);
-            } else {
-              await translatorService.speak(this.currentSentence.hmong, "hmn", this.currentSentence.vi, this.speechRate);
-            }
+            await translatorService.speak(this.currentSentence.hmong, "hmn", this.currentSentence.vi, this.speechRate);
           } catch (e) {
             console.warn("TTS broadcast error:", e);
           }
@@ -1386,13 +1728,13 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/state.js
+  // js/state.js
   var STORAGE_KEY, Store, store;
   var init_state = __esm({
-    "mobile_app_pkg/www/js/state.js"() {
+    "js/state.js"() {
       init_settingsService();
       init_broadcastService();
-      STORAGE_KEY = "loiban.history.v2";
+      STORAGE_KEY = "monglink.history.v2";
       Store = class {
         constructor() {
           this.state = {
@@ -1484,7 +1826,7 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/services/audioRecorder.js
+  // js/services/audioRecorder.js
   function writeString(view, offset, string) {
     for (let i = 0; i < string.length; i++) {
       view.setUint8(offset + i, string.charCodeAt(i));
@@ -1530,7 +1872,7 @@ ${cleanInput}` }
   }
   var AudioRecorder, audioRecorder;
   var init_audioRecorder = __esm({
-    "mobile_app_pkg/www/js/services/audioRecorder.js"() {
+    "js/services/audioRecorder.js"() {
       init_settingsService();
       AudioRecorder = class {
         constructor() {
@@ -1543,6 +1885,11 @@ ${cleanInput}` }
           this.animationFrameId = null;
           this.isRecording = false;
           this.pcmChunks = [];
+          this.startPromise = null;
+          this.startTime = 0;
+          this.hasSpoken = false;
+          this.lastSpeechTime = 0;
+          this.onAutoStopCallback = null;
         }
         triggerHaptic() {
           if (!settingsService.getSettings().haptics) return;
@@ -1553,13 +1900,61 @@ ${cleanInput}` }
             }
           }
         }
-        async start(onDataCallback) {
-          if (this.isRecording) return;
+        cleanupStream() {
+          if (this.mediaStream) {
+            try {
+              this.mediaStream.getTracks().forEach((t) => t.stop());
+            } catch (e) {
+            }
+            this.mediaStream = null;
+          }
+        }
+        cleanupNodes() {
+          if (this.sourceNode) {
+            try {
+              this.sourceNode.disconnect();
+            } catch (e) {
+            }
+            this.sourceNode = null;
+          }
+          if (this.processorNode) {
+            try {
+              this.processorNode.disconnect();
+            } catch (e) {
+            }
+            this.processorNode = null;
+          }
+          if (this.silenceGain) {
+            try {
+              this.silenceGain.disconnect();
+            } catch (e) {
+            }
+            this.silenceGain = null;
+          }
+          if (this.analyser) {
+            try {
+              this.analyser.disconnect();
+            } catch (e) {
+            }
+            this.analyser = null;
+          }
+        }
+        async start(onDataCallback, onAutoStop = null) {
+          if (this.isRecording) return this.startPromise;
           this.isRecording = true;
           this.pcmChunks = [];
+          this.startTime = Date.now();
+          this.hasSpoken = false;
+          this.lastSpeechTime = Date.now();
+          this.onAutoStopCallback = onAutoStop;
           this.triggerHaptic();
-          try {
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          this.startPromise = (async () => {
+            try {
+              if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                console.warn("[AudioRecorder] getUserMedia is not supported");
+                this.isRecording = false;
+                return false;
+              }
               this.mediaStream = await navigator.mediaDevices.getUserMedia({
                 audio: {
                   echoCancellation: true,
@@ -1567,8 +1962,15 @@ ${cleanInput}` }
                   autoGainControl: true
                 }
               });
+              if (!this.isRecording) {
+                this.cleanupStream();
+                return false;
+              }
               const AudioCtx = window.AudioContext || window.webkitAudioContext;
               this.audioContext = new AudioCtx();
+              if (this.audioContext.state === "suspended") {
+                await this.audioContext.resume();
+              }
               this.analyser = this.audioContext.createAnalyser();
               this.analyser.fftSize = 64;
               this.sourceNode = this.audioContext.createMediaStreamSource(this.mediaStream);
@@ -1578,6 +1980,23 @@ ${cleanInput}` }
                 if (!this.isRecording) return;
                 const input = e.inputBuffer.getChannelData(0);
                 this.pcmChunks.push(new Float32Array(input));
+                let sum = 0;
+                for (let i = 0; i < input.length; i++) {
+                  sum += input[i] * input[i];
+                }
+                const rms = Math.sqrt(sum / input.length);
+                const now = Date.now();
+                if (rms > 0.018) {
+                  this.hasSpoken = true;
+                  this.lastSpeechTime = now;
+                } else if (this.hasSpoken && now - this.lastSpeechTime > 1200) {
+                  if (this.onAutoStopCallback && this.isRecording) {
+                    console.log("[VAD] Ph\xE1t hi\u1EC7n ng\u01B0ng n\xF3i (1.2s im l\u1EB7ng), t\u1EF1 \u0111\u1ED9ng g\u1EEDi d\u1ECBch!");
+                    const cb = this.onAutoStopCallback;
+                    this.onAutoStopCallback = null;
+                    cb();
+                  }
+                }
               };
               this.silenceGain = this.audioContext.createGain();
               this.silenceGain.gain.value = 0;
@@ -1596,42 +2015,65 @@ ${cleanInput}` }
               };
               sample();
               console.log("[*] AudioRecorder: \u0110ang thu \xE2m microphone th\u1EADt, AudioContext SR =", this.audioContext.sampleRate);
-              return;
+              return true;
+            } catch (err) {
+              console.warn("Microphone permission denied or unavailable:", err);
+              this.isRecording = false;
+              this.cleanupNodes();
+              this.cleanupStream();
+              return false;
             }
-          } catch (err) {
-            console.warn("Microphone permission denied or unavailable:", err);
-          }
+          })();
+          return this.startPromise;
         }
-        async stop() {
-          if (!this.isRecording) return null;
+        async cancel() {
+          if (!this.isRecording) return;
           this.isRecording = false;
+          this.onAutoStopCallback = null;
           this.triggerHaptic();
+          if (this.startPromise) {
+            try {
+              await this.startPromise;
+            } catch (e) {
+            }
+            this.startPromise = null;
+          }
           if (this.animationFrameId) {
             cancelAnimationFrame(this.animationFrameId);
             this.animationFrameId = null;
           }
-          if (this.sourceNode) {
+          this.cleanupNodes();
+          if (this.audioContext && this.audioContext.state !== "closed") {
             try {
-              this.sourceNode.disconnect();
+              await this.audioContext.close();
             } catch (e) {
             }
+            this.audioContext = null;
           }
-          if (this.processorNode) {
+          this.cleanupStream();
+          this.pcmChunks = [];
+        }
+        async stop() {
+          if (!this.isRecording) return null;
+          this.isRecording = false;
+          this.onAutoStopCallback = null;
+          this.triggerHaptic();
+          if (this.startPromise) {
             try {
-              this.processorNode.disconnect();
+              await this.startPromise;
             } catch (e) {
             }
+            this.startPromise = null;
           }
-          if (this.silenceGain) {
-            try {
-              this.silenceGain.disconnect();
-            } catch (e) {
-            }
+          const elapsed = Date.now() - this.startTime;
+          if (elapsed < 350) {
+            await new Promise((r) => setTimeout(r, 350 - elapsed));
           }
-          if (this.mediaStream) {
-            this.mediaStream.getTracks().forEach((t) => t.stop());
-            this.mediaStream = null;
+          if (this.animationFrameId) {
+            cancelAnimationFrame(this.animationFrameId);
+            this.animationFrameId = null;
           }
+          this.cleanupNodes();
           const currentSampleRate = this.audioContext ? this.audioContext.sampleRate : 44100;
           if (this.audioContext && this.audioContext.state !== "closed") {
             try {
@@ -1640,6 +2082,7 @@ ${cleanInput}` }
             }
             this.audioContext = null;
           }
+          this.cleanupStream();
           if (this.pcmChunks.length === 0) {
             console.warn("[!] AudioRecorder: Kh\xF4ng thu nh\u1EADn \u0111\u01B0\u1EE3c m\u1EABu \xE2m thanh n\xE0o");
             return null;
@@ -1647,6 +2090,10 @@ ${cleanInput}` }
           let totalSamples = 0;
           for (let c of this.pcmChunks) {
             totalSamples += c.length;
+          }
+          if (totalSamples < 1200) {
+            console.warn("[!] AudioRecorder: D\u1EEF li\u1EC7u \xE2m thanh qu\xE1 ng\u1EAFn (< 1200 samples)");
+            return null;
           }
           const fullBuffer = new Float32Array(totalSamples);
           let offset = 0;
@@ -1665,10 +2112,10 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/services/webSpeechService.js
+  // js/services/webSpeechService.js
   var WebSpeechService, webSpeechService;
   var init_webSpeechService = __esm({
-    "mobile_app_pkg/www/js/services/webSpeechService.js"() {
+    "js/services/webSpeechService.js"() {
       WebSpeechService = class {
         constructor() {
           const SpeechRec = typeof window !== "undefined" ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
@@ -1677,9 +2124,11 @@ ${cleanInput}` }
           this.currentTranscript = "";
           this.isListening = false;
           this.onResultCallback = null;
+          this.onAutoStopCallback = null;
           this.resolvePromise = null;
+          this.autoStopTimer = null;
         }
-        start(lang = "vi-VN", onInterim = null) {
+        start(lang = "vi-VN", onInterim = null, onAutoStop = null) {
           if (!this.isSupported) {
             console.warn("[WebSpeech] Tr\xECnh duy\u1EC7t kh\xF4ng h\u1ED7 tr\u1EE3 Web Speech API.");
             return false;
@@ -1691,6 +2140,10 @@ ${cleanInput}` }
               } catch (e) {
               }
             }
+            if (this.autoStopTimer) {
+              clearTimeout(this.autoStopTimer);
+              this.autoStopTimer = null;
+            }
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
             this.recognition = new SpeechRec();
             this.recognition.lang = lang;
@@ -1700,6 +2153,7 @@ ${cleanInput}` }
             this.currentTranscript = "";
             this.isListening = true;
             this.onResultCallback = onInterim;
+            this.onAutoStopCallback = onAutoStop;
             this.recognition.onresult = (event) => {
               let interim = "";
               let final = "";
@@ -1713,8 +2167,20 @@ ${cleanInput}` }
               }
               this.currentTranscript = (final + interim).trim();
               console.log("[WebSpeech] Transcript:", this.currentTranscript);
+              const hasInterim = interim.length > 0 || !event.results[event.results.length - 1]?.isFinal;
               if (this.onResultCallback && this.currentTranscript) {
-                this.onResultCallback(this.currentTranscript);
+                this.onResultCallback(this.currentTranscript, hasInterim);
+              }
+              if (this.currentTranscript && this.currentTranscript.length > 0 && this.onAutoStopCallback) {
+                if (this.autoStopTimer) clearTimeout(this.autoStopTimer);
+                this.autoStopTimer = setTimeout(() => {
+                  if (this.isListening && this.onAutoStopCallback) {
+                    console.log("[WebSpeech VAD] Ph\xE1t hi\u1EC7n ng\u01B0ng n\xF3i (1.1s im l\u1EB7ng), t\u1EF1 \u0111\u1ED9ng g\u1EEDi d\u1ECBch!");
+                    const cb = this.onAutoStopCallback;
+                    this.onAutoStopCallback = null;
+                    cb(this.currentTranscript);
+                  }
+                }, 1100);
               }
             };
             this.recognition.onerror = (event) => {
@@ -1722,6 +2188,10 @@ ${cleanInput}` }
             };
             this.recognition.onend = () => {
               this.isListening = false;
+              if (this.autoStopTimer) {
+                clearTimeout(this.autoStopTimer);
+                this.autoStopTimer = null;
+              }
               if (this.resolvePromise) {
                 const res = this.resolvePromise;
                 this.resolvePromise = null;
@@ -1739,6 +2209,10 @@ ${cleanInput}` }
         }
         stop() {
           return new Promise((resolve) => {
+            if (this.autoStopTimer) {
+              clearTimeout(this.autoStopTimer);
+              this.autoStopTimer = null;
+            }
             if (!this.isListening || !this.recognition) {
               resolve(this.currentTranscript);
               return;
@@ -1755,7 +2229,7 @@ ${cleanInput}` }
                 this.resolvePromise = null;
                 res(this.currentTranscript);
               }
-            }, 1200);
+            }, 1e3);
           });
         }
       };
@@ -1763,10 +2237,10 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/components/WaveformCanvas.js
+  // js/components/WaveformCanvas.js
   var WaveformCanvas;
   var init_WaveformCanvas = __esm({
-    "mobile_app_pkg/www/js/components/WaveformCanvas.js"() {
+    "js/components/WaveformCanvas.js"() {
       WaveformCanvas = class {
         constructor(canvasElement) {
           this.canvas = canvasElement;
@@ -1823,10 +2297,10 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/components/Chips.js
+  // js/components/Chips.js
   var QuickPhraseChips;
   var init_Chips = __esm({
-    "mobile_app_pkg/www/js/components/Chips.js"() {
+    "js/components/Chips.js"() {
       init_strings();
       init_state();
       init_translatorService();
@@ -1890,6 +2364,10 @@ ${cleanInput}` }
                 source: "corpus"
               });
               translatorService.speak(item.hmong, "hmn", item.vi);
+              const drawer = document.getElementById("quick-chips-drawer");
+              const btnToggle = document.getElementById("btn-toggle-chips");
+              if (drawer) drawer.classList.add("collapsed");
+              if (btnToggle) btnToggle.classList.remove("active");
             });
           });
         }
@@ -1897,10 +2375,10 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/components/ChatTab.js
+  // js/components/ChatTab.js
   var ChatTab;
   var init_ChatTab = __esm({
-    "mobile_app_pkg/www/js/components/ChatTab.js"() {
+    "js/components/ChatTab.js"() {
       init_strings();
       init_state();
       init_translatorService();
@@ -1916,7 +2394,8 @@ ${cleanInput}` }
           this.quickChips = null;
           this.pressStartTime = 0;
           this.isHolding = false;
-          this.isToggleMode = false;
+          this.dockMode = "collapsed";
+          this.isChipsOpen = false;
           this.renderShell();
           this.bindEvents();
           this.renderMessages(store.getState().messages);
@@ -1932,20 +2411,42 @@ ${cleanInput}` }
               store.setState({ recordingState: "processing" });
             }
           });
+          window.addEventListener("speechPartialResult", (e) => {
+            const partial = e.detail?.text;
+            if (partial && partial.trim().length > 0) {
+              this.updateStreamingSpoken(partial.trim(), true);
+            }
+          });
           window.addEventListener("speechResult", async (e) => {
             const recognizedText = e.detail?.text;
             if (recognizedText && recognizedText.trim().length > 0) {
               store.setState({ recordingState: "processing" });
               await this.handleRecognizedVoice(recognizedText.trim());
             } else {
+              this.removeStreamingBubble();
               store.setState({ recordingState: "idle" });
+              this.setDockMode("collapsed");
             }
           });
           window.addEventListener("speechError", (e) => {
             console.warn("Native speech recognition error:", e.detail?.error);
             store.setState({ recordingState: "error" });
-            setTimeout(() => store.setState({ recordingState: "idle" }), 2e3);
+            setTimeout(() => {
+              store.setState({ recordingState: "idle" });
+              this.setDockMode("collapsed");
+            }, 2e3);
           });
+          if (typeof window.AndroidLlama !== "undefined") {
+            const checkAiInterval = setInterval(() => {
+              if (typeof window.AndroidLlama.isAiReady === "function" && window.AndroidLlama.isAiReady()) {
+                clearInterval(checkAiInterval);
+                const label = this.container.querySelector("#mic-status-label");
+                if (label && store.getState().recordingState === "idle") {
+                  label.textContent = STRINGS.recording.idle;
+                }
+              }
+            }, 800);
+          }
         }
         renderShell() {
           this.container.innerHTML = `
@@ -1959,51 +2460,112 @@ ${cleanInput}` }
             ${STRINGS.direction.hmongToVi}
           </button>
         </div>
-
       </section>
 
-      <!-- Alert Banner Slot -->
-      <!-- c) Scrollable Chat Messages Area -->
+      <!-- b) Scrollable Chat Messages Area -->
       <main class="chat-scroll-area" id="chat-scroll-area" role="log" aria-live="polite">
         <!-- Messages rendered dynamically -->
       </main>
 
-      <!-- d) Quick Phrase Chips Deck -->
-      <div id="quick-chips-slot"></div>
+      <!-- c) Quick Phrase Chips Deck (Collapsible Drawer) -->
+      <div id="quick-chips-drawer" class="quick-chips-drawer collapsed">
+        <div id="quick-chips-slot"></div>
+      </div>
 
-      <!-- Text Input Bar (Direct Typing / Testing) -->
-      <form class="chat-input-bar" id="chat-input-form" aria-label="Nh\u1EADp c\xE2u h\u1ED9i tho\u1EA1i">
-        <input type="text" id="chat-text-input" class="chat-text-field" placeholder="Nh\u1EADp c\xE2u ti\u1EBFng Vi\u1EC7t ho\u1EB7c Hmoob \u0111\u1EC3 d\u1ECBch & ph\xE1t loa..." autocomplete="off">
-        <button type="submit" id="btn-chat-send" class="btn-send-chat" aria-label="G\u1EEDi v\xE0 D\u1ECBch">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-          </svg>
-        </button>
-      </form>
+      <!-- d) Unified Collapsible Conversation Dock -->
+      <section class="conversation-dock mode-collapsed" id="conversation-dock" aria-label="Khu v\u1EF1c nh\u1EADp v\xE0 thu \xE2m \u0111\xE0m tho\u1EA1i">
+        
+        <!-- 1. COLLAPSED BAR (IDLE STATE: Compact ~52px) -->
+        <div class="dock-bar-collapsed" id="dock-bar-collapsed">
+          <button type="button" class="btn-dock-quick" id="btn-toggle-chips" title="M\u1EDF danh s\xE1ch m\u1EABu c\xE2u nghi\u1EC7p v\u1EE5 nhanh" aria-label="M\u1EABu c\xE2u">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M9 18h6m-3-3v3M12 2a7 7 0 0 0-4.5 12.4c.7.6 1.5 1.6 1.5 2.6h6c0-1 .8-2 1.5-2.6A7 7 0 0 0 12 2z"/>
+            </svg>
+            <span class="dock-btn-label">M\u1EABu c\xE2u</span>
+          </button>
 
-      <!-- e) Recording Zone (Fixed above tab bar) -->
-      <section class="recording-dock" aria-label="Khu v\u1EF1c thu \xE2m \u0111\xE0m tho\u1EA1i">
-        <!-- Waveform Canvas -->
-        <div class="waveform-container" id="waveform-wrap">
-          <canvas id="waveform-canvas"></canvas>
+          <div class="dock-input-trigger" id="dock-input-trigger" role="button" tabindex="0" title="Ch\u1EA1m \u0111\u1EC3 nh\u1EADp c\xE2u v\u0103n b\u1EA3n">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+            </svg>
+            <span class="dock-trigger-text">Nh\u1EADp c\xE2u c\u1EA7n d\u1ECBch...</span>
+          </div>
+
+          <button type="button" class="btn-dock-mic" id="btn-dock-mic" title="Ch\u1EA1m \u0111\u1EC3 n\xF3i - T\u1EF1 \u0111\u1ED9ng d\u1ECBch khi ng\u01B0ng n\xF3i" aria-label="N\xF3i">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+              <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            </svg>
+            <span class="dock-btn-label">N\xF3i</span>
+          </button>
         </div>
 
-        <!-- Helper Text / Status -->
-        <div class="mic-helper-text" id="mic-status-label" role="status">
-          ${STRINGS.recording.idle}
-        </div>
+        <!-- 2. EXPANDED TYPING FORM (TYPING STATE) -->
+        <form class="dock-form-typing" id="chat-input-form" aria-label="Nh\u1EADp c\xE2u h\u1ED9i tho\u1EA1i">
+          <button type="button" class="btn-dock-collapse" id="btn-collapse-typing" title="Thu g\u1ECDn" aria-label="Thu g\u1ECDn \xF4 nh\u1EADp">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+          
+          <input type="text" id="chat-text-input" class="chat-text-field" placeholder="Nh\u1EADp c\xE2u ti\u1EBFng Vi\u1EC7t ho\u1EB7c Hmoob \u0111\u1EC3 d\u1ECBch..." autocomplete="off">
+          
+          <button type="submit" id="btn-chat-send" class="btn-send-chat" aria-label="G\u1EEDi v\xE0 D\u1ECBch">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+          </button>
 
-        <!-- Central 86px Mic Button -->
-        <div class="mic-btn-wrapper">
-          <button class="btn-central-mic" id="btn-main-mic" type="button"
-            aria-label="${STRINGS.recording.idle}"
-            title="Nh\u1EA5n gi\u1EEF \u0111\u1EC3 n\xF3i (ho\u1EB7c nh\u1EA5n ph\xEDm C\xE1ch khi ch\u1ECDn n\xFAt n\xE0y)">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <button type="button" class="btn-switch-to-mic" id="btn-switch-to-mic" title="Chuy\u1EC3n sang ghi \xE2m">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
               <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
               <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
             </svg>
           </button>
+        </form>
+
+        <!-- 3. EXPANDED RECORDING ZONE (REAL-TIME VOICE STATE) -->
+        <div class="dock-zone-recording" id="dock-zone-recording" aria-label="Khu v\u1EF1c thu \xE2m \u0111\xE0m tho\u1EA1i">
+          <!-- Live Audio Waveform Canvas -->
+          <div class="dock-waveform-wrap" id="waveform-wrap">
+            <canvas id="waveform-canvas"></canvas>
+          </div>
+
+          <!-- Status row -->
+          <div class="dock-mic-status-row">
+            <span class="live-rec-dot" aria-hidden="true"></span>
+            <span class="mic-helper-text" id="mic-status-label" role="status">
+              \u0110ang l\u1EAFng nghe... T\u1EF1 \u0111\u1ED9ng g\u1EEDi khi b\u1EA1n d\u1EEBng n\xF3i
+            </span>
+          </div>
+
+          <!-- Main Recording Action Bar -->
+          <div class="dock-recording-actions">
+            <!-- Cancel Button -->
+            <button type="button" class="btn-rec-action btn-rec-cancel" id="btn-cancel-recording" title="H\u1EE7y thu \xE2m" aria-label="H\u1EE7y thu \xE2m">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+              <span>H\u1EE7y</span>
+            </button>
+
+            <!-- Big Central Pulsing Mic (Tap to stop early if desired) -->
+            <div class="mic-btn-wrapper">
+              <button class="btn-central-mic recording" id="btn-main-mic" type="button"
+                aria-label="D\u1EEBng s\u1EDBm v\xE0 D\u1ECBch"
+                title="Ch\u1EA1m \u0111\u1EC3 d\u1EEBng s\u1EDBm (ho\u1EB7c ch\u1EC9 c\u1EA7n d\u1EEBng n\xF3i \u0111\u1EC3 t\u1EF1 \u0111\u1ED9ng g\u1EEDi)">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                  <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="dock-rec-hint">H\u1EC7 th\u1ED1ng s\u1EBD t\u1EF1 \u0111\u1ED9ng g\u1EEDi d\u1ECBch khi b\u1EA1n ng\u01B0ng n\xF3i (~1 gi\xE2y)</div>
         </div>
+
       </section>
     `;
           const canvasEl = this.container.querySelector("#waveform-canvas");
@@ -2011,65 +2573,107 @@ ${cleanInput}` }
           const chipsSlot = this.container.querySelector("#quick-chips-slot");
           this.quickChips = new QuickPhraseChips(chipsSlot);
         }
+        setDockMode(mode) {
+          this.dockMode = mode;
+          const dock = this.container.querySelector("#conversation-dock");
+          if (!dock) return;
+          dock.classList.remove("mode-collapsed", "mode-typing", "mode-recording");
+          dock.classList.add(`mode-${mode}`);
+          if (mode === "typing") {
+            const textInput = this.container.querySelector("#chat-text-input");
+            if (textInput) {
+              setTimeout(() => textInput.focus(), 60);
+            }
+          } else if (mode === "recording") {
+            const label = this.container.querySelector("#mic-status-label");
+            if (label) label.textContent = "\u0110ang l\u1EAFng nghe... T\u1EF1 \u0111\u1ED9ng g\u1EEDi khi b\u1EA1n d\u1EEBng n\xF3i";
+          } else {
+            const textInput = this.container.querySelector("#chat-text-input");
+            if (textInput) textInput.blur();
+          }
+        }
+        toggleChipsDrawer(force) {
+          const drawer = this.container.querySelector("#quick-chips-drawer");
+          const btnChips = this.container.querySelector("#btn-toggle-chips");
+          if (!drawer) return;
+          if (typeof force === "boolean") {
+            this.isChipsOpen = force;
+          } else {
+            this.isChipsOpen = !this.isChipsOpen;
+          }
+          drawer.classList.toggle("collapsed", !this.isChipsOpen);
+          if (btnChips) {
+            btnChips.classList.toggle("active", this.isChipsOpen);
+          }
+        }
         bindEvents() {
           const btnVi = this.container.querySelector("#btn-dir-vi");
           const btnHmong = this.container.querySelector("#btn-dir-hmong");
-          const micBtn = this.container.querySelector("#btn-main-mic");
+          const btnToggleChips = this.container.querySelector("#btn-toggle-chips");
+          const inputTrigger = this.container.querySelector("#dock-input-trigger");
+          const btnCollapseTyping = this.container.querySelector("#btn-collapse-typing");
+          const btnSwitchToMic = this.container.querySelector("#btn-switch-to-mic");
+          const btnDockMic = this.container.querySelector("#btn-dock-mic");
+          const btnMainMic = this.container.querySelector("#btn-main-mic");
+          const btnCancelRecording = this.container.querySelector("#btn-cancel-recording");
           btnVi.addEventListener("click", () => {
             store.setState({ direction: "vi_to_hmong" });
           });
           btnHmong.addEventListener("click", () => {
             store.setState({ direction: "hmong_to_vi" });
           });
-          micBtn.addEventListener("pointerdown", (e) => {
-            e.preventDefault();
-            this.pressStartTime = Date.now();
-            this.isHolding = true;
-            micBtn.setPointerCapture(e.pointerId);
-            this.startRecordingProcess();
-          });
-          micBtn.addEventListener("pointerup", (e) => {
-            e.preventDefault();
-            try {
-              micBtn.releasePointerCapture(e.pointerId);
-            } catch (err) {
-            }
-            const duration = Date.now() - this.pressStartTime;
-            if (this.isHolding) {
-              this.isHolding = false;
-              if (duration < 280) {
-                if (!this.isToggleMode) {
-                  this.isToggleMode = true;
-                  return;
-                } else {
-                  this.isToggleMode = false;
-                  this.stopRecordingProcess();
-                  return;
-                }
-              } else {
-                this.isToggleMode = false;
-                this.stopRecordingProcess();
+          if (btnToggleChips) {
+            btnToggleChips.addEventListener("click", () => {
+              this.toggleChipsDrawer();
+            });
+          }
+          if (inputTrigger) {
+            inputTrigger.addEventListener("click", () => {
+              this.setDockMode("typing");
+            });
+            inputTrigger.addEventListener("keydown", (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                this.setDockMode("typing");
               }
-            }
-          });
-          micBtn.addEventListener("pointercancel", () => {
-            if (this.isHolding) {
-              this.isHolding = false;
-              this.isToggleMode = false;
-              this.stopRecordingProcess();
-            }
-          });
-          micBtn.addEventListener("keydown", (e) => {
-            if (e.code === "Space" || e.key === " ") {
+            });
+          }
+          if (btnCollapseTyping) {
+            btnCollapseTyping.addEventListener("click", () => {
+              this.setDockMode("collapsed");
+            });
+          }
+          if (btnSwitchToMic) {
+            btnSwitchToMic.addEventListener("click", () => {
+              this.startRecordingProcess();
+            });
+          }
+          if (btnDockMic) {
+            btnDockMic.addEventListener("click", (e) => {
               e.preventDefault();
-              const current = store.getState().recordingState;
-              if (current === "idle") {
-                this.startRecordingProcess();
-              } else if (current === "recording") {
+              this.startRecordingProcess();
+            });
+          }
+          if (btnMainMic) {
+            btnMainMic.addEventListener("click", (e) => {
+              e.preventDefault();
+              this.stopRecordingProcess();
+            });
+          }
+          if (btnCancelRecording) {
+            btnCancelRecording.addEventListener("click", (e) => {
+              e.preventDefault();
+              this.cancelRecordingProcess();
+            });
+          }
+          if (btnMainMic) {
+            btnMainMic.addEventListener("keydown", (e) => {
+              if (e.code === "Space" || e.key === " ") {
+                e.preventDefault();
                 this.stopRecordingProcess();
               }
-            }
-          });
+            });
+          }
           const inputForm = this.container.querySelector("#chat-input-form");
           const textInput = this.container.querySelector("#chat-text-input");
           if (inputForm && textInput) {
@@ -2077,81 +2681,217 @@ ${cleanInput}` }
               e.preventDefault();
               const text = textInput.value;
               textInput.value = "";
+              this.setDockMode("collapsed");
               this.processTextInput(text);
             });
+          }
+        }
+        createStreamingBubble(role, isOfficer) {
+          this.removeStreamingBubble();
+          const chatScroll = this.container.querySelector("#chat-scroll-area");
+          if (!chatScroll) return;
+          const emptyState = chatScroll.querySelector(".empty-chat-state");
+          if (emptyState) {
+            emptyState.classList.add("hidden");
+          }
+          const roleLabel = isOfficer ? STRINGS.direction.roleOfficer : STRINGS.direction.roleVillager;
+          const isHmongTranslation = store.getState().direction === "vi_to_hmong";
+          const transColorClass = isHmongTranslation ? "is-hmong" : "is-vi";
+          const row = document.createElement("article");
+          row.className = `chat-row ${role} streaming-row`;
+          row.id = "streaming-chat-row";
+          row.innerHTML = `
+      <div class="bubble streaming">
+        <div class="bubble-head">
+          <span class="bubble-role-tag">${roleLabel}</span>
+          <div class="streaming-live-badge" id="streaming-live-badge">
+            <span class="streaming-pulse-dot"></span>
+            <span class="streaming-badge-text">\u0110ang l\u1EAFng nghe...</span>
+          </div>
+        </div>
+
+        <!-- Spoken input: begins as interim muted gray text with blinking cursor -->
+        <div class="bubble-original interim-text" id="streaming-original-text">
+          <span class="stream-content">\u0110ang l\u1EAFng nghe ti\u1EBFng n\xF3i...</span><span class="streaming-cursor"></span>
+        </div>
+
+        <!-- Target translation: streams token-by-token at phone inference speed -->
+        <div class="bubble-translation ${transColorClass} streaming-trans-text hidden" id="streaming-trans-text">
+          <span class="stream-trans-content"></span><span class="streaming-cursor"></span>
+        </div>
+
+        <div class="bubble-actions-row">
+          <span class="bubble-footer-meta" id="streaming-meta">Th\u1EDDi gian th\u1EF1c</span>
+        </div>
+      </div>
+    `;
+          chatScroll.appendChild(row);
+          chatScroll.scrollTop = chatScroll.scrollHeight;
+        }
+        updateStreamingSpoken(text, isInterim = true) {
+          const origEl = this.container.querySelector("#streaming-original-text");
+          if (!origEl) return;
+          const contentEl = origEl.querySelector(".stream-content");
+          if (contentEl && text) {
+            contentEl.textContent = text;
+          }
+          if (isInterim) {
+            origEl.classList.remove("final-text");
+            origEl.classList.add("interim-text");
+            if (!origEl.querySelector(".streaming-cursor")) {
+              const cursor = document.createElement("span");
+              cursor.className = "streaming-cursor";
+              origEl.appendChild(cursor);
+            }
+          } else {
+            origEl.classList.remove("interim-text");
+            origEl.classList.add("final-text");
+            const cursor = origEl.querySelector(".streaming-cursor");
+            if (cursor) cursor.remove();
+          }
+          const chatScroll = this.container.querySelector("#chat-scroll-area");
+          if (chatScroll) {
+            chatScroll.scrollTop = chatScroll.scrollHeight;
+          }
+        }
+        removeStreamingBubble() {
+          const row = this.container.querySelector("#streaming-chat-row");
+          if (row) {
+            row.remove();
+          }
+          const chatScroll = this.container.querySelector("#chat-scroll-area");
+          const messages = store.getState().messages;
+          if (chatScroll && (!messages || messages.length === 0)) {
+            const emptyState = chatScroll.querySelector(".empty-chat-state");
+            if (emptyState) {
+              emptyState.classList.remove("hidden");
+            }
           }
         }
         async processTextInput(text) {
           const cleanText = (text || "").trim();
           if (!cleanText) return;
           store.setState({ recordingState: "processing" });
+          const direction = store.getState().direction;
+          const role = direction === "vi_to_hmong" ? "officer" : "villager";
+          const isOfficer = role === "officer";
+          this.createStreamingBubble(role, isOfficer);
+          this.updateStreamingSpoken(cleanText, false);
+          const badge = this.container.querySelector("#streaming-live-badge");
+          if (badge) {
+            badge.innerHTML = `<span class="streaming-pulse-dot"></span><span class="streaming-badge-text">\u0110ang d\u1ECBch AI...</span>`;
+          }
+          const transEl = this.container.querySelector("#streaming-trans-text");
+          if (transEl) {
+            transEl.classList.remove("hidden");
+            transEl.innerHTML = `<span class="stream-trans-content"></span><span class="streaming-cursor"></span>`;
+          }
+          const chatScroll = this.container.querySelector("#chat-scroll-area");
+          if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
           try {
-            const direction = store.getState().direction;
-            const role = direction === "vi_to_hmong" ? "officer" : "villager";
-            const res = await translatorService.translate(cleanText, direction);
-            if (res.isError) {
-              store.addMessage({
-                role,
-                original: res.original,
-                translation: res.translation,
-                errorMessage: res.errorMessage,
-                isHmongTranslation: res.isHmongTranslation,
-                source: res.source || "ai_offline",
-                isError: true
-              });
-            } else {
-              store.addMessage({
-                role,
-                original: res.original,
-                translation: res.translation,
-                errorMessage: res.errorMessage,
-                isHmongTranslation: res.isHmongTranslation,
-                source: res.source
-              });
-              translatorService.speak(res.translation, res.isHmongTranslation ? "hmn" : "vi-VN", cleanText);
-            }
-            store.setState({ recordingState: "idle" });
+            await translatorService.translateStream(cleanText, direction, {
+              onToken: (_token, currentFull) => {
+                if (transEl) {
+                  const contentEl = transEl.querySelector(".stream-trans-content");
+                  if (contentEl) contentEl.textContent = currentFull;
+                  if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+                }
+              },
+              onComplete: (res) => {
+                this.removeStreamingBubble();
+                store.addMessage({
+                  role,
+                  original: res.original,
+                  translation: res.translation,
+                  errorMessage: res.errorMessage,
+                  isHmongTranslation: res.isHmongTranslation,
+                  source: res.source
+                });
+                translatorService.speak(res.translation, res.isHmongTranslation ? "hmn" : "vi-VN", cleanText);
+                store.setState({ recordingState: "idle" });
+                this.setDockMode("collapsed");
+              },
+              onError: (errRes) => {
+                this.removeStreamingBubble();
+                store.addMessage(errRes);
+                store.setState({ recordingState: "idle" });
+                this.setDockMode("collapsed");
+              }
+            });
           } catch (err) {
-            console.error("Translation error:", err);
+            console.error("Translation stream error:", err);
+            this.removeStreamingBubble();
             store.setState({ recordingState: "error" });
-            setTimeout(() => store.setState({ recordingState: "idle" }), 2e3);
+            setTimeout(() => {
+              store.setState({ recordingState: "idle" });
+              this.setDockMode("collapsed");
+            }, 2e3);
           }
         }
         async handleRecognizedVoice(recognizedText) {
           if (!recognizedText || recognizedText.trim().length === 0) {
+            this.removeStreamingBubble();
             store.setState({ recordingState: "idle" });
+            this.setDockMode("collapsed");
             return;
           }
+          const cleanInput = recognizedText.trim();
+          const direction = store.getState().direction;
+          const role = direction === "vi_to_hmong" ? "officer" : "villager";
+          const isOfficer = role === "officer";
+          if (!this.container.querySelector("#streaming-chat-row")) {
+            this.createStreamingBubble(role, isOfficer);
+          }
+          this.updateStreamingSpoken(cleanInput, false);
+          const badge = this.container.querySelector("#streaming-live-badge");
+          if (badge) {
+            badge.innerHTML = `<span class="streaming-pulse-dot"></span><span class="streaming-badge-text">\u0110ang d\u1ECBch AI...</span>`;
+          }
+          const transEl = this.container.querySelector("#streaming-trans-text");
+          if (transEl) {
+            transEl.classList.remove("hidden");
+            transEl.innerHTML = `<span class="stream-trans-content"></span><span class="streaming-cursor"></span>`;
+          }
+          const chatScroll = this.container.querySelector("#chat-scroll-area");
+          if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
           try {
-            const direction = store.getState().direction;
-            const role = direction === "vi_to_hmong" ? "officer" : "villager";
-            const res = await translatorService.translate(recognizedText, direction);
-            if (res.isError) {
-              store.addMessage({
-                role,
-                original: res.original,
-                translation: res.translation,
-                errorMessage: res.errorMessage,
-                isHmongTranslation: res.isHmongTranslation,
-                source: res.source || "ai_offline",
-                isError: true
-              });
-            } else {
-              store.addMessage({
-                role,
-                original: res.original,
-                translation: res.translation,
-                errorMessage: res.errorMessage,
-                isHmongTranslation: res.isHmongTranslation,
-                source: res.source
-              });
-              translatorService.speak(res.translation, res.isHmongTranslation ? "hmn" : "vi-VN", recognizedText);
-            }
-            store.setState({ recordingState: "idle" });
+            await translatorService.translateStream(cleanInput, direction, {
+              onToken: (_token, currentFull) => {
+                if (transEl) {
+                  const contentEl = transEl.querySelector(".stream-trans-content");
+                  if (contentEl) contentEl.textContent = currentFull;
+                  if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+                }
+              },
+              onComplete: (res) => {
+                this.removeStreamingBubble();
+                store.addMessage({
+                  role,
+                  original: res.original,
+                  translation: res.translation,
+                  errorMessage: res.errorMessage,
+                  isHmongTranslation: res.isHmongTranslation,
+                  source: res.source
+                });
+                translatorService.speak(res.translation, res.isHmongTranslation ? "hmn" : "vi-VN", cleanInput);
+                store.setState({ recordingState: "idle" });
+                this.setDockMode("collapsed");
+              },
+              onError: (errRes) => {
+                this.removeStreamingBubble();
+                store.addMessage(errRes);
+                store.setState({ recordingState: "idle" });
+                this.setDockMode("collapsed");
+              }
+            });
           } catch (err) {
-            console.error("Translation error:", err);
+            console.error("Translation stream error:", err);
+            this.removeStreamingBubble();
             store.setState({ recordingState: "error" });
-            setTimeout(() => store.setState({ recordingState: "idle" }), 2e3);
+            setTimeout(() => {
+              store.setState({ recordingState: "idle" });
+              this.setDockMode("collapsed");
+            }, 2e3);
           }
         }
         async startRecordingProcess() {
@@ -2159,28 +2899,76 @@ ${cleanInput}` }
           if (broadcastService.getState().isPlaying) {
             broadcastService.stop("MIC_RECORDING");
           }
+          this.setDockMode("recording");
           store.setState({ recordingState: "recording" });
-          if (!window.AndroidLlama && webSpeechService.isSupported) {
-            const direction = store.getState().direction;
+          const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
+          const direction = store.getState().direction;
+          const role = direction === "vi_to_hmong" ? "officer" : "villager";
+          const isOfficer = role === "officer";
+          this.createStreamingBubble(role, isOfficer);
+          if (!isRealAndroid && webSpeechService.isSupported) {
             const lang = direction === "vi_to_hmong" ? "vi-VN" : "vi-VN";
-            webSpeechService.start(lang, (interim) => {
-              const label = this.container.querySelector("#mic-status-label");
-              if (label && interim) {
-                label.textContent = interim;
+            webSpeechService.start(
+              lang,
+              (interim, isInterim) => {
+                const label = this.container.querySelector("#mic-status-label");
+                if (label && interim) {
+                  label.textContent = `\xF0\u0178\u2014\xA3\xEF\xB8\x8F "${interim}"`;
+                }
+                this.updateStreamingSpoken(interim, isInterim !== false);
+              },
+              () => {
+                this.stopRecordingProcess();
               }
-            });
+            );
           }
-          await audioRecorder.start((freqData) => {
-            if (this.waveformCanvas) {
-              this.waveformCanvas.draw(freqData);
+          const started = await audioRecorder.start(
+            (freqData) => {
+              if (this.waveformCanvas) {
+                this.waveformCanvas.draw(freqData);
+              }
+            },
+            () => {
+              this.stopRecordingProcess();
             }
-          });
+          );
+          if (started === false && !webSpeechService.isListening) {
+            console.warn("[!] Kh\xF4ng th\u1EC3 k\xEDch ho\u1EA1t microphone");
+            store.setState({ recordingState: "error" });
+            const label = this.container.querySelector("#mic-status-label");
+            if (label) label.textContent = "L\u1ED7i truy c\u1EADp microphone";
+            setTimeout(() => {
+              store.setState({ recordingState: "idle" });
+              this.setDockMode("collapsed");
+            }, 2e3);
+          }
+        }
+        async cancelRecordingProcess() {
+          this.removeStreamingBubble();
+          await audioRecorder.cancel();
+          const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
+          if (!isRealAndroid && webSpeechService.isSupported) {
+            try {
+              webSpeechService.stop();
+            } catch (e) {
+            }
+          }
+          if (this.waveformCanvas) {
+            this.waveformCanvas.clear();
+          }
+          store.setState({ recordingState: "idle" });
+          this.setDockMode("collapsed");
         }
         async stopRecordingProcess() {
           if (store.getState().recordingState !== "recording") return;
           store.setState({ recordingState: "processing" });
+          const label = this.container.querySelector("#mic-status-label");
+          if (label) {
+            label.innerHTML = `<span class="spinner-icon"></span><span>\u0110ang d\u1ECBch c\xE2u n\xF3i...</span>`;
+          }
+          const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
           let webSpeechPromise = null;
-          if (!window.AndroidLlama && webSpeechService.isSupported) {
+          if (!isRealAndroid && webSpeechService.isSupported) {
             webSpeechPromise = webSpeechService.stop();
           }
           const audioBlob = await audioRecorder.stop();
@@ -2198,55 +2986,66 @@ ${cleanInput}` }
             }
             if (!recognizedText || recognizedText.trim().length === 0) {
               console.warn("[!] Kh\xF4ng nh\u1EADn di\u1EC7n \u0111\u01B0\u1EE3c \xE2m thanh t\u1EEB microphone");
+              this.removeStreamingBubble();
               store.setState({ recordingState: "error" });
-              setTimeout(() => store.setState({ recordingState: "idle" }), 2e3);
+              if (label) {
+                label.textContent = "Ch\u01B0a nghe th\u1EA5y ti\u1EBFng n\xF3i, vui l\xF2ng th\u1EED l\u1EA1i";
+              }
+              setTimeout(() => {
+                store.setState({ recordingState: "idle" });
+                this.setDockMode("collapsed");
+              }, 1800);
               return;
             }
             await this.handleRecognizedVoice(recognizedText);
           } catch (err) {
             console.error("ASR / Translation error:", err);
             store.setState({ recordingState: "error" });
-            setTimeout(() => store.setState({ recordingState: "idle" }), 2e3);
+            setTimeout(() => {
+              store.setState({ recordingState: "idle" });
+              this.setDockMode("collapsed");
+            }, 2e3);
           }
         }
         updateDirectionUI(direction) {
           const btnVi = this.container.querySelector("#btn-dir-vi");
           const btnHmong = this.container.querySelector("#btn-dir-hmong");
           const isVi = direction === "vi_to_hmong";
-          btnVi.classList.toggle("active", isVi);
-          btnVi.setAttribute("aria-pressed", isVi);
-          btnHmong.classList.toggle("active", !isVi);
-          btnHmong.setAttribute("aria-pressed", !isVi);
+          if (btnVi) {
+            btnVi.classList.toggle("active", isVi);
+            btnVi.setAttribute("aria-pressed", isVi);
+          }
+          if (btnHmong) {
+            btnHmong.classList.toggle("active", !isVi);
+            btnHmong.setAttribute("aria-pressed", !isVi);
+          }
         }
         updateRecordingUI(recordingState) {
-          const micBtn = this.container.querySelector("#btn-main-mic");
           const label = this.container.querySelector("#mic-status-label");
-          const waveWrap = this.container.querySelector("#waveform-wrap");
-          micBtn.className = "btn-central-mic";
+          const micBtn = this.container.querySelector("#btn-main-mic");
+          if (!label) return;
           label.className = "mic-helper-text";
-          waveWrap.classList.remove("active");
           switch (recordingState) {
             case "recording":
-              micBtn.classList.add("recording");
               label.classList.add("recording");
-              label.textContent = STRINGS.recording.recording;
-              waveWrap.classList.add("active");
-              micBtn.setAttribute("aria-label", STRINGS.recording.recording);
+              label.textContent = "\u0110ang l\u1EAFng nghe... T\u1EF1 \u0111\u1ED9ng g\u1EEDi khi b\u1EA1n d\u1EEBng n\xF3i";
+              if (micBtn) micBtn.setAttribute("aria-label", STRINGS.recording.recording);
               break;
             case "processing":
               label.classList.add("processing");
               label.innerHTML = `<span class="spinner-icon"></span><span>${STRINGS.recording.processing}</span>`;
-              micBtn.setAttribute("aria-label", STRINGS.recording.processing);
+              if (micBtn) micBtn.setAttribute("aria-label", STRINGS.recording.processing);
               break;
             case "error":
               label.classList.add("error");
               label.textContent = STRINGS.recording.error;
-              micBtn.setAttribute("aria-label", STRINGS.recording.error);
+              if (micBtn) micBtn.setAttribute("aria-label", STRINGS.recording.error);
               break;
             case "idle":
             default:
-              label.textContent = STRINGS.recording.idle;
-              micBtn.setAttribute("aria-label", STRINGS.recording.idle);
+              const isAiStarting = typeof window.AndroidLlama !== "undefined" && typeof window.AndroidLlama.isAiReady === "function" && !window.AndroidLlama.isAiReady();
+              label.textContent = isAiStarting ? "\u26A1 \u0110ang n\u1EA1p AI ngo\u1EA1i tuy\u1EBFn... (kho\u1EA3ng 2-3s)" : STRINGS.recording.idle;
+              if (micBtn) micBtn.setAttribute("aria-label", STRINGS.recording.idle);
               break;
           }
         }
@@ -2269,7 +3068,6 @@ ${cleanInput}` }
           chatScroll.innerHTML = messages.map((m) => {
             const isOfficer = m.role === "officer";
             const roleLabel = isOfficer ? STRINGS.direction.roleOfficer : STRINGS.direction.roleVillager;
-            const sourceLabel = m.source === "corpus" ? STRINGS.chat.sourceCorpus : STRINGS.chat.sourceAuto;
             const transColorClass = m.isHmongTranslation ? "is-hmong" : "is-vi";
             return `
         <article class="chat-row ${m.role}" data-id="${m.id}">
@@ -2343,14 +3141,14 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/data/corpus.js
+  // js/data/corpus.js
   function normalizeSearchText(str) {
     if (!str) return "";
     return str.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").trim();
   }
   var RPA_PHONETIC_GUIDE, CORPUS_DATA;
   var init_corpus = __esm({
-    "mobile_app_pkg/www/js/data/corpus.js"() {
+    "js/data/corpus.js"() {
       RPA_PHONETIC_GUIDE = [
         {
           toneLetter: "-z",
@@ -2737,10 +3535,10 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/components/DictionaryTab.js
+  // js/components/DictionaryTab.js
   var DictionaryTab;
   var init_DictionaryTab = __esm({
-    "mobile_app_pkg/www/js/components/DictionaryTab.js"() {
+    "js/components/DictionaryTab.js"() {
       init_strings();
       init_state();
       init_corpus();
@@ -3069,10 +3867,10 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/data/broadcastPhrases.js
+  // js/data/broadcastPhrases.js
   var BROADCAST_PRESETS;
   var init_broadcastPhrases = __esm({
-    "mobile_app_pkg/www/js/data/broadcastPhrases.js"() {
+    "js/data/broadcastPhrases.js"() {
       BROADCAST_PRESETS = [
         {
           id: "bc_01",
@@ -3127,13 +3925,13 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/components/BottomSheet.js
+  // js/components/BottomSheet.js
   function normalizeSearch(value) {
     return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("vi-VN").trim();
   }
   var CATEGORY_LABELS, BottomSheet;
   var init_BottomSheet = __esm({
-    "mobile_app_pkg/www/js/components/BottomSheet.js"() {
+    "js/components/BottomSheet.js"() {
       init_strings();
       init_state();
       init_broadcastService();
@@ -3169,9 +3967,9 @@ ${cleanInput}` }
       <section class="bottom-sheet-dialog" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
         <div class="bottom-sheet-handle" aria-hidden="true"></div>
         <header class="bottom-sheet-head">
-          <div>
-            <span class="sheet-eyebrow">PH\xC1T LOA</span>
-            <h2 class="bottom-sheet-title" id="sheet-title">${STRINGS.broadcast.sheetTitle}</h2>
+          <div class="sheet-title-group">
+            <h2 class="bottom-sheet-title" id="sheet-title">Ch\u1ECDn c\xE2u ph\xE1t loa</h2>
+            <span class="sheet-result-count" id="sheet-result-count" aria-live="polite"></span>
           </div>
           <button class="btn-sheet-close touch-target" id="btn-close-sheet" type="button" aria-label="\u0110\xF3ng danh s\xE1ch c\xE2u">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
@@ -3181,21 +3979,20 @@ ${cleanInput}` }
         </header>
 
         <div class="sheet-tabs-row" role="tablist" aria-label="Ngu\u1ED3n c\xE2u">
-          <button class="sheet-tab-btn active" data-source="preset" type="button" role="tab" aria-label="${STRINGS.broadcast.sheetSourcePreset}" title="${STRINGS.broadcast.sheetSourcePreset}" aria-selected="true">C\xE2u m\u1EABu</button>
-          <button class="sheet-tab-btn" data-source="chat" type="button" role="tab" aria-label="${STRINGS.broadcast.sheetSourceChat}" title="${STRINGS.broadcast.sheetSourceChat}" aria-selected="false">H\u1ED9i tho\u1EA1i</button>
-          <button class="sheet-tab-btn" data-source="dict" type="button" role="tab" aria-label="${STRINGS.broadcast.sheetSourceDict}" title="${STRINGS.broadcast.sheetSourceDict}" aria-selected="false">T\u1EEB \u0111i\u1EC3n</button>
+          <button class="sheet-tab-btn active" data-source="preset" type="button" role="tab" aria-label="C\xE2u m\u1EABu" aria-selected="true">C\xE2u m\u1EABu</button>
+          <button class="sheet-tab-btn" data-source="chat" type="button" role="tab" aria-label="H\u1ED9i tho\u1EA1i" aria-selected="false">H\u1ED9i tho\u1EA1i</button>
+          <button class="sheet-tab-btn" data-source="dict" type="button" role="tab" aria-label="T\u1EEB \u0111i\u1EC3n" aria-selected="false">T\u1EEB \u0111i\u1EC3n</button>
         </div>
 
-        <label class="sheet-search-label" for="sheet-search">T\xECm theo ti\u1EBFng Vi\u1EC7t ho\u1EB7c ti\u1EBFng M\xF4ng</label>
         <div class="sheet-search-wrap">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path>
           </svg>
-          <input id="sheet-search" class="sheet-search-input" type="search" autocomplete="off" placeholder="Nh\u1EADp t\u1EEB kh\xF3a">
+          <input id="sheet-search" class="sheet-search-input" type="search" autocomplete="off" placeholder="T\xECm c\xE2u ti\u1EBFng Vi\u1EC7t ho\u1EB7c ti\u1EBFng M\xF4ng...">
+          <button type="button" id="btn-clear-sheet-search" class="btn-clear-search" style="display: none;" aria-label="X\xF3a t\xECm ki\u1EBFm">\u2715</button>
         </div>
 
         <div class="sheet-category-row" id="sheet-category-filter" aria-label="L\u1ECDc theo ch\u1EE7 \u0111\u1EC1"></div>
-        <div class="sheet-result-count" id="sheet-result-count" aria-live="polite"></div>
         <div class="sheet-items-scroll" id="sheet-items-list" role="listbox" aria-label="C\xE2u c\xF3 th\u1EC3 ch\u1ECDn"></div>
       </section>
     `;
@@ -3212,10 +4009,24 @@ ${cleanInput}` }
               this.close();
             }
           });
-          this.overlay.querySelector("#sheet-search").addEventListener("input", (event) => {
+          const searchInput = this.overlay.querySelector("#sheet-search");
+          const clearBtn = this.overlay.querySelector("#btn-clear-sheet-search");
+          searchInput.addEventListener("input", (event) => {
             this.searchQuery = event.target.value;
+            if (clearBtn) {
+              clearBtn.style.display = this.searchQuery ? "flex" : "none";
+            }
             this.renderItems();
           });
+          if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+              this.searchQuery = "";
+              searchInput.value = "";
+              clearBtn.style.display = "none";
+              searchInput.focus();
+              this.renderItems();
+            });
+          }
           this.overlay.querySelector("#sheet-category-filter").addEventListener("click", (event) => {
             const button = event.target.closest("[data-category]");
             if (!button) return;
@@ -3242,7 +4053,10 @@ ${cleanInput}` }
           this.activeSource = "preset";
           this.activeCategory = "all";
           this.searchQuery = "";
-          this.overlay.querySelector("#sheet-search").value = "";
+          const searchInput = this.overlay.querySelector("#sheet-search");
+          if (searchInput) searchInput.value = "";
+          const clearBtn = this.overlay.querySelector("#btn-clear-sheet-search");
+          if (clearBtn) clearBtn.style.display = "none";
           this.overlay.querySelectorAll(".sheet-tab-btn").forEach((tab) => {
             const active = tab.dataset.source === "preset";
             tab.classList.toggle("active", active);
@@ -3250,7 +4064,6 @@ ${cleanInput}` }
           });
           this.overlay.classList.add("open");
           this.populateItems();
-          this.overlay.querySelector("#sheet-search").focus({ preventScroll: true });
         }
         close() {
           this.overlay.classList.remove("open");
@@ -3292,18 +4105,21 @@ ${cleanInput}` }
             return (!query || haystack.includes(query)) && (this.activeCategory === "all" || item.category === this.activeCategory);
           });
           const total = this.filteredItems.length;
-          countEl.textContent = total > 100 ? `Hi\u1EC3n th\u1ECB 100 trong ${total} c\xE2u \xB7 nh\u1EADp t\u1EEB kh\xF3a \u0111\u1EC3 thu h\u1EB9p` : `${total} c\xE2u`;
+          countEl.textContent = total > 100 ? `${total} c\xE2u (hi\u1EC3n th\u1ECB 100)` : `${total} c\xE2u`;
           if (!total) {
-            listEl.innerHTML = '<div class="sheet-empty-state"><strong>Kh\xF4ng t\xECm th\u1EA5y c\xE2u ph\xF9 h\u1EE3p</strong><span>Th\u1EED t\u1EEB kh\xF3a ho\u1EB7c ch\u1EE7 \u0111\u1EC1 kh\xE1c.</span></div>';
+            listEl.innerHTML = '<div class="sheet-empty-state"><strong>Kh\xF4ng t\xECm th\u1EA5y c\xE2u ph\xF9 h\u1EE3p</strong><span>Th\u1EED ch\u1ECDn m\u1EE5c "T\u1EA5t c\u1EA3" ho\u1EB7c nh\u1EADp t\u1EEB kh\xF3a kh\xE1c.</span></div>';
             return;
           }
           listEl.innerHTML = this.filteredItems.slice(0, 100).map((item, index) => `
       <button class="sheet-sentence-card ${item.verified ? "" : "is-unverified"}" data-idx="${index}" type="button" role="option" aria-selected="false">
-        <span class="sheet-card-meta"><span class="sheet-badge ${item.verified ? "badge-verified" : "badge-unverified"}">${this.escapeHtml(item.badge || (item.verified ? "\u0110\xE3 ki\u1EC3m duy\u1EC7t" : "Ch\u1EDD ki\u1EC3m duy\u1EC7t"))}</span></span>
-        <span class="sheet-language-label">Ti\u1EBFng Vi\u1EC7t</span>
-        <span class="sheet-vi-text">${this.escapeHtml(item.vi)}</span>
-        <span class="sheet-language-label hmong-label">Ti\u1EBFng M\xF4ng</span>
-        <span class="sheet-hmong-text">${this.escapeHtml(item.hmong)}</span>
+        <div class="sheet-card-header">
+          <span class="sheet-badge ${item.verified ? "badge-verified" : "badge-unverified"}">
+            ${this.escapeHtml(item.badge || (item.verified ? "\u0110\xE3 ki\u1EC3m duy\u1EC7t" : "Ch\u1EDD ki\u1EC3m duy\u1EC7t"))}
+          </span>
+          <span class="sheet-select-hint">Ch\u1ECDn c\xE2u \u2794</span>
+        </div>
+        <div class="sheet-vi-text">${this.escapeHtml(item.vi)}</div>
+        <div class="sheet-hmong-text">${this.escapeHtml(item.hmong)}</div>
       </button>
     `).join("");
         }
@@ -3320,10 +4136,10 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/components/BroadcastTab.js
+  // js/components/BroadcastTab.js
   var BroadcastTab;
   var init_BroadcastTab = __esm({
-    "mobile_app_pkg/www/js/components/BroadcastTab.js"() {
+    "js/components/BroadcastTab.js"() {
       init_strings();
       init_state();
       init_broadcastService();
@@ -3375,15 +4191,6 @@ ${cleanInput}` }
 
         <!-- b) Repeat Controls -->
         <section class="broadcast-controls-card">
-          <!-- Language Selection Control -->
-          <div class="control-row">
-            <span class="control-label">Ng\xF4n ng\u1EEF ph\xE1t</span>
-            <div class="segmented-control" role="group" aria-label="Ng\xF4n ng\u1EEF ph\xE1t">
-              <button class="seg-btn active" data-lang="hmn" type="button">Ti\u1EBFng M\xF4ng (Hmoob)</button>
-              <button class="seg-btn" data-lang="vi" type="button">Ti\u1EBFng Vi\u1EC7t</button>
-            </div>
-          </div>
-
           <!-- Repeat Count Segmented Control -->
           <div class="control-row">
             <span class="control-label">${STRINGS.broadcast.repeatLabel}</span>
@@ -3541,13 +4348,6 @@ ${cleanInput}` }
               this.container.querySelectorAll("[data-speed]").forEach((b) => b.classList.toggle("active", b === btn));
             });
           });
-          this.container.querySelectorAll("[data-lang]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              const lang = btn.dataset.lang;
-              broadcastService.setBroadcastLang(lang);
-              this.container.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("active", b === btn));
-            });
-          });
           this.container.querySelectorAll("[data-repeat]").forEach((btn) => {
             btn.addEventListener("click", () => {
               const count = parseInt(btn.dataset.repeat, 10);
@@ -3643,11 +4443,6 @@ ${cleanInput}` }
             speedDisplay.textContent = `${Number(currentRate).toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\xD7`;
           }
           if (wakeStatus) wakeStatus.hidden = !(state.isPlaying && settingsService.getSettings().keepScreenOn);
-          if (state.broadcastLang) {
-            this.container.querySelectorAll("[data-lang]").forEach((btn) => {
-              btn.classList.toggle("active", btn.dataset.lang === state.broadcastLang);
-            });
-          }
           if (state.currentSentence) {
             viEl.textContent = state.currentSentence.vi;
             hmongEl.textContent = state.currentSentence.hmong;
@@ -3757,10 +4552,10 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/components/SettingsTab.js
+  // js/components/SettingsTab.js
   var SettingsTab;
   var init_SettingsTab = __esm({
-    "mobile_app_pkg/www/js/components/SettingsTab.js"() {
+    "js/components/SettingsTab.js"() {
       init_strings();
       init_state();
       init_settingsService();
@@ -4095,10 +4890,10 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/components/MiniPlayerBar.js
+  // js/components/MiniPlayerBar.js
   var MiniPlayerBar;
   var init_MiniPlayerBar = __esm({
-    "mobile_app_pkg/www/js/components/MiniPlayerBar.js"() {
+    "js/components/MiniPlayerBar.js"() {
       init_strings();
       init_state();
       init_broadcastService();
@@ -4160,9 +4955,9 @@ ${cleanInput}` }
     }
   });
 
-  // mobile_app_pkg/www/js/main.js
+  // js/main.js
   var require_main = __commonJS({
-    "mobile_app_pkg/www/js/main.js"() {
+    "js/main.js"() {
       init_strings();
       init_state();
       init_ChatTab();
@@ -4353,17 +5148,17 @@ ${cleanInput}` }
           if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
               navigator.serviceWorker.register("./sw.js").then((reg) => {
-                console.log("[L\u1EDDi B\u1EA3n PWA] Service Worker registered:", reg.scope);
+                console.log("[M\xF4ngLink PWA] Service Worker registered:", reg.scope);
               }).catch((err) => {
-                console.warn("[L\u1EDDi B\u1EA3n PWA] Service Worker registration failed:", err);
+                console.warn("[M\xF4ngLink PWA] Service Worker registration failed:", err);
               });
             });
           }
         }
       };
       function startApp() {
-        if (!window.__loibanApp) {
-          window.__loibanApp = new App();
+        if (!window.__monglinkApp) {
+          window.__monglinkApp = new App();
         }
       }
       if (document.readyState === "loading") {

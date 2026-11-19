@@ -7,19 +7,42 @@
   
   <!-- PWA & Mobile Meta -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#403A36">
+  <meta name="theme-color" content="#F6F4EF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Lời Bản">
-  <meta name="description" content="Trợ lý AI phiên dịch tiếng Mông 2 chiều ngoại tuyến cho Cán bộ Công an xã vùng cao.">
+  <meta name="description" content="Trợ lý AI phiên dịch tiếng Mông 2 chiều ngoại tuyến.">
 
   <!-- Design System & Component Stylesheets -->
-  <link rel="stylesheet" href="css/tokens.css?v=6">
-  <link rel="stylesheet" href="css/base.css?v=6">
-  <link rel="stylesheet" href="css/components.css?v=6">
-  <link rel="stylesheet" href="css/government-theme.css?v=6">
+  <link rel="stylesheet" href="css/tokens.css?v=9">
+  <link rel="stylesheet" href="css/base.css?v=9">
+  <link rel="stylesheet" href="css/components.css?v=9">
+  <link rel="stylesheet" href="css/government-theme.css?v=9">
 </head>
 <body>
+
+  <div id="app-bootstrap-screen" class="app-bootstrap-screen" role="status" aria-live="polite">
+    <div class="bootstrap-brand-lockup">
+      <img class="bootstrap-brand-logo" src="logo_loi_ban.png" alt="Lời Bản">
+    </div>
+    <div class="bootstrap-subtitle">TRỢ LÝ PHIÊN DỊCH NGOẠI TUYẾN</div>
+    <div class="bootstrap-drum-wrapper" aria-hidden="true">
+      <img class="bootstrap-spinning-drum" src="trong_dong.svg" alt="Trống đồng Đông Sơn">
+    </div>
+    <div class="bootstrap-divider" aria-hidden="true"></div>
+    <div class="bootstrap-progress" aria-hidden="true"><span></span></div>
+    <div class="bootstrap-status">Đang mở ứng dụng...</div>
+    <p class="bootstrap-note">Các mô hình AI được tích hợp sẵn trên thiết bị.</p>
+    <div class="bootstrap-footer">ĐỒNG HÀNH DATA FOR LIFE <span></span> CAO BẰNG</div>
+  </div>
+
+  <script>
+    // Fail-safe auto dismiss: ensures splash screen is NEVER stuck
+    setTimeout(function() {
+      var s = document.getElementById('app-bootstrap-screen');
+      if (s) { s.classList.add('is-hidden'); setTimeout(function() { s.remove(); }, 240); }
+    }, 800);
+  </script>
 
   <!-- Central Mobile Container (360x800 Mobile / Max 430px Desktop) -->
   <div id="app-root">
@@ -53,8 +76,9 @@
 
   </div>
 
-  <!-- Main ES6 Modules Entrypoint -->
-  <script type="module" src="js/main.js"></script>
+  <!-- Web Bridge & Main ES6 Modules Entrypoint -->
+  <script src="js/web_bridge.js?v=9"></script>
+  <script defer src="js/bundle.js?v=9"></script>
 
 </body>
 </html>

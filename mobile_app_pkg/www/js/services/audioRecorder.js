@@ -4,7 +4,8 @@ import { settingsService } from './settingsService.js';
  * js/services/audioRecorder.js
  * Captures real microphone stream via Web Audio API,
  * animates waveform via AnalyserNode,
- * and encodes pure 16kHz mono 16-bit PCM WAV for Whisper AI backend.
+ * and encodes pure 16kHz mono 16-bit PCM WAV for Whisper AI / Zipformer backend.
+ * Includes Voice Activity Detection (VAD) for automatic hands-free completion.
  */
 
 function writeString(view, offset, string) {
@@ -73,6 +74,11 @@ export class AudioRecorder {
     this.animationFrameId = null;
     this.isRecording = false;
     this.pcmChunks = [];
+    this.startPromise = null;
+    this.startTime = 0;
+    this.hasSpoken = false;
+    this.lastSpeechTime = 0;
+    this.onAutoStopCallback = null;
   }
 
   triggerHaptic() {
@@ -84,14 +90,52 @@ export class AudioRecorder {
     }
   }
 
-  async start(onDataCallback) {
-    if (this.isRecording) return;
+  cleanupStream() {
+    if (this.mediaStream) {
+      try {
+        this.mediaStream.getTracks().forEach((t) => t.stop());
+      } catch (e) {}
+      this.mediaStream = null;
+    }
+  }
+
+  cleanupNodes() {
+    if (this.sourceNode) {
+      try { this.sourceNode.disconnect(); } catch (e) {}
+      this.sourceNode = null;
+    }
+    if (this.processorNode) {
+      try { this.processorNode.disconnect(); } catch (e) {}
+      this.processorNode = null;
+    }
+    if (this.silenceGain) {
+      try { this.silenceGain.disconnect(); } catch (e) {}
+      this.silenceGain = null;
+    }
+    if (this.analyser) {
+      try { this.analyser.disconnect(); } catch (e) {}
+      this.analyser = null;
+    }
+  }
+
+  async start(onDataCallback, onAutoStop = null) {
+    if (this.isRecording) return this.startPromise;
     this.isRecording = true;
     this.pcmChunks = [];
+    this.startTime = Date.now();
+    this.hasSpoken = false;
+    this.lastSpeechTime = Date.now();
+    this.onAutoStopCallback = onAutoStop;
     this.triggerHaptic();
 
-    try {
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    this.startPromise = (async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          console.warn('[AudioRecorder] getUserMedia is not supported');
+          this.isRecording = false;
+          return false;
+        }
+
         this.mediaStream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: true,
@@ -100,9 +144,18 @@ export class AudioRecorder {
           },
         });
 
+        // If cancel/stop was called while awaiting getUserMedia
+        if (!this.isRecording) {
+          this.cleanupStream();
+          return false;
+        }
+
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         this.audioContext = new AudioCtx();
-        
+        if (this.audioContext.state === 'suspended') {
+          await this.audioContext.resume();
+        }
+
         // 1. Analyser Node for live visual waveforms
         this.analyser = this.audioContext.createAnalyser();
         this.analyser.fftSize = 64;
@@ -117,6 +170,27 @@ export class AudioRecorder {
           if (!this.isRecording) return;
           const input = e.inputBuffer.getChannelData(0);
           this.pcmChunks.push(new Float32Array(input));
+
+          // 3. Real-time Voice Activity Detection (VAD)
+          let sum = 0;
+          for (let i = 0; i < input.length; i++) {
+            sum += input[i] * input[i];
+          }
+          const rms = Math.sqrt(sum / input.length);
+
+          const now = Date.now();
+          if (rms > 0.018) {
+            this.hasSpoken = true;
+            this.lastSpeechTime = now;
+          } else if (this.hasSpoken && (now - this.lastSpeechTime > 1200)) {
+            // User paused for > 1.2 seconds after speaking
+            if (this.onAutoStopCallback && this.isRecording) {
+              console.log('[VAD] Phát hiện ngưng nói (1.2s im lặng), tự động gửi dịch!');
+              const cb = this.onAutoStopCallback;
+              this.onAutoStopCallback = null;
+              cb();
+            }
+          }
         };
 
         // Connect through silent gain to destination to keep processor alive
@@ -140,43 +214,73 @@ export class AudioRecorder {
 
         sample();
         console.log('[*] AudioRecorder: Đang thu âm microphone thật, AudioContext SR =', this.audioContext.sampleRate);
-        return;
+        return true;
+      } catch (err) {
+        console.warn('Microphone permission denied or unavailable:', err);
+        this.isRecording = false;
+        this.cleanupNodes();
+        this.cleanupStream();
+        return false;
       }
-    } catch (err) {
-      console.warn('Microphone permission denied or unavailable:', err);
+    })();
+
+    return this.startPromise;
+  }
+
+  async cancel() {
+    if (!this.isRecording) return;
+    this.isRecording = false;
+    this.onAutoStopCallback = null;
+    this.triggerHaptic();
+
+    if (this.startPromise) {
+      try { await this.startPromise; } catch (e) {}
+      this.startPromise = null;
     }
+    if (this.animationFrameId) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
+    }
+    this.cleanupNodes();
+    if (this.audioContext && this.audioContext.state !== 'closed') {
+      try { await this.audioContext.close(); } catch (e) {}
+      this.audioContext = null;
+    }
+    this.cleanupStream();
+    this.pcmChunks = [];
   }
 
   async stop() {
     if (!this.isRecording) return null;
     this.isRecording = false;
+    this.onAutoStopCallback = null;
     this.triggerHaptic();
+
+    if (this.startPromise) {
+      try { await this.startPromise; } catch (e) {}
+      this.startPromise = null;
+    }
+
+    // Ensure at least 350ms to allow sound buffers to collect
+    const elapsed = Date.now() - this.startTime;
+    if (elapsed < 350) {
+      await new Promise((r) => setTimeout(r, 350 - elapsed));
+    }
 
     if (this.animationFrameId) {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
     }
 
-    if (this.sourceNode) {
-      try { this.sourceNode.disconnect(); } catch (e) {}
-    }
-    if (this.processorNode) {
-      try { this.processorNode.disconnect(); } catch (e) {}
-    }
-    if (this.silenceGain) {
-      try { this.silenceGain.disconnect(); } catch (e) {}
-    }
-
-    if (this.mediaStream) {
-      this.mediaStream.getTracks().forEach((t) => t.stop());
-      this.mediaStream = null;
-    }
+    this.cleanupNodes();
 
     const currentSampleRate = this.audioContext ? this.audioContext.sampleRate : 44100;
     if (this.audioContext && this.audioContext.state !== 'closed') {
       try { await this.audioContext.close(); } catch (e) {}
       this.audioContext = null;
     }
+
+    this.cleanupStream();
 
     // Process recorded PCM
     if (this.pcmChunks.length === 0) {
@@ -189,6 +293,11 @@ export class AudioRecorder {
     for (let c of this.pcmChunks) {
       totalSamples += c.length;
     }
+    if (totalSamples < 1200) {
+      console.warn('[!] AudioRecorder: Dữ liệu âm thanh quá ngắn (< 1200 samples)');
+      return null;
+    }
+
     const fullBuffer = new Float32Array(totalSamples);
     let offset = 0;
     for (let c of this.pcmChunks) {
@@ -198,7 +307,7 @@ export class AudioRecorder {
 
     console.log(`[*] AudioRecorder: Thu được ${fullBuffer.length} samples (${(fullBuffer.length / currentSampleRate).toFixed(2)}s)`);
 
-    // Resample to 16,000 Hz for Whisper AI
+    // Resample to 16,000 Hz for Zipformer / Whisper AI
     const resampled = resampleAudio(fullBuffer, currentSampleRate, 16000);
 
     // Encode to real standard WAV Blob

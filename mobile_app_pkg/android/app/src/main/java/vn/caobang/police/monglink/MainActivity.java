@@ -40,7 +40,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 1. Đồng bộ màu nền WebView với splash chính thức, tránh nháy màu khi mở app.
+        // 1. Äá»“ng bá»™ mÃ u ná»n WebView vá»›i splash chÃ­nh thá»©c, trÃ¡nh nhÃ¡y mÃ u khi má»Ÿ app.
         WebView webView = getBridge().getWebView();
         if (webView != null) {
             webView.setBackgroundColor(android.graphics.Color.parseColor("#F6F4EF"));
@@ -56,54 +56,50 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             webView.addJavascriptInterface(new LlamaBridge(), "AndroidLlama");
         }
 
-        // 2. Lắng nghe sự kiện WebView
+        // 2. Láº¯ng nghe sá»± kiá»‡n WebView
         getBridge().addWebViewListener(new com.getcapacitor.WebViewListener() {
             @Override
             public void onPageStarted(WebView v) {
-                Log.i(TAG, "[WebView] Bắt đầu nạp trang: " + (v != null ? v.getUrl() : "null"));
+                Log.i(TAG, "[WebView] Báº¯t Ä‘áº§u náº¡p trang: " + (v != null ? v.getUrl() : "null"));
             }
             @Override
             public void onPageLoaded(WebView v) {
-                Log.i(TAG, "[✓] [WebView] Nạp trang thành công: " + (v != null ? v.getUrl() : "null"));
+                Log.i(TAG, "[âœ“] [WebView] Náº¡p trang thÃ nh cÃ´ng: " + (v != null ? v.getUrl() : "null"));
             }
             @Override
             public void onReceivedError(WebView v) {
-                Log.e(TAG, "[!] [WebView] Lỗi tải URL: " + (v != null ? v.getUrl() : "null"));
+                Log.e(TAG, "[!] [WebView] Lá»—i táº£i URL: " + (v != null ? v.getUrl() : "null"));
             }
         });
 
-        // 3. Khởi tạo Android Native TextToSpeech Engine
+        // 3. Khá»Ÿi táº¡o Android Native TextToSpeech Engine
         try {
             tts = new TextToSpeech(this, this);
         } catch (Exception e) {
-            Log.e(TAG, "[!] Lỗi khởi tạo TextToSpeech: " + e.getMessage());
+            Log.e(TAG, "[!] Lá»—i khá»Ÿi táº¡o TextToSpeech: " + e.getMessage());
         }
 
-        // 4. Chỉ xin quyền ghi âm microphone (KHÔNG nhảy activity xin ALL_FILES)
+        // 4. Chá»‰ xin quyá»n ghi Ã¢m microphone (KHÃ”NG nháº£y activity xin ALL_FILES)
         checkAndRequestAudioPermission();
 
-        // 5. Trì hoãn nạp 4 AI Engine 1.5s để WebView tải xong index.html và bundle.js không bị nghẽn I/O
+        // 5. Khởi động 4 AI Engine ngoại tuyến ngay lập tức
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
             new Thread(() -> {
-                Log.i(TAG, "[*] Bắt đầu khởi động tuần tự 4 AI Engine ngoại tuyến...");
+                Log.i(TAG, "[*] Bắt đầu khởi động các AI Engine ngoại tuyến...");
                 try {
-                    // Pipeline Edge AI: Zipformer (ASR) -> Llama Qwen (LLM) -> VITS Piper (TTS)
-                    // Engine 1: Streaming Zipformer ASR Chữ Mông VN (Sherpa-ONNX)
-                    ZipformerEngineManager.init(MainActivity.this);
-                    Thread.sleep(200);
-                    // Engine 2: Zipformer ASR Tiếng Việt (Sherpa-ONNX 30M INT8)
-                    ZipformerViEngineManager.init(MainActivity.this);
-                    Thread.sleep(200);
-                    // Engine 3: VITS Piper Voice (Sherpa-ONNX 22.05kHz)
-                    VitsPiperEngineManager.init(MainActivity.this);
-                    Thread.sleep(300);
-                    // Engine 4: Llama GGUF Server (Qwen2.5-1.5B MôngLink)
+                    // Ưu tiên nạp Llama Server trước để port 8080 mở sớm nhất
                     LlamaEngineManager.initAndStart(MainActivity.this);
+                    // Nạp ASR tiếng Mông
+                    ZipformerEngineManager.init(MainActivity.this);
+                    // Nạp ASR tiếng Việt
+                    ZipformerViEngineManager.init(MainActivity.this);
+                    // Nạp TTS giọng đọc
+                    VitsPiperEngineManager.init(MainActivity.this);
                 } catch (Exception ex) {
                     Log.e(TAG, "[!] Lỗi nạp AI Engine: " + ex.getMessage());
                 }
             }).start();
-        }, 1500);
+        }, 50);
     }
 
     @Override
@@ -120,7 +116,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                 @Override public void onError(String utteranceId) { completeNativeSpeech(utteranceId); }
                 @Override public void onStop(String utteranceId, boolean interrupted) { completeNativeSpeech(utteranceId); }
             });
-            Log.i(TAG, "[✓] Native TextToSpeech đã sẵn sàng!");
+            Log.i(TAG, "[âœ“] Native TextToSpeech Ä‘Ã£ sáºµn sÃ ng!");
         } else {
             Log.w(TAG, "[!] TextToSpeech onInit status: " + status);
         }
@@ -161,7 +157,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         }
     }
 
-    // Không cần xin quyền bộ nhớ (Storage) vì toàn bộ model và audio nằm trong APK và bộ nhớ private của app.
+    // KhÃ´ng cáº§n xin quyá»n bá»™ nhá»› (Storage) vÃ¬ toÃ n bá»™ model vÃ  audio náº±m trong APK vÃ  bá»™ nhá»› private cá»§a app.
 
     public void startNativeSpeech(String lang) {
         runOnUiThread(() -> {
@@ -178,7 +174,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang.equals("vi") ? "vi-VN" : lang);
             intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
 
             speechRecognizer.setRecognitionListener(new RecognitionListener() {
                 @Override
@@ -206,7 +202,18 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                         sendToWeb("window.dispatchEvent(new CustomEvent('speechResult', { detail: { text: '' } }));");
                     }
                 }
-                @Override public void onPartialResults(Bundle partialResults) {}
+                @Override
+                public void onPartialResults(Bundle partialResults) {
+                    if (partialResults != null) {
+                        ArrayList<String> partial = partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                        if (partial != null && !partial.isEmpty()) {
+                            String text = partial.get(0).replace("'", "\\'").replace("\n", " ").trim();
+                            if (!text.isEmpty()) {
+                                sendToWeb("window.dispatchEvent(new CustomEvent('speechPartialResult', { detail: { text: '" + text + "' } }));");
+                            }
+                        }
+                    }
+                }
                 @Override public void onEvent(int eventType, Bundle params) {}
             });
             speechRecognizer.startListening(intent);
@@ -244,9 +251,10 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
 
         @JavascriptInterface
         public boolean isAiReady() {
-            return (ZipformerEngineManager.isReady() || ZipformerViEngineManager.isReady()) && 
-                   VitsPiperEngineManager.isReady() && 
-                   LlamaEngineManager.isRunning;
+            boolean llamaOk = LlamaEngineManager.isRunning;
+            boolean asrOk = ZipformerEngineManager.isReady() || ZipformerViEngineManager.isReady() || ZipformerEngineManager.hasError;
+            boolean ttsOk = VitsPiperEngineManager.isReady() || VitsPiperEngineManager.hasError;
+            return llamaOk && asrOk && ttsOk;
         }
 
         @JavascriptInterface
@@ -257,7 +265,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             if (!ZipformerViEngineManager.isInitialized) {
                 return ZipformerViEngineManager.statusMessage;
             }
-            if (!VitsPiperEngineManager.isReady()) {
+            if (!VitsPiperEngineManager.isReady() && !VitsPiperEngineManager.hasError) {
                 return VitsPiperEngineManager.statusMessage;
             }
             if (!LlamaEngineManager.isRunning) {
@@ -307,7 +315,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
 
         @JavascriptInterface
         public String transcribeHmongWav(String base64Wav) {
-            // Streaming Zipformer ASR Chữ Mông Việt Nam (Sherpa-ONNX, RTF 0.015, ~0.05s)
+            // Streaming Zipformer ASR Chá»¯ MÃ´ng Viá»‡t Nam (Sherpa-ONNX, RTF 0.015, ~0.05s)
             if (ZipformerEngineManager.isReady()) {
                 String text = ZipformerEngineManager.transcribeWavBase64(MainActivity.this, base64Wav);
                 if (text != null && !text.isEmpty()) {
@@ -319,7 +327,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
 
         @JavascriptInterface
         public String transcribeViWav(String base64Wav) {
-            // Zipformer Tiếng Việt (Sherpa-ONNX 30M, siêu nhẹ ~33MB, siêu nhanh ~0.05s)
+            // Zipformer Tiáº¿ng Viá»‡t (Sherpa-ONNX 30M, siÃªu nháº¹ ~33MB, siÃªu nhanh ~0.05s)
             if (ZipformerViEngineManager.isReady()) {
                 String text = ZipformerViEngineManager.transcribeWavBase64(MainActivity.this, base64Wav);
                 if (text != null && !text.isEmpty()) {
@@ -336,17 +344,17 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             boolean isVietnamese = "vi".equalsIgnoreCase(lang) || "vi-VN".equalsIgnoreCase(lang);
             float effectiveRate = (rate > 0) ? rate : 1.0f;
 
-            // 1. ƯU TIÊN SỐ 1: VITS Piper ONNX Engine (Giọng Nam Điềm Đạm - Model #4)
-            // - Với Tiếng Việt: Đọc văn bản thuần túy chuẩn xác 100%, trầm ấm, điềm đạm
-            // - Với Tiếng Mông: Đọc văn bản đã chuyển âm chuẩn tiếng bồi 1.15x
+            // 1. Æ¯U TIÃŠN Sá» 1: VITS Piper ONNX Engine (Giá»ng Nam Äiá»m Äáº¡m - Model #4)
+            // - Vá»›i Tiáº¿ng Viá»‡t: Äá»c vÄƒn báº£n thuáº§n tÃºy chuáº©n xÃ¡c 100%, tráº§m áº¥m, Ä‘iá»m Ä‘áº¡m
+            // - Vá»›i Tiáº¿ng MÃ´ng: Äá»c vÄƒn báº£n Ä‘Ã£ chuyá»ƒn Ã¢m chuáº©n tiáº¿ng bá»“i 1.15x
             boolean vitsSuccess = VitsPiperEngineManager.speakPhonetic(
                     MainActivity.this, text, effectiveRate, () -> completeNativeSpeech(playbackId));
             if (vitsSuccess) {
-                Log.i(TAG, "[✓] Đã phát bằng VITS Piper Nam Điềm Đạm (" + (isVietnamese ? "Tiếng Việt" : "Tiếng Mông") + ") thành công: " + text);
+                Log.i(TAG, "[âœ“] ÄÃ£ phÃ¡t báº±ng VITS Piper Nam Äiá»m Äáº¡m (" + (isVietnamese ? "Tiáº¿ng Viá»‡t" : "Tiáº¿ng MÃ´ng") + ") thÃ nh cÃ´ng: " + text);
                 return true;
             }
 
-            // 2. FALLBACK: Dùng Android Native TextToSpeech nếu VITS chưa sẵn sàng hoặc bận
+            // 2. FALLBACK: DÃ¹ng Android Native TextToSpeech náº¿u VITS chÆ°a sáºµn sÃ ng hoáº·c báº­n
             if (tts == null || !ttsReady) {
                 completeNativeSpeech(playbackId);
                 return false;
@@ -358,13 +366,13 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                         tts.setPitch(pitch > 0 ? pitch : 1.0f);
                         int speakResult = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, playbackId);
                         if (speakResult == TextToSpeech.ERROR) completeNativeSpeech(playbackId);
-                        Log.i(TAG, "[*] Fallback Native TextToSpeech (" + (isVietnamese ? "Tiếng Việt" : "Tiếng Mông") + "): " + text);
+                        Log.i(TAG, "[*] Fallback Native TextToSpeech (" + (isVietnamese ? "Tiáº¿ng Viá»‡t" : "Tiáº¿ng MÃ´ng") + "): " + text);
                     } catch (Exception e) {
-                        Log.e(TAG, "[!] Lỗi speakNative Native TTS: " + e.getMessage());
+                        Log.e(TAG, "[!] Lá»—i speakNative Native TTS: " + e.getMessage());
                         completeNativeSpeech(playbackId);
                     }
                 } else {
-                    Log.w(TAG, "[!] Cả VITS và Native TTS đều chưa sẵn sàng!");
+                    Log.w(TAG, "[!] Cáº£ VITS vÃ  Native TTS Ä‘á»u chÆ°a sáºµn sÃ ng!");
                     completeNativeSpeech(playbackId);
                 }
             });
@@ -410,21 +418,26 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                 }
                 mediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
                         .build());
                 mediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-                afd.close();
-                mediaPlayer.setOnCompletionListener(player -> completeNativeSpeech(playbackId));
+                mediaPlayer.setVolume(1.0f, 1.0f);
+                final AssetFileDescriptor finalAfd = afd;
+                mediaPlayer.setOnCompletionListener(player -> {
+                    try { finalAfd.close(); } catch (Exception ignored) {}
+                    completeNativeSpeech(playbackId);
+                });
                 mediaPlayer.setOnErrorListener((player, what, extra) -> {
+                    try { finalAfd.close(); } catch (Exception ignored) {}
                     completeNativeSpeech(playbackId);
                     return true;
                 });
                 mediaPlayer.prepare();
                 mediaPlayer.start();
-                Log.i(TAG, "[✓] Đang phát audio gốc bản địa từ assets: " + assetPath);
+                Log.i(TAG, "[âœ“] Äang phÃ¡t audio gá»‘c báº£n Ä‘á»‹a tá»« assets: " + assetPath);
                 return true;
             } catch (Exception e) {
-                Log.w(TAG, "[!] Không thể phát file âm thanh: " + relativePath + ": " + e.getMessage());
+                Log.w(TAG, "[!] KhÃ´ng thá»ƒ phÃ¡t file Ã¢m thanh: " + relativePath + ": " + e.getMessage());
                 if (playbackId.equals(activeSpeechId)) activeSpeechId = null;
                 return false;
             }

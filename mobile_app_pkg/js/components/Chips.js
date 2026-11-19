@@ -77,6 +77,12 @@ export class QuickPhraseChips {
 
         // Tự động phát voice tiếng Mông ra loa ngay lập tức
         translatorService.speak(item.hmong, 'hmn', item.vi);
+
+        // Đóng ngăn kéo mẫu câu để nhường chỗ hiển thị câu thoại
+        const drawer = document.getElementById('quick-chips-drawer');
+        const btnToggle = document.getElementById('btn-toggle-chips');
+        if (drawer) drawer.classList.add('collapsed');
+        if (btnToggle) btnToggle.classList.remove('active');
       });
     });
   }

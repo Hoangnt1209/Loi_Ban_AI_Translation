@@ -20,6 +20,7 @@ public class ZipformerEngineManager {
     private static final String TAG = "ZipformerEngineManager";
     private static volatile OnlineRecognizer recognizer = null;
     public static volatile boolean isInitialized = false;
+    public static volatile boolean hasError = false;
     public static volatile String statusMessage = "Chưa khởi tạo Streaming Zipformer ASR";
 
     public static synchronized void init(final Context context) {
@@ -65,6 +66,8 @@ public class ZipformerEngineManager {
                 statusMessage = "Streaming Zipformer ASR đã sẵn sàng";
                 Log.i(TAG, "[✓] Streaming Zipformer ASR khởi tạo thành công 100%!");
             } catch (Throwable e) {
+                hasError = true;
+                isInitialized = true;
                 statusMessage = "Lỗi nạp Zipformer ASR: " + e.getMessage();
                 Log.e(TAG, "[!] Lỗi khởi tạo Zipformer ASR: " + e.getMessage(), e);
             }
@@ -76,6 +79,15 @@ public class ZipformerEngineManager {
     }
 
     public static synchronized String transcribeWavBase64(Context context, String base64Wav) {
+        if (!isReady() && !isInitialized) {
+            Log.i(TAG, "[*] Zipformer ASR đang nạp, chờ tối đa 5 giây...");
+            long start = System.currentTimeMillis();
+            while (!isReady() && !isInitialized && (System.currentTimeMillis() - start < 5000)) {
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException ignored) {}
+            }
+        }
         if (!isReady()) {
             Log.w(TAG, "[!] Zipformer ASR chưa sẵn sàng!");
             return "";

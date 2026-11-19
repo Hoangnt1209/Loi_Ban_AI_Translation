@@ -48,6 +48,32 @@
       0% { height: 4px; }
       100% { height: 26px; }
     }
+    .interim-text {
+      color: #78716c !important;
+      font-style: italic;
+      opacity: 0.85;
+      transition: color 0.25s ease, opacity 0.25s ease;
+    }
+    .final-text {
+      color: #44403c !important;
+      font-style: normal;
+      opacity: 1;
+      transition: color 0.25s ease, opacity 0.25s ease;
+    }
+    .streaming-cursor {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.15em;
+      vertical-align: -0.18em;
+      background-color: #0f766e;
+      margin-left: 3px;
+      border-radius: 1px;
+      animation: cursorBlink 0.8s infinite;
+    }
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
   </style>
 </head>
 <body class="bg-[#141211] text-stone-200 antialiased p-3 sm:p-6 flex flex-col items-center justify-start min-h-screen">
@@ -160,8 +186,8 @@
 
           </div>
 
-          <!-- Quick Phrase Suggestions Deck -->
-          <div class="p-2 border-t border-stone-200 bg-white/80 shrink-0 space-y-1.5">
+          <!-- Quick Phrase Suggestions Drawer (Collapsible) -->
+          <div id="preview-chips-drawer" class="p-2 border-t border-stone-200 bg-white/95 shrink-0 space-y-1.5 hidden transition-all">
             <div class="flex items-center justify-between px-1">
               <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Mẫu câu nghiệp vụ:</span>
               <span class="text-[9px] text-[#b65e48] font-bold">Chạm để phát âm</span>
@@ -185,29 +211,67 @@
             </div>
           </div>
 
-          <!-- Bottom Voice & Input Dock -->
-          <div class="p-3 bg-white border-t border-stone-200 shrink-0 flex flex-col items-center gap-2">
+          <!-- Unified Collapsible Conversation Dock -->
+          <div id="preview-conv-dock" class="border-t border-stone-200 bg-white shrink-0">
             
-            <!-- Live Audio Visualizer simulation -->
-            <div id="mic-waveform" class="h-6 w-full flex items-center justify-center gap-1 hidden">
-              <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.1s"></span>
-              <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.3s"></span>
-              <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.2s"></span>
-              <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.4s"></span>
-              <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.15s"></span>
-              <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.35s"></span>
-              <span class="text-[10px] text-stone-500 font-bold ml-2">Đang lắng nghe tiếng nói...</span>
-            </div>
+            <!-- 1. Collapsed Bar (Idle State: Sleek ~52px) -->
+            <div id="preview-dock-bar-collapsed" class="flex items-center gap-2 p-2">
+              <button id="btn-preview-toggle-chips" type="button" class="px-2.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-bold flex items-center gap-1 border border-stone-300 transition">
+                <span>💡</span>
+                <span class="text-[11px]">Mẫu câu</span>
+              </button>
+              
+              <div id="preview-typing-trigger" role="button" class="flex-1 bg-stone-100 hover:bg-stone-200 border border-stone-300 rounded-full px-3 py-1.5 flex items-center gap-2 text-stone-500 text-xs cursor-pointer transition select-none">
+                <span>✏️</span>
+                <span class="truncate">Nhập câu cần dịch...</span>
+              </div>
 
-            <!-- Big Central Mic Button -->
-            <div class="flex items-center justify-center gap-4 w-full">
-              <button id="btn-phone-mic" class="w-16 h-16 rounded-full bg-[#b65e48] text-white flex items-center justify-center text-2xl shadow-lg hover:bg-[#a84739] active:scale-95 transition pulse-mic">
-                🎙️
+              <button id="btn-preview-dock-mic" type="button" class="bg-[#b65e48] hover:bg-[#a84739] text-white px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm active:scale-95 transition select-none">
+                <span>🎙️</span>
+                <span>Nói</span>
               </button>
             </div>
-            <div class="text-[10px] text-stone-500 font-bold text-center">
-              Nhấn giữ để nói · Nhả để dịch &amp; phát loa
+
+            <!-- 2. Expanded Typing Form -->
+            <form id="preview-form-typing" class="hidden flex items-center gap-2 p-2 bg-stone-50">
+              <button id="btn-preview-collapse-typing" type="button" class="w-8 h-8 rounded-full bg-white border border-stone-300 text-stone-500 hover:text-stone-800 flex items-center justify-center text-xs font-bold transition">
+                ▾
+              </button>
+              <input id="preview-text-input" type="text" placeholder="Nhập câu tiếng Việt hoặc Hmoob..." class="flex-1 bg-white border border-stone-300 rounded-full px-3 py-1.5 text-xs text-stone-800 focus:outline-none focus:border-[#b65e48]">
+              <button type="submit" class="w-8 h-8 rounded-full bg-[#b65e48] hover:bg-[#a84739] text-white flex items-center justify-center text-xs shadow-sm transition">
+                ➤
+              </button>
+              <button id="btn-preview-switch-mic" type="button" class="w-8 h-8 rounded-full bg-stone-200 text-stone-700 hover:bg-[#b65e48] hover:text-white flex items-center justify-center text-xs transition">
+                🎙️
+              </button>
+            </form>
+
+            <!-- 3. Expanded Recording Zone (Hands-Free Voice Mode) -->
+            <div id="preview-zone-recording" class="hidden p-3 flex flex-col items-center gap-2 bg-stone-50">
+              <!-- Live Audio Visualizer simulation -->
+              <div id="mic-waveform" class="h-6 w-full flex items-center justify-center gap-1">
+                <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.1s"></span>
+                <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.3s"></span>
+                <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.2s"></span>
+                <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.4s"></span>
+                <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.15s"></span>
+                <span class="wave-bar w-1 bg-[#b65e48] rounded-full" style="animation-delay: 0.35s"></span>
+                <span id="preview-rec-status" class="text-[11px] text-red-600 font-bold ml-2">Đang lắng nghe... Tự động dịch khi ngưng nói</span>
+              </div>
+
+              <!-- Action Buttons Row -->
+              <div class="flex items-center justify-center gap-6 w-full mt-1">
+                <button id="btn-preview-cancel-rec" type="button" class="px-3 py-1 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-bold transition">
+                  ✕ Hủy
+                </button>
+
+                <button id="btn-phone-mic" type="button" class="w-14 h-14 rounded-full bg-red-600 text-white flex items-center justify-center text-xl shadow-lg pulse-mic active:scale-95 transition" title="Chạm nếu muốn ngắt sớm (hoặc chỉ cần dừng nói)">
+                  🎙️
+                </button>
+              </div>
+              <div class="text-[10px] text-stone-500 font-medium text-center">Nói xong và dừng lại ~1s, hệ thống sẽ tự động gửi &amp; dịch</div>
             </div>
+
           </div>
         </div>
 
@@ -686,22 +750,272 @@
       });
     });
 
-    // Mic Button Interaction
+    // Collapsible Conversation Dock Interactions (100% Hands-Free Auto-VAD)
+    const dockCollapsed = document.getElementById('preview-dock-bar-collapsed');
+    const formTyping = document.getElementById('preview-form-typing');
+    const zoneRecording = document.getElementById('preview-zone-recording');
+    const chipsDrawer = document.getElementById('preview-chips-drawer');
+    const btnToggleChips = document.getElementById('btn-preview-toggle-chips');
+    const typingTrigger = document.getElementById('preview-typing-trigger');
+    const btnCollapseTyping = document.getElementById('btn-preview-collapse-typing');
+    const btnDockMic = document.getElementById('btn-preview-dock-mic');
+    const btnSwitchMic = document.getElementById('btn-preview-switch-mic');
     const micBtn = document.getElementById('btn-phone-mic');
-    const waveform = document.getElementById('mic-waveform');
-    let isRecording = false;
+    const btnCancelRec = document.getElementById('btn-preview-cancel-rec');
+    const textInput = document.getElementById('preview-text-input');
+    const recStatus = document.getElementById('preview-rec-status');
 
-    micBtn.addEventListener('click', () => {
-      isRecording = !isRecording;
-      if (isRecording) {
-        waveform.classList.remove('hidden');
-        micBtn.classList.add('bg-red-600', 'scale-110');
+    let previewSpeechRec = null;
+    let previewVADTimer = null;
+    let previewSimTimer = null;
+    let previewTranscript = '';
+
+    function setPreviewDockMode(mode) {
+      if (mode === 'typing') {
+        dockCollapsed.classList.add('hidden');
+        zoneRecording.classList.add('hidden');
+        formTyping.classList.remove('hidden');
+        textInput.focus();
+      } else if (mode === 'recording') {
+        dockCollapsed.classList.add('hidden');
+        formTyping.classList.add('hidden');
+        zoneRecording.classList.remove('hidden');
+        startHandsFreeVoice();
       } else {
-        waveform.classList.add('hidden');
-        micBtn.classList.remove('bg-red-600', 'scale-110');
-        playAudioById('vits_msg_init_greeting', null);
+        stopHandsFreeVoice();
+        formTyping.classList.add('hidden');
+        zoneRecording.classList.add('hidden');
+        dockCollapsed.classList.remove('hidden');
+        if (textInput) textInput.blur();
       }
-    });
+    }
+
+    if (btnToggleChips) {
+      btnToggleChips.addEventListener('click', () => {
+        chipsDrawer.classList.toggle('hidden');
+        btnToggleChips.classList.toggle('bg-teal-100');
+        btnToggleChips.classList.toggle('text-teal-800');
+      });
+    }
+
+    if (typingTrigger) {
+      typingTrigger.addEventListener('click', () => setPreviewDockMode('typing'));
+    }
+
+    if (btnCollapseTyping) {
+      btnCollapseTyping.addEventListener('click', () => setPreviewDockMode('collapsed'));
+    }
+
+    if (btnSwitchMic) {
+      btnSwitchMic.addEventListener('click', () => setPreviewDockMode('recording'));
+    }
+
+    if (btnDockMic) {
+      btnDockMic.addEventListener('click', () => setPreviewDockMode('recording'));
+    }
+
+    function ensurePreviewStreamingBubble() {
+      const chatContainer = document.getElementById('chat-messages-container');
+      let msgEl = document.getElementById('preview-streaming-msg');
+      if (!msgEl) {
+        msgEl = document.createElement('div');
+        msgEl.id = 'preview-streaming-msg';
+        msgEl.className = 'flex flex-col items-start max-w-[92%] transition-all';
+        msgEl.innerHTML = `
+          <div class="text-[10px] font-bold text-[#b65e48] mb-1 flex items-center gap-1.5">
+            <span>👮 Cán bộ Công an xã</span>
+            <span class="text-[9px] bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded-full font-bold flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-teal-600 animate-pulse"></span> Thời gian thực
+            </span>
+          </div>
+          <div class="bg-white border border-stone-200 p-3 rounded-2xl rounded-tl-sm shadow-sm space-y-1.5 w-full">
+            <div id="preview-stream-vi" class="text-xs font-medium interim-text">
+              <span class="stream-vi-text">Đang lắng nghe...</span><span class="streaming-cursor"></span>
+            </div>
+            <div id="preview-stream-hmong" class="text-sm font-bold text-teal-800 leading-snug hidden">
+              <span class="stream-hmong-text"></span><span class="streaming-cursor"></span>
+            </div>
+            <div id="preview-stream-footer" class="pt-1 flex items-center justify-end border-t border-stone-100 hidden">
+              <button class="play-audio-btn text-xs bg-[#b65e48] hover:bg-[#a84739] text-white font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-sm transition">
+                🔊 Nghe
+              </button>
+            </div>
+          </div>
+        `;
+        chatContainer.appendChild(msgEl);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+      return msgEl;
+    }
+
+    function updatePreviewStreamingSpoken(text, isInterim = true) {
+      ensurePreviewStreamingBubble();
+      const viEl = document.getElementById('preview-stream-vi');
+      if (viEl) {
+        const textSpan = viEl.querySelector('.stream-vi-text');
+        if (textSpan) textSpan.textContent = text || 'Đang lắng nghe...';
+        if (isInterim) {
+          viEl.className = 'text-xs font-medium interim-text';
+          if (!viEl.querySelector('.streaming-cursor')) {
+            const cursor = document.createElement('span');
+            cursor.className = 'streaming-cursor';
+            viEl.appendChild(cursor);
+          }
+        } else {
+          viEl.className = 'text-xs font-medium final-text';
+          const cursor = viEl.querySelector('.streaming-cursor');
+          if (cursor) cursor.remove();
+        }
+      }
+      const chatContainer = document.getElementById('chat-messages-container');
+      if (chatContainer) chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    async function streamPreviewTranslationAndFinish(vi, hmong, audioId) {
+      ensurePreviewStreamingBubble();
+      updatePreviewStreamingSpoken(vi, false);
+
+      const hmongEl = document.getElementById('preview-stream-hmong');
+      const footerEl = document.getElementById('preview-stream-footer');
+      if (hmongEl) {
+        hmongEl.classList.remove('hidden');
+        const textSpan = hmongEl.querySelector('.stream-hmong-text');
+        const cursor = hmongEl.querySelector('.streaming-cursor');
+
+        // Stream word-by-word like ChatGPT
+        const words = (hmong || '').split(' ');
+        let accumulated = '';
+        for (let i = 0; i < words.length; i++) {
+          const w = (i > 0 ? ' ' : '') + words[i];
+          accumulated += w;
+          if (textSpan) textSpan.textContent = accumulated;
+          const chatContainer = document.getElementById('chat-messages-container');
+          if (chatContainer) chatContainer.scrollTop = chatContainer.scrollHeight;
+          await new Promise(r => setTimeout(r, 32));
+        }
+        if (cursor) cursor.remove();
+      }
+
+      if (footerEl) {
+        footerEl.classList.remove('hidden');
+        const btn = footerEl.querySelector('.play-audio-btn');
+        if (btn) {
+          btn.dataset.id = audioId || 'vits_msg_init_greeting';
+          btn.onclick = () => playAudioById(audioId || 'vits_msg_init_greeting', btn);
+          playAudioById(audioId || 'vits_msg_init_greeting', btn);
+        }
+      }
+
+      const streamMsg = document.getElementById('preview-streaming-msg');
+      if (streamMsg) streamMsg.removeAttribute('id');
+    }
+
+    function appendPreviewChatMessage(vi, hmong, audioId) {
+      streamPreviewTranslationAndFinish(vi, hmong, audioId);
+    }
+
+    if (formTyping) {
+      formTyping.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = textInput.value.trim();
+        if (!text) return;
+        textInput.value = '';
+        setPreviewDockMode('collapsed');
+        appendPreviewChatMessage(text, 'Cox tuôx no sau npe nhox trơưr qang puôz zos?', 'vits_qp_015');
+      });
+    }
+
+    // ─── Real-time Hands-Free Voice Detection ───
+    function startHandsFreeVoice() {
+      previewTranscript = '';
+      ensurePreviewStreamingBubble();
+      recStatus.textContent = 'Đang lắng nghe... Tự động gửi khi bạn dừng nói';
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        try {
+          if (previewSpeechRec) {
+            try { previewSpeechRec.abort(); } catch (e) {}
+          }
+          previewSpeechRec = new SpeechRec();
+          previewSpeechRec.lang = 'vi-VN';
+          previewSpeechRec.continuous = true;
+          previewSpeechRec.interimResults = true;
+
+          previewSpeechRec.onresult = (e) => {
+            let interim = '';
+            for (let i = 0; i < e.results.length; i++) {
+              interim += e.results[i][0].transcript;
+            }
+            previewTranscript = interim.trim();
+            if (previewTranscript) {
+              recStatus.textContent = '🗣️ "' + previewTranscript + '"';
+              updatePreviewStreamingSpoken(previewTranscript, true);
+            }
+
+            // Reset silence timer: when user pauses for 1.1s, AUTO COMPLETE!
+            if (previewVADTimer) clearTimeout(previewVADTimer);
+            previewVADTimer = setTimeout(() => {
+              console.log('[Preview VAD] Tự động hoàn tất câu nói:', previewTranscript);
+              finishHandsFreeVoice();
+            }, 1100);
+          };
+
+          previewSpeechRec.onerror = () => {
+            // Fallback simulation if mic is blocked/error
+            triggerSimulatedSpeech();
+          };
+
+          previewSpeechRec.start();
+          return;
+        } catch (err) {
+          console.warn('[Preview] Web Speech failed to start:', err);
+        }
+      }
+
+      // If Web Speech is not supported or not allowed, run auto simulation
+      triggerSimulatedSpeech();
+    }
+
+    function triggerSimulatedSpeech() {
+      if (previewSimTimer) clearTimeout(previewSimTimer);
+      previewSimTimer = setTimeout(() => {
+        if (!zoneRecording.classList.contains('hidden')) {
+          previewTranscript = 'Chào bà con, chúng tôi là Công an xã Nguyễn Huệ.';
+          finishHandsFreeVoice();
+        }
+      }, 2400);
+    }
+
+    function stopHandsFreeVoice() {
+      if (previewVADTimer) { clearTimeout(previewVADTimer); previewVADTimer = null; }
+      if (previewSimTimer) { clearTimeout(previewSimTimer); previewSimTimer = null; }
+      if (previewSpeechRec) {
+        try { previewSpeechRec.stop(); } catch (e) {}
+        previewSpeechRec = null;
+      }
+    }
+
+    function finishHandsFreeVoice() {
+      stopHandsFreeVoice();
+      const sentence = previewTranscript || 'Chào bà con, chúng tôi là Công an xã Nguyễn Huệ.';
+      setPreviewDockMode('collapsed');
+      appendPreviewChatMessage(
+        sentence,
+        'Nhox zôngx pêx xênhv, pêz zos công an xã Nguyễn Huệ.',
+        'vits_msg_init_greeting'
+      );
+    }
+
+    // Optional early tap on mic button
+    if (micBtn) {
+      micBtn.addEventListener('click', finishHandsFreeVoice);
+    }
+
+    if (btnCancelRec) {
+      btnCancelRec.addEventListener('click', () => setPreviewDockMode('collapsed'));
+    }
+
 
     // Initial greeting audio button
     document.querySelectorAll('.play-audio-btn').forEach(btn => {

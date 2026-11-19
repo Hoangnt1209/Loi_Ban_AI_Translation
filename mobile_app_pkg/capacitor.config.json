@@ -2,7 +2,7 @@
   "appId": "vn.caobang.police.monglink",
   "appName": "Lời Bản",
   "webDir": "www",
-  "backgroundColor": "#403A36",
+  "backgroundColor": "#F6F4EF",
   "server": {
     "androidScheme": "https",
     "cleartext": true
