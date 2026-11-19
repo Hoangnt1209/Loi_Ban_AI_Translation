@@ -74,9 +74,18 @@ vov4_crawler/*.wav
 *.mp3
 *.wav
 
-# Scratch & temporary files
+# Scratch, ad-hoc debug scripts & temporary files
 tmp/
 temp/
 scratch/
 test.txt
+**/inspect_*.py
+**/check_*.py
+**/debug_*.py
+*.part
+hmong_piper_vn/piper_src/
+hmong_piper_vn/eval_samples/
+vov4_crawler/vov4_live_progress.json
+vov4_crawler/target_hours.txt
+vov4_crawler/data/segments/done.txt
 
