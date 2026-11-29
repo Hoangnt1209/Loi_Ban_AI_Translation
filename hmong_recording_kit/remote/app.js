@@ -90,7 +90,6 @@ function showAccounts() {
     return button;
   });
   get('saved-people').replaceChildren(...buttons);
-  get('resume-form-panel').hidden = !tokenPattern.test(invite);
   get('account-status').textContent = '';
   show('account-panel');
 }
@@ -135,14 +134,17 @@ get('resume-form').addEventListener('submit', async event => {
   event.preventDefault();
   if (busy) return;
   const button = get('resume-person');
+  busy = true;
   button.disabled = true;
+  get('account-status').textContent = 'Đang đăng nhập…';
   let result;
   try {
     result = await api('recover', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: get('resume-name').value, pin: get('resume-pin').value})}, invite);
+      body: JSON.stringify({name: get('resume-name').value, pin: get('resume-pin').value})}, '');
   } catch (error) {
     get('account-status').textContent = error.message;
   } finally {
+    busy = false;
     button.disabled = false;
   }
   get('resume-pin').value = '';

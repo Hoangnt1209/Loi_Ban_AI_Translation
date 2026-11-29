@@ -90,22 +90,45 @@ async function registerRecovery(profile, secret) {
   return null;
 }
 
+async function limitRecovery(scope, value, secret, limit, minutes) {
+  const id = createHmac('sha256', secret).update(JSON.stringify([scope, value])).digest('hex');
+  const key = 'gioi-han-dang-nhap/' + id;
+  const blocked = () => httpError(429, `Bạn đã thử nhiều lần. Hãy thử lại sau ${minutes} phút.`);
+  for (let retry = 0; retry < 5; retry++) {
+    const now = Date.now();
+    if (!hosted) {
+      for (const [entryKey, entry] of recoveryAttempts) if (entry.until <= now) recoveryAttempts.delete(entryKey);
+    }
+    const current = hosted ? await blobs().getWithMetadata(key, { type: 'json' }) : null;
+    const previous = hosted ? current?.data : recoveryAttempts.get(key);
+    const active = previous?.until > now ? previous : { count: 0, until: now + minutes * 60000 };
+    if (active.count >= limit) throw blocked();
+    const next = { count: active.count + 1, until: active.until };
+    if (!hosted) {
+      recoveryAttempts.set(key, next);
+      return;
+    }
+    const result = await blobs().setJSON(key, next, current ? { onlyIfMatch: current.etag } : { onlyIfNew: true });
+    if (result.modified) return;
+  }
+  throw blocked();
+}
+
 async function recover(req, credentials) {
-  const address = req.headers['cf-connecting-ip'] || req.headers['x-nf-client-connection-ip'] ||
-    req.socket?.remoteAddress || 'unknown';
-  const now = Date.now();
-  for (const [ip, entry] of recoveryAttempts) if (entry.until <= now) recoveryAttempts.delete(ip);
-  const attempt = recoveryAttempts.get(address) || { count: 0, until: now + 60000 };
-  if (++attempt.count > 6) throw httpError(429, 'Hãy đợi một phút rồi thử lại.');
-  recoveryAttempts.set(address, attempt);
+  if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    throw httpError(415, 'Hãy mở trang thu âm để đăng nhập.');
+  }
   let input;
   try { input = JSON.parse((await body(req, 4096)).toString('utf8')); }
   catch (error) { if (error.status) throw error; throw httpError(400, 'Chưa đọc được thông tin thu tiếp.'); }
   const { name, pin } = input || {};
   const failed = () => httpError(401, 'Tên hoặc mã thu tiếp chưa đúng.');
   if (typeof name !== 'string' || name.length > 80 || !identityName(name) ||
-      !/^\d{4}$/u.test(pin || '') ||
+      typeof pin !== 'string' || !/^\d{4}$/u.test(pin) ||
       !credentials.admin) throw failed();
+  const address = hosted ? req.clientAddress : req.socket?.remoteAddress;
+  await limitRecovery('address', address || 'unknown', credentials.admin, 20, 10);
+  await limitRecovery('name', identityName(name), credentials.admin, 6, 30);
   const path = recoveryPath(name, pin, credentials.admin);
   const record = await readData(path, 'utf8').then(JSON.parse).catch(error => {
     if (error.code !== 'ENOENT') throw error;
@@ -116,7 +139,6 @@ async function recover(req, credentials) {
   if (!profile || identityName(profile.name) !== identityName(name)) throw failed();
   const key = speakers.includes(record.code) ? credentials.legacy?.[record.code] : resumeToken(record.code, credentials.admin);
   if (!key) throw failed();
-  recoveryAttempts.delete(address);
   return { key };
 }
 
@@ -464,7 +486,6 @@ export async function handleRequest(req, res) {
     const key = keyFrom(req);
     const credentials = key || path === '/api/recover' || path === '/api/enroll' ? await requestCredentials() : {};
     if (req.method === 'POST' && path === '/api/recover') {
-      if (!checkKey(key, credentials.join)) throw httpError(401, 'Hãy mở link mời thu âm của nhóm.');
       return json(res, 200, await recover(req, credentials));
     }
     if (path.startsWith('/api/admin/')) {

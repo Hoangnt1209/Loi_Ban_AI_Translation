@@ -21,12 +21,12 @@
       <div id="saved-people" class="saved-people"></div>
       <button class="primary" id="new-person" type="button">Tạo hồ sơ mới</button>
       <details id="resume-form-panel">
-        <summary>Đã thu trên máy khác?</summary>
+        <summary>Đăng nhập để thu tiếp</summary>
         <form id="resume-form">
           <label for="resume-name">Tên bạn đã nhập</label>
           <input id="resume-name" maxlength="80" autocomplete="name" required>
           <label for="resume-pin">Mã thu tiếp 4 số</label>
-          <input id="resume-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+          <input id="resume-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
           <button class="text-button" id="resume-person" type="submit">Thu tiếp</button>
         </form>
       </details>
