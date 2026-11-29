@@ -10,14 +10,90 @@ let credential = sessionStorage.getItem(adminStorage) || '';
 let active;
 let objectUrl;
 let audioLimit = 12 * 1024 * 1024;
+let recordingCode;
+let recordingRequest;
+let recordingUrl;
 
-async function request(route, options = {}) {
+async function request(route, options = {}, audio = false) {
   const res = await fetch('/api/admin/' + route, { ...options,
     headers: { Authorization: 'Bearer ' + credential, ...options.headers } });
+  if (res.ok && audio) return res.blob();
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(Error(payload.error || 'Máy chủ chưa phản hồi.'), { status: res.status });
   return payload;
 }
+
+function clearRecording() {
+  recordingRequest?.abort();
+  const audio = get('recording-audio');
+  audio.pause();
+  audio.hidden = true;
+  if (recordingUrl) {
+    audio.removeAttribute('src');
+    audio.load();
+    URL.revokeObjectURL(recordingUrl);
+    recordingUrl = undefined;
+  }
+}
+
+async function showRecordings(user, opener) {
+  clearRecording();
+  recordingCode = user.code;
+  const panel = get('recording-panel');
+  const title = get('recording-title');
+  const status = get('recording-status');
+  title.textContent = 'Bản thu của ' + user.name;
+  get('recording-controls').hidden = true;
+  panel.hidden = false;
+  get('recording-close').onclick = () => {
+    clearRecording();
+    panel.hidden = true;
+    if (opener.isConnected) opener.focus();
+  };
+  get('recording-close').focus();
+  status.textContent = 'Đang tải danh sách bản thu…';
+  const controller = recordingRequest = new AbortController();
+  try {
+    const rows = await request('recordings/' + recordingCode, { signal: controller.signal });
+    if (controller.signal.aborted) return;
+    get('recording-clip').replaceChildren(...rows.map(row =>
+      new Option([row.id, row.vi].filter(Boolean).join(' · '), row.id)));
+    get('recording-play').disabled = false;
+    get('recording-controls').hidden = rows.length === 0;
+    status.textContent = rows.length ? rows.length + ' bản thu' : 'Người này chưa có bản thu.';
+  } catch (error) {
+    if (!controller.signal.aborted) status.textContent = error.message;
+  }
+}
+
+get('recording-clip').onchange = () => {
+  clearRecording();
+  get('recording-status').textContent = '';
+  get('recording-play').disabled = false;
+};
+get('recording-play').onclick = async () => {
+  clearRecording();
+  const button = get('recording-play');
+  const status = get('recording-status');
+  const audio = get('recording-audio');
+  const id = get('recording-clip').value;
+  button.disabled = true;
+  status.textContent = 'Đang tải bản thu…';
+  const controller = recordingRequest = new AbortController();
+  try {
+    const clip = await request('recordings/' + recordingCode + '/' + id, { signal: controller.signal }, true);
+    if (controller.signal.aborted) return;
+    recordingUrl = URL.createObjectURL(clip);
+    audio.src = recordingUrl;
+    audio.hidden = false;
+    status.textContent = '';
+    await audio.play().catch(() => {});
+  } catch (error) {
+    if (!controller.signal.aborted) status.textContent = error.message;
+  } finally {
+    if (!controller.signal.aborted) button.disabled = false;
+  }
+};
 
 function choose(row) {
   if (get('publish-button').disabled) return;
@@ -77,6 +153,15 @@ async function refresh() {
         other: user.dialectOther || '' }[user.dialect];
       li.textContent = [user.name, user.gender, dialect, user.code,
         user.completed + '/' + total + ' câu', last].filter(Boolean).join(' · ');
+      if (user.recorded > 0) {
+        const listen = document.createElement('button');
+        listen.type = 'button';
+        listen.className = 'text-button';
+        listen.textContent = 'Nghe bản thu';
+        listen.setAttribute('aria-label', 'Nghe bản thu của ' + user.name);
+        listen.onclick = () => showRecordings(user, listen);
+        li.append(listen);
+      }
       return li;
     });
     get('users').replaceChildren(...items);
@@ -94,6 +179,8 @@ async function refresh() {
     get('batch-panel').hidden = false;
     get('outreach-panel').hidden = false;
   } catch (error) {
+    clearRecording();
+    get('recording-panel').hidden = true;
     if (error.status === 401) {
       credential = '';
       sessionStorage.removeItem(adminStorage);

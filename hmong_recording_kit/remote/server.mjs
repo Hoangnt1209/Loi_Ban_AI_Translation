@@ -57,6 +57,7 @@ async function loadKey(file) {
 const joinKey = hosted ? process.env.MONG_JOIN_KEY : await loadKey('join-key.txt');
 const adminKey = hosted ? process.env.MONG_ADMIN_KEY : await loadKey('admin-key.txt');
 const tokenPattern = /^[A-Za-z0-9_-]{32}$/u;
+const recordingName = /^READ_(?:CORE|EXT|NEW)_\d{3,}\.wav$/u;
 const backupKey = /^(?:nguoi-thu\/CB(?:0[1-3]|-[a-f0-9]{20})\.json|hoi-phuc\/[a-f0-9]{64}\.json|ban-thu\/CB(?:0[1-3]|-[a-f0-9]{20})\/READ_(?:CORE|EXT|NEW)_\d{3,}\.wav|kich-ban-bo-sung\.json|tuyen-truyen\/[a-z-]+(?:-[a-f0-9]{20}\.(?:wav|mp3)|\.json))$/u;
 const digest = value => createHash('sha256').update(value).digest('hex');
 const participantCode = key => 'CB-' + digest(key).slice(0, 20);
@@ -264,6 +265,14 @@ async function listOutreach(includeDrafts) {
   }))).filter(Boolean);
 }
 
+async function recordedFiles(folder) {
+  const files = await listData(folder).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return [];
+  });
+  return files.filter(name => recordingName.test(name));
+}
+
 async function progress(includeDetails) {
   const { prompts, version } = await loadDeck();
   const ids = new Set(prompts.map(row => row.id));
@@ -271,11 +280,7 @@ async function progress(includeDetails) {
   const users = await Promise.all(profiles.map(async file => {
     const code = file.slice(0, -5);
     const folder = join(voiceRoot, code);
-    const files = await listData(folder).catch(error => {
-      if (error.code !== 'ENOENT') throw error;
-      return [];
-    });
-    const records = files.filter(name => /^READ_(?:CORE|EXT|NEW)_\d{3,}\.wav$/u.test(name));
+    const records = await recordedFiles(folder);
     const counts = { recorded: records.length, completed: records.filter(name => ids.has(name.slice(0, -4))).length };
     if (!includeDetails) return counts;
     const profile = await profileFor(code);
@@ -289,6 +294,29 @@ async function progress(includeDetails) {
   if (!includeDetails) return { total: prompts.length, participants: users.length,
     recorded: users.reduce((sum, user) => sum + user.recorded, 0) };
   return { version, total: prompts.length, users, outreach: await listOutreach(true), outreachMaxBytes };
+}
+
+async function adminRecording(res, code, id) {
+  const folder = join(voiceRoot, code);
+  if (!id) {
+    const { prompts } = await loadDeck();
+    const byId = new Map(prompts.map(row => [row.id, row]));
+    const files = await recordedFiles(folder);
+    return json(res, 200, files.sort().map(file => {
+      const promptId = file.slice(0, -4);
+      const prompt = byId.get(promptId);
+      return { id: promptId, vi: prompt?.vi, topic: prompt?.topic };
+    }));
+  }
+  const path = join(folder, id + '.wav');
+  try {
+    const audio = await readData(path);
+    res.writeHead(200, { ...headers('audio/wav'), 'Content-Length': audio.length });
+    return res.end(audio);
+  } catch (error) {
+    if (error.code === 'ENOENT') throw httpError(404, 'Không tìm thấy bản thu.');
+    throw error;
+  }
 }
 function wavDuration(wav) {
   if (wav.length < 44 || wav.toString('ascii', 0, 4) !== 'RIFF' || wav.readUInt32LE(4) !== wav.length - 8 ||
@@ -426,6 +454,8 @@ export async function handleRequest(req, res) {
     if (path.startsWith('/api/admin/')) {
       if (!checkKey(key, credentials.admin)) throw httpError(401, 'Cần mã quản lý riêng.');
       if (req.method === 'GET' && path === '/api/admin/progress') return json(res, 200, await progress(true));
+      const recording = path.match(/^\/api\/admin\/recordings\/(CB(?:0[1-3]|-[a-f0-9]{20}))(?:\/(READ_(?:CORE|EXT|NEW)_\d{3,}))?$/u);
+      if (req.method === 'GET' && recording) return await adminRecording(res, recording[1], recording[2]);
       if (hosted && req.method === 'GET' && path === '/api/admin/backup') {
         const storageKey = url.searchParams.get('file');
         if (!storageKey) {
