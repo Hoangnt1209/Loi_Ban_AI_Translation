@@ -1,8 +1,8 @@
 [build]
   base = "hmong_recording_kit"
-  publish = "hmong_recording_kit/netlify-public"
+  publish = "netlify-public"
   command = "npm run build"
-  functions = "hmong_recording_kit/netlify/functions"
+  functions = "netlify/functions"
 
 [build.environment]
   NODE_VERSION = "22"

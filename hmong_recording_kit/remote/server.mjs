@@ -24,6 +24,7 @@ const publicFiles = {
 };
 const voiceRoot = join(state, 'data', 'ban-thu');
 const profileRoot = join(state, 'data', 'nguoi-thu');
+const recoveryRoot = join(state, 'data', 'hoi-phuc');
 const outreachRoot = join(state, 'data', 'tuyen-truyen');
 const batchFile = join(state, 'data', 'kich-ban-bo-sung.json');
 const drafts = hosted ? null : JSON.parse(await readFile(join(here, 'outreach.json'), 'utf8'));
@@ -31,6 +32,7 @@ const outreachDrafts = () => hosted ? cloudData.outreach : drafts;
 const hasDraft = id => outreachDrafts().some(row => row.id === id);
 if (!hosted) {
   await mkdir(profileRoot, { recursive: true });
+  await mkdir(recoveryRoot, { recursive: true });
   await mkdir(outreachRoot, { recursive: true });
   for (const code of speakers) await mkdir(join(voiceRoot, code), { recursive: true });
 }
@@ -50,9 +52,67 @@ async function loadKey(file) {
 const joinKey = hosted ? process.env.MONG_JOIN_KEY : await loadKey('join-key.txt');
 const adminKey = hosted ? process.env.MONG_ADMIN_KEY : await loadKey('admin-key.txt');
 const tokenPattern = /^[A-Za-z0-9_-]{32}$/u;
-const backupKey = /^(?:nguoi-thu\/CB(?:0[1-3]|-[a-f0-9]{20})\.json|ban-thu\/CB(?:0[1-3]|-[a-f0-9]{20})\/READ_(?:CORE|EXT|NEW)_\d{3,}\.wav|kich-ban-bo-sung\.json|tuyen-truyen\/[a-z-]+(?:-[a-f0-9]{20}\.(?:wav|mp3)|\.json))$/u;
+const backupKey = /^(?:nguoi-thu\/CB(?:0[1-3]|-[a-f0-9]{20})\.json|hoi-phuc\/[a-f0-9]{64}\.json|ban-thu\/CB(?:0[1-3]|-[a-f0-9]{20})\/READ_(?:CORE|EXT|NEW)_\d{3,}\.wav|kich-ban-bo-sung\.json|tuyen-truyen\/[a-z-]+(?:-[a-f0-9]{20}\.(?:wav|mp3)|\.json))$/u;
 const digest = value => createHash('sha256').update(value).digest('hex');
 const participantCode = key => 'CB-' + digest(key).slice(0, 20);
+const recoveryAttempts = new Map();
+const identityName = name => name.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+  .replace(/đ/gu, 'd').replace(/\s+/gu, ' ');
+const shortPin = (code, secret, attempt) => String(createHmac('sha256', secret)
+  .update('pin:' + code + ':' + attempt).digest().readUInt32BE() % 10000).padStart(4, '0');
+const recoveryPath = (name, pin, secret) => join(recoveryRoot, createHmac('sha256', secret)
+  .update(JSON.stringify([identityName(name), pin])).digest('hex') + '.json');
+const resumeToken = (code, secret) => code.slice(3) + createHmac('sha256', secret)
+  .update('resume:' + code).digest('base64url').slice(0, 12);
+
+async function registerRecovery(profile, secret) {
+  if (!profile || !secret) return null;
+  const entry = JSON.stringify({ code: profile.code });
+  for (let retry = 0; retry < 8; retry++) {
+    const pin = shortPin(profile.code, secret, retry);
+    const path = recoveryPath(profile.name, pin, secret);
+    const previous = await readData(path, 'utf8').catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return '';
+    });
+    if (previous === entry) return pin;
+    if (previous) continue;
+    if (!hosted) { await writeAtomic(path, entry); return pin; }
+    const saved = await blobs().set(blobKey(path), entry, { onlyIfNew: true });
+    if (saved.modified || await readData(path, 'utf8') === entry) return pin;
+  }
+  return null;
+}
+
+async function recover(req, credentials) {
+  const address = req.headers['cf-connecting-ip'] || req.headers['x-nf-client-connection-ip'] ||
+    req.socket?.remoteAddress || 'unknown';
+  const now = Date.now();
+  for (const [ip, entry] of recoveryAttempts) if (entry.until <= now) recoveryAttempts.delete(ip);
+  const attempt = recoveryAttempts.get(address) || { count: 0, until: now + 60000 };
+  if (++attempt.count > 6) throw httpError(429, 'Hãy đợi một phút rồi thử lại.');
+  recoveryAttempts.set(address, attempt);
+  let input;
+  try { input = JSON.parse((await body(req, 4096)).toString('utf8')); }
+  catch (error) { if (error.status) throw error; throw httpError(400, 'Chưa đọc được thông tin thu tiếp.'); }
+  const { name, pin } = input || {};
+  const failed = () => httpError(401, 'Tên hoặc mã thu tiếp chưa đúng.');
+  if (typeof name !== 'string' || name.length > 80 || !identityName(name) ||
+      !/^\d{4}$/u.test(pin || '') ||
+      !credentials.admin) throw failed();
+  const path = recoveryPath(name, pin, credentials.admin);
+  const record = await readData(path, 'utf8').then(JSON.parse).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  if (!record) throw failed();
+  const profile = await profileFor(record.code);
+  if (!profile || identityName(profile.name) !== identityName(name)) throw failed();
+  const key = speakers.includes(record.code) ? credentials.legacy?.[record.code] : resumeToken(record.code, credentials.admin);
+  if (!key) throw failed();
+  recoveryAttempts.delete(address);
+  return { key };
+}
 
 function keyFrom(req) {
   return req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{32})$/u)?.[1];
@@ -62,6 +122,11 @@ function checkKey(key, expected) {
 }
 const blobKey = path => relative(join(state, 'data'), path).split(sep).join('/');
 const blobs = () => cloudData.store();
+async function requestCredentials() {
+  if (!hosted) return { admin: adminKey, join: joinKey, legacy: invitations };
+  return { admin: process.env.MONG_ADMIN_KEY?.trim(), join: process.env.MONG_JOIN_KEY?.trim(),
+    legacy: invitations };
+}
 async function readData(path, encoding) {
   if (!hosted) return readFile(path, encoding);
   const data = await blobs().get(blobKey(path), { type: encoding ? 'text' : 'arrayBuffer' });
@@ -333,8 +398,13 @@ export async function handleRequest(req, res) {
     }
     if (!path.startsWith('/api/')) return json(res, 404, { error: 'Không tìm thấy trang.' });
     const key = keyFrom(req);
+    const credentials = key || path === '/api/recover' ? await requestCredentials() : {};
+    if (req.method === 'POST' && path === '/api/recover') {
+      if (!checkKey(key, credentials.join)) throw httpError(401, 'Hãy mở link mời thu âm của nhóm.');
+      return json(res, 200, await recover(req, credentials));
+    }
     if (path.startsWith('/api/admin/')) {
-      if (!checkKey(key, adminKey)) throw httpError(401, 'Cần mã quản lý riêng.');
+      if (!checkKey(key, credentials.admin)) throw httpError(401, 'Cần mã quản lý riêng.');
       if (req.method === 'GET' && path === '/api/admin/progress') return json(res, 200, await progress());
       if (hosted && req.method === 'GET' && path === '/api/admin/backup') {
         const storageKey = url.searchParams.get('file');
@@ -383,9 +453,10 @@ export async function handleRequest(req, res) {
       return res.end(audio);
     }
     if (req.method === 'POST' && path === '/api/enroll') {
-      if (!checkKey(key, joinKey)) throw httpError(401, 'Hãy mở lại link mời thu âm.');
+      if (!checkKey(key, credentials.join)) throw httpError(401, 'Hãy mở lại link mời thu âm.');
       const { key: personalKey, ...details } = await readProfile(req);
-      if (typeof personalKey !== 'string' || !tokenPattern.test(personalKey) || checkKey(personalKey, joinKey)) {
+      if (typeof personalKey !== 'string' || !tokenPattern.test(personalKey) ||
+          [credentials.join, credentials.admin].some(reserved => checkKey(personalKey, reserved))) {
         throw httpError(400, 'Chưa tạo được mã người thu.');
       }
       const code = participantCode(personalKey);
@@ -394,23 +465,26 @@ export async function handleRequest(req, res) {
       if (!await profileFor(code)) await writeAtomic(join(profileRoot, code + '.json'), JSON.stringify(profile) + '\n');
       return json(res, 200, { code });
     }
-    if (!key || checkKey(key, joinKey) || checkKey(key, adminKey)) throw httpError(401, 'Hãy mở lại link mời thu âm.');
-    const legacy = speakers.find(code => checkKey(key, invitations[code]));
-    const code = legacy || participantCode(key);
+    if (!key || checkKey(key, credentials.join) || checkKey(key, credentials.admin)) throw httpError(401, 'Hãy mở lại link mời thu âm.');
+    const legacy = speakers.find(code => checkKey(key, credentials.legacy?.[code]));
+    const recoveredCode = /^[a-f0-9]{20}/u.test(key) ? 'CB-' + key.slice(0, 20) : null;
+    const signed = recoveredCode && credentials.admin && checkKey(key, resumeToken(recoveredCode, credentials.admin));
+    const code = legacy || (signed ? recoveredCode : participantCode(key));
     const existingProfile = await profileFor(code);
     if (!legacy && !existingProfile) throw httpError(401, 'Bạn cần đăng ký thu âm trước.');
     if (req.method === 'GET' && path === '/api/session') {
       const { prompts, version } = await loadDeck();
       const files = new Set(await listData(join(voiceRoot, code)));
-      return json(res, 200, { code, profile: existingProfile, version,
-        prompts: orderFor(key, prompts).map(({ id, topic, vi, mvn, batch, priority }) =>
+      const recoveryCode = await registerRecovery(existingProfile, credentials.admin);
+      return json(res, 200, { code, profile: existingProfile, recoveryCode, version,
+        prompts: orderFor(code, prompts).map(({ id, topic, vi, mvn, batch, priority }) =>
           ({ id, topic, vi, mvn, batch, priority, done: files.has(id + '.wav') })) });
     }
     if (req.method === 'POST' && path === '/api/profile') {
       const { key: unused, ...details } = await readProfile(req);
       const profile = { code, ...details };
       await writeAtomic(join(profileRoot, code + '.json'), JSON.stringify(profile, null, 2) + '\n');
-      return json(res, 200, { profile });
+      return json(res, 200, { profile, recoveryCode: await registerRecovery(profile, credentials.admin) });
     }
     const id = path.match(/^\/api\/voice\/(READ_(?:CORE|EXT|NEW)_\d{3,})$/u)?.[1];
     if (req.method === 'PUT' && id) {

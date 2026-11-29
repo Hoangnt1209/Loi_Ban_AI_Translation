@@ -20,11 +20,15 @@
       <h1>Ai sẽ thu âm?</h1>
       <div id="saved-people" class="saved-people"></div>
       <button class="primary" id="new-person" type="button">Tạo hồ sơ mới</button>
-      <details>
-        <summary>Tiếp tục bằng link riêng</summary>
-        <label for="resume-key">Dán link thu tiếp của bạn</label>
-        <input id="resume-key" autocomplete="off" spellcheck="false">
-        <button class="text-button" id="resume-person" type="button">Mở hồ sơ</button>
+      <details id="resume-form-panel">
+        <summary>Đã thu trên máy khác?</summary>
+        <form id="resume-form">
+          <label for="resume-name">Tên bạn đã nhập</label>
+          <input id="resume-name" maxlength="80" autocomplete="name" required>
+          <label for="resume-pin">Mã thu tiếp 4 số</label>
+          <input id="resume-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+          <button class="text-button" id="resume-person" type="submit">Thu tiếp</button>
+        </form>
       </details>
       <p id="account-status" class="status" role="status"></p>
     </section>
@@ -53,9 +57,6 @@
         <p class="status" id="profile-status" role="status"></p>
       </form>
       <button class="text-button" id="return-accounts" type="button" hidden>Về danh sách người thu</button>
-      <button class="text-button" id="copy-resume" type="button" hidden>Sao chép link thu tiếp</button>
-      <input id="resume-link" aria-label="Link thu tiếp riêng của bạn" readonly hidden>
-      <p id="resume-status" class="status" role="status"></p>
     </section>
     <section id="record-panel" hidden>
       <div class="progress-line"><strong id="progress-label"></strong><button class="text-button" id="edit-profile">Thông tin</button></div>
@@ -101,6 +102,13 @@
     <section id="outreach-library" class="card" hidden>
       <h1>Bài tuyên truyền</h1>
       <div id="outreach-list"></div>
+    </section>
+    <section id="recovery-info" class="card" hidden>
+      <details id="recovery-details">
+        <summary>Mã thu tiếp của bạn</summary>
+        <p>Ghi nhớ tên đã nhập và 4 số này để thu tiếp trên máy khác.</p>
+        <output id="recovery-number"></output>
+      </details>
     </section>
   </main>
 </body>

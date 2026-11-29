@@ -32,6 +32,9 @@ async function api(path, options = {}, credential = token) {
 
 function show(id) {
   for (const screen of ['entry', 'account-panel', 'profile-panel', 'record-panel', 'done-panel']) get(screen).hidden = screen !== id;
+  const showPin = (id === 'record-panel' || id === 'done-panel') && session?.recoveryCode;
+  get('recovery-info').hidden = !showPin;
+  if (showPin) get('recovery-number').textContent = session.recoveryCode;
 }
 
 function status(text, state = '') {
@@ -49,9 +52,6 @@ function showProfile() {
   }
   get('profile-status').textContent = '';
   get('return-accounts').hidden = !savedPeople().length;
-  get('copy-resume').hidden = !session?.profile;
-  get('resume-link').hidden = true;
-  get('resume-status').textContent = '';
   show('profile-panel');
 }
 
@@ -83,6 +83,7 @@ function showAccounts() {
   });
   get('saved-people').replaceChildren(...buttons);
   get('new-person').hidden = !tokenPattern.test(invite);
+  get('resume-form-panel').hidden = !tokenPattern.test(invite);
   get('account-status').textContent = '';
   show('account-panel');
 }
@@ -123,29 +124,23 @@ get('new-person').onclick = () => {
   get('speaker-code').hidden = true;
   showProfile();
 };
-get('resume-person').onclick = () => {
-  const value = get('resume-key').value.trim();
-  const key = value.includes('#') ? value.split('#').at(-1) : value;
-  if (!tokenPattern.test(key)) {
-    get('account-status').textContent = 'Hãy dán đúng link thu tiếp riêng của bạn.';
-    return;
-  }
-  activate(key);
-};
-get('copy-resume').onclick = async () => {
-  if (!session?.profile) return;
-  const url = location.origin + location.pathname + '#' + token;
+get('resume-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy) return;
+  const button = get('resume-person');
+  button.disabled = true;
+  let result;
   try {
-    await navigator.clipboard.writeText(url);
-    get('resume-status').textContent = 'Đã sao chép. Hãy giữ link này cho riêng bạn.';
-  } catch {
-    const input = get('resume-link');
-    input.value = url;
-    input.hidden = false;
-    input.select();
-    get('resume-status').textContent = 'Sao chép và giữ link này cho riêng bạn.';
+    result = await api('recover', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name: get('resume-name').value, pin: get('resume-pin').value})}, invite);
+  } catch (error) {
+    get('account-status').textContent = error.message;
+  } finally {
+    button.disabled = false;
   }
-};
+  get('resume-pin').value = '';
+  if (result) await activate(result.key);
+});
 
 function showCode() {
   get('speaker-code').textContent = session.code.slice(0, 11);
@@ -238,9 +233,11 @@ get('profile-form').addEventListener('submit', async event => {
       await api('enroll', {...options, body: JSON.stringify({...details, key: enrollmentKey})}, invite);
       session = await api('session');
       showCode();
+      get('recovery-details').open = true;
     } else {
       const result = await api('profile', {...options, body: JSON.stringify(details)});
       session.profile = result.profile;
+      session.recoveryCode = result.recoveryCode;
     }
     remember();
     nextPrompt();
@@ -457,7 +454,7 @@ try {
     showAccounts();
   } else {
     showAccounts();
-    get('account-status').textContent = 'Dán link thu tiếp hoặc mở link mời của nhóm để tạo hồ sơ.';
+    get('account-status').textContent = 'Mở link mời của nhóm để bắt đầu hoặc thu tiếp.';
   }
   refreshOutreach();
 } catch (error) {

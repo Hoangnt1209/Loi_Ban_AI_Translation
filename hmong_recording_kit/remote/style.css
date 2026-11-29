@@ -57,6 +57,9 @@ textarea:focus-visible { outline: 3px solid #901944; outline-offset: 3px; }
 audio { width: 100%; margin-bottom: 12px; }
 .admin { width: min(100% - 36px, 760px); }
 .admin > .card + .card, #outreach-library { margin-top: 24px; }
+#recovery-info { margin-top: 18px; }
+#recovery-info details { margin: 0; }
+#recovery-number { font-size: 28px; font-weight: 800; letter-spacing: .25em; }
 .plain-list { padding: 0; list-style: none; }
 .plain-list li { padding: 8px 0; border-bottom: 1px solid var(--line); line-height: 1.5; overflow-wrap: anywhere; }
 #outreach-list { margin-top: 16px; }
