@@ -1,0 +1,15 @@
+import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+
+const publish = new URL('./netlify-public/', import.meta.url);
+await mkdir(publish, { recursive: true });
+for (const file of ['index.html', 'admin.html', 'app.js', 'admin.js', 'style.css', 'monglink.svg']) {
+  await copyFile(new URL('./remote/' + file, import.meta.url), new URL(file, publish));
+}
+await writeFile(new URL('_redirects', publish),
+  '/quan-ly /admin.html 200\n/api/* /.netlify/functions/recorder/:splat 200\n');
+await writeFile(new URL('_headers', publish), [
+  '/*', '  X-Content-Type-Options: nosniff', '  Referrer-Policy: no-referrer',
+  '  Permissions-Policy: microphone=(self), camera=(), geolocation=()',
+  "  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+  '',
+].join('\n'));

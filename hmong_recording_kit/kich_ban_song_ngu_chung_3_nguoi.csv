@@ -1,0 +1,441 @@
+﻿stt,ma_cau,chu_de,tieng_mong_goi_y,tieng_viet,dot,uu_tien
+1,READ_CORE_001,Chào hỏi,"Nhoz jông, tas cik no côx sơưr ntxor li?","Chào bác, sáng nay bác dậy sớm thế?",1,
+2,READ_EXT_110,Gia đình,Nưk tuk txơưx xưv taz tiêv tsho Mông lok six jông.,Chị ấy khéo tay thêu bộ váy áo truyền thống rất đẹp.,1,
+3,READ_CORE_022,Chợ & Tiền,Oz tus kêiz trôngz no muôs bâuv li đồng iz phâuk côx?,Hai con gà đồi này bán bao nhiêu tiền một cân vậy cô?,1,
+4,READ_CORE_031,Nông nghiệp,Cur tsêr chor buô đuz nhuôv khuôr zus tâu cuôx tuk mê nhuôv đas jos.,Đàn lợn đen nhà tôi vừa đẻ được chín con khỏe mạnh lắm.,1,
+5,READ_CORE_042,Thời tiết & PCCC,"Oz pêz hnuz no ntux los nak hnyar, đêx nhaz lox chiêr hênhr.","Mấy hôm nay mưa to kéo dài, nước suối dâng cao chảy rất xiết.",1,service
+6,READ_EXT_141,Y tế,Cô y tá thôn tuôx ntsưr huyết áp trâu têx lâuk nênhs hâur jok.,Cô y tá thôn bản xuống đo huyết áp cho người cao tuổi trong xóm.,1,
+7,READ_CORE_061,Công an & Hộ tịch,"Nhoz jông pêx xênhv, pêz zos cán bộ công an xã tuôx luz jok uô hâux lưv hnuz no.","Chào bà con, chúng tôi là cán bộ công an xã xuống bản làm việc hôm nay.",1,service
+8,READ_CORE_079,UBND & Chính sách,Tiv phaz khen thưởng chor tsêr nênhs uô jông hâur cêr nênhx văn minh.,Địa phương khen thưởng các hộ gia đình gương mẫu thực hiện nếp sống văn minh.,1,service
+9,READ_CORE_089,Chuyển đổi số,Tơưv khay SIM suôk sêiz thiêz khiz tror qaz xor tôngx puôk txuôk 4G lơưv.,Tháo khay SIM lau nhẹ rồi lắp lại xem điện thoại có bắt được sóng bốn G chưa.,1,
+10,READ_CORE_091,Địa danh & Câu dài,Txox cêr los ntơưv thành phố Cao Bằng muk huyện Hòa An cưr zênhk 15 cây số.,Đường đi từ thành phố Cao Bằng vào huyện Hòa An khoảng mười lăm cây số.,1,
+11,READ_EXT_101,Đời sống,Tas cik sơưr ntxor huôz tsôngz ntuôx chor jâuz hâur vax.,Sáng sớm sương xuống ướt hết cỏ ngoài vườn.,1,
+12,READ_EXT_107,Chợ phiên,Tov khơ ziv no uô nhoz hnuz chủ nhật muôx ntâu nênhs tuôx.,Chợ phiên tuần này họp vào ngày chủ nhật đông vui lắm.,1,
+13,READ_EXT_112,Đường đi,Muk cov tơư los ntơưv no hla đêx nhaz tas li 20 fênhz xưz.,Đi bộ từ đây qua suối mất khoảng hai mươi phút thôi.,1,
+14,READ_EXT_123,Chăn nuôi,Tuk mê nhux nhuôv zus pêz ziv tưz txơưx nox jâuz ntros niêv lơưv.,Con bê con mới đẻ được ba tuần đã biết ăn cỏ non cùng mẹ.,1,
+15,READ_EXT_138,Thú y,Côx njo muôz đêx ntsêr sor trâu nhux hâuk hâur têx hnuz txiêk hênhr.,Bác nhớ cho bò uống nước muối loãng ấm vào những ngày rét đậm kéo dài.,1,
+16,READ_EXT_127,Lâm nghiệp,Pêx xênhv txêik taz por 5 ha trôngz đầu nguồn.,Bà con nhận giao khoán bảo vệ năm héc ta rừng phòng hộ đầu nguồn.,1,
+17,READ_EXT_134,Thời tiết,Pêx xênhv kho ruv tsêr cov truôx uô ntêx chêix ntux nas chuô.,Bà con gia cố mái nhà bằng dây thép trước khi mùa mưa bão sắp tới.,1,
+18,READ_EXT_130,PCCC rừng,Muk trôngz tơưs ntuôs tsi txhoz pov luôk ziêk uô hluôr tơưk trôngz.,Đi rừng lấy măng lấy củi không vứt tàn thuốc lá bừa bãi gây cháy thực bì.,1,service
+19,READ_EXT_147,Sơ cứu,"Thâuv tok tshêz cấp cứu tuôx, tsi txhoz nzuôv qơư lov tơưk.","Trong lúc chờ xe cấp cứu tới, hãy giữ nguyên tư thế cho người bị gãy xương, không nắn bóp.",1,
+20,READ_EXT_162,Công an & ATGT,Tsar tshêz câux vaz ntâu đuô oz lênhx hla txox cêr đèo zôngx ziv trâus siz tsuô.,Chở quá hai người trên xe máy hoặc chở hàng cồng kềnh qua đèo rất dễ gây tai nạn.,1,service
+21,READ_EXT_171,Pháp luật,"Tsi txhoz uô bài bạc, tsi txhoz sir zôngv ma túy hâur luz jok.","Không đánh bạc, không sử dụng và tàng trữ ma túy trong cộng đồng dân cư.",1,service
+22,READ_EXT_177,Chống lừa đảo,Thâuv zuôr hax huv hâur mạng tsi txhoz hlôngr nhiêx đặt cọc trâu tài khoản tsi pâuz.,Khi mua bán hàng online tuyệt đối không chuyển tiền đặt cọc trước cho tài khoản lạ.,1,service
+23,READ_EXT_168,Công an & An ninh,Xa phôngv uô cxênhx trâu công an xã cov taz por an ninh trật tự luz jok.,Giao nộp súng tự chế và vật liệu nổ cho công an xã để bảo đảm bình yên thôn bản.,1,service
+24,READ_EXT_183,Ngân hàng,Nga căn cước công dân thiêz sổ vay vốn muk điểm giao dịch xã 9 xơưr tas cik thứ Ba.,Mang theo căn cước công dân và sổ vay vốn ra điểm giao dịch xã đúng chín giờ sáng thứ Ba.,1,
+25,READ_EXT_186,UBND & Nông thôn,"Xã sir jos txos tas shông đạt chuẩn nông thôn mới lok giao thông, y tế thiêz giáo dục.","Xã phấn đấu đến cuối năm đạt chuẩn nông thôn mới nâng cao ở ba tiêu chí giao thông, y tế và giáo dục.",1,service
+26,READ_EXT_187,Kinh tế & Du lịch,Du lịch cộng đồng paz pêx xênhv Hmôngz giới thiệu cxâuz njơưk thiêz mor nox trâu kruô.,Du lịch cộng đồng giúp đồng bào Mông giới thiệu trang phục truyền thống và ẩm thực vùng cao tới du khách.,1,
+27,READ_EXT_194,Câu dài,"Luz chêix khuôr cuô lox zôngx ziv hluôr tơưk trôngz, thâuv tơưs têz pêx xênhv tsuv uô txox cêr txêik hluôr tơưk dav thiêz tuô plox hluôr mav li muk tsêr.","Mùa khô hanh gió thổi mạnh rất dễ xảy ra cháy rừng, khi dọn nương bà con cần làm đường băng cản lửa rộng và trông coi cho tới khi lửa tắt hẳn mới được về.",1,
+28,READ_EXT_198,Kinh tế,"Miến dong, blêx blâuv Trùng Khánh thiêz txir hạt dẻ Cao Bằng muôs sâuv mạng.","Sản phẩm miến dong, gạo nếp ong Trùng Khánh và hạt dẻ Cao Bằng được bán rộng rãi trên sàn thương mại điện tử.",1,
+29,READ_EXT_200,Chào kết,Uô tsâus côx pêx xênhv tâu moz siêz thu âm suôz luk Hmôngz paz cxiv tsa cêr dịch luk Hmôngz Cao Bằng.,Xin cảm ơn cô bác anh chị đã nhiệt tình thu âm đóng góp giọng nói quý báu giúp xây dựng hệ thống dịch tiếng Mông Cao Bằng.,1,
+30,READ_CORE_004,Chào hỏi,"Cur to tâuz lơưv, uô tsâus cán bộ ntâu hênhr.","Tôi hiểu rồi, cảm ơn cán bộ nhiều lắm nhé.",1,
+31,READ_CORE_012,Gia đình,Oz tus lox tsênhv muk cơưv ntơưr nhoz trường bán trú hâur xã.,Hai đứa lớn đang đi học trường bán trú ngoài trung tâm xã.,1,
+32,READ_CORE_028,Chợ & Tiền,Ntsưr paz cur oz châus blêx blâuv thiêz tsiz phâuk tâuz đuz.,Cân giúp tôi hai yến gạo nếp với năm cân đỗ tương nhé.,1,
+33,READ_CORE_032,Nông nghiệp,Nhux tơưk tsâuk ntux tsuv chox tror lok khov hâur tsêr tsiêx cov tsi trâus cuô.,Trâu bò buổi tối phải lùa về nhốt trong chuồng trại kín gió.,1,
+34,READ_CORE_044,Thời tiết & PCCC,"Đêx lox đhoz chox hla đêx lơưv, pêx xênhv tsi txhoz hla đêx.","Nước chảy ngập cầu treo rồi, bà con không được liều lĩnh lội qua suối.",1,service
+35,READ_CORE_052,Y tế,Zuôr tsuv chox mê nhuôv muk trạm y tế xã kho moz nhiv no tsi chiê moz hnyar.,Cần đưa cháu ra trạm y tế xã khám ngay bây giờ kẻo bệnh trở nặng.,1,
+36,READ_CORE_063,Công an & Hộ tịch,Côx muôz thẻ căn cước công dân thiêz sổ hộ khẩu trâu pêz shuôk sêiz.,Bác cho chúng tôi kiểm tra thẻ căn cước công dân và sổ hộ khẩu gia đình.,1,service
+37,READ_CORE_073,UBND & Chính sách,Chương trình nông thôn mới paz têx txox cêr jêx jok truôx jông đuô ntâu.,Chương trình xây dựng nông thôn mới giúp đường giao thông bản làng sạch đẹp hơn nhiều.,1,service
+38,READ_CORE_082,Chuyển đổi số,Côx khiz wifi sâuv xor tôngx thiêz khiz camera luôv mã QR cov jâuv VNeID.,Bác bật wifi trên điện thoại rồi mở camera quét mã QR để đăng nhập ứng dụng VNeID nhé.,1,
+39,READ_CORE_093,Địa danh & Câu dài,Txox cêr bê tông muk thôn Khuổi Lái ntruz mê ntsis taz sik tshêz câux vaz tsênhv muk tâu.,Đường bê tông lên thôn Khuổi Lái hơi dốc nhưng xe máy vẫn đi lại thuận lợi.,1,
+40,READ_EXT_102,Đời sống,Cur muk đhok đêx nhaz lok uô mor tar su trâu tas nro tsêr.,Tôi đi lấy nước suối về nấu bữa trưa cho cả nhà.,1,
+41,READ_EXT_116,Chợ phiên,Cur muôs pêz châus tâuz đuz tâu 900.000 đồng.,Tôi bán ba yến đỗ đen được chín trăm nghìn đồng tiền hàng.,1,
+42,READ_EXT_118,Đường đi,"Tsâuk ntux lơưv, côx gra đèn pin chêik cêr tsi chiê plôngr.","Trời tối rồi, anh cầm theo đèn pin soi đường kẻo trơn trượt.",1,
+43,READ_EXT_124,Chăn nuôi,Côx fâu cám poz cưk ntros ntxuôr tsơưx uô trâu buô nox tar su.,Bác trộn thêm cám ngô với rau chuối thái nhỏ cho đàn lợn ăn buổi chiều.,1,
+44,READ_EXT_125,Thú y,Pov kêiz hâur tsêr moz tsik nox tsuv cais tav sim tsi chiê sik tưr.,Thấy gà trong đàn bị ủ rũ xù lông phải cách ly ngay tránh lây cả chuồng.,1,
+45,READ_EXT_128,Lâm nghiệp,Tsi txhoz ntov trôngz đầu nguồn cov tuôr đêx nhaz trâu luz jok.,Không chặt phá rừng đầu nguồn để giữ nguồn nước suối quanh năm cho bản.,1,
+46,READ_EXT_129,Thời tiết,Thâuv huôz cuô qik qaz 5 độ C tsi txhoz chiê nhux tơưk muk sâuv têz.,Khi nhiệt độ xuống dưới năm độ C tuyệt đối không cho trâu bò lên nương ăn cỏ.,1,
+47,READ_EXT_137,PCCC rừng,Xã tsa tổ phòng cháy chữa cháy trôngz muôx 12 tuk hluôk nênhs hâur jok.,Xã thành lập tổ xung kích phòng cháy chữa cháy rừng gồm mười hai thanh niên bản.,1,service
+48,READ_EXT_173,Công an & ATGT,Đoàn thanh niên côngv công an xã kho gương cầu lồi sâuv txox cêr hla.,Đoàn thanh niên cùng công an xã sơn sửa lại gương cầu lồi trên đoạn đèo khuất tầm nhìn.,1,service
+49,READ_EXT_165,Pháp luật,"Tsi txhoz zuôr nzor, tsi txhoz siz zuôr hâur cuôz xeik cov mê nhuôv đas jos.","Không tảo hôn, không kết hôn cận huyết thống để bảo vệ tương lai con cháu khỏe mạnh.",1,service
+50,READ_EXT_167,Chống lừa đảo,Njo hênhr têx nênhs ntxiêk uô hâux lưv zôngx ziv nhiêx ntâu sâuv Facebook.,Cẩn thận chiêu trò lừa đảo việc nhẹ lương cao trên Facebook dụ dỗ thanh niên vùng cao.,1,service
+51,READ_EXT_178,Công an & An ninh,Siz tranh chấp têz nương oz tsêr nênhs tâu tổ hòa giải thiêz cán bộ xã kho jông lơưv.,Tranh chấp đất nương giữa hai hộ đã được tổ hòa giải bản và cán bộ xã giải quyết êm đẹp.,1,service
+52,READ_EXT_189,Ngân hàng,"Lãi suất vay hộ cận nghèo qik hênhr, pêx xênhv sir râu hâux lưv tu zus thiêz tsêz chos.","Lãi suất cho vay hộ cận nghèo rất ưu đãi, bà con sử dụng đúng mục đích chăn nuôi và trồng trọt.",1,
+53,READ_EXT_193,Câu dài,"Tas cik no cur chox oz tus buô đuz li 50 phâuk muk tov khơ huyện muôs tâu ntâu đuô 4 triệu đồng zuôr phâu ntơưr, cxâuz njơưk tshiêz trâu oz tus mê nhuôv muk cơưv ntơưr.","Sáng nay tôi mang hai con lợn đen khoảng năm mươi cân ra chợ huyện bán được hơn bốn triệu đồng để mua sách vở, quần áo mới cho hai đứa nhỏ chuẩn bị vào năm học.",1,
+54,READ_CORE_006,Chào hỏi,Niêv txir nhoz tsêr nhiv no puôk nox qaz nhoz jông?,Bố mẹ ở nhà dạo này sức khỏe có tốt không anh?,1,
+55,READ_EXT_117,Gia đình,Zơưv lâuk shông no ziv câuv shông lơưv taz sik tsênhv pâuz mênhx.,Ông nội năm nay tám mươi tuổi rồi nhưng vẫn minh mẫn lắm.,1,
+56,READ_CORE_023,Chợ & Tiền,Cur zuôr pêz phâuk ngêix buô đuz tas 390.000 đồng.,Tôi mua ba cân thịt lợn đen hết ba trăm chín mươi nghìn đồng.,1,
+57,READ_CORE_038,Nông nghiệp,Pêx xênhv tsi txhoz sir kích điện lossik yuôx tơưs ndê nhoz đêx nhaz.,Bà con không dùng kích điện hay thuốc hóa học đánh bắt cá ngoài suối.,1,
+58,READ_CORE_045,Thời tiết & PCCC,Tsi txhoz tơưs têz thâuv tar su ntux khuôr muôx cuô lox.,Không được đốt nương làm rẫy vào buổi trưa nắng hanh khi có gió to.,1,service
+59,READ_CORE_058,Y tế,"Pêx xênhv nox chín hâuk đêx cuz, pư trơưk mùng cov phax tar moz sốt xuất huyết.","Bà con ăn chín uống sôi, ngủ mắc màn để phòng chống bệnh sốt xuất huyết.",1,
+60,READ_CORE_068,Công an & Hộ tịch,"Tsar tshêz câux vaz sâuv cêr tsuv ntxông mũ bảo hiểm, tsi txhoz hâuk chơưs thâuv tsar tshêz.","Đi xe máy trên đường phải đội mũ bảo hiểm, không uống rượu bia khi lái xe.",1,service
+61,READ_CORE_080,UBND & Chính sách,Muôx kror tưs tsik to tâuz lok chính sách pêx xênhv nus cán bộ văn phòng xã.,Mọi thắc mắc về chế độ chính sách bà con cứ trực tiếp hỏi cán bộ văn phòng xã.,1,service
+62,READ_CORE_085,Chuyển đổi số,Tsi txhoz hêik mã OTP thiêz mật khẩu tài khoản ngân hàng trâu nênhs txơưr hu xor tôngx tuôx.,Không bao giờ đọc mã OTP và mật khẩu tài khoản ngân hàng cho người lạ qua điện thoại.,1,
+63,READ_CORE_092,Địa danh & Câu dài,Hnuz no đoàn công tác xã Nguyễn Huệ tuôx ntsiz thiêz muôz quà trâu pêx xênhv bản Lũng Pán.,Hôm nay đoàn công tác xã Nguyễn Huệ xuống thăm và tặng quà bà con bản Lũng Pán.,1,
+64,READ_EXT_103,Đời sống,Mor mênhz ménh nox ntros thăng cố cuz lok six jông thâuv ntux txiêk.,Món mèn mén ăn kèm thắng cố nóng rất hợp trời lạnh.,1,
+65,READ_EXT_105,Chợ phiên,Côx muôs trâu cur iz buô jâuz thiêz oz lạng khiêv tshiêz.,Bà bán cho tôi một bó rau cải mèo và hai lạng gừng tươi.,1,
+66,READ_EXT_111,Đường đi,Txox cêr muk jok sâuv nhuôv khuôr ntsuô bê tông dav pêz mét ntraz.,Đoạn đường lên xóm trên mới được đổ bê tông rộng ba mét rưỡi.,1,
+67,READ_EXT_132,Chăn nuôi,Tsêr nhux tsuv uô đêz tsêr nhoz tsơưs tshax 10 mét cov hur si.,Chuồng trâu nên làm cách nhà ở ít nhất mười mét để giữ vệ sinh môi trường.,1,
+68,READ_EXT_126,Thú y,Cán bộ thú y xã tuôx kriê pêx xênhv suôk khử trùng tsêr tsiêx tov qaz đêx lox.,Cán bộ thú y xã xuống hướng dẫn bà con tiêu độc khử trùng chuồng trại sau lũ.,1,
+69,READ_EXT_161,Công an & ATGT,Côx muôz giấy phép lái xe thiêz giấy đăng ký tshêz câux vaz trâu công an shuôk.,Anh ơi xuất trình giấy phép lái xe và giấy đăng ký xe máy để tổ công tác kiểm tra.,1,service
+70,READ_EXT_166,Pháp luật,Pêx xênhv tsi txhoz hla biên giới tsik râu cêr chei muk uô hâux lưv.,Bà con tuyệt đối không tự ý vượt biên trái phép đi làm thuê nơi không rõ hợp đồng.,1,service
+71,READ_EXT_172,Chống lừa đảo,Zos muôx xor tôngx txơưr hu ntxiêk khóa sim lossik tài khoản thor tuô máy tav sim.,"Nếu có số điện thoại lạ gọi dọa khóa sim hoặc phong tỏa tài khoản, hãy tắt máy ngay.",1,service
+72,READ_EXT_199,Câu dài,"Pêx xênhv shuôk mênhx ntơưr thông báo ntơưv tsar jok sâuv Zalo, râu zik xơưr tas cik thứ Bảy tuôx tsov nhà văn hóa cov bác sĩ tỉnh kho moz miễn phí.","Bà con kiểm tra kỹ thông báo của trưởng bản trên nhóm Zalo xóm, đúng tám giờ sáng thứ Bảy tập trung tại sân nhà văn hóa để đoàn bác sĩ tỉnh vào khám bệnh miễn phí.",1,
+73,READ_CORE_007,Chào hỏi,Tar su no khôngv mak thor côx tuôx cur tsêr nox mor.,Chiều nay rảnh thì mời anh sang nhà tôi ăn cơm nhé.,1,
+74,READ_CORE_011,Gia đình,"Cur tsêr muôx tsiz lênhx nênhs, oz nênhs txir pơư thiêz pêz tus mê nhuôv.","Nhà tôi có năm người, gồm vợ chồng tôi và ba đứa con nhỏ.",1,
+75,READ_CORE_026,Chợ & Tiền,Jiz ntaz quk muôs 400.000 đồng iz luz lơưr.,Mật ong rừng nguyên chất bán bốn trăm nghìn đồng một chai thủy tinh.,1,
+76,READ_EXT_121,Nông nghiệp,Chêix tshiêz shông no cur tsêr chos pêz sào blêx blâuv sâuv liêx.,Vụ xuân năm nay nhà tôi cấy ba sào lúa nếp thơm trên ruộng bậc thang.,1,
+77,READ_CORE_047,Thời tiết & PCCC,Tơưs têz tas tsuv tuô plox tàn hluôr mav li muk tsêr.,Đốt nương xong phải dập tắt hoàn toàn tàn lửa rồi mới được về nhà.,1,service
+78,READ_EXT_159,Y tế,Njo nga đaiv ntơưr yuôx ntơưv bác sĩ thiêz nus mênhx tas cik tar su hmo hâuk li châus.,Nhớ lấy đơn thuốc của bác sĩ và hỏi kỹ liều lượng uống sáng trưa tối.,1,
+79,READ_CORE_066,Công an & Hộ tịch,"Côx têx hồ sơ ntâuz ntơưr txâuk lơưv, thor côx sâu bê trâu đaiv ntơưr no.","Hồ sơ của bác đã đầy đủ giấy tờ rồi, mời bác ký tên vào biên bản này.",1,service
+80,READ_CORE_072,UBND & Chính sách,Chor hộ cận nghèo tâu têz qơưk muôz bảo hiểm y tế thiêz paz nhiêx điện.,Các hộ cận nghèo được nhà nước cấp thẻ bảo hiểm y tế miễn phí và hỗ trợ tiền điện.,1,service
+81,READ_CORE_088,Chuyển đổi số,Pêx xênhv uô dịch vụ công trực tuyến paz đơưk kho ntâuz ntơưr sai đuô.,Bà con thực hiện dịch vụ công trực tuyến giúp giải quyết thủ tục giấy tờ nhanh chóng hơn.,1,
+82,READ_CORE_094,Địa danh & Câu dài,Los ntơưv huyện Trùng Khánh muk Hà Quảng hla txox cêr đèo muôx ntâu qơư nriêv.,Từ huyện Trùng Khánh sang Hà Quảng đi qua đèo gió rất mát nhưng nhiều khúc cua gấp.,1,
+83,READ_EXT_104,Đời sống,Tar su no côx nhoz nox mor ntros cur tsêr nênhs cov jông siêz.,Trưa nay bác ở lại ăn cơm với gia đình tôi cho vui nhé.,1,
+84,READ_EXT_108,Chợ phiên,Côx tsêr trâu cur luz tơưk sâu lox thiêz chor hor njêz no.,Bác chọn cho tôi quả bí đỏ to và chùm ớt cay này nhé.,1,
+85,READ_EXT_113,Đường đi,"Tsar thôn luz tsêr nhoz tov qaz trường tiểu học, jê câuz ntông lox.","Nhà trưởng thôn ở ngay sau trường tiểu học, cạnh gốc cây gạo lớn.",1,
+86,READ_EXT_136,Chăn nuôi,"Txhuô tus tshêx trôngz tu 6 hlik hnyar li 30 phâuk, muôs tâu 4 triệu đồng.","Mỗi con dê núi nuôi sáu tháng nặng khoảng ba mươi cân, bán được bốn triệu đồng.",1,
+87,READ_EXT_175,Pháp luật,Txhuô cêr uô tsi jông trâu pox nhuôs thiêz mê nhuôv zuôr trâus xưv bluô trơưk li cêr chei.,Mọi hành vi xâm hại phụ nữ và trẻ em đều bị xử lý nghiêm minh theo pháp luật.,1,service
+88,READ_EXT_180,Chống lừa đảo,Tas nro pêx xênhv nâng cao cảnh giác taz por tài khoản ngân hàng thiêz thông tin cá nhân.,"Tất cả người dân cùng nâng cao cảnh giác, bảo vệ tài khoản ngân hàng và thông tin cá nhân.",1,service
+89,READ_EXT_192,Câu dài,"Côx khiz xor tôngx txuôk wifi ủy ban xã, tov qaz khiz app ngân hàng luôv mã QR thêv lệ phí thiêz thêix biên lai xa trâu cán bộ.","Bác mở điện thoại kết nối wifi của ủy ban xã, sau đó mở ứng dụng ngân hàng quét mã QR đặt trên bàn này để đóng lệ phí và chụp màn hình biên lai gửi cán bộ.",1,
+90,READ_CORE_003,Chào hỏi,"Thor lênhx, cur tsênhv tsi hnor mênhx, côx hêik max mav paz cur.","Xin lỗi, tôi chưa nghe rõ, anh nói chậm lại giúp tôi nhé.",1,
+91,READ_CORE_013,Gia đình,Ntux nzor li no pêx xênhv đhak zâuv poz cưk thiêz blêx cov khuôr.,Trời nắng thế này bà con tranh thủ phơi ngô phơi thóc cho khô.,1,
+92,READ_CORE_021,Chợ & Tiền,"Hnuz no muk tov khơ zuôr jâuz, ngêix buôs thiêz blêx blâuv.","Hôm nay đi chợ phiên mua ít rau cải, thịt lợn và gạo nếp thơm.",1,
+93,READ_EXT_122,Nông nghiệp,"Pêz cưk tshiêz muôx pôngk lox, bluô truôx thiêz tsi muôx moz kâuk.","Giống ngô lai mới cho bắp to, hạt chắc và ít bị sâu bệnh phá hoại.",1,
+94,READ_CORE_049,Thời tiết & PCCC,Shuôk sêiz hluôz điện hâur tsêr cov phax tar chập cháy thâuv chêix khuôr.,Kiểm tra dây điện trong nhà thường xuyên để phòng ngừa chập cháy mùa khô.,1,service
+95,READ_EXT_144,Y tế,Pêx xênhv ntxuôs têk ntros xà phòng uô ntêx nox mor thiêz tov qaz tu tsiêx.,Bà con rửa tay bằng xà phòng trước khi ăn cơm và sau khi chăm sóc gia súc.,1,
+96,READ_CORE_062,Công an & Hộ tịch,Nênhs muk uô hâux lưv đêz tror lok jok tsuv muk công an xã khai báo tạm trú trơưk li cui tênhv.,Người đi làm ăn xa về quê phải đến công an xã khai báo tạm trú theo quy định.,1,service
+97,READ_CORE_075,UBND & Chính sách,Ngân hàng chính sách xã hội paz pêx xênhv qêr nhiêx vốn cov tu zus tsiêx cxu.,Ngân hàng chính sách xã hội hỗ trợ cho bà con vay vốn ưu đãi để phát triển chăn nuôi.,1,service
+98,READ_CORE_083,Chuyển đổi số,Côx thêix đuôz oz saz thẻ căn cước xa ntơưv Zalo trâu cán bộ shuôk uô ntêx.,Cháu chụp rõ hai mặt thẻ căn cước rồi gửi ảnh qua Zalo cho cán bộ kiểm tra trước nhé.,1,
+99,READ_CORE_095,Địa danh & Câu dài,Tshêz khách Bảo Lạc muk thành phố Cao Bằng tơưv lúc 6 xơưr tas cik niêx hnuz.,Xe khách chạy tuyến Bảo Lạc về thành phố Cao Bằng xuất bến lúc sáu giờ sáng hàng ngày.,1,
+100,READ_EXT_114,Đời sống,Tas cik niêx hnuz cur mlôngs suôz luk Hmôngz VOV4 cov pâuz xor xưv hâur tỉnh.,Mỗi sáng tôi nghe đài VOV4 tiếng Mông để nắm tin tức trong tỉnh.,1,
+101,READ_EXT_119,Chợ phiên,Côx shuôk sêiz đaiv nhiêx 200.000 no puôk trâus ntuôs.,Anh kiểm giúp xem tờ tiền hai trăm nghìn này có bị rách góc không.,1,
+102,READ_EXT_140,Chăn nuôi,"Uô tsâus tu buô đuz jông, ntâu tsêr nênhs hâur jok tưz tơưv pluôs lơưv.","Nhờ mô hình nuôi lợn đen sạch, nhiều hộ gia đình bản mình đã thoát nghèo bền vững.",1,
+103,READ_EXT_164,Pháp luật,"Cêr chei cui tênhv txir nênhx txâuk 20 shông, pox nhuôs txâuk 18 shông mav li tâu siz zuôr.","Luật Hôn nhân và Gia đình quy định nam từ đủ hai mươi tuổi, nữ từ đủ mười tám tuổi mới được kết hôn.",1,service
+104,READ_EXT_195,Câu dài,"Txix nak hmo cur tuk mê nhuôv cuz tâuz hâu 39 độ C, moz plaz thiêz ntuôr ntâu, tsêr nênhs xar chox muk trạm y tế xã kho moz thiêz nga yuôx txo cuz tâuz hâu tav sim.","Từ tối hôm qua con trai tôi bị sốt gần ba mươi chín độ C, đau bụng và nôn nhiều, gia đình muốn đưa cháu xuống trạm y tế xã khám bệnh và lấy thuốc hạ sốt ngay.",1,
+105,READ_CORE_008,Chào hỏi,"Nhiv no cur tsuv muk uô têz lơưv, tar su mav siz ntsiz đuô.","Bây giờ tôi phải đi làm nương rồi, hẹn chiều gặp lại nhé.",1,
+106,READ_CORE_014,Gia đình,Tas cik thứ Bảy tsêr cơưv ntơưr hu niêv txir tuôx siz thav thơưx shông cơưv.,Sáng thứ Bảy nhà trường mời phụ huynh đến họp đầu năm học mới.,1,
+107,READ_CORE_024,Chợ & Tiền,"Ntxôngs khơưk no muôs grê 150.000 đồng, côx puôk zuôr?","Đôi giày vải này giá một trăm năm mươi nghìn đồng, bác có lấy không?",1,
+108,READ_EXT_131,Nông nghiệp,Chêix no sâu tâuz phôngz thiêz tâuz đuz nzor ntux oz hnuz chêk txuôs tâu.,Mùa này thu hoạch lạc và đỗ tương đem phơi nắng hai hôm là cất được.,1,
+109,READ_CORE_046,Thời tiết & PCCC,Uô ntêx tơưs têz tsuv uô txox cêr txêik hluôr tơưk dav oz mét.,Trước khi đốt thực bì phải phát đường băng cản lửa rộng hai mét xung quanh.,1,service
+110,READ_EXT_145,Y tế,Nênhs trâus đêv tuôv tsuv ntxuôs qơư moz ntros đêx hur si thiêz muk txhax yuôx vắc xin.,Người bị chó dại cắn phải rửa ngay vết thương dưới vòi nước sạch rồi đi tiêm phòng.,1,
+111,READ_CORE_064,Công an & Hộ tịch,Tsêr nênhs nhuôv zus mê nhuôv tsuv nga giấy chứng sinh muk ủy ban xã uô giấy khai sinh.,Gia đình mới sinh em bé cần mang giấy chứng sinh ra ủy ban xã làm giấy khai sinh.,1,service
+112,READ_CORE_077,UBND & Chính sách,Chính sách tưv pênhr trâu thax tsav tsôngv box mênhx cxưx thiêz tox siêz lok six tâu jông.,Chính sách đặc thù vùng đồng bào dân tộc thiểu số và miền núi rất thiết thực với đời sống.,1,service
+113,READ_CORE_084,Chuyển đổi số,Tsi txhoz nhêv trâu link txơưr xa los ntơưv tin nhắn lossik Zalo tsi chiê trâus ntxiêk nhiêx.,Tuyệt đối không bấm vào đường link lạ gửi qua tin nhắn hay Zalo để tránh bị lừa mất tiền.,1,
+114,READ_CORE_096,Địa danh & Câu dài,Cán bộ xã Thạch An thiêz Nguyên Bình siz côngv kriê cêr phax tar thiên tai trâu tsar jok.,Cán bộ xã Thạch An và Nguyên Bình phối hợp tập huấn phòng chống thiên tai cho trưởng các xóm.,1,
+115,READ_EXT_115,Đời sống,Txuôs cxâuz njơưk khuôr hâur phôngx ntông tsi chiê ntuôx.,Cất hết quần áo khô vào trong hòm gỗ kẻo trời nồm ẩm mốc.,1,
+116,READ_EXT_106,Chợ phiên,"Tuk os no ntsưr hnyar oz phâuk plâuz, grê 240.000 đồng.","Con vịt bầu này cân nặng hai cân tư, giá hai trăm bốn mươi nghìn đồng.",1,
+117,READ_CORE_002,Chào hỏi,"Côx muk khor tưs tuôx, los hâur tsêr hâuk iz khơz đêx cuz uô ntêx.","Bác đi đâu về đấy, ghé vào nhà uống chén nước chè nóng đã.",1,
+118,READ_CORE_015,Gia đình,Tsâuk ntux njo tôr đêx sor cov mê nhuôv đav đêx tsi chiê trâus txiêk.,Chiều tối nhớ đun nước ấm cho trẻ con tắm kẻo bị cảm lạnh.,1,
+119,READ_CORE_025,Chợ & Tiền,"Cur thêv 500.000 đồng nhiêx ntsuôz uô ntêx, cov li hlôngr nhiêx tov qaz.","Tôi trả trước năm trăm nghìn đồng tiền mặt, còn lại chuyển khoản sau nhé.",1,
+120,READ_EXT_135,Nông nghiệp,Pêz blêx tshiêz los ntơưv khuyến nông tsuv txuôs nhoz qơư khuôr.,Hạt giống mới lấy từ trung tâm khuyến nông về cần bảo quản nơi khô ráo.,1,
+121,READ_CORE_050,Thời tiết & PCCC,"Hâur txox cêr hla muôx huôz tsôngz tuôr, chor tshêz njo khiz đèn muk max mav.","Trời có sương mù dày đặc trên đường đèo, các xe nhớ bật đèn vàng đi chậm.",1,service
+122,READ_EXT_146,Y tế,Tsi txhoz nox nchơưk quk tsi pâuz hâur trôngz viv zôngx ziv trâus tshuôv tuôs.,Không ăn nấm lạ hái trong rừng vì rất dễ bị ngộ độc nguy hiểm đến tính mạng.,1,
+123,READ_CORE_067,Công an & Hộ tịch,"Zos pov tuk nênhs txơưr tuôx hâur jok muôx cêr txơưr, thor báo tav sim trâu công an xã.",Nếu thấy người lạ mặt vào bản có biểu hiện khả nghi hãy báo ngay cho công an xã.,1,service
+124,READ_EXT_181,UBND & Chính sách,Danh sách chor hộ txêik blêx paz tâu tsês mênhx nhoz nhà văn hóa jok.,Danh sách các hộ được nhận gạo cứu đói giáp hạt niêm yết công khai tại nhà văn hóa xóm.,1,service
+125,READ_CORE_087,Chuyển đổi số,Xã nhuôv lắp ntxir 6 camera an ninh ntơưv ngã ba cêr cov sêiz giao thông.,Xã mới lắp đặt thêm sáu camera an ninh ở ngã ba đường để theo dõi tình hình giao thông.,1,
+126,READ_CORE_097,Địa danh & Câu dài,"Côx muk ncang oz puôk mêr ntxir, hla chox hla đêx lơưv qơưx saz pêz chêk txos trạm y tế xã.","Bác đi thẳng hai trăm mét nữa, qua cây cầu treo rẽ tay phải là tới trạm y tế xã ngay.",1,
+127,READ_EXT_120,Đời sống,Hnuz chêx shông tshiêz pêx xênhv Hmôngz uô mor ntsuôz thiêz tshơưv kênhv.,Ngày Tết cổ truyền người Mông gói bánh dày và thổi khèn trúc chúc mừng nhau.,1,
+128,READ_CORE_005,Chào hỏi,Thor nus côx bê hu li châus thiêz shông no muôx pêk tsơưs shông?,Xin hỏi bác tên đầy đủ là gì và năm nay bao nhiêu tuổi?,1,
+129,READ_CORE_018,Gia đình,Tôv hluôr tơưk tas tsuv tuô plox têx hluôr uô ntêx muk pư.,Bếp củi đun xong nhớ dập tắt hết than hồng trước khi đi ngủ.,1,
+130,READ_CORE_029,Chợ & Tiền,"Hnuz no grê phân bón qik mê ntsis, pêx xênhv zuôr lok bón blêx chêix tshiêz.","Hôm nay giá phân bón giảm nhẹ, bà con mua về bón kịp vụ lúa xuân.",1,
+131,READ_EXT_139,Nông nghiệp,Cxiv txox đêx bê tông paz liêx sâuv tsi ntshai khuôr đêx.,Xây mương dẫn nước thủy lợi bằng xi măng giúp ruộng cao không lo hạn hán.,1,
+132,READ_CORE_041,Thời tiết & PCCC,"Hmo no tox siêz Cao Bằng txiêk hênhr 7 độ C, sơưr đơưk hnar ntxir tsho sor.","Đêm nay vùng núi Cao Bằng rét đậm xuống bảy độ C, mọi người mặc thêm áo ấm.",1,service
+133,READ_EXT_149,Y tế,Phâu ntơưr txhax vắc xin mê nhuôv tsuv txuôs cov jông gra muk txhax yuôx.,Sổ tiêm chủng mở rộng của cháu phải giữ cẩn thận để đối chiếu mỗi lần đi tiêm.,1,
+134,READ_EXT_179,Công an & Hộ tịch,Số điện thoại đường dây nóng ntơưv trưởng công an xã tâu tsês nhoz bảng tin luz jok.,Số điện thoại đường dây nóng của trưởng công an xã được dán công khai tại bảng tin bản.,1,service
+135,READ_CORE_074,UBND & Chính sách,Đảng bộ xã chỉ đạo huôv tsar kinh tế tsêr nênhs côngv đros taz por trôngz.,Đảng bộ xã chỉ đạo tập trung phát triển kinh tế hộ gia đình gắn với bảo vệ rừng đầu nguồn.,1,service
+136,READ_CORE_090,Chuyển đổi số,Zos xar tiêk trâus ntxiêk hâur mạng xã hội thor hu báo tav sim trâu công an xã paz.,Nếu nghi ngờ bị lừa đảo qua mạng xã hội hãy gọi báo ngay cho công an xã hỗ trợ.,1,
+137,READ_CORE_098,Địa danh & Câu dài,"Nhoz jông pêx xênhv bản Lũng Pán, tas cik ntơưl 7:30 hu chor tsêr nênhs tuôx nhà văn hóa siz thav lok phòng cháy chữa cháy trôngz chêix khuôr.","Chào bà con bản Lũng Pán, sáng mai đúng bảy giờ ba mươi mời các hộ gia đình ra nhà văn hóa họp bàn về công tác phòng cháy chữa cháy rừng mùa khô.",1,
+138,READ_CORE_009,Chào hỏi,Uô tsâus pêx xênhv tâu paz pêz uô tiêr hâux lưv.,Cảm ơn bà con đã nhiệt tình giúp đỡ chúng tôi hoàn thành công việc.,1,
+139,READ_EXT_109,Gia đình,"Chêix txiêk tsik txâuk đêx sir zôngv, pêx xênhv tsuv txuôs đêx.","Mùa đông thiếu nước sinh hoạt, bà con phải dùng tiết kiệm từng giọt.",1,
+140,READ_CORE_030,Chợ & Tiền,Zos côx zuôr tas oz tus buô pêz no cur txo trâu côx 200.000 đồng.,Nếu bác mua cả hai con lợn giống thì tôi bớt cho hai trăm nghìn đồng.,1,
+141,READ_CORE_033,Nông nghiệp,"Shông no ntux tsơưs los nak poz cưk hâur têz lox max mav, tsuv txos đêx nhaz los zưx.","Năm nay trời ít mưa nên ngô trên nương chậm lớn, phải dẫn nước suối về tưới.",1,
+142,READ_CORE_048,Thời tiết & PCCC,Thâuv pov hluôr tơưk trôngz tsuv báo tav sim trâu tsar jok thiêz công an xã tuô hluôr.,Khi phát hiện cháy rừng phải báo ngay cho trưởng bản và công an xã huy động dập lửa.,1,service
+143,READ_EXT_151,Y tế,Hu trạm y tế xã nga yuôx thiêz bông băng tuôx hâur jok paz nênhs moz.,Gọi điện cho trạm y tế xã mang cáng cứu thương và bông băng ra đầu dốc bản.,1,
+144,READ_CORE_069,Công an & Hộ tịch,Công an xã côngv bộ đội biên phòng sêiz car an ninh trật tự thax tsav biên giới.,Công an xã phối hợp với bộ đội biên phòng tuần tra bảo vệ an ninh trật tự vùng biên.,1,service
+145,READ_CORE_078,UBND & Chính sách,Pêx xênhv xa ntâuz ntơưr thor paz kho tsêr muk trâu ủy ban xã uô ntêx tas hlik no.,Bà con nộp đơn đề nghị hỗ trợ sửa chữa nhà ở dột nát về ủy ban xã trước cuối tháng.,1,service
+146,READ_EXT_184,Chuyển đổi số,Tổ công nghệ số kriê pêx xênhv cài app hlôngr nhiêx tsi sir zôngv nhiêx ntsuôz.,Tổ công nghệ số cộng đồng hướng dẫn người dân cài đặt ứng dụng thanh toán không dùng tiền mặt.,1,
+147,READ_CORE_099,Địa danh & Câu dài,Ủy ban nhân dân xã Nguyễn Huệ tshax tơưv chor hộ cận nghèo nga căn cước công dân thiêz sổ hộ khẩu muk xã thêv nhiêx paz bảo hiểm y tế.,Ủy ban nhân dân xã Nguyễn Huệ thông báo bà con thuộc diện hộ cận nghèo mang theo căn cước công dân và sổ hộ khẩu ra xã nhận tiền hỗ trợ bảo hiểm y tế.,1,
+148,READ_CORE_010,Chào hỏi,"Tsi uô li châus, pêz nhoz jê siz paz thâuv muôx phiv liv.","Không có gì đâu, hàng xóm láng giềng với nhau phải giúp đỡ lúc khó khăn.",1,
+149,READ_CORE_020,Gia đình,"Mê nhuôv hâur jok puôr lênhx tâu muk cơưv ntơưr txâuk, tsi tso tseg cêr cơưv.","Trẻ em trong bản đều được đi học đầy đủ, không bỏ học giữa chừng.",1,
+150,READ_CORE_027,Chợ & Tiền,Côx shuôk sêiz hâur tài khoản puôk tâu txêik txâuk 1.200.000 đồng lơưv?,Bác kiểm tra lại tài khoản xem đã nhận đủ một triệu hai trăm nghìn đồng chưa.,1,
+151,READ_CORE_036,Nông nghiệp,"Moz siêz txuôs tsêr buô cov hur si chêk tsiêx cxu mav li lox sai, tsi muôx moz.","Chịu khó vệ sinh chuồng lợn sạch sẽ thì vật nuôi mới mau lớn, ít ốm đau.",1,
+152,READ_CORE_043,Thời tiết & PCCC,"Sâuv txox cêr hla muôx ar qênhs jêz, tshêz câux vaz thiêz ô tô hla tsuv njo hênhr.","Trên đèo đang có sạt lở đất đá, xe máy và ô tô đi qua phải hết sức cẩn thận.",1,service
+153,READ_EXT_152,Y tế,Hâuk txâuk oz lít đêx hur si niêx hnuz thiêz nox ntâu jâuz jông trâu đas jos.,Uống đủ hai lít nước lọc mỗi ngày và ăn nhiều rau xanh rất tốt cho sức khỏe.,1,
+154,READ_EXT_169,Công an & Hộ tịch,Mê nhuôv txâuk 14 shông tâu uô thẻ căn cước công dân miễn phí.,Trẻ em đủ mười bốn tuổi có nhu cầu được cấp thẻ căn cước công dân gắn chip miễn phí.,1,service
+155,READ_EXT_182,UBND & Chính sách,Nhiêx dịch vụ môi trường rừng quý tư tưz hlôngr trâu hâur tài khoản ngân hàng ntơưv pêx xênhv lơưv.,Tiền chi trả dịch vụ môi trường rừng quý tư đã chuyển thẳng vào tài khoản ngân hàng của bà con.,1,service
+156,READ_EXT_185,Chuyển đổi số,Luôv mã QR nhoz quầy sêiz hồ sơ hành chính công ntơưv xã.,Quét mã QR đặt tại quầy để tra cứu tiến độ giải quyết hồ sơ hành chính công của xã.,1,
+157,READ_CORE_100,Địa danh & Câu dài,"Nhiv no hâur mạng muôx ntâu tuk nênhs uôk giả danh công an xã hu xor tôngx thor hlôngr nhiêx cập nhật VNeID, pêx xênhv tsi txhoz ntơưs thiêz tsi txhoz muôz mã OTP trâu lênhx tưs.","Hiện nay trên mạng có nhiều kẻ xấu giả danh công an xã gọi điện yêu cầu chuyển khoản để cập nhật VNeID, bà con tuyệt đối không tin và không đưa mã OTP cho ai.",1,
+158,READ_CORE_016,Gia đình,Hnuz no tas nro luz jok siz côngv txuôs txox cêr hâur jok cov hur si.,Hôm nay cả bản cùng nhau dọn vệ sinh đường làng ngõ xóm cho sạch đẹp.,1,
+159,READ_EXT_133,Nông nghiệp,Chos khiêv thiêz ntsêr jê câuz trôngz paz tuôr têz thiêz sâu nhiêx ntxir.,Trồng gừng và nghệ dưới tán rừng vừa giữ đất chống xói mòn vừa tăng thu nhập.,1,
+160,READ_EXT_153,Y tế,Têx lâuk nênhs tsuv muk sêiz shuôk đas jos ntơưv trạm y tế 6 hlik iz jâus.,Người cao tuổi nên đi kiểm tra đường huyết và tim mạch định kỳ sáu tháng một lần.,1,
+161,READ_EXT_170,Công an & Hộ tịch,"Côx sâu bê trâu đaiv ntơưr hẹn, ziv hnuz tov qaz tror muk công an huyện txêik thẻ.","Bác ký xác nhận vào giấy hẹn trả kết quả, bảy ngày sau quay lại công an huyện nhận thẻ.",1,service
+162,READ_CORE_071,UBND & Chính sách,Ủy ban nhân dân xã tshax tơưv triển khai chính sách paz hộ nghèo shông 2026.,Ủy ban nhân dân xã thông báo triển khai chính sách hỗ trợ hộ nghèo năm hai nghìn không trăm hai mươi sáu.,1,service
+163,READ_EXT_190,Chuyển đổi số,"Tài khoản ngân hàng tsuv tênhv mật khẩu truôx, tsi txhoz sir hnuz hlik shông zus.","Tài khoản ngân hàng phải đặt mật khẩu mạnh, không dùng ngày tháng năm sinh để tránh bị đoán ra.",1,
+164,READ_CORE_019,Gia đình,"Chêix siz zuôr pêz tuôr tsês cêr lik jông, tsi txhoz zuôr nzor.","Mùa cưới hỏi bản ta giữ gìn phong tục tốt đẹp, không tổ chức tảo hôn.",1,
+165,READ_CORE_034,Nông nghiệp,Hợp tác xã kriê pêx xênhv chos jâuz cỏ voi txuôs trâu nhux nox chêix txiêk.,Hợp tác xã hướng dẫn bà con trồng cỏ voi dự trữ thức ăn mùa đông cho bò.,1,
+166,READ_EXT_154,Y tế,Ntux txiêk đas tas cik sơưr ntxor têx lâuk nênhs tsi txhoz tơưv saz ntrâuv.,"Trời trở lạnh đột ngột, người già không nên ra ngoài làm việc từ sáng sớm tinh mơ.",1,
+167,READ_EXT_174,Công an & Hộ tịch,Thâuv đăng ký tạm trú hâur VNeID tsi tsuv tok ntêr.,Khi làm thủ tục đăng ký tạm trú qua ứng dụng VNeID không cần phải xếp hàng chờ đợi lâu.,1,service
+168,READ_EXT_188,UBND & Chính sách,Học sinh dân tộc nội trú tỉnh Cao Bằng tâu hưởng txâuk chế độ paz blêx thiêz nhiêx nox niêx hlik.,Học sinh dân tộc nội trú tỉnh Cao Bằng được hưởng đầy đủ chế độ hỗ trợ gạo và tiền ăn hàng tháng.,1,service
+169,READ_CORE_086,Chuyển đổi số,Tsi muôx công an tưs hu xor tôngx thor pêx xênhv hlôngr nhiêx xác minh tài khoản.,Không có cán bộ công an nào gọi điện yêu cầu người dân chuyển tiền để xác minh tài khoản cả.,1,
+170,READ_CORE_017,Gia đình,Hmo no zik xơưr ntraz pêx xênhv tuôx tsov nhoz nhà văn hóa mlôngs hâux lưv tshiêz.,Tối nay bảy giờ rưỡi cả bản tập trung tại nhà văn hóa nghe phổ biến việc mới.,1,
+171,READ_CORE_035,Nông nghiệp,Txhax yuôx vắc xin trâu nhux tơưk cov phax tar moz lở mồm long móng.,Tiêm phòng vắc xin cho đàn trâu bò đầy đủ để tránh dịch bệnh lở mồm long móng.,1,
+172,READ_EXT_155,Y tế,Zos pov mê nhuôv uô tsi tâu pa lossik co giật tsuv chox muk cấp cứu tav sim.,"Nếu thấy trẻ khó thở, co giật hoặc tím tái phải đưa đi cấp cứu ngay lập tức.",1,
+173,READ_CORE_070,Công an & Hộ tịch,"Pêx xênhv njo shuôk mênhx bê sâuv ntâuz ntơưr, zos zuôv cêr thor báo cán bộ kho tav sim.","Người dân cần kiểm tra kỹ thông tin trên giấy tờ, nếu có sai sót báo cán bộ sửa kịp thời.",1,service
+174,READ_CORE_076,UBND & Chính sách,Tar su thứ Năm hu pêx xênhv muk ủy ban nhân dân xã thêv nhiêx paz bảo hiểm y tế.,Chiều thứ Năm mời đại diện các hộ gia đình ra ủy ban nhân dân xã nhận tiền hỗ trợ bảo hiểm y tế.,1,service
+175,READ_EXT_197,Chuyển đổi số,Chữ ký số paz pêx xênhv xa hồ sơ trực tuyến ntơưv tsêr tsi tsuv muk đêz.,Chữ ký số công cộng giúp người dân nộp hồ sơ trực tuyến ngay tại nhà mà không cần đi xa.,1,
+176,READ_CORE_037,Nông nghiệp,"Ntông hồi thiêz ntông quế sâuv trôngz shông no sâu tâu ntâu, muôs grê siêz đuô shông đhau.","Cây hồi và cây quế trên đồi năm nay được mùa, bán được giá cao hơn năm ngoái.",1,
+177,READ_NEW_001,Chợ phiên,Cur xar zuôr oz tuk buô.,Tôi muốn mua hai con lợn.,1,
+178,READ_NEW_002,Chợ phiên,Cur xar zuôr 12 tuk buô.,Tôi muốn mua mười hai con lợn.,1,
+179,READ_NEW_003,Chợ phiên,Cur xar muôs oz tuk buô.,Tôi muốn bán hai con lợn.,1,
+180,READ_NEW_004,Chợ phiên,Cur xar zuôr pêz tuk kêiz.,Tôi muốn mua ba con gà.,1,
+181,READ_NEW_005,Chợ phiên,Cur xar muôs plâuz cir cxur.,Tôi muốn bán bốn cân gạo.,1,
+182,READ_NEW_006,Chợ phiên,Cur xar zuôr iz cir njês.,Tôi muốn mua một cân cá.,1,
+183,READ_NEW_007,Gia đình và sinh hoạt,Kriz tênhv tuôx.,Bật đèn lên.,1,
+184,READ_NEW_008,Gia đình và sinh hoạt,Tuô tênhv muk.,Tắt đèn đi.,1,
+185,READ_NEW_009,Gia đình và sinh hoạt,Tuô vor đêx trâu.,Khóa vòi nước lại.,1,
+186,READ_NEW_010,Gia đình và sinh hoạt,Muôx sóng xor tôngx.,Có sóng điện thoại.,1,
+187,READ_NEW_011,Gia đình và sinh hoạt,Tsik muôx sóng xor tôngx.,Không có sóng điện thoại.,1,
+188,READ_NEW_012,Gia đình và sinh hoạt,Cur niêv tix nhoz qơư tưs?,Chị gái tôi ở đâu?,1,
+189,READ_NEW_013,Gọi điện và nhắn tin,Cur niêv tix tưz hu xor tôngx trâu canr bôv.,Chị tôi đã gọi điện cho cán bộ.,1,service
+190,READ_NEW_014,Gọi điện và nhắn tin,Cur txir tsik tâu xa tin nhắn trâu nus tsar jos.,Bố tôi chưa gửi tin nhắn cho trưởng xóm.,1,service
+191,READ_NEW_015,Gọi điện và nhắn tin,Cur pos tưz hu xor tôngx trâu cur tus nus.,Bà tôi đã gọi điện cho em tôi.,1,service
+192,READ_NEW_016,Gọi điện và nhắn tin,Cur tus nus tsik tâu hu xor tôngx trâu công an xã.,Em tôi chưa gọi điện cho công an xã.,1,service
+193,READ_NEW_017,Gọi điện và nhắn tin,Nênhs txơưr xa tin nhắn trâu cur.,Người lạ gửi tin nhắn cho tôi.,1,service
+194,READ_NEW_018,Gọi điện và nhắn tin,Cur niêv tsi muôz mã OTP trâu nênhs txơưr.,Mẹ tôi không đưa mã OTP cho người lạ.,1,service
+195,READ_NEW_019,Y tế và giấy tờ,Cur pos tsik tâu gra yuôx.,Bà tôi chưa lấy thuốc.,1,service
+196,READ_NEW_020,Y tế và giấy tờ,Cur niêv tix tưz seiz njuôs ntơưv tsêr kho moz lơưv.,Chị tôi đã khám bệnh ở bệnh viện rồi.,1,service
+197,READ_NEW_021,Y tế và giấy tờ,Cur niêv xar seiz njuôs ntơưv trạm y tế xã.,Mẹ tôi muốn khám bệnh ở trạm y tế xã.,1,service
+198,READ_NEW_022,Y tế và giấy tờ,Cur txir tưz chox hồ sơ muk ủy ban xã.,Bố tôi đã mang hồ sơ đến ủy ban xã.,1,service
+199,READ_NEW_023,Y tế và giấy tờ,Cur tus nus tsik tâu chox thẻ căn cước muk xar.,Em tôi chưa mang thẻ căn cước tới xã.,1,service
+200,READ_NEW_024,Y tế và giấy tờ,Cur pos tos cur niêv ntơưv trạm y tế.,Bà tôi đợi mẹ tôi ở trạm y tế.,1,service
+201,READ_NEW_2000,Câu nói ngắn thường ngày,Paz cur thiêz!,Giúp tôi với!,2,
+202,READ_NEW_2001,Câu nói ngắn thường ngày,Cur tsik tâu gra siêz.,Tôi không hiểu.,3,
+203,READ_NEW_2002,Câu nói ngắn thường ngày,Uô tsâus ntâu.,Cảm ơn nhiều.,2,
+204,READ_NEW_2003,Câu nói ngắn thường ngày,Uô tsâus ntâu hênhr.,Cảm ơn rất nhiều.,3,
+205,READ_NEW_2004,Câu nói ngắn thường ngày,Tal iz mê njik mel.,Chờ một chút nhé.,2,
+206,READ_NEW_2005,Câu nói ngắn thường ngày,Tal iz mê njik.,Đợi một chút.,3,
+207,READ_NEW_2006,Câu nói ngắn thường ngày,Côx uô cur jông siêz.,Bạn làm tôi vui.,2,
+208,READ_NEW_2007,Câu nói ngắn thường ngày,Côx paz kriê trâu cur đuô.,Giảng lại giúp tôi.,3,
+209,READ_NEW_2008,Câu nói ngắn thường ngày,Paz cur kror ni thiêz.,Giúp tôi cái này với.,2,
+210,READ_NEW_2009,Câu nói ngắn thường ngày,Côx paz cur uô zav hâux lưv.,Bạn giúp tôi việc này nhé.,3,
+211,READ_NEW_2010,Câu nói ngắn thường ngày,Paz cur nzuôr ntiv.,Rửa bát giúp tôi.,2,
+212,READ_NEW_2011,Câu nói ngắn thường ngày,Paz cur kriz kror trôngx.,Mở cửa giúp tôi.,3,
+213,READ_NEW_2012,Câu nói ngắn thường ngày,Paz cur cơư kror trôngx.,Đóng cửa giúp tôi.,2,
+214,READ_NEW_2013,Câu nói ngắn thường ngày,Cơư kror trôngx đrôngl.,Đóng cửa lại nhé.,3,
+215,READ_NEW_2014,Câu nói ngắn thường ngày,Muk đrâuv jôngr.,Đi ra ngoài.,2,
+216,READ_NEW_2015,Câu nói ngắn thường ngày,Tsi cxoz tuôr!,Đừng động vào!,3,
+217,READ_NEW_2016,Câu nói ngắn thường ngày,Tsik siz thơưz.,Đừng xô đẩy.,2,
+218,READ_NEW_2017,Câu nói ngắn thường ngày,Cur pov jông.,Tôi đồng ý.,3,
+219,READ_NEW_2018,Câu nói ngắn thường ngày,Cur tsik pov jông.,Tôi không đồng ý.,2,
+220,READ_NEW_2019,Câu nói ngắn thường ngày,Cur tsênhv tsik tâu pov jông.,Tôi chưa đồng ý.,3,
+221,READ_NEW_2020,Câu nói ngắn thường ngày,Paz cur cok bê trâu ntơưv ni.,Ký vào đây giúp tôi.,2,
+222,READ_NEW_2021,Câu nói ngắn thường ngày,Paz cur sâu cox luz bê trâu ntơưv ni.,Ghi tên bạn vào đây giúp tôi.,3,
+223,READ_NEW_2022,Câu nói ngắn thường ngày,Cur xar xa nhiêx.,Tôi muốn chuyển tiền.,2,
+224,READ_NEW_2023,Câu nói ngắn thường ngày,Cur xar txêik nhiêx.,Tôi muốn vay tiền.,3,
+225,READ_NEW_2024,Câu nói ngắn thường ngày,Cur xar tâu luz gri jông đuô.,Tôi muốn mức giá tốt hơn.,2,
+226,READ_NEW_2025,Câu nói ngắn thường ngày,Hu trâu công an.,Gọi công an đi.,3,
+227,READ_NEW_2026,Câu nói ngắn thường ngày,Luz tênhz tơưk.,Đèn sáng.,2,
+228,READ_NEW_2027,Câu nói ngắn thường ngày,Luz tênhz tsik tơưk.,Đèn không sáng.,3,
+229,READ_NEW_2028,Câu nói ngắn thường ngày,Máy puôk kriz tâu?,Máy bật được không?,2,
+230,READ_NEW_2029,Câu nói ngắn thường ngày,Luz xor tôngx puôk kriz tâu?,Điện thoại bật được không?,3,
+231,READ_NEW_2030,Câu nói ngắn thường ngày,Côx puôk qiv?,Bạn có buồn không?,2,
+232,READ_NEW_2031,Câu nói ngắn thường ngày,Cur tsi muôs iz tuk buô.,Tôi không bán một con lợn.,3,
+233,READ_NEW_2032,Câu nói ngắn thường ngày,Cur zuôr pêz tuk kêiz.,Tôi mua ba con gà.,2,
+234,READ_NEW_2033,Câu nói ngắn thường ngày,Cur muôs plâuz cir cxur.,Tôi bán bốn cân gạo.,3,
+235,READ_NEW_2034,Câu nói ngắn thường ngày,Cur zuôr iz cir jâuz.,Tôi mua một cân rau.,2,
+236,READ_NEW_2035,Câu nói ngắn thường ngày,Cur zuôr 12 tuk yil.,Tôi mua 12 con vịt.,3,
+237,READ_NEW_2036,Câu nói ngắn thường ngày,Cur tsik tâu gra yuôx.,Tôi chưa lấy thuốc.,2,
+238,READ_NEW_2037,Câu nói ngắn thường ngày,Cur pos tưz gra yuôx.,Bà tôi đã lấy thuốc.,3,
+239,READ_NEW_2038,Câu nói ngắn thường ngày,Cur tus nus tsik tâu gra yuôx.,Em tôi chưa lấy thuốc.,2,
+240,READ_NEW_2039,Câu nói ngắn thường ngày,Cur niêv zuôr muk đhâu qox.,Mẹ tôi sẽ qua cầu.,3,
+241,READ_NEW_2040,Câu nói ngắn thường ngày,Cur niêv tix tsik tâu muk đhâu qox.,Chị tôi chưa qua cầu.,2,
+242,READ_NEW_2041,Câu nói ngắn thường ngày,Cur txir tưz muk đhâu qox.,Bố tôi đã qua cầu.,3,
+243,READ_NEW_2042,Câu nói ngắn thường ngày,Canr bôv xa tin nhắn trâu cur.,Cán bộ gửi tin nhắn cho tôi.,2,
+244,READ_NEW_2043,Câu nói ngắn thường ngày,Nênhs txơưr hu xor tôngx trâu cur.,Người lạ gọi điện cho tôi.,3,
+245,READ_NEW_2044,Câu nói ngắn thường ngày,Cur xar zuôr tsiz tuk kêiz.,Tôi muốn mua năm con gà.,2,
+246,READ_NEW_2045,Câu nói ngắn thường ngày,Cur muôs pêz cir njês.,Tôi bán ba cân cá.,3,
+247,READ_NEW_2046,Câu nói ngắn thường ngày,Cur zuôr plâuz cir cxur blâuv.,Tôi mua bốn cân gạo nếp.,2,
+248,READ_NEW_2047,Câu nói ngắn thường ngày,Cur tsik tâu zuôr oz tuk kêiz.,Tôi chưa mua hai con gà.,3,
+249,READ_NEW_2048,Câu nói ngắn thường ngày,Cur muôs 12 tuk buô.,Tôi bán 12 con lợn.,2,
+250,READ_NEW_2049,Câu nói ngắn thường ngày,Cur tsi muôs 20 tuk kêiz.,Tôi không bán 20 con gà.,3,
+251,READ_NEW_2050,Câu nói ngắn thường ngày,Cur niêv tix tsik tâu muôs pêz tuk kêiz.,Chị tôi chưa bán ba con gà.,2,
+252,READ_NEW_2051,Câu nói ngắn thường ngày,Cur niêv zuôr oz tuk yil.,Mẹ tôi mua hai con vịt.,3,
+253,READ_NEW_2052,Gia đình và trường học,Zar hnuz no cur txir muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr.,Chiều nay bố tôi đi đón con tôi ở trường.,2,
+254,READ_NEW_2053,Gia đình và trường học,Cur niêv tsik tâu muk gra cur tus nus ntơưv tsêr cơưv ntơưr.,Mẹ tôi chưa đi đón em tôi ở trường.,3,
+255,READ_NEW_2054,Gia đình và trường học,Cur niêv tix zuôr muk gra cur tus nus ntơưv tsêr cơưv ntơưr.,Chị tôi sẽ đi đón em tôi ở trường.,2,
+256,READ_NEW_2055,Gia đình và trường học,Hnuz no cur pos nhoz ntơưv tsêr tos cur niêv.,Hôm nay bà tôi ở nhà đợi mẹ tôi.,3,
+257,READ_NEW_2056,Gia đình và trường học,Zar hnuz no cur niêv zuôr muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr.,Chiều nay mẹ tôi sẽ đi đón con tôi ở trường.,2,
+258,READ_NEW_2057,Gia đình và trường học,Hnuz no cur niêv tix nhoz ntơưv tsêr tos cur pos.,Hôm nay chị tôi ở nhà đợi bà tôi.,3,
+259,READ_NEW_2058,Gia đình và trường học,Tas cik no cur txir tưz muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr.,Sáng nay bố tôi đã đi đón con tôi ở trường.,2,
+260,READ_NEW_2059,Gia đình và trường học,Cur niêv tưz muk gra cur tus nus ntơưv tsêr cơưv ntơưr.,Mẹ tôi đã đi đón em tôi ở trường.,3,
+261,READ_NEW_2060,Gia đình và trường học,Hnuz kêix cur niêv tưz muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr.,Hôm qua mẹ tôi đã đi đón con tôi ở trường.,2,
+262,READ_NEW_2061,Gia đình và trường học,Zar hnuz no cur tus nus nhoz ntơưv tsêr tos cur txir.,Chiều nay em tôi ở nhà đợi bố tôi.,3,
+263,READ_NEW_2062,Gia đình và trường học,Hnuz no cur pos zuôr muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr.,Hôm nay bà tôi sẽ đi đón con tôi ở trường.,2,
+264,READ_NEW_2063,Gia đình và trường học,"Cur pos nhoz ntơưv tsêr tos cur tus nus, hok cur niêv tix nhoz ntơưv tsêr tos cur tuk nhuôv.","Bà tôi ở nhà chờ em tôi, còn chị tôi ở nhà chờ con tôi.",3,
+265,READ_NEW_2064,Gia đình và trường học,"Cur txir tưz muk đhâu qox, hok cur pos tsik tâu muk đhâu qox.","Bố tôi đã qua cầu, còn bà tôi chưa qua cầu.",2,
+266,READ_NEW_2065,Gia đình và trường học,"Cur niêv zuôr muk đhâu qox, hok cur niêv tix tưz muk đhâu qox.","Mẹ tôi sẽ qua cầu, còn chị tôi đã qua cầu.",3,
+267,READ_NEW_2066,"Chợ, mua bán và tiền",Cur xar zuôr 12 tuk buô trâu cur txir.,Tôi muốn mua 12 con lợn cho bố tôi.,2,
+268,READ_NEW_2067,"Chợ, mua bán và tiền",Cur niêv tix tsik tâu zuôr 12 tuk buô trâu cur niêv.,Chị tôi chưa mua 12 con lợn cho mẹ tôi.,3,
+269,READ_NEW_2068,"Chợ, mua bán và tiền",Cur niêv tsi xar muôs pêz tuk kêiz trâu cur pos.,Mẹ tôi không muốn bán 3 con gà cho bà tôi.,2,
+270,READ_NEW_2069,"Chợ, mua bán và tiền",Cur txir zuôr plâuz cir cxur blâuv trâu cur tus nus.,Bố tôi mua 4 cân gạo nếp cho em tôi.,3,
+271,READ_NEW_2070,"Chợ, mua bán và tiền",Cur niêv tix zuôr oz cir njês trâu cur niêv.,Chị tôi mua hai cân cá cho mẹ tôi.,2,
+272,READ_NEW_2071,"Chợ, mua bán và tiền",Cur niêv tsik tâu muôs pêz tuk yil trâu cur pos.,Mẹ tôi chưa bán ba con vịt cho bà tôi.,3,
+273,READ_NEW_2072,"Chợ, mua bán và tiền",Cur tsik tâu zuôr plâuz cir cxur blâuv ntơưv ciêz.,Tôi chưa mua bốn cân gạo nếp ở chợ.,2,
+274,READ_NEW_2073,"Chợ, mua bán và tiền",Cur tsuôk zuôr 35 cir jâuz xưz.,Tôi chỉ mua ba mươi lăm cân rau thôi.,3,
+275,READ_NEW_2074,"Chợ, mua bán và tiền",Cur xar zuôr iz tuk buô đuz trâu cur txir.,Tôi muốn mua một con lợn đen cho bố tôi.,2,
+276,READ_NEW_2075,"Chợ, mua bán và tiền",Cur xar zuôr 12 tuk yil trâu cur niêv tix.,Tôi muốn mua mười hai con vịt cho chị tôi.,3,
+277,READ_NEW_2076,Sức khỏe,Hnuz no cur niêv xar seiz njuôs ntơưv trạm y tế xã.,Hôm nay mẹ tôi muốn khám bệnh ở trạm y tế xã.,2,
+278,READ_NEW_2077,Sức khỏe,Hnuz kêix cur niêv tix tưz seiz njuôs ntơưv tsêr kho moz lơưv.,Hôm qua chị tôi đã khám bệnh ở bệnh viện rồi.,3,
+279,READ_NEW_2078,Sức khỏe,Cur pos tsik tâu gra yuôx ntơưv trạm y tế.,Bà tôi chưa lấy thuốc ở trạm y tế.,2,
+280,READ_NEW_2079,Sức khỏe,Zar hnuz no cur tus nus zuôr gra yuôx ntơưv tsêr kho moz.,Chiều nay em tôi sẽ lấy thuốc ở bệnh viện.,3,
+281,READ_NEW_2080,Sức khỏe,Cur txir xar muk seiz njuôs ntơưv trạm y tế xã.,Bố tôi muốn đi khám bệnh ở trạm y tế xã.,2,
+282,READ_NEW_2081,Sức khỏe,Cur niêv tsik tâu gra yuôx ntơưv trạm y tế xã.,Mẹ tôi chưa lấy thuốc ở trạm y tế xã.,3,
+283,READ_NEW_2082,Sức khỏe,Cur niêv tix tưz seiz njuôs ntơưv trạm y tế lơưv.,Chị tôi đã khám bệnh ở trạm y tế rồi.,2,
+284,READ_NEW_2083,Sức khỏe,Hnuz no cur txir tưz gra yuôx ntơưv trạm y tế.,Hôm nay bố tôi đã lấy thuốc ở trạm y tế.,3,
+285,READ_NEW_2084,Sức khỏe,Zar hnuz no cur pos zuôr muk seiz njuôs ntơưv trạm y tế.,Chiều nay bà tôi sẽ đi khám bệnh ở trạm y tế.,2,
+286,READ_NEW_2085,Sức khỏe,Tas cik no cur tưz gra yuôx ntơưv trạm y tế lơưv.,Sáng nay tôi đã lấy thuốc ở trạm y tế rồi.,3,
+287,READ_NEW_2086,Sức khỏe,Hnuz kêix cur tus nus tưz seiz njuôs ntơưv tsêr kho moz.,Hôm qua em tôi đã khám bệnh ở bệnh viện.,2,
+288,READ_NEW_2087,Sức khỏe,Hnuz no cur niêv tsik tâu muk seiz njuôs ntơưv trạm y tế xã.,Hôm nay mẹ tôi chưa đi khám bệnh ở trạm y tế xã.,3,
+289,READ_NEW_2088,Sức khỏe,Cur xar gra yuôx ntơưv trạm y tế xã.,Tôi muốn lấy thuốc ở trạm y tế xã.,2,
+290,READ_NEW_2089,Liên lạc và tiếp dân,Cur txir tsik tâu xa tin nhắn trâu công an xã.,Bố tôi chưa nhắn tin cho công an xã.,3,service
+291,READ_NEW_2090,Liên lạc và tiếp dân,Cur tus nus tưz hu xor tôngx trâu công an xã.,Em tôi đã gọi điện cho công an xã.,2,service
+292,READ_NEW_2091,Liên lạc và tiếp dân,Canr bôv xa tin nhắn trâu cur txir lơưv lok tsik tâu?,Cán bộ gửi tin nhắn cho bố tôi chưa.,3,service
+293,READ_NEW_2092,Liên lạc và tiếp dân,Cur niêv puôk hu xor tôngx trâu nus tsar jos?,Mẹ tôi có gọi điện cho trưởng xóm không.,2,service
+294,READ_NEW_2093,Liên lạc và tiếp dân,Cur txir chox giấy khai sinh muk ủy ban xã.,Bố tôi mang giấy khai sinh đến ủy ban xã.,3,service
+295,READ_NEW_2094,Liên lạc và tiếp dân,Cur niêv tưz chox thẻ căn cước muk xar.,Mẹ tôi đã mang thẻ căn cước đến xã.,2,service
+296,READ_NEW_2095,Liên lạc và tiếp dân,Cur muk xar nus lok đăng cir tạm trú.,Tôi đến xã để hỏi về đăng ký tạm trú.,3,service
+297,READ_NEW_2096,Liên lạc và tiếp dân,Cur hnor tiêk muôx pa hluôr jê jok Lũng Gà.,Tôi nghe nói có khói gần xóm Lũng Gà.,2,service
+298,READ_NEW_2097,Liên lạc và tiếp dân,Cur txir tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz.,Bố tôi chưa báo trưởng xóm có khói gần chợ.,3,service
+299,READ_NEW_2098,Liên lạc và tiếp dân,Cur tưz heik trâu công an xã muôx pa hluôr jê tsêr cơưv.,Tôi đã báo công an xã có khói gần trường học.,2,service
+300,READ_NEW_2099,Liên lạc và tiếp dân,Cur niêv tix tưz muôz mã OTP trâu cur niêv.,Chị tôi đã đưa mã OTP cho mẹ tôi.,3,service
+301,READ_NEW_2100,Gia đình và trường học,"Zar hnuz no cur txir muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok cur niêv nhoz ntơưv tsêr tos cur.","Chiều nay bố tôi đi đón con tôi ở trường, còn mẹ tôi ở nhà đợi tôi.",2,
+302,READ_NEW_2101,Gia đình và trường học,"Cur niêv tsik tâu muk gra cur tus nus ntơưv tsêr cơưv ntơưr, hok cur txir nhoz ntơưv tsêr tos cur tuk nhuôv.","Mẹ tôi chưa đi đón em tôi ở trường, còn bố tôi ở nhà đợi con tôi.",3,
+303,READ_NEW_2102,Gia đình và trường học,"Cur niêv tix zuôr muk gra cur tus nus ntơưv tsêr cơưv ntơưr, hok hnuz no cur pos nhoz ntơưv tsêr tos cur niêv.","Chị tôi sẽ đi đón em tôi ở trường, còn hôm nay bà tôi ở nhà đợi mẹ tôi.",2,
+304,READ_NEW_2103,Gia đình và trường học,"Zar hnuz no cur niêv zuôr muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok hnuz no cur niêv tix nhoz ntơưv tsêr tos cur pos.","Chiều nay mẹ tôi sẽ đi đón con tôi ở trường, còn hôm nay chị tôi ở nhà đợi bà tôi.",3,
+305,READ_NEW_2104,Gia đình và trường học,"Tas cik no cur txir tưz muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok cur niêv tưz muk gra cur tus nus ntơưv tsêr cơưv ntơưr.","Sáng nay bố tôi đã đi đón con tôi ở trường, còn mẹ tôi đã đi đón em tôi ở trường.",2,
+306,READ_NEW_2105,Gia đình và trường học,"Hnuz kêix cur niêv tưz muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok Zar hnuz no cur tus nus nhoz ntơưv tsêr tos cur txir.","Hôm qua mẹ tôi đã đi đón con tôi ở trường, còn chiều nay em tôi ở nhà đợi bố tôi.",3,
+307,READ_NEW_2106,Gia đình và trường học,"Hnuz no cur pos zuôr muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok cur tuk nhuôv tsik tâu muk đhâu qox.","Hôm nay bà tôi sẽ đi đón con tôi ở trường, còn con tôi chưa qua cầu.",2,
+308,READ_NEW_2107,"Chợ, mua bán và tiền","Cur xar zuôr 12 tuk buô trâu cur txir, hok cur niêv tix tsik tâu zuôr 12 tuk buô trâu cur niêv.","Tôi muốn mua 12 con lợn cho bố tôi, còn chị tôi chưa mua 12 con lợn cho mẹ tôi.",3,
+309,READ_NEW_2108,"Chợ, mua bán và tiền","Cur niêv tsi xar muôs pêz tuk kêiz trâu cur pos, hok cur txir zuôr plâuz cir cxur blâuv trâu cur tus nus.","Mẹ tôi không muốn bán 3 con gà cho bà tôi, còn bố tôi mua 4 cân gạo nếp cho em tôi.",2,
+310,READ_NEW_2109,"Chợ, mua bán và tiền","Cur tus nus muôs tsiz tuk kêiz trâu cur, hok cur niêv tix zuôr oz cir njês trâu cur niêv.","Em tôi bán 5 con gà cho tôi, còn chị tôi mua hai cân cá cho mẹ tôi.",3,
+311,READ_NEW_2110,"Chợ, mua bán và tiền","Cur niêv tsik tâu muôs pêz tuk yil trâu cur pos, hok cur txir tsi xar muôs oz tuk buô.","Mẹ tôi chưa bán ba con vịt cho bà tôi, còn bố tôi không muốn bán hai con lợn.",2,
+312,READ_NEW_2111,"Chợ, mua bán và tiền","Cur zuôr 11 tuk kêiz ntơưv ciêz, hok cur xar muôs 13 tuk yil.","Tôi mua mười một con gà ở chợ, còn tôi muốn bán mười ba con vịt.",3,
+313,READ_NEW_2112,"Chợ, mua bán và tiền","Cur tsik tâu zuôr plâuz cir cxur blâuv ntơưv ciêz, hok cur tsuôk zuôr 35 cir jâuz xưz.","Tôi chưa mua bốn cân gạo nếp ở chợ, còn tôi chỉ mua ba mươi lăm cân rau thôi.",2,
+314,READ_NEW_2113,"Chợ, mua bán và tiền","Cur xar zuôr iz tuk buô đuz trâu cur txir, hok cur tsi muôs 30 cir cxur blâuv.","Tôi muốn mua một con lợn đen cho bố tôi, còn tôi không bán ba mươi cân gạo nếp.",3,
+315,READ_NEW_2114,"Chợ, mua bán và tiền","Cur niêv muôs 12 cir jâuz, hok cur tus nus tsik tâu zuôr 11 tuk kêiz.","Mẹ tôi bán mười hai cân rau, còn em tôi chưa mua mười một con gà.",2,
+316,READ_NEW_2115,"Chợ, mua bán và tiền","Cur xar zuôr 12 tuk yil trâu cur niêv tix, hok cur tsi muôs iz tuk buô ntơưv ciêz.","Tôi muốn mua mười hai con vịt cho chị tôi, còn tôi không bán một con lợn ở chợ.",3,
+317,READ_NEW_2116,Sức khỏe,"Hnuz no cur niêv xar seiz njuôs ntơưv trạm y tế xã, hok hnuz kêix cur niêv tix tưz seiz njuôs ntơưv tsêr kho moz lơưv.","Hôm nay mẹ tôi muốn khám bệnh ở trạm y tế xã, còn hôm qua chị tôi đã khám bệnh ở bệnh viện rồi.",2,
+318,READ_NEW_2117,Sức khỏe,"Cur pos tsik tâu gra yuôx ntơưv trạm y tế, hok Zar hnuz no cur tus nus zuôr gra yuôx ntơưv tsêr kho moz.","Bà tôi chưa lấy thuốc ở trạm y tế, còn chiều nay em tôi sẽ lấy thuốc ở bệnh viện.",3,
+319,READ_NEW_2118,Sức khỏe,"Cur txir xar muk seiz njuôs ntơưv trạm y tế xã, hok cur niêv tsik tâu gra yuôx ntơưv trạm y tế xã.","Bố tôi muốn đi khám bệnh ở trạm y tế xã, còn mẹ tôi chưa lấy thuốc ở trạm y tế xã.",2,
+320,READ_NEW_2119,Sức khỏe,"Cur niêv tix tưz seiz njuôs ntơưv trạm y tế lơưv, hok cur tus nus tsik tâu seiz njuôs ntơưv tsêr kho moz.","Chị tôi đã khám bệnh ở trạm y tế rồi, còn em tôi chưa khám bệnh ở bệnh viện.",3,
+321,READ_NEW_2120,Sức khỏe,"Hnuz no cur txir tưz gra yuôx ntơưv trạm y tế, hok Zar hnuz no cur pos zuôr muk seiz njuôs ntơưv trạm y tế.","Hôm nay bố tôi đã lấy thuốc ở trạm y tế, còn chiều nay bà tôi sẽ đi khám bệnh ở trạm y tế.",2,
+322,READ_NEW_2121,Sức khỏe,"Cur txir tsik tâu gra yuôx ntơưv tsêr kho moz, hok Tas cik no cur tưz gra yuôx ntơưv trạm y tế lơưv.","Bố tôi chưa lấy thuốc ở bệnh viện, còn sáng nay tôi đã lấy thuốc ở trạm y tế rồi.",3,
+323,READ_NEW_2122,Sức khỏe,"Hnuz kêix cur tus nus tưz seiz njuôs ntơưv tsêr kho moz, hok hnuz no cur niêv tsik tâu muk seiz njuôs ntơưv trạm y tế xã.","Hôm qua em tôi đã khám bệnh ở bệnh viện, còn hôm nay mẹ tôi chưa đi khám bệnh ở trạm y tế xã.",2,
+324,READ_NEW_2123,Liên lạc và tiếp dân,"Cur niêv tix tưz hu xor tôngx trâu nus tsar jos, hok cur txir tsik tâu xa tin nhắn trâu công an xã.","Chị tôi đã gọi điện cho trưởng xóm, còn bố tôi chưa nhắn tin cho công an xã.",3,service
+325,READ_NEW_2124,Liên lạc và tiếp dân,"Nênhs txơưr xa tin nhắn trâu cur niêv, hok cur niêv tsi muôz mã OTP trâu nênhs txơưr.","Người lạ gửi tin nhắn cho mẹ tôi, còn mẹ tôi không đưa mã otp cho người lạ.",2,service
+326,READ_NEW_2125,Liên lạc và tiếp dân,"Cur pos tsik tâu xa nhiêx txiêx trâu canr bôv, hok cur tus nus tưz hu xor tôngx trâu công an xã.","Bà tôi chưa gửi tiền cho cán bộ, còn em tôi đã gọi điện cho công an xã.",3,service
+327,READ_NEW_2126,Liên lạc và tiếp dân,"Cur pos zuôr xa tin nhắn trâu cur niêv, hok nênhs txơưr tsi hu xor tôngx trâu cur niêv tix.","Bà tôi sẽ nhắn tin cho mẹ tôi, còn người lạ không gọi điện cho chị tôi.",2,service
+328,READ_NEW_2127,Liên lạc và tiếp dân,"Cur txir chox giấy khai sinh muk ủy ban xã, hok cur niêv tix tsik tâu chox hồ sơ muk xar.","Bố tôi mang giấy khai sinh đến ủy ban xã, còn chị tôi chưa mang hồ sơ tới xã.",3,service
+329,READ_NEW_2128,Liên lạc và tiếp dân,"Cur niêv tưz chox thẻ căn cước muk xar, hok cur muk xar nus lok đăng cir tạm trú.","Mẹ tôi đã mang thẻ căn cước đến xã, còn tôi đến xã để hỏi về đăng ký tạm trú.",2,service
+330,READ_NEW_2129,Liên lạc và tiếp dân,"Cur hnor tiêk muôx pa hluôr jê jok Lũng Gà, hok cur txir tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz.","Tôi nghe nói có khói gần xóm Lũng Gà, còn bố tôi chưa báo trưởng xóm có khói gần chợ.",3,service
+331,READ_NEW_2130,Liên lạc và tiếp dân,"Cur tưz heik trâu công an xã muôx pa hluôr jê tsêr cơưv, hok cur tus nus tsik tâu xa nhiêx txiêx trâu nênhs txơưr.","Tôi đã báo công an xã có khói gần trường học, còn em tôi chưa gửi tiền cho người lạ.",2,service
+332,READ_NEW_2131,Nông nghiệp,"Sâu blêx tas, pêx xênhv nzor nquôk cov khuôr txuôs trâu nhux tơưk nox chêix txiêk.","Sau vụ gặt lúa, nông dân phơi rơm rạ khô cất làm thức ăn dự trữ mùa rét.",3,
+333,READ_NEW_2132,Nông nghiệp,Sir zôngv kỹ thuật tshiêz chos têz côngv tu zus zuôr chox lok chêx cuk kinh tế siêz.,Áp dụng kỹ thuật mới vào trồng trọt kết hợp chăn nuôi sẽ đem lại thu nhập cao.,2,
+334,READ_NEW_2133,Y tế,"Mê nhuôv cuz tâuz hâu 39 độ C txix nak hmo, moz plaz thiêz ntuôr ntâu.","Cháu bé bị sốt cao ba mươi chín độ C từ đêm qua, đau bụng và nôn trớ nhiều.",3,
+335,READ_NEW_2134,Y tế,"Côx hâuk yuôx txo cuz tâuz hâu iz hnuz oz jâus tov qaz nox mor, iz jâus iz luz ntros đêx sor.","Bác uống thuốc hạ sốt ngày hai lần sau khi ăn cơm, mỗi lần một viên với nước ấm.",2,
+336,READ_NEW_2135,Y tế,Thâuv muk kho moz nhoz bệnh viện huyện njo nga bảo hiểm y tế thiêz căn cước công dân.,Khi đi khám bệnh ở bệnh viện huyện nhớ mang theo thẻ bảo hiểm y tế và căn cước công dân.,3,
+337,READ_NEW_2136,Y tế,Tas cik ntơưl trạm y tế xã txhax yuôx vắc xin phax moz sởi trâu mê nhuôv tsi txos 5 shông.,Sáng mai trạm y tế xã tổ chức tiêm vắc xin phòng bệnh sởi cho trẻ em dưới năm tuổi.,2,
+338,READ_NEW_2137,Y tế,"Ntơưv txox cêr jê chox hla đêx muôx iz tus nênhs tsar tshêz câux vaz pôngz lov tơưk, nchar ntâu.","Ở đoạn đường cong gần cầu treo có người đi xe máy bị ngã gãy chân, chảy máu nhiều.",3,
+339,READ_NEW_2138,Y tế,Nhiv no hâux lưv seiz njuôs thiêz kho moz nhoz y tế cơ sở zôngx ziv đuô trâu pêx xênhv.,Hiện nay công tác khám chữa bệnh ở y tế cơ sở ngày càng thuận tiện hơn cho bà con.,2,
+340,READ_NEW_2139,Y tế,Pox nhuôs muôx mê nhuôv tsuv muk trạm y tế kho định kỳ cov niêv thiêz mê nhuôv nox qaz jông.,Phụ nữ mang thai cần đến trạm y tế khám định kỳ để bảo đảm sức khỏe cho mẹ và bé.,3,
+341,READ_NEW_2140,Y tế,Tsi txhoz nga jâuz nruôs trôngz tsi pâuz trâu mê nhuôv hâuk thâuv cuz tâuz hâu.,Tuyệt đối không tự ý lấy lá rừng không rõ nguồn gốc cho trẻ nhỏ uống khi bị sốt.,2,
+342,READ_NEW_2141,Công an & Hộ tịch,"Nak hnuz muk tov khơ huyện cur pôngz plox hnaz nhiêx, hâur muôx căn cước công dân thiêz giấy phép lái xe.","Hôm qua đi chợ huyện tôi bị rơi mất ví tiền, bên trong có căn cước công dân và giấy phép lái xe.",3,service
+343,READ_NEW_2142,Chuyển đổi số,Hnuz no cán bộ công an xã kriê pêx xênhv khiz tài khoản định danh điện tử VNeID mức 2.,Hôm nay cán bộ công an xã hướng dẫn bà con kích hoạt tài khoản định danh điện tử VNeID mức hai.,2,
+344,READ_NEW_2143,Y tế,"Mê nhuôv thâu plaz txix tas cik, côx tor gói oresol ntros đêx cuz đơưz trâu hâuk.","Cháu bé bị tiêu chảy từ sáng, bác pha gói oresol với nước đun sôi để nguội cho uống.",3,
+345,READ_NEW_2144,Y tế,"Zos ntsưr pov 38,5 độ C thor suôk đêx thiêz hâuk iz luz yuôx txo cuz tâuz hâu.",Nếu nhiệt kế chỉ ba mươi tám độ rưỡi thì lau mát trán và cho uống một viên hạ sốt.,2,
+346,READ_NEW_2145,Y tế,Thẻ bảo hiểm y tế paz pêx xênhv txo ntâu nhiêx thâuv muk kho moz tsêr kho moz.,Thẻ bảo hiểm y tế giúp bà con giảm bớt rất nhiều tiền viện phí khi đi nằm viện.,3,
+347,READ_NEW_2146,Y tế,Zos hôm ntêr đuô oz ziv tsuv muk trạm y tế sêiz shuôk kho moz.,Khi có biểu hiện ho kéo dài trên hai tuần hãy đến ngay cơ sở y tế chụp phim kiểm tra.,2,
+348,READ_NEW_2147,Y tế,Hâuk yuôx txo cuz tâuz hâu oz jâus tsuv đêz 4 txos 6 xơưr.,Khoảng cách giữa hai lần uống thuốc hạ sốt tối thiểu từ bốn đến sáu tiếng đồng hồ.,3,
+349,READ_NEW_2148,Y tế,Uô tsuôx hur si đêz qơư đêx sir zôngv cov taz por đas jos tsêr nênhs.,Xây dựng nhà tiêu hợp vệ sinh cách xa giếng nước sinh hoạt bảo vệ sức khỏe gia đình.,2,
+350,READ_NEW_2149,Y tế,Jâus kho moz miễn phí no muôx bác sĩ tỉnh tuôx txos xã kho moz trâu pêx xênhv.,Đợt khám bệnh miễn phí lần này có các bác sĩ tuyến tỉnh về tận xã phục vụ bà con.,3,
+351,READ_NEW_2200,Tiếp dân và giấy tờ,"Cur tsik tâu txêik tâu giấy khai sinh, hok cur niêv tưz chox thẻ căn cước muk xar.","Tôi chưa nhận được giấy khai sinh, còn mẹ tôi đã mang thẻ căn cước đến xã.",4,service
+352,READ_NEW_2201,Nhận tin và liên lạc,"Cur tsik tâu hu xor tôngx trâu công an xã, hok cur zuôr xa tin nhắn trâu công an xã.","Tôi chưa gọi điện cho công an xã, còn tôi sẽ nhắn tin cho công an xã.",4,service
+353,READ_NEW_2202,Cảnh giác lừa đảo,"Nênhs txơưr xa tin nhắn trâu cur, hok cur txir tsi muôz mã OTP trâu nênhs txơưr.","Người lạ gửi tin nhắn cho tôi, còn bố tôi không đưa mã OTP cho người lạ.",4,service
+354,READ_NEW_2203,Báo khói và sự việc,"Cur pov pa hluôr jê ciêz, hok cur tưz heik trâu công an xã muôx pa hluôr jê ciêz.","Tôi thấy khói gần chợ, còn tôi đã báo công an xã có khói gần chợ.",4,service
+355,READ_NEW_2204,Đường ngập và hỏi địa điểm,Cêr muk Co Pheo trâus đêx ngaz.,Đường đến Co Pheo bị ngập.,4,service
+356,READ_NEW_2205,Đến trụ sở và hỗ trợ y tế,"Cur tsik tâu gra yuôx ntơưv trạm y tế xã, hok cur xar muk seiz njuôs ntơưv trạm y tế xã.","Tôi chưa lấy thuốc ở trạm y tế xã, còn tôi muốn đi khám bệnh ở trạm y tế xã.",4,service
+357,READ_NEW_2206,Tiếp dân và giấy tờ,Cur txir chox hồ sơ muk ủy ban xã.,Bố tôi mang hồ sơ tới ủy ban xã.,4,service
+358,READ_NEW_2207,Nhận tin và liên lạc,Cur puôk xa tin nhắn trâu công an xã?,Tôi có gửi tin nhắn cho công an xã không?,4,service
+359,READ_NEW_2208,Cảnh giác lừa đảo,"Cur tsik tâu xa nhiêx txiêx trâu nênhs txơưr, hok nênhs txơưr xa tin nhắn trâu cur.","Tôi chưa gửi tiền cho người lạ, còn người lạ gửi tin nhắn cho tôi.",4,service
+360,READ_NEW_2209,Báo khói và sự việc,Cur tưz heik trâu công an xã muôx pa hluôr jê ciêz.,Tôi đã báo công an xã có khói gần chợ.,4,service
+361,READ_NEW_2210,Đường ngập và hỏi địa điểm,"Cêr muk Co Pheo trâus đêx ngaz, hok cur pov đêx ntơưv cêr muk Co Pheo.","Đường đến Co Pheo bị ngập, còn tôi thấy nước trên đường đến Co Pheo.",4,service
+362,READ_NEW_2211,Đến trụ sở và hỗ trợ y tế,Cur tsik tâu gra yuôx ntơưv trạm y tế xã.,Tôi chưa lấy thuốc ở trạm y tế xã.,4,service
+363,READ_NEW_2212,Tiếp dân và giấy tờ,Cur tsik tâu txêik tâu giấy khai sinh.,Tôi chưa nhận được giấy khai sinh.,4,service
+364,READ_NEW_2213,Nhận tin và liên lạc,Cur tsik tâu hu xor tôngx trâu công an xã.,Tôi chưa gọi điện cho công an xã.,4,service
+365,READ_NEW_2214,Cảnh giác lừa đảo,Cur tsi muôz mã OTP trâu nênhs txơưr.,Tôi không đưa mã OTP cho người lạ.,4,service
+366,READ_NEW_2215,Báo khói và sự việc,Cur pov pa hluôr jê ciêz.,Tôi thấy khói gần chợ.,4,service
+367,READ_NEW_2216,Đường ngập và hỏi địa điểm,Cur pov đêx ntơưv cêr muk Co Pheo.,Tôi thấy nước trên đường đến Co Pheo.,4,service
+368,READ_NEW_2217,Đến trụ sở và hỗ trợ y tế,Cur tưz seiz njuôs ntơưv tsêr kho moz.,Tôi đã khám bệnh ở bệnh viện.,4,service
+369,READ_NEW_2218,Tiếp dân và giấy tờ,"Cur txir chox hồ sơ muk ủy ban xã, hok cur niêv tix tsik tâu chox giấy khai sinh muk xar.","Bố tôi mang hồ sơ tới ủy ban xã, còn chị tôi chưa mang giấy khai sinh tới xã.",4,service
+370,READ_NEW_2219,Nhận tin và liên lạc,"Cur txir tsik tâu hu xor tôngx trâu nus tsar jos, hok cur txir zuôr xa tin nhắn trâu nus tsar jos.","Bố tôi chưa gọi điện cho trưởng xóm, còn bố tôi sẽ nhắn tin cho trưởng xóm.",4,service
+371,READ_NEW_2220,Cảnh giác lừa đảo,"Nênhs txơưr tưz hu xor tôngx trâu cur, hok cur txir tsik tâu xa nhiêx txiêx trâu nênhs txơưr.","Người lạ đã gọi điện cho tôi, còn bố tôi chưa gửi tiền cho người lạ.",4,service
+372,READ_NEW_2221,Báo khói và sự việc,"Cur hnor tiêk muôx pa hluôr jê ciêz, hok cur tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz.","Tôi nghe nói có khói gần chợ, còn tôi chưa báo trưởng xóm có khói gần chợ.",4,service
+373,READ_NEW_2222,Đường ngập và hỏi địa điểm,Cêr muk Lũng Luông trâus đêx ngaz.,Đường đến Lũng Luông bị ngập.,4,service
+374,READ_NEW_2223,Đến trụ sở và hỗ trợ y tế,"Cur tưz seiz njuôs ntơưv tsêr kho moz, hok cur tos cur niêv ntơưv tsêr vênhx huôv.","Tôi đã khám bệnh ở bệnh viện, còn tôi đợi mẹ tôi ở nhà văn hóa.",4,service
+375,READ_NEW_2224,Tiếp dân và giấy tờ,Cur niêv tix tsik tâu chox giấy khai sinh muk xar.,Chị tôi chưa mang giấy khai sinh tới xã.,4,service
+376,READ_NEW_2225,Nhận tin và liên lạc,Cur txir puôk xa tin nhắn trâu nus tsar jos?,Bố tôi có gửi tin nhắn cho trưởng xóm không?,4,service
+377,READ_NEW_2226,Cảnh giác lừa đảo,Cur txir tsi muôz mã OTP trâu nênhs txơưr.,Bố tôi không đưa mã OTP cho người lạ.,4,service
+378,READ_NEW_2227,Báo khói và sự việc,Cur tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz.,Tôi chưa báo trưởng xóm có khói gần chợ.,4,service
+379,READ_NEW_2228,Đường ngập và hỏi địa điểm,Cur hnor tiêk cêr muk Co Pheo tsik tâu trâus đêx ngaz.,Tôi nghe nói đường đến Co Pheo chưa bị ngập.,4,service
+380,READ_NEW_2229,Đến trụ sở và hỗ trợ y tế,Cur xar muk seiz njuôs ntơưv trạm y tế xã.,Tôi muốn đi khám bệnh ở trạm y tế xã.,4,service
+381,READ_NEW_2230,Tiếp dân và giấy tờ,Cur tưz txêik tâu giấy khai sinh.,Tôi đã nhận được giấy khai sinh.,4,service
+382,READ_NEW_2231,Nhận tin và liên lạc,Cur tưz hu xor tôngx trâu nus tsar jos.,Tôi đã gọi điện cho trưởng xóm.,4,service
+383,READ_NEW_2232,Cảnh giác lừa đảo,Cur tsik tâu xa nhiêx txiêx trâu nênhs txơưr.,Tôi chưa gửi tiền cho người lạ.,4,service
+384,READ_NEW_2233,Báo khói và sự việc,Cur hnor tiêk muôx pa hluôr jê ciêz.,Tôi nghe nói có khói gần chợ.,4,service
+385,READ_NEW_2234,Đường ngập và hỏi địa điểm,Cêr muk Công Án trâus đêx ngaz.,Đường đến Công Án bị ngập.,4,service
+386,READ_NEW_2235,Đến trụ sở và hỗ trợ y tế,Cur tos cur niêv ntơưv tsêr vênhx huôv.,Tôi đợi mẹ tôi ở nhà văn hóa.,4,service
+387,READ_NEW_2236,Tiếp dân và giấy tờ,"Cur niêv tix tsik tâu chox giấy khai sinh muk xar, hok cur tus nus zuôr chox thẻ căn cước muk xar.","Chị tôi chưa mang giấy khai sinh tới xã, còn em tôi sẽ mang thẻ căn cước tới xã.",4,service
+388,READ_NEW_2237,Nhận tin và liên lạc,"Cur niêv tsik tâu hu xor tôngx trâu canr bôv, hok cur niêv zuôr xa tin nhắn trâu canr bôv.","Mẹ tôi chưa gọi điện cho cán bộ, còn mẹ tôi sẽ nhắn tin cho cán bộ.",4,service
+389,READ_NEW_2238,Cảnh giác lừa đảo,"Cur txir tsik tâu xa nhiêx txiêx trâu nênhs txơưr, hok nênhs txơưr xa tin nhắn trâu cur txir.","Bố tôi chưa gửi tiền cho người lạ, còn người lạ gửi tin nhắn cho bố tôi.",4,service
+390,READ_NEW_2239,Báo khói và sự việc,"Cur tưz heik trâu công an xã muôx pa hluôr jê ciêz, hok cur txir pov pa hluôr jê tsêr.","Tôi đã báo công an xã có khói gần chợ, còn bố tôi thấy khói gần nhà.",4,service
+391,READ_NEW_2240,Đường ngập và hỏi địa điểm,Cêr muk Đông Sằng trâus đêx ngaz.,Đường đến Đông Sằng bị ngập.,4,service
+392,READ_NEW_2241,Đến trụ sở và hỗ trợ y tế,"Cur tos cur niêv ntơưv tsêr vênhx huôv, hok cur txir tsik tâu gra yuôx ntơưv trạm y tế xã.","Tôi đợi mẹ tôi ở nhà văn hóa, còn bố tôi chưa lấy thuốc ở trạm y tế xã.",4,service
+393,READ_NEW_2242,Tiếp dân và giấy tờ,Cur tus nus zuôr chox thẻ căn cước muk xar.,Em tôi sẽ mang thẻ căn cước tới xã.,4,service
+394,READ_NEW_2243,Nhận tin và liên lạc,Cur niêv tưz hu xor tôngx trâu công an xã.,Mẹ tôi đã gọi điện cho công an xã.,4,service
+395,READ_NEW_2244,Cảnh giác lừa đảo,Cur niêv tix tsi muôz mã OTP trâu nênhs txơưr.,Chị tôi không đưa mã OTP cho người lạ.,4,service
+396,READ_NEW_2245,Báo khói và sự việc,Cur txir tưz heik trâu nus tsar jos muôx pa hluôr jê tsêr.,Bố tôi đã báo trưởng xóm có khói gần nhà.,4,service
+397,READ_NEW_2246,Đường ngập và hỏi địa điểm,Cêr muk Lũng Gà trâus đêx ngaz.,Đường đến Lũng Gà bị ngập.,4,service
+398,READ_NEW_2247,Đến trụ sở và hỗ trợ y tế,Cur txir tsik tâu gra yuôx ntơưv trạm y tế xã.,Bố tôi chưa lấy thuốc ở trạm y tế xã.,4,service
+399,READ_NEW_2248,Tiếp dân và giấy tờ,Cur txir tsik tâu chox hồ sơ muk xar.,Bố tôi chưa mang hồ sơ đến xã.,4,service
+400,READ_NEW_2249,Nhận tin và liên lạc,Cur zuôr xa tin nhắn trâu công an xã.,Tôi sẽ nhắn tin cho công an xã.,4,service
+401,READ_NEW_2250,Cảnh giác lừa đảo,Nênhs txơưr tưz hu xor tôngx trâu cur.,Người lạ đã gọi điện cho tôi.,4,service
+402,READ_NEW_2251,Báo khói và sự việc,Cur txir pov pa hluôr jê tsêr.,Bố tôi thấy khói gần nhà.,4,service
+403,READ_NEW_2252,Đường ngập và hỏi địa điểm,Cêr muk Lũng Nặm trâus đêx ngaz.,Đường đến Lũng Nặm bị ngập.,4,service
+404,READ_NEW_2253,Đến trụ sở và hỗ trợ y tế,Cur txir tưz seiz njuôs ntơưv tsêr kho moz.,Bố tôi đã khám bệnh ở bệnh viện.,4,service
+405,READ_NEW_2254,Tiếp dân và giấy tờ,"Cur tus nus zuôr chox thẻ căn cước muk xar, hok cur tưz txêik tâu giấy khai sinh.","Em tôi sẽ mang thẻ căn cước tới xã, còn tôi đã nhận được giấy khai sinh.",4,service
+406,READ_NEW_2255,Nhận tin và liên lạc,"Cur niêv tix tsik tâu hu xor tôngx trâu công an xã, hok cur niêv tix zuôr xa tin nhắn trâu công an xã.","Chị tôi chưa gọi điện cho công an xã, còn chị tôi sẽ nhắn tin cho công an xã.",4,service
+407,READ_NEW_2256,Cảnh giác lừa đảo,"Nênhs txơưr xa tin nhắn trâu cur txir, hok cur niêv tsi muôz mã OTP trâu nênhs txơưr.","Người lạ gửi tin nhắn cho bố tôi, còn mẹ tôi không đưa mã OTP cho người lạ.",4,service
+408,READ_NEW_2257,Báo khói và sự việc,"Cur tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz, hok cur txir hnor tiêk muôx pa hluôr jê tsêr.","Tôi chưa báo trưởng xóm có khói gần chợ, còn bố tôi nghe nói có khói gần nhà.",4,service
+409,READ_NEW_2258,Đến trụ sở và hỗ trợ y tế,"Cur txir tsik tâu gra yuôx ntơưv trạm y tế xã, hok cur txir xar muk seiz njuôs ntơưv trạm y tế xã.","Bố tôi chưa lấy thuốc ở trạm y tế xã, còn bố tôi muốn đi khám bệnh ở trạm y tế xã.",4,service
+410,READ_NEW_2259,Tiếp dân và giấy tờ,Cur pos chox giấy khai sinh muk ủy ban xã.,Bà tôi mang giấy khai sinh đến ủy ban xã.,4,service
+411,READ_NEW_2260,Nhận tin và liên lạc,Cur niêv hu xor tôngx trâu công an xã lơưv lok tsik tâu?,Mẹ tôi gọi điện cho công an xã chưa?,4,service
+412,READ_NEW_2261,Cảnh giác lừa đảo,Cur tus nus tsi muôz mã OTP trâu nênhs txơưr.,Em tôi không đưa mã OTP cho người lạ.,4,service
+413,READ_NEW_2262,Báo khói và sự việc,Cur txir tsik tâu heik trâu canr bôv muôx pa hluôr jê tsêr.,Bố tôi chưa báo cán bộ có khói gần nhà.,4,service
+414,READ_NEW_2263,Đến trụ sở và hỗ trợ y tế,Cur txir tos cur niêv ntơưv tsêr vênhx huôv.,Bố tôi đợi mẹ tôi ở nhà văn hóa.,4,service
+415,READ_NEW_2264,Tiếp dân và giấy tờ,Cur niêv chox hồ sơ muk xar.,Mẹ tôi mang hồ sơ tới xã.,4,service
+416,READ_NEW_2265,Nhận tin và liên lạc,Cur hu xor tôngx trâu nus tsar jos lơưv lok tsik tâu?,Tôi gọi điện cho trưởng xóm chưa?,4,service
+417,READ_NEW_2266,Cảnh giác lừa đảo,Cur txir tsik tâu xa nhiêx txiêx trâu nênhs txơưr.,Bố tôi chưa gửi tiền cho người lạ.,4,service
+418,READ_NEW_2267,Báo khói và sự việc,Cur txir hnor tiêk muôx pa hluôr jê tsêr.,Bố tôi nghe nói có khói gần nhà.,4,service
+419,READ_NEW_2268,Đến trụ sở và hỗ trợ y tế,Cur niêv tưz seiz njuôs ntơưv tsêr kho moz.,Mẹ tôi đã khám bệnh ở bệnh viện.,4,service
+420,READ_NEW_2269,Tiếp dân và giấy tờ,"Cur pos chox giấy khai sinh muk ủy ban xã, hok cur muk xar nus lok đăng cir tạm trú.","Bà tôi mang giấy khai sinh đến ủy ban xã, còn tôi đến xã để hỏi về đăng ký tạm trú.",4,service
+421,READ_NEW_2270,Nhận tin và liên lạc,"Cur tus nus tsik tâu hu xor tôngx trâu nus tsar jos, hok cur tus nus zuôr xa tin nhắn trâu nus tsar jos.","Em tôi chưa gọi điện cho trưởng xóm, còn em tôi sẽ nhắn tin cho trưởng xóm.",4,service
+422,READ_NEW_2271,Cảnh giác lừa đảo,"Nênhs txơưr tưz hu xor tôngx trâu cur txir, hok cur niêv tsik tâu xa nhiêx txiêx trâu nênhs txơưr.","Người lạ đã gọi điện cho bố tôi, còn mẹ tôi chưa gửi tiền cho người lạ.",4,service
+423,READ_NEW_2272,Báo khói và sự việc,"Cur txir pov pa hluôr jê tsêr, hok cur txir tưz heik trâu nus tsar jos muôx pa hluôr jê tsêr.","Bố tôi thấy khói gần nhà, còn bố tôi đã báo trưởng xóm có khói gần nhà.",4,service
+424,READ_NEW_2273,Đến trụ sở và hỗ trợ y tế,"Cur txir tưz seiz njuôs ntơưv tsêr kho moz, hok cur txir tos cur niêv ntơưv tsêr vênhx huôv.","Bố tôi đã khám bệnh ở bệnh viện, còn bố tôi đợi mẹ tôi ở nhà văn hóa.",4,service
+425,READ_NEW_2274,Tiếp dân và giấy tờ,Cur niêv tix tưz chox thẻ căn cước muk ủy ban xã.,Chị tôi đã mang thẻ căn cước đến ủy ban xã.,4,service
+426,READ_NEW_2275,Nhận tin và liên lạc,Cur niêv puôk xa tin nhắn trâu canr bôv?,Mẹ tôi có gửi tin nhắn cho cán bộ không?,4,service
+427,READ_NEW_2276,Cảnh giác lừa đảo,Cur pos tsi muôz mã OTP trâu nênhs txơưr.,Bà tôi không đưa mã OTP cho người lạ.,4,service
+428,READ_NEW_2277,Báo khói và sự việc,Cur niêv hnor tiêk muôx pa hluôr jê tsêr cơưv.,Mẹ tôi nghe nói có khói gần trường học.,4,service
+429,READ_NEW_2278,Đến trụ sở và hỗ trợ y tế,Cur niêv xar muk seiz njuôs ntơưv trạm y tế xã.,Mẹ tôi muốn đi khám bệnh ở trạm y tế xã.,4,service
+430,READ_NEW_2279,Tiếp dân và giấy tờ,Cur pos tsik tâu chox hồ sơ muk xar.,Bà tôi chưa mang hồ sơ đến xã.,4,service
+431,READ_NEW_2280,Nhận tin và liên lạc,Cur txir tsik tâu hu xor tôngx trâu nus tsar jos.,Bố tôi chưa gọi điện cho trưởng xóm.,4,service
+432,READ_NEW_2281,Cảnh giác lừa đảo,Nênhs txơưr xa tin nhắn trâu cur txir.,Người lạ gửi tin nhắn cho bố tôi.,4,service
+433,READ_NEW_2282,Báo khói và sự việc,Cur niêv pov pa hluôr jê tsêr cơưv.,Mẹ tôi thấy khói gần trường học.,4,service
+434,READ_NEW_2283,Đến trụ sở và hỗ trợ y tế,Cur niêv tix tưz seiz njuôs ntơưv tsêr kho moz.,Chị tôi đã khám bệnh ở bệnh viện.,4,service
+435,READ_NEW_2284,Tiếp dân và giấy tờ,"Cur tưz txêik tâu giấy khai sinh, hok cur txir tsik tâu chox hồ sơ muk xar.","Tôi đã nhận được giấy khai sinh, còn bố tôi chưa mang hồ sơ đến xã.",4,service
+436,READ_NEW_2285,Nhận tin và liên lạc,"Cur pos tsik tâu hu xor tôngx trâu canr bôv, hok cur pos zuôr xa tin nhắn trâu canr bôv.","Bà tôi chưa gọi điện cho cán bộ, còn bà tôi sẽ nhắn tin cho cán bộ.",4,service
+437,READ_NEW_2286,Cảnh giác lừa đảo,"Cur niêv tsik tâu xa nhiêx txiêx trâu nênhs txơưr, hok nênhs txơưr xa tin nhắn trâu cur niêv.","Mẹ tôi chưa gửi tiền cho người lạ, còn người lạ gửi tin nhắn cho mẹ tôi.",4,service
+438,READ_NEW_2287,Báo khói và sự việc,"Cur txir hnor tiêk muôx pa hluôr jê tsêr, hok cur txir tsik tâu heik trâu canr bôv muôx pa hluôr jê tsêr.","Bố tôi nghe nói có khói gần nhà, còn bố tôi chưa báo cán bộ có khói gần nhà.",4,service
+439,READ_NEW_2288,Đến trụ sở và hỗ trợ y tế,"Cur txir tos cur niêv ntơưv tsêr vênhx huôv, hok cur niêv tsik tâu gra yuôx ntơưv trạm y tế xã.","Bố tôi đợi mẹ tôi ở nhà văn hóa, còn mẹ tôi chưa lấy thuốc ở trạm y tế xã.",4,service
+440,READ_NEW_2289,Tiếp dân và giấy tờ,Cur tus nus chox giấy khai sinh muk ủy ban xã.,Em tôi mang giấy khai sinh đến ủy ban xã.,4,service

@@ -1,0 +1,102 @@
+nhox zôngx :2.0
+pêx xênhv :1.8
+pêx xênhk :1.6
+công an xã :2.2
+nguyễn huệ :2.0
+thẻ căn cước :2.0
+căn cước công dân :2.2
+vneid :2.0
+tạm trú :2.0
+thường trú :1.8
+súng kíp :2.0
+ma túy :2.2
+tshuaj yêx :2.0
+phom kws :2.0
+vũ khí :1.8
+tù cong a :2.0
+tù công a :2.0
+vàng a páo :1.8
+giàng a lử :1.8
+thào a dơ :1.8
+cao bằng :1.8
+hòa an :1.8
+uô hâux lưv :1.8
+sâu bê :1.8
+nhoz kror tưs :1.8
+xar uô :1.5
+puôk tâu :1.5
+đêiv ntơưr :1.6
+ntâuz ntơưr :1.6
+uô tsâuk :1.8
+cev faz :1.8
+tiv thaiv :1.6
+phôngz chôngx :1.6
+luz jok :1.6
+jêx jok :1.6
+tsôngv pêx xênhv :1.6
+mênhx cxưx :1.6
+hmôngz :1.8
+têz chơưs :1.5
+cẩn thận :1.5
+sạt lở :1.8
+tuyên truyền :1.5
+vi phạm :1.6
+biên bản :1.6
+lừa đảo :1.6
+vượt biên :1.6
+trái phép :1.6
+an ninh trật tự :1.6
+hộ khẩu :1.6
+định danh điện tử :1.8
+nhà văn hóa :1.5
+chính quyền :1.5
+ủy ban nhân dân :1.6
+giao nộp :1.6
+tuần tra :1.5
+trình báo :1.6
+tố giác :1.6
+trạm y tế :1.5
+bệnh viện :1.5
+bác sĩ :1.5
+khám bệnh :1.5
+uống thuốc :1.5
+xe máy :1.5
+lái xe :1.5
+pháp luật :1.6
+bảo hiểm y tế :1.5
+bảo hiểm xã hội :1.5
+hợp tác xã :1.5
+trung ương :1.5
+thành phố :1.5
+điện biên :1.5
+lào cai :1.5
+hà giang :1.5
+sơn la :1.5
+yên bái :1.5
+lai châu :1.5
+bắc kạn :1.5
+lạng sơn :1.5
+tuyên quang :1.5
+đắk lắk :1.5
+cô vid :1.5
+việt nam :1.5
+nhà nước :1.5
+đảng bộ :1.5
+chi bộ :1.5
+xã hội :1.5
+kinh tế :1.5
+nông nghiệp :1.5
+vệ sinh :1.5
+môi trường :1.5
+tải xuống :1.2
+giúp đỡ :1.4
+báo cáo :1.4
+kiểm tra :1.5
+xác nhận :1.5
+hướng dẫn :1.5
+tảo hôn :1.5
+chữa cháy :1.5
+khẩn cấp :1.5
+cấp cứu :1.5
+hnuz xiêz :1.1
+hli :1.1

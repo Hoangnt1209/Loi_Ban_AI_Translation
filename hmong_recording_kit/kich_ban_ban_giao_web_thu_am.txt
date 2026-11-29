@@ -1,0 +1,22 @@
+﻿HƯỚNG DẪN WEB THU ÂM TIẾNG MÔNG
+
+Người thu
+
+1. Mở link mời bằng Chrome hoặc Safari. Nhập tên gọi, chọn giới tính và xác nhận đồng ý.
+2. Đọc câu Mông. Nếu cần sửa, chọn Sửa câu Mông, nhập câu bạn sẽ đọc rồi chọn Dùng câu này. Giữ ý của câu tiếng Việt.
+3. Bấm Ghi âm, nói xong bấm Dừng. Nghe lại, rồi chọn Thu lại hoặc Lưu và sang câu tiếp. Nếu mạng gián đoạn, giữ trang mở và bấm Gửi lại bản thu.
+4. Mở lại trên cùng trình duyệt để thu tiếp. Sau khi hoàn thành, chọn Kiểm tra câu mới để xem các đợt bổ sung.
+
+Người quản lý
+
+1. Mở trang Quản lý bằng link riêng. Trang hiển thị mã, tên, số câu đã thu và thời điểm thu gần nhất của mỗi người.
+2. Chọn Thêm đợt câu thu âm, nhập chủ đề rồi dán một cặp trên mỗi dòng theo mẫu Câu tiếng Việt | Câu tiếng Mông. Mỗi đợt có tối đa 100 cặp. Web cấp mã và xáo riêng trong đợt mới. Người đã thu vẫn tiếp tục được từ phần trước.
+3. Tám bài tuyên truyền có bản nháp tiếng Việt và nguồn tham khảo. Khi có bài Mông đã duyệt, chọn chủ đề, nhập bản Mông, tên người duyệt và tải bản thu MP3 hoặc WAV tối đa 12 MB. Đối chiếu bản thu với bài Mông và xác nhận quyền phát hành. Bài đã phát hành xuất hiện trong mục Bài tuyên truyền.
+
+Vận hành và dữ liệu
+
+1. Chạy node hmong_recording_kit/remote/server.mjs. Cổng mặc định là 8733. Có thể đặt MONG_RECORDER_PORT. Kết nối Cloudflare Tunnel với đúng cổng của máy chủ.
+2. Link nhóm dùng phần đuôi #join= và mã trong join-key.txt. Link quản lý dùng /quan-ly# và mã trong admin-key.txt. Giữ mã quản lý trong nhóm vận hành.
+3. Trên Windows, mặc định dữ liệu nằm tại %LOCALAPPDATA%/MongLinkRecorder. Có thể đổi bằng MONG_RECORDER_STATE. Hồ sơ nằm ở data/nguoi-thu, audio và câu Mông đã đọc ở data/ban-thu, bài phát hành ở data/tuyen-truyen và các đợt bổ sung ở data/kich-ban-bo-sung.json.
+4. Máy đã cấu hình rclone sẽ đồng bộ dữ liệu lên thư mục Drive MongLink-ThuAm-Rieng. Giữ máy chủ và tunnel hoạt động trong buổi thu.
+5. Xuất ZIP để duyệt bằng python hmong_recording_kit/remote/export_review.py --output thu-muc-xuat. Bản xuất gồm WAV, câu gợi ý, câu người thu đã nộp và số đợt. Người duyệt xác nhận nội dung thực tế rồi dùng import_recordings_to_train.py. Có thể giữ riêng một người cho đánh giá ASR bằng --holdout-speaker theo mã của người thu.

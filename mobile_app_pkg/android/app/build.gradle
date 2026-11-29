@@ -1,14 +1,141 @@
 apply plugin: 'com.android.application'
 
+def bundleZipformerV2 = providers.gradleProperty('bundleZipformerV2').isPresent()
+def dialogueAdapterProperty = providers.gradleProperty('sailorDialogueAdapterFile')
+def forwardAdapterProperty = providers.gradleProperty('sailorForwardAdapterFile')
+def staticArm64Server = providers.gradleProperty('sailorStaticArm64').isPresent()
+if (staticArm64Server &&
+    (!providers.gradleProperty('bundleSailorModel').isPresent() ||
+     file('src/main/jniLibs/arm64-v8a/libllama-server.so').length() < 1_000_000)) {
+    throw new GradleException('The static ARM64 bundle requires Sailor2 and the standalone ARM64 server')
+}
+if (forwardAdapterProperty.isPresent() && !dialogueAdapterProperty.isPresent()) {
+    throw new GradleException('The forward adapter requires the Sailor2 dialogue adapter')
+}
+if (bundleZipformerV2 && !providers.gradleProperty('bundleSailorModel').isPresent()) {
+    throw new GradleException('The Zipformer V2 test bundle requires -PbundleSailorModel')
+}
+if (dialogueAdapterProperty.isPresent() &&
+    (!providers.gradleProperty('bundleSailorModel').isPresent() ||
+     !providers.gradleProperty('bundleRoleAdapter').isPresent())) {
+    throw new GradleException('A Sailor2 dialogue adapter requires the bundled model and role adapter')
+}
+
+if (providers.gradleProperty('bundleSailorModel').isPresent()) {
+    def checkpoint = providers.gradleProperty('sailorCheckpoint').getOrElse('attention-merge')
+    if (!(checkpoint in ['v3.1', 'attention-merge'])) {
+        throw new GradleException("Unknown Sailor2 checkpoint: ${checkpoint}")
+    }
+    def model = rootProject.file("../../qwen25_hmong_mvn_package/models/gguf/hmong-sailor2-1b-${checkpoint}-q8_0.gguf")
+    if (!model.isFile()) {
+        throw new GradleException("Missing Sailor2 Q8 model at ${model}")
+    }
+    def bundleRoleAdapter = providers.gradleProperty('bundleRoleAdapter').isPresent()
+    def customRoleAdapter = providers.gradleProperty('sailorRoleAdapterFile')
+    if (customRoleAdapter.isPresent() && !bundleRoleAdapter) {
+        throw new GradleException('A custom Sailor2 role adapter requires -PbundleRoleAdapter')
+    }
+    def roleAdapter = rootProject.file(customRoleAdapter.getOrElse(
+        '../../qwen25_hmong_mvn_package/models/gguf/hmong-sailor2-1b-family-lora-126-f16.gguf'))
+    if (bundleRoleAdapter && (checkpoint != 'attention-merge' || !roleAdapter.isFile())) {
+        throw new GradleException('The role adapter requires the attention-merge Q8 model and its matching GGUF adapter')
+    }
+    def roleAssetName = roleAdapter.name
+    if (customRoleAdapter.isPresent()) {
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(roleAdapter.bytes).encodeHex()
+        roleAssetName = 'hmong-sailor2-role-' + digest + '.gguf'
+    }
+    def dialogueAdapter = dialogueAdapterProperty.isPresent() ? rootProject.file(dialogueAdapterProperty.get()) : null
+    if (dialogueAdapter != null && !dialogueAdapter.isFile()) {
+        throw new GradleException("Missing Sailor2 dialogue adapter at ${dialogueAdapter}")
+    }
+    def dialogueAssetName = null
+    if (dialogueAdapter != null) {
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(dialogueAdapter.bytes).encodeHex()
+        dialogueAssetName = 'hmong-sailor2-dialogue-' + digest + '.gguf'
+    }
+    def forwardAdapter = forwardAdapterProperty.isPresent() ? rootProject.file(forwardAdapterProperty.get()) : null
+    if (forwardAdapter != null && !forwardAdapter.isFile()) {
+        throw new GradleException("Missing Sailor2 forward adapter at ${forwardAdapter}")
+    }
+    def forwardAssetName = null
+    if (forwardAdapter != null) {
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(forwardAdapter.bytes).encodeHex()
+        forwardAssetName = 'hmong-sailor2-forward-' + digest + '.gguf'
+    }
+    def zipformerModelFiles = ['encoder.int8.onnx', 'decoder.int8.onnx', 'joiner.int8.onnx', 'tokens.txt']
+    def zipformerV2 = rootProject.file('../../hmong_zipformer_vn/onnx_release_v2')
+    if (bundleZipformerV2 && zipformerModelFiles.any { !new File(zipformerV2, it).isFile() }) {
+        throw new GradleException("Missing Zipformer V2 assets at ${zipformerV2}")
+    }
+    def stagedAssets = layout.buildDirectory.dir('sailorDebugAssets')
+    def stageSailorAssets = tasks.register('stageSailorAssets', Sync) {
+        into(stagedAssets)
+        from('src/main/assets') {
+            exclude('models/hmong-qwen2.5-1.5b-q4_k_m.gguf')
+            if (staticArm64Server) exclude('llama_engine.zip')
+            if (bundleZipformerV2) exclude('zipformer/**')
+        }
+        if (bundleZipformerV2) {
+            from(zipformerV2) {
+                include(zipformerModelFiles)
+                into('zipformer-v2')
+            }
+            from('src/main/assets/zipformer') {
+                include('bpe.vocab', 'hotwords.txt')
+                into('zipformer-v2')
+            }
+        }
+        from(model) {
+            into('models')
+        }
+        if (bundleRoleAdapter) {
+            from(roleAdapter) {
+                into('adapters')
+                rename { roleAssetName }
+            }
+        }
+        if (dialogueAdapter != null) {
+            from(dialogueAdapter) {
+                into('adapters')
+                rename { dialogueAssetName }
+            }
+        }
+        if (forwardAdapter != null) {
+            from(forwardAdapter) {
+                into('adapters')
+                rename { forwardAssetName }
+            }
+        }
+    }
+    android.sourceSets.main.assets.setSrcDirs([stagedAssets])
+    tasks.named('preBuild').configure { dependsOn(stageSailorAssets) }
+}
+
 android {
+    def emulatorJniDir = providers.gradleProperty('sailorEmulatorJniDir').orNull
+    if (emulatorJniDir != null) {
+        def server = file("${emulatorJniDir}/x86_64/libllama-server.so")
+        if (!server.isFile() || server.length() == 0) {
+            throw new GradleException("Missing x86_64 Android Sailor2 server at ${server}")
+        }
+        sourceSets.debug.jniLibs.srcDir(file(emulatorJniDir))
+    }
+
     namespace = "vn.caobang.police.monglink"
     compileSdk = rootProject.ext.compileSdkVersion
+    buildFeatures {
+        buildConfig = true
+    }
     defaultConfig {
         applicationId "vn.caobang.police.monglink"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2
         versionName "2.0"
+        buildConfigField 'boolean', 'BUNDLE_ZIPFORMER_V2', bundleZipformerV2.toString()
+        buildConfigField 'boolean', 'ENABLE_QUIET_ASR_RETRY',
+            providers.gradleProperty('enableQuietAsrRetry').orElse('false').get().toBoolean().toString()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -27,6 +154,12 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
+            if (staticArm64Server) {
+                excludes += ['lib/arm64-v8a/libllama-*-impl.so', 'lib/arm64-v8a/libllama-common.so',
+                    'lib/arm64-v8a/libllama.so', 'lib/arm64-v8a/libggml*.so',
+                    'lib/arm64-v8a/libmtmd.so', 'lib/arm64-v8a/libwhisper*.so',
+                    'lib/x86/**', 'lib/armeabi-v7a/**']
+            }
         }
     }
     compileOptions {

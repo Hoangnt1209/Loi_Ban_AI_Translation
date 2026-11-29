@@ -1,0 +1,107 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4eb">
+  <title>MongLink · Thu âm tiếng Mông</title>
+  <link rel="icon" type="image/svg+xml" href="/monglink.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top"><img class="brand-icon" src="/monglink.svg" width="42" height="42" alt=""><span>Mông Link</span><button class="text-button account-button" id="accounts" type="button" hidden>Đổi người thu</button><span class="code" id="speaker-code" hidden></span></header>
+  <main>
+    <section id="entry" class="card">
+      <h1>Thu âm tiếng Mông</h1>
+      <p id="entry-message" role="status">Đang mở gói thu âm…</p>
+    </section>
+    <section id="account-panel" class="card" hidden>
+      <h1>Ai sẽ thu âm?</h1>
+      <div id="saved-people" class="saved-people"></div>
+      <button class="primary" id="new-person" type="button">Tạo hồ sơ mới</button>
+      <details>
+        <summary>Tiếp tục bằng link riêng</summary>
+        <label for="resume-key">Dán link thu tiếp của bạn</label>
+        <input id="resume-key" autocomplete="off" spellcheck="false">
+        <button class="text-button" id="resume-person" type="button">Mở hồ sơ</button>
+      </details>
+      <p id="account-status" class="status" role="status"></p>
+    </section>
+    <section id="profile-panel" class="card" hidden>
+      <h1>Thông tin người thu</h1>
+      <p>Thông tin cá nhân được lưu riêng với bản thu.</p>
+      <details open><summary>Cách thu âm</summary>
+        <ol><li>Nhập tên, chọn giới tính rồi bấm Bắt đầu thu.</li><li>Đọc câu Mông. Nếu chữ chưa đúng cách nói của bạn, bấm Sửa câu Mông rồi đọc câu đã sửa.</li><li>Bấm Ghi âm, nói xong bấm Dừng. Nghe lại, sau đó bấm Lưu và sang câu tiếp.</li></ol>
+      </details>
+      <form id="profile-form">
+        <label for="name">Tên hoặc tên gọi</label>
+        <input id="name" name="name" maxlength="80" autocomplete="name" required>
+        <label for="gender">Giới tính</label>
+        <select id="gender" name="gender" required>
+          <option value="">Chọn</option><option>Nam</option><option>Nữ</option><option>Khác</option><option>Không muốn ghi</option>
+        </select>
+        <label for="dialect">Cách gọi giọng Mông của bạn (tùy chọn)</label>
+        <select id="dialect" name="dialect">
+          <option value="">Chưa rõ hoặc muốn bỏ qua</option>
+          <option value="mong-do">Mông Đơ / Mông Trắng</option>
+          <option value="mong-lenh">Mông Lềnh</option>
+          <option value="other">Cách gọi khác</option>
+        </select>
+        <label class="consent"><input id="consent" name="consent" type="checkbox" required><span>Tôi đồng ý cho dự án lưu bản thu và thông tin trên để huấn luyện hoặc kiểm thử công cụ tiếng Mông.</span></label>
+        <button class="primary" id="profile-submit">Bắt đầu thu</button>
+        <p class="status" id="profile-status" role="status"></p>
+      </form>
+      <button class="text-button" id="return-accounts" type="button" hidden>Về danh sách người thu</button>
+      <button class="text-button" id="copy-resume" type="button" hidden>Sao chép link thu tiếp</button>
+      <input id="resume-link" aria-label="Link thu tiếp riêng của bạn" readonly hidden>
+      <p id="resume-status" class="status" role="status"></p>
+    </section>
+    <section id="record-panel" hidden>
+      <div class="progress-line"><strong id="progress-label"></strong><button class="text-button" id="edit-profile">Thông tin</button></div>
+      <progress id="progress" value="0" max="1" aria-label="Số câu đã thu"></progress>
+      <details class="help"><summary>Cách thu âm</summary>
+        <ol><li>Sửa câu Mông nếu cần. Giữ ý của câu tiếng Việt.</li><li>Bấm Ghi âm, đọc câu Mông rồi bấm Dừng.</li><li>Nghe lại, chọn Thu lại hoặc Lưu và sang câu tiếp.</li></ol>
+        <p>Bạn có thể nghỉ và mở lại trang trên cùng trình duyệt để thu tiếp.</p>
+        <p>Web ưu tiên câu Công an và tiếp dân, xen với câu sinh hoạt.</p>
+      </details>
+      <article class="card lesson">
+        <div class="topic" id="topic"></div>
+        <div class="language">Tiếng Mông</div>
+        <h1 id="mong-text"></h1>
+        <button class="text-button" id="edit-text" type="button">Sửa câu Mông</button>
+        <div id="text-editor" hidden>
+          <label for="mong-edit">Câu Mông bạn sẽ đọc</label>
+          <textarea id="mong-edit" rows="3" maxlength="320" spellcheck="false"></textarea>
+          <button class="text-button" id="apply-text" type="button">Dùng câu này</button>
+          <button class="text-button" id="cancel-text" type="button">Hủy sửa</button>
+        </div>
+        <div class="separator"></div>
+        <div class="language">Tiếng Việt</div>
+        <p id="vi-text"></p>
+      </article>
+      <div class="action">
+        <button class="primary record" id="record"><span class="mic" aria-hidden="true"></span><span id="record-label">Ghi âm</span></button>
+        <div id="review-audio" hidden>
+          <p class="preview-label">Nghe lại bản thu</p>
+          <audio id="preview" controls preload="metadata" aria-label="Nghe lại bản thu"></audio>
+          <button class="primary record" id="save">Lưu và sang câu tiếp</button>
+          <button class="text-button" id="reset">Thu lại</button>
+        </div>
+        <p class="status" id="record-status" role="status">Nói một lượt bằng tiếng Mông. Nói xong bấm dừng.</p>
+      </div>
+    </section>
+    <section id="done-panel" class="card" hidden>
+      <span class="check" aria-hidden="true">✓</span>
+      <h1>Đã hoàn thành</h1>
+      <p id="done-message"></p>
+      <button id="check-new" class="text-button" type="button">Kiểm tra câu mới</button>
+      <p id="update-status" class="status" role="status"></p>
+    </section>
+    <section id="outreach-library" class="card" hidden>
+      <h1>Bài tuyên truyền</h1>
+      <div id="outreach-list"></div>
+    </section>
+  </main>
+</body>
+</html>

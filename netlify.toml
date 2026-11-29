@@ -1,0 +1,11 @@
+[build]
+  base = "hmong_recording_kit"
+  publish = "hmong_recording_kit/netlify-public"
+  command = "npm run build"
+  functions = "hmong_recording_kit/netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"

@@ -1,0 +1,3059 @@
+{
+  "prompts": [
+    {
+      "id": "READ_CORE_001",
+      "topic": "Chào hỏi",
+      "vi": "Chào bác, sáng nay bác dậy sớm thế?",
+      "mvn": "Nhoz jông, tas cik no côx sơưr ntxor li?"
+    },
+    {
+      "id": "READ_EXT_110",
+      "topic": "Gia đình",
+      "vi": "Chị ấy khéo tay thêu bộ váy áo truyền thống rất đẹp.",
+      "mvn": "Nưk tuk txơưx xưv taz tiêv tsho Mông lok six jông."
+    },
+    {
+      "id": "READ_CORE_022",
+      "topic": "Chợ & Tiền",
+      "vi": "Hai con gà đồi này bán bao nhiêu tiền một cân vậy cô?",
+      "mvn": "Oz tus kêiz trôngz no muôs bâuv li đồng iz phâuk côx?"
+    },
+    {
+      "id": "READ_CORE_031",
+      "topic": "Nông nghiệp",
+      "vi": "Đàn lợn đen nhà tôi vừa đẻ được chín con khỏe mạnh lắm.",
+      "mvn": "Cur tsêr chor buô đuz nhuôv khuôr zus tâu cuôx tuk mê nhuôv đas jos."
+    },
+    {
+      "id": "READ_CORE_042",
+      "topic": "Thời tiết & PCCC",
+      "vi": "Mấy hôm nay mưa to kéo dài, nước suối dâng cao chảy rất xiết.",
+      "mvn": "Oz pêz hnuz no ntux los nak hnyar, đêx nhaz lox chiêr hênhr.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_141",
+      "topic": "Y tế",
+      "vi": "Cô y tá thôn bản xuống đo huyết áp cho người cao tuổi trong xóm.",
+      "mvn": "Cô y tá thôn tuôx ntsưr huyết áp trâu têx lâuk nênhs hâur jok."
+    },
+    {
+      "id": "READ_CORE_061",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Chào bà con, chúng tôi là cán bộ công an xã xuống bản làm việc hôm nay.",
+      "mvn": "Nhoz jông pêx xênhv, pêz zos cán bộ công an xã tuôx luz jok uô hâux lưv hnuz no.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_079",
+      "topic": "UBND & Chính sách",
+      "vi": "Địa phương khen thưởng các hộ gia đình gương mẫu thực hiện nếp sống văn minh.",
+      "mvn": "Tiv phaz khen thưởng chor tsêr nênhs uô jông hâur cêr nênhx văn minh.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_089",
+      "topic": "Chuyển đổi số",
+      "vi": "Tháo khay SIM lau nhẹ rồi lắp lại xem điện thoại có bắt được sóng bốn G chưa.",
+      "mvn": "Tơưv khay SIM suôk sêiz thiêz khiz tror qaz xor tôngx puôk txuôk 4G lơưv."
+    },
+    {
+      "id": "READ_CORE_091",
+      "topic": "Địa danh & Câu dài",
+      "vi": "Đường đi từ thành phố Cao Bằng vào huyện Hòa An khoảng mười lăm cây số.",
+      "mvn": "Txox cêr los ntơưv thành phố Cao Bằng muk huyện Hòa An cưr zênhk 15 cây số."
+    },
+    {
+      "id": "READ_EXT_101",
+      "topic": "Đời sống",
+      "vi": "Sáng sớm sương xuống ướt hết cỏ ngoài vườn.",
+      "mvn": "Tas cik sơưr ntxor huôz tsôngz ntuôx chor jâuz hâur vax."
+    },
+    {
+      "id": "READ_EXT_107",
+      "topic": "Chợ phiên",
+      "vi": "Chợ phiên tuần này họp vào ngày chủ nhật đông vui lắm.",
+      "mvn": "Tov khơ ziv no uô nhoz hnuz chủ nhật muôx ntâu nênhs tuôx."
+    },
+    {
+      "id": "READ_EXT_112",
+      "topic": "Đường đi",
+      "vi": "Đi bộ từ đây qua suối mất khoảng hai mươi phút thôi.",
+      "mvn": "Muk cov tơư los ntơưv no hla đêx nhaz tas li 20 fênhz xưz."
+    },
+    {
+      "id": "READ_EXT_123",
+      "topic": "Chăn nuôi",
+      "vi": "Con bê con mới đẻ được ba tuần đã biết ăn cỏ non cùng mẹ.",
+      "mvn": "Tuk mê nhux nhuôv zus pêz ziv tưz txơưx nox jâuz ntros niêv lơưv."
+    },
+    {
+      "id": "READ_EXT_138",
+      "topic": "Thú y",
+      "vi": "Bác nhớ cho bò uống nước muối loãng ấm vào những ngày rét đậm kéo dài.",
+      "mvn": "Côx njo muôz đêx ntsêr sor trâu nhux hâuk hâur têx hnuz txiêk hênhr."
+    },
+    {
+      "id": "READ_EXT_127",
+      "topic": "Lâm nghiệp",
+      "vi": "Bà con nhận giao khoán bảo vệ năm héc ta rừng phòng hộ đầu nguồn.",
+      "mvn": "Pêx xênhv txêik taz por 5 ha trôngz đầu nguồn."
+    },
+    {
+      "id": "READ_EXT_134",
+      "topic": "Thời tiết",
+      "vi": "Bà con gia cố mái nhà bằng dây thép trước khi mùa mưa bão sắp tới.",
+      "mvn": "Pêx xênhv kho ruv tsêr cov truôx uô ntêx chêix ntux nas chuô."
+    },
+    {
+      "id": "READ_EXT_130",
+      "topic": "PCCC rừng",
+      "vi": "Đi rừng lấy măng lấy củi không vứt tàn thuốc lá bừa bãi gây cháy thực bì.",
+      "mvn": "Muk trôngz tơưs ntuôs tsi txhoz pov luôk ziêk uô hluôr tơưk trôngz.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_147",
+      "topic": "Sơ cứu",
+      "vi": "Trong lúc chờ xe cấp cứu tới, hãy giữ nguyên tư thế cho người bị gãy xương, không nắn bóp.",
+      "mvn": "Thâuv tok tshêz cấp cứu tuôx, tsi txhoz nzuôv qơư lov tơưk."
+    },
+    {
+      "id": "READ_EXT_162",
+      "topic": "Công an & ATGT",
+      "vi": "Chở quá hai người trên xe máy hoặc chở hàng cồng kềnh qua đèo rất dễ gây tai nạn.",
+      "mvn": "Tsar tshêz câux vaz ntâu đuô oz lênhx hla txox cêr đèo zôngx ziv trâus siz tsuô.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_171",
+      "topic": "Pháp luật",
+      "vi": "Không đánh bạc, không sử dụng và tàng trữ ma túy trong cộng đồng dân cư.",
+      "mvn": "Tsi txhoz uô bài bạc, tsi txhoz sir zôngv ma túy hâur luz jok.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_177",
+      "topic": "Chống lừa đảo",
+      "vi": "Khi mua bán hàng online tuyệt đối không chuyển tiền đặt cọc trước cho tài khoản lạ.",
+      "mvn": "Thâuv zuôr hax huv hâur mạng tsi txhoz hlôngr nhiêx đặt cọc trâu tài khoản tsi pâuz.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_168",
+      "topic": "Công an & An ninh",
+      "vi": "Giao nộp súng tự chế và vật liệu nổ cho công an xã để bảo đảm bình yên thôn bản.",
+      "mvn": "Xa phôngv uô cxênhx trâu công an xã cov taz por an ninh trật tự luz jok.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_183",
+      "topic": "Ngân hàng",
+      "vi": "Mang theo căn cước công dân và sổ vay vốn ra điểm giao dịch xã đúng chín giờ sáng thứ Ba.",
+      "mvn": "Nga căn cước công dân thiêz sổ vay vốn muk điểm giao dịch xã 9 xơưr tas cik thứ Ba."
+    },
+    {
+      "id": "READ_EXT_186",
+      "topic": "UBND & Nông thôn",
+      "vi": "Xã phấn đấu đến cuối năm đạt chuẩn nông thôn mới nâng cao ở ba tiêu chí giao thông, y tế và giáo dục.",
+      "mvn": "Xã sir jos txos tas shông đạt chuẩn nông thôn mới lok giao thông, y tế thiêz giáo dục.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_187",
+      "topic": "Kinh tế & Du lịch",
+      "vi": "Du lịch cộng đồng giúp đồng bào Mông giới thiệu trang phục truyền thống và ẩm thực vùng cao tới du khách.",
+      "mvn": "Du lịch cộng đồng paz pêx xênhv Hmôngz giới thiệu cxâuz njơưk thiêz mor nox trâu kruô."
+    },
+    {
+      "id": "READ_EXT_194",
+      "topic": "Câu dài",
+      "vi": "Mùa khô hanh gió thổi mạnh rất dễ xảy ra cháy rừng, khi dọn nương bà con cần làm đường băng cản lửa rộng và trông coi cho tới khi lửa tắt hẳn mới được về.",
+      "mvn": "Luz chêix khuôr cuô lox zôngx ziv hluôr tơưk trôngz, thâuv tơưs têz pêx xênhv tsuv uô txox cêr txêik hluôr tơưk dav thiêz tuô plox hluôr mav li muk tsêr."
+    },
+    {
+      "id": "READ_EXT_198",
+      "topic": "Kinh tế",
+      "vi": "Sản phẩm miến dong, gạo nếp ong Trùng Khánh và hạt dẻ Cao Bằng được bán rộng rãi trên sàn thương mại điện tử.",
+      "mvn": "Miến dong, blêx blâuv Trùng Khánh thiêz txir hạt dẻ Cao Bằng muôs sâuv mạng."
+    },
+    {
+      "id": "READ_EXT_200",
+      "topic": "Chào kết",
+      "vi": "Xin cảm ơn cô bác anh chị đã nhiệt tình thu âm đóng góp giọng nói quý báu giúp xây dựng hệ thống dịch tiếng Mông Cao Bằng.",
+      "mvn": "Uô tsâus côx pêx xênhv tâu moz siêz thu âm suôz luk Hmôngz paz cxiv tsa cêr dịch luk Hmôngz Cao Bằng."
+    },
+    {
+      "id": "READ_CORE_004",
+      "topic": "Chào hỏi",
+      "vi": "Tôi hiểu rồi, cảm ơn cán bộ nhiều lắm nhé.",
+      "mvn": "Cur to tâuz lơưv, uô tsâus cán bộ ntâu hênhr."
+    },
+    {
+      "id": "READ_CORE_012",
+      "topic": "Gia đình",
+      "vi": "Hai đứa lớn đang đi học trường bán trú ngoài trung tâm xã.",
+      "mvn": "Oz tus lox tsênhv muk cơưv ntơưr nhoz trường bán trú hâur xã."
+    },
+    {
+      "id": "READ_CORE_028",
+      "topic": "Chợ & Tiền",
+      "vi": "Cân giúp tôi hai yến gạo nếp với năm cân đỗ tương nhé.",
+      "mvn": "Ntsưr paz cur oz châus blêx blâuv thiêz tsiz phâuk tâuz đuz."
+    },
+    {
+      "id": "READ_CORE_032",
+      "topic": "Nông nghiệp",
+      "vi": "Trâu bò buổi tối phải lùa về nhốt trong chuồng trại kín gió.",
+      "mvn": "Nhux tơưk tsâuk ntux tsuv chox tror lok khov hâur tsêr tsiêx cov tsi trâus cuô."
+    },
+    {
+      "id": "READ_CORE_044",
+      "topic": "Thời tiết & PCCC",
+      "vi": "Nước chảy ngập cầu treo rồi, bà con không được liều lĩnh lội qua suối.",
+      "mvn": "Đêx lox đhoz chox hla đêx lơưv, pêx xênhv tsi txhoz hla đêx.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_052",
+      "topic": "Y tế",
+      "vi": "Cần đưa cháu ra trạm y tế xã khám ngay bây giờ kẻo bệnh trở nặng.",
+      "mvn": "Zuôr tsuv chox mê nhuôv muk trạm y tế xã kho moz nhiv no tsi chiê moz hnyar."
+    },
+    {
+      "id": "READ_CORE_063",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Bác cho chúng tôi kiểm tra thẻ căn cước công dân và sổ hộ khẩu gia đình.",
+      "mvn": "Côx muôz thẻ căn cước công dân thiêz sổ hộ khẩu trâu pêz shuôk sêiz.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_073",
+      "topic": "UBND & Chính sách",
+      "vi": "Chương trình xây dựng nông thôn mới giúp đường giao thông bản làng sạch đẹp hơn nhiều.",
+      "mvn": "Chương trình nông thôn mới paz têx txox cêr jêx jok truôx jông đuô ntâu.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_082",
+      "topic": "Chuyển đổi số",
+      "vi": "Bác bật wifi trên điện thoại rồi mở camera quét mã QR để đăng nhập ứng dụng VNeID nhé.",
+      "mvn": "Côx khiz wifi sâuv xor tôngx thiêz khiz camera luôv mã QR cov jâuv VNeID."
+    },
+    {
+      "id": "READ_CORE_093",
+      "topic": "Địa danh & Câu dài",
+      "vi": "Đường bê tông lên thôn Khuổi Lái hơi dốc nhưng xe máy vẫn đi lại thuận lợi.",
+      "mvn": "Txox cêr bê tông muk thôn Khuổi Lái ntruz mê ntsis taz sik tshêz câux vaz tsênhv muk tâu."
+    },
+    {
+      "id": "READ_EXT_102",
+      "topic": "Đời sống",
+      "vi": "Tôi đi lấy nước suối về nấu bữa trưa cho cả nhà.",
+      "mvn": "Cur muk đhok đêx nhaz lok uô mor tar su trâu tas nro tsêr."
+    },
+    {
+      "id": "READ_EXT_116",
+      "topic": "Chợ phiên",
+      "vi": "Tôi bán ba yến đỗ đen được chín trăm nghìn đồng tiền hàng.",
+      "mvn": "Cur muôs pêz châus tâuz đuz tâu 900.000 đồng."
+    },
+    {
+      "id": "READ_EXT_118",
+      "topic": "Đường đi",
+      "vi": "Trời tối rồi, anh cầm theo đèn pin soi đường kẻo trơn trượt.",
+      "mvn": "Tsâuk ntux lơưv, côx gra đèn pin chêik cêr tsi chiê plôngr."
+    },
+    {
+      "id": "READ_EXT_124",
+      "topic": "Chăn nuôi",
+      "vi": "Bác trộn thêm cám ngô với rau chuối thái nhỏ cho đàn lợn ăn buổi chiều.",
+      "mvn": "Côx fâu cám poz cưk ntros ntxuôr tsơưx uô trâu buô nox tar su."
+    },
+    {
+      "id": "READ_EXT_125",
+      "topic": "Thú y",
+      "vi": "Thấy gà trong đàn bị ủ rũ xù lông phải cách ly ngay tránh lây cả chuồng.",
+      "mvn": "Pov kêiz hâur tsêr moz tsik nox tsuv cais tav sim tsi chiê sik tưr."
+    },
+    {
+      "id": "READ_EXT_128",
+      "topic": "Lâm nghiệp",
+      "vi": "Không chặt phá rừng đầu nguồn để giữ nguồn nước suối quanh năm cho bản.",
+      "mvn": "Tsi txhoz ntov trôngz đầu nguồn cov tuôr đêx nhaz trâu luz jok."
+    },
+    {
+      "id": "READ_EXT_129",
+      "topic": "Thời tiết",
+      "vi": "Khi nhiệt độ xuống dưới năm độ C tuyệt đối không cho trâu bò lên nương ăn cỏ.",
+      "mvn": "Thâuv huôz cuô qik qaz 5 độ C tsi txhoz chiê nhux tơưk muk sâuv têz."
+    },
+    {
+      "id": "READ_EXT_137",
+      "topic": "PCCC rừng",
+      "vi": "Xã thành lập tổ xung kích phòng cháy chữa cháy rừng gồm mười hai thanh niên bản.",
+      "mvn": "Xã tsa tổ phòng cháy chữa cháy trôngz muôx 12 tuk hluôk nênhs hâur jok.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_173",
+      "topic": "Công an & ATGT",
+      "vi": "Đoàn thanh niên cùng công an xã sơn sửa lại gương cầu lồi trên đoạn đèo khuất tầm nhìn.",
+      "mvn": "Đoàn thanh niên côngv công an xã kho gương cầu lồi sâuv txox cêr hla.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_165",
+      "topic": "Pháp luật",
+      "vi": "Không tảo hôn, không kết hôn cận huyết thống để bảo vệ tương lai con cháu khỏe mạnh.",
+      "mvn": "Tsi txhoz zuôr nzor, tsi txhoz siz zuôr hâur cuôz xeik cov mê nhuôv đas jos.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_167",
+      "topic": "Chống lừa đảo",
+      "vi": "Cẩn thận chiêu trò lừa đảo việc nhẹ lương cao trên Facebook dụ dỗ thanh niên vùng cao.",
+      "mvn": "Njo hênhr têx nênhs ntxiêk uô hâux lưv zôngx ziv nhiêx ntâu sâuv Facebook.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_178",
+      "topic": "Công an & An ninh",
+      "vi": "Tranh chấp đất nương giữa hai hộ đã được tổ hòa giải bản và cán bộ xã giải quyết êm đẹp.",
+      "mvn": "Siz tranh chấp têz nương oz tsêr nênhs tâu tổ hòa giải thiêz cán bộ xã kho jông lơưv.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_189",
+      "topic": "Ngân hàng",
+      "vi": "Lãi suất cho vay hộ cận nghèo rất ưu đãi, bà con sử dụng đúng mục đích chăn nuôi và trồng trọt.",
+      "mvn": "Lãi suất vay hộ cận nghèo qik hênhr, pêx xênhv sir râu hâux lưv tu zus thiêz tsêz chos."
+    },
+    {
+      "id": "READ_EXT_193",
+      "topic": "Câu dài",
+      "vi": "Sáng nay tôi mang hai con lợn đen khoảng năm mươi cân ra chợ huyện bán được hơn bốn triệu đồng để mua sách vở, quần áo mới cho hai đứa nhỏ chuẩn bị vào năm học.",
+      "mvn": "Tas cik no cur chox oz tus buô đuz li 50 phâuk muk tov khơ huyện muôs tâu ntâu đuô 4 triệu đồng zuôr phâu ntơưr, cxâuz njơưk tshiêz trâu oz tus mê nhuôv muk cơưv ntơưr."
+    },
+    {
+      "id": "READ_CORE_006",
+      "topic": "Chào hỏi",
+      "vi": "Bố mẹ ở nhà dạo này sức khỏe có tốt không anh?",
+      "mvn": "Niêv txir nhoz tsêr nhiv no puôk nox qaz nhoz jông?"
+    },
+    {
+      "id": "READ_EXT_117",
+      "topic": "Gia đình",
+      "vi": "Ông nội năm nay tám mươi tuổi rồi nhưng vẫn minh mẫn lắm.",
+      "mvn": "Zơưv lâuk shông no ziv câuv shông lơưv taz sik tsênhv pâuz mênhx."
+    },
+    {
+      "id": "READ_CORE_023",
+      "topic": "Chợ & Tiền",
+      "vi": "Tôi mua ba cân thịt lợn đen hết ba trăm chín mươi nghìn đồng.",
+      "mvn": "Cur zuôr pêz phâuk ngêix buô đuz tas 390.000 đồng."
+    },
+    {
+      "id": "READ_CORE_038",
+      "topic": "Nông nghiệp",
+      "vi": "Bà con không dùng kích điện hay thuốc hóa học đánh bắt cá ngoài suối.",
+      "mvn": "Pêx xênhv tsi txhoz sir kích điện lossik yuôx tơưs ndê nhoz đêx nhaz."
+    },
+    {
+      "id": "READ_CORE_045",
+      "topic": "Thời tiết & PCCC",
+      "vi": "Không được đốt nương làm rẫy vào buổi trưa nắng hanh khi có gió to.",
+      "mvn": "Tsi txhoz tơưs têz thâuv tar su ntux khuôr muôx cuô lox.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_058",
+      "topic": "Y tế",
+      "vi": "Bà con ăn chín uống sôi, ngủ mắc màn để phòng chống bệnh sốt xuất huyết.",
+      "mvn": "Pêx xênhv nox chín hâuk đêx cuz, pư trơưk mùng cov phax tar moz sốt xuất huyết."
+    },
+    {
+      "id": "READ_CORE_068",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Đi xe máy trên đường phải đội mũ bảo hiểm, không uống rượu bia khi lái xe.",
+      "mvn": "Tsar tshêz câux vaz sâuv cêr tsuv ntxông mũ bảo hiểm, tsi txhoz hâuk chơưs thâuv tsar tshêz.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_080",
+      "topic": "UBND & Chính sách",
+      "vi": "Mọi thắc mắc về chế độ chính sách bà con cứ trực tiếp hỏi cán bộ văn phòng xã.",
+      "mvn": "Muôx kror tưs tsik to tâuz lok chính sách pêx xênhv nus cán bộ văn phòng xã.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_085",
+      "topic": "Chuyển đổi số",
+      "vi": "Không bao giờ đọc mã OTP và mật khẩu tài khoản ngân hàng cho người lạ qua điện thoại.",
+      "mvn": "Tsi txhoz hêik mã OTP thiêz mật khẩu tài khoản ngân hàng trâu nênhs txơưr hu xor tôngx tuôx."
+    },
+    {
+      "id": "READ_CORE_092",
+      "topic": "Địa danh & Câu dài",
+      "vi": "Hôm nay đoàn công tác xã Nguyễn Huệ xuống thăm và tặng quà bà con bản Lũng Pán.",
+      "mvn": "Hnuz no đoàn công tác xã Nguyễn Huệ tuôx ntsiz thiêz muôz quà trâu pêx xênhv bản Lũng Pán."
+    },
+    {
+      "id": "READ_EXT_103",
+      "topic": "Đời sống",
+      "vi": "Món mèn mén ăn kèm thắng cố nóng rất hợp trời lạnh.",
+      "mvn": "Mor mênhz ménh nox ntros thăng cố cuz lok six jông thâuv ntux txiêk."
+    },
+    {
+      "id": "READ_EXT_105",
+      "topic": "Chợ phiên",
+      "vi": "Bà bán cho tôi một bó rau cải mèo và hai lạng gừng tươi.",
+      "mvn": "Côx muôs trâu cur iz buô jâuz thiêz oz lạng khiêv tshiêz."
+    },
+    {
+      "id": "READ_EXT_111",
+      "topic": "Đường đi",
+      "vi": "Đoạn đường lên xóm trên mới được đổ bê tông rộng ba mét rưỡi.",
+      "mvn": "Txox cêr muk jok sâuv nhuôv khuôr ntsuô bê tông dav pêz mét ntraz."
+    },
+    {
+      "id": "READ_EXT_132",
+      "topic": "Chăn nuôi",
+      "vi": "Chuồng trâu nên làm cách nhà ở ít nhất mười mét để giữ vệ sinh môi trường.",
+      "mvn": "Tsêr nhux tsuv uô đêz tsêr nhoz tsơưs tshax 10 mét cov hur si."
+    },
+    {
+      "id": "READ_EXT_126",
+      "topic": "Thú y",
+      "vi": "Cán bộ thú y xã xuống hướng dẫn bà con tiêu độc khử trùng chuồng trại sau lũ.",
+      "mvn": "Cán bộ thú y xã tuôx kriê pêx xênhv suôk khử trùng tsêr tsiêx tov qaz đêx lox."
+    },
+    {
+      "id": "READ_EXT_161",
+      "topic": "Công an & ATGT",
+      "vi": "Anh ơi xuất trình giấy phép lái xe và giấy đăng ký xe máy để tổ công tác kiểm tra.",
+      "mvn": "Côx muôz giấy phép lái xe thiêz giấy đăng ký tshêz câux vaz trâu công an shuôk.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_166",
+      "topic": "Pháp luật",
+      "vi": "Bà con tuyệt đối không tự ý vượt biên trái phép đi làm thuê nơi không rõ hợp đồng.",
+      "mvn": "Pêx xênhv tsi txhoz hla biên giới tsik râu cêr chei muk uô hâux lưv.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_172",
+      "topic": "Chống lừa đảo",
+      "vi": "Nếu có số điện thoại lạ gọi dọa khóa sim hoặc phong tỏa tài khoản, hãy tắt máy ngay.",
+      "mvn": "Zos muôx xor tôngx txơưr hu ntxiêk khóa sim lossik tài khoản thor tuô máy tav sim.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_199",
+      "topic": "Câu dài",
+      "vi": "Bà con kiểm tra kỹ thông báo của trưởng bản trên nhóm Zalo xóm, đúng tám giờ sáng thứ Bảy tập trung tại sân nhà văn hóa để đoàn bác sĩ tỉnh vào khám bệnh miễn phí.",
+      "mvn": "Pêx xênhv shuôk mênhx ntơưr thông báo ntơưv tsar jok sâuv Zalo, râu zik xơưr tas cik thứ Bảy tuôx tsov nhà văn hóa cov bác sĩ tỉnh kho moz miễn phí."
+    },
+    {
+      "id": "READ_CORE_007",
+      "topic": "Chào hỏi",
+      "vi": "Chiều nay rảnh thì mời anh sang nhà tôi ăn cơm nhé.",
+      "mvn": "Tar su no khôngv mak thor côx tuôx cur tsêr nox mor."
+    },
+    {
+      "id": "READ_CORE_011",
+      "topic": "Gia đình",
+      "vi": "Nhà tôi có năm người, gồm vợ chồng tôi và ba đứa con nhỏ.",
+      "mvn": "Cur tsêr muôx tsiz lênhx nênhs, oz nênhs txir pơư thiêz pêz tus mê nhuôv."
+    },
+    {
+      "id": "READ_CORE_026",
+      "topic": "Chợ & Tiền",
+      "vi": "Mật ong rừng nguyên chất bán bốn trăm nghìn đồng một chai thủy tinh.",
+      "mvn": "Jiz ntaz quk muôs 400.000 đồng iz luz lơưr."
+    },
+    {
+      "id": "READ_EXT_121",
+      "topic": "Nông nghiệp",
+      "vi": "Vụ xuân năm nay nhà tôi cấy ba sào lúa nếp thơm trên ruộng bậc thang.",
+      "mvn": "Chêix tshiêz shông no cur tsêr chos pêz sào blêx blâuv sâuv liêx."
+    },
+    {
+      "id": "READ_CORE_047",
+      "topic": "Thời tiết & PCCC",
+      "vi": "Đốt nương xong phải dập tắt hoàn toàn tàn lửa rồi mới được về nhà.",
+      "mvn": "Tơưs têz tas tsuv tuô plox tàn hluôr mav li muk tsêr.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_159",
+      "topic": "Y tế",
+      "vi": "Nhớ lấy đơn thuốc của bác sĩ và hỏi kỹ liều lượng uống sáng trưa tối.",
+      "mvn": "Njo nga đaiv ntơưr yuôx ntơưv bác sĩ thiêz nus mênhx tas cik tar su hmo hâuk li châus."
+    },
+    {
+      "id": "READ_CORE_066",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Hồ sơ của bác đã đầy đủ giấy tờ rồi, mời bác ký tên vào biên bản này.",
+      "mvn": "Côx têx hồ sơ ntâuz ntơưr txâuk lơưv, thor côx sâu bê trâu đaiv ntơưr no.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_072",
+      "topic": "UBND & Chính sách",
+      "vi": "Các hộ cận nghèo được nhà nước cấp thẻ bảo hiểm y tế miễn phí và hỗ trợ tiền điện.",
+      "mvn": "Chor hộ cận nghèo tâu têz qơưk muôz bảo hiểm y tế thiêz paz nhiêx điện.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_088",
+      "topic": "Chuyển đổi số",
+      "vi": "Bà con thực hiện dịch vụ công trực tuyến giúp giải quyết thủ tục giấy tờ nhanh chóng hơn.",
+      "mvn": "Pêx xênhv uô dịch vụ công trực tuyến paz đơưk kho ntâuz ntơưr sai đuô."
+    },
+    {
+      "id": "READ_CORE_094",
+      "topic": "Địa danh & Câu dài",
+      "vi": "Từ huyện Trùng Khánh sang Hà Quảng đi qua đèo gió rất mát nhưng nhiều khúc cua gấp.",
+      "mvn": "Los ntơưv huyện Trùng Khánh muk Hà Quảng hla txox cêr đèo muôx ntâu qơư nriêv."
+    },
+    {
+      "id": "READ_EXT_104",
+      "topic": "Đời sống",
+      "vi": "Trưa nay bác ở lại ăn cơm với gia đình tôi cho vui nhé.",
+      "mvn": "Tar su no côx nhoz nox mor ntros cur tsêr nênhs cov jông siêz."
+    },
+    {
+      "id": "READ_EXT_108",
+      "topic": "Chợ phiên",
+      "vi": "Bác chọn cho tôi quả bí đỏ to và chùm ớt cay này nhé.",
+      "mvn": "Côx tsêr trâu cur luz tơưk sâu lox thiêz chor hor njêz no."
+    },
+    {
+      "id": "READ_EXT_113",
+      "topic": "Đường đi",
+      "vi": "Nhà trưởng thôn ở ngay sau trường tiểu học, cạnh gốc cây gạo lớn.",
+      "mvn": "Tsar thôn luz tsêr nhoz tov qaz trường tiểu học, jê câuz ntông lox."
+    },
+    {
+      "id": "READ_EXT_136",
+      "topic": "Chăn nuôi",
+      "vi": "Mỗi con dê núi nuôi sáu tháng nặng khoảng ba mươi cân, bán được bốn triệu đồng.",
+      "mvn": "Txhuô tus tshêx trôngz tu 6 hlik hnyar li 30 phâuk, muôs tâu 4 triệu đồng."
+    },
+    {
+      "id": "READ_EXT_175",
+      "topic": "Pháp luật",
+      "vi": "Mọi hành vi xâm hại phụ nữ và trẻ em đều bị xử lý nghiêm minh theo pháp luật.",
+      "mvn": "Txhuô cêr uô tsi jông trâu pox nhuôs thiêz mê nhuôv zuôr trâus xưv bluô trơưk li cêr chei.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_180",
+      "topic": "Chống lừa đảo",
+      "vi": "Tất cả người dân cùng nâng cao cảnh giác, bảo vệ tài khoản ngân hàng và thông tin cá nhân.",
+      "mvn": "Tas nro pêx xênhv nâng cao cảnh giác taz por tài khoản ngân hàng thiêz thông tin cá nhân.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_192",
+      "topic": "Câu dài",
+      "vi": "Bác mở điện thoại kết nối wifi của ủy ban xã, sau đó mở ứng dụng ngân hàng quét mã QR đặt trên bàn này để đóng lệ phí và chụp màn hình biên lai gửi cán bộ.",
+      "mvn": "Côx khiz xor tôngx txuôk wifi ủy ban xã, tov qaz khiz app ngân hàng luôv mã QR thêv lệ phí thiêz thêix biên lai xa trâu cán bộ."
+    },
+    {
+      "id": "READ_CORE_003",
+      "topic": "Chào hỏi",
+      "vi": "Xin lỗi, tôi chưa nghe rõ, anh nói chậm lại giúp tôi nhé.",
+      "mvn": "Thor lênhx, cur tsênhv tsi hnor mênhx, côx hêik max mav paz cur."
+    },
+    {
+      "id": "READ_CORE_013",
+      "topic": "Gia đình",
+      "vi": "Trời nắng thế này bà con tranh thủ phơi ngô phơi thóc cho khô.",
+      "mvn": "Ntux nzor li no pêx xênhv đhak zâuv poz cưk thiêz blêx cov khuôr."
+    },
+    {
+      "id": "READ_CORE_021",
+      "topic": "Chợ & Tiền",
+      "vi": "Hôm nay đi chợ phiên mua ít rau cải, thịt lợn và gạo nếp thơm.",
+      "mvn": "Hnuz no muk tov khơ zuôr jâuz, ngêix buôs thiêz blêx blâuv."
+    },
+    {
+      "id": "READ_EXT_122",
+      "topic": "Nông nghiệp",
+      "vi": "Giống ngô lai mới cho bắp to, hạt chắc và ít bị sâu bệnh phá hoại.",
+      "mvn": "Pêz cưk tshiêz muôx pôngk lox, bluô truôx thiêz tsi muôx moz kâuk."
+    },
+    {
+      "id": "READ_CORE_049",
+      "topic": "Thời tiết & PCCC",
+      "vi": "Kiểm tra dây điện trong nhà thường xuyên để phòng ngừa chập cháy mùa khô.",
+      "mvn": "Shuôk sêiz hluôz điện hâur tsêr cov phax tar chập cháy thâuv chêix khuôr.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_144",
+      "topic": "Y tế",
+      "vi": "Bà con rửa tay bằng xà phòng trước khi ăn cơm và sau khi chăm sóc gia súc.",
+      "mvn": "Pêx xênhv ntxuôs têk ntros xà phòng uô ntêx nox mor thiêz tov qaz tu tsiêx."
+    },
+    {
+      "id": "READ_CORE_062",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Người đi làm ăn xa về quê phải đến công an xã khai báo tạm trú theo quy định.",
+      "mvn": "Nênhs muk uô hâux lưv đêz tror lok jok tsuv muk công an xã khai báo tạm trú trơưk li cui tênhv.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_075",
+      "topic": "UBND & Chính sách",
+      "vi": "Ngân hàng chính sách xã hội hỗ trợ cho bà con vay vốn ưu đãi để phát triển chăn nuôi.",
+      "mvn": "Ngân hàng chính sách xã hội paz pêx xênhv qêr nhiêx vốn cov tu zus tsiêx cxu.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_083",
+      "topic": "Chuyển đổi số",
+      "vi": "Cháu chụp rõ hai mặt thẻ căn cước rồi gửi ảnh qua Zalo cho cán bộ kiểm tra trước nhé.",
+      "mvn": "Côx thêix đuôz oz saz thẻ căn cước xa ntơưv Zalo trâu cán bộ shuôk uô ntêx."
+    },
+    {
+      "id": "READ_CORE_095",
+      "topic": "Địa danh & Câu dài",
+      "vi": "Xe khách chạy tuyến Bảo Lạc về thành phố Cao Bằng xuất bến lúc sáu giờ sáng hàng ngày.",
+      "mvn": "Tshêz khách Bảo Lạc muk thành phố Cao Bằng tơưv lúc 6 xơưr tas cik niêx hnuz."
+    },
+    {
+      "id": "READ_EXT_114",
+      "topic": "Đời sống",
+      "vi": "Mỗi sáng tôi nghe đài VOV4 tiếng Mông để nắm tin tức trong tỉnh.",
+      "mvn": "Tas cik niêx hnuz cur mlôngs suôz luk Hmôngz VOV4 cov pâuz xor xưv hâur tỉnh."
+    },
+    {
+      "id": "READ_EXT_119",
+      "topic": "Chợ phiên",
+      "vi": "Anh kiểm giúp xem tờ tiền hai trăm nghìn này có bị rách góc không.",
+      "mvn": "Côx shuôk sêiz đaiv nhiêx 200.000 no puôk trâus ntuôs."
+    },
+    {
+      "id": "READ_EXT_140",
+      "topic": "Chăn nuôi",
+      "vi": "Nhờ mô hình nuôi lợn đen sạch, nhiều hộ gia đình bản mình đã thoát nghèo bền vững.",
+      "mvn": "Uô tsâus tu buô đuz jông, ntâu tsêr nênhs hâur jok tưz tơưv pluôs lơưv."
+    },
+    {
+      "id": "READ_EXT_164",
+      "topic": "Pháp luật",
+      "vi": "Luật Hôn nhân và Gia đình quy định nam từ đủ hai mươi tuổi, nữ từ đủ mười tám tuổi mới được kết hôn.",
+      "mvn": "Cêr chei cui tênhv txir nênhx txâuk 20 shông, pox nhuôs txâuk 18 shông mav li tâu siz zuôr.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_195",
+      "topic": "Câu dài",
+      "vi": "Từ tối hôm qua con trai tôi bị sốt gần ba mươi chín độ C, đau bụng và nôn nhiều, gia đình muốn đưa cháu xuống trạm y tế xã khám bệnh và lấy thuốc hạ sốt ngay.",
+      "mvn": "Txix nak hmo cur tuk mê nhuôv cuz tâuz hâu 39 độ C, moz plaz thiêz ntuôr ntâu, tsêr nênhs xar chox muk trạm y tế xã kho moz thiêz nga yuôx txo cuz tâuz hâu tav sim."
+    },
+    {
+      "id": "READ_CORE_008",
+      "topic": "Chào hỏi",
+      "vi": "Bây giờ tôi phải đi làm nương rồi, hẹn chiều gặp lại nhé.",
+      "mvn": "Nhiv no cur tsuv muk uô têz lơưv, tar su mav siz ntsiz đuô."
+    },
+    {
+      "id": "READ_CORE_014",
+      "topic": "Gia đình",
+      "vi": "Sáng thứ Bảy nhà trường mời phụ huynh đến họp đầu năm học mới.",
+      "mvn": "Tas cik thứ Bảy tsêr cơưv ntơưr hu niêv txir tuôx siz thav thơưx shông cơưv."
+    },
+    {
+      "id": "READ_CORE_024",
+      "topic": "Chợ & Tiền",
+      "vi": "Đôi giày vải này giá một trăm năm mươi nghìn đồng, bác có lấy không?",
+      "mvn": "Ntxôngs khơưk no muôs grê 150.000 đồng, côx puôk zuôr?"
+    },
+    {
+      "id": "READ_EXT_131",
+      "topic": "Nông nghiệp",
+      "vi": "Mùa này thu hoạch lạc và đỗ tương đem phơi nắng hai hôm là cất được.",
+      "mvn": "Chêix no sâu tâuz phôngz thiêz tâuz đuz nzor ntux oz hnuz chêk txuôs tâu."
+    },
+    {
+      "id": "READ_CORE_046",
+      "topic": "Thời tiết & PCCC",
+      "vi": "Trước khi đốt thực bì phải phát đường băng cản lửa rộng hai mét xung quanh.",
+      "mvn": "Uô ntêx tơưs têz tsuv uô txox cêr txêik hluôr tơưk dav oz mét.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_145",
+      "topic": "Y tế",
+      "vi": "Người bị chó dại cắn phải rửa ngay vết thương dưới vòi nước sạch rồi đi tiêm phòng.",
+      "mvn": "Nênhs trâus đêv tuôv tsuv ntxuôs qơư moz ntros đêx hur si thiêz muk txhax yuôx vắc xin."
+    },
+    {
+      "id": "READ_CORE_064",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Gia đình mới sinh em bé cần mang giấy chứng sinh ra ủy ban xã làm giấy khai sinh.",
+      "mvn": "Tsêr nênhs nhuôv zus mê nhuôv tsuv nga giấy chứng sinh muk ủy ban xã uô giấy khai sinh.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_077",
+      "topic": "UBND & Chính sách",
+      "vi": "Chính sách đặc thù vùng đồng bào dân tộc thiểu số và miền núi rất thiết thực với đời sống.",
+      "mvn": "Chính sách tưv pênhr trâu thax tsav tsôngv box mênhx cxưx thiêz tox siêz lok six tâu jông.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_084",
+      "topic": "Chuyển đổi số",
+      "vi": "Tuyệt đối không bấm vào đường link lạ gửi qua tin nhắn hay Zalo để tránh bị lừa mất tiền.",
+      "mvn": "Tsi txhoz nhêv trâu link txơưr xa los ntơưv tin nhắn lossik Zalo tsi chiê trâus ntxiêk nhiêx."
+    },
+    {
+      "id": "READ_CORE_096",
+      "topic": "Địa danh & Câu dài",
+      "vi": "Cán bộ xã Thạch An và Nguyên Bình phối hợp tập huấn phòng chống thiên tai cho trưởng các xóm.",
+      "mvn": "Cán bộ xã Thạch An thiêz Nguyên Bình siz côngv kriê cêr phax tar thiên tai trâu tsar jok."
+    },
+    {
+      "id": "READ_EXT_115",
+      "topic": "Đời sống",
+      "vi": "Cất hết quần áo khô vào trong hòm gỗ kẻo trời nồm ẩm mốc.",
+      "mvn": "Txuôs cxâuz njơưk khuôr hâur phôngx ntông tsi chiê ntuôx."
+    },
+    {
+      "id": "READ_EXT_106",
+      "topic": "Chợ phiên",
+      "vi": "Con vịt bầu này cân nặng hai cân tư, giá hai trăm bốn mươi nghìn đồng.",
+      "mvn": "Tuk os no ntsưr hnyar oz phâuk plâuz, grê 240.000 đồng."
+    },
+    {
+      "id": "READ_CORE_002",
+      "topic": "Chào hỏi",
+      "vi": "Bác đi đâu về đấy, ghé vào nhà uống chén nước chè nóng đã.",
+      "mvn": "Côx muk khor tưs tuôx, los hâur tsêr hâuk iz khơz đêx cuz uô ntêx."
+    },
+    {
+      "id": "READ_CORE_015",
+      "topic": "Gia đình",
+      "vi": "Chiều tối nhớ đun nước ấm cho trẻ con tắm kẻo bị cảm lạnh.",
+      "mvn": "Tsâuk ntux njo tôr đêx sor cov mê nhuôv đav đêx tsi chiê trâus txiêk."
+    },
+    {
+      "id": "READ_CORE_025",
+      "topic": "Chợ & Tiền",
+      "vi": "Tôi trả trước năm trăm nghìn đồng tiền mặt, còn lại chuyển khoản sau nhé.",
+      "mvn": "Cur thêv 500.000 đồng nhiêx ntsuôz uô ntêx, cov li hlôngr nhiêx tov qaz."
+    },
+    {
+      "id": "READ_EXT_135",
+      "topic": "Nông nghiệp",
+      "vi": "Hạt giống mới lấy từ trung tâm khuyến nông về cần bảo quản nơi khô ráo.",
+      "mvn": "Pêz blêx tshiêz los ntơưv khuyến nông tsuv txuôs nhoz qơư khuôr."
+    },
+    {
+      "id": "READ_CORE_050",
+      "topic": "Thời tiết & PCCC",
+      "vi": "Trời có sương mù dày đặc trên đường đèo, các xe nhớ bật đèn vàng đi chậm.",
+      "mvn": "Hâur txox cêr hla muôx huôz tsôngz tuôr, chor tshêz njo khiz đèn muk max mav.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_146",
+      "topic": "Y tế",
+      "vi": "Không ăn nấm lạ hái trong rừng vì rất dễ bị ngộ độc nguy hiểm đến tính mạng.",
+      "mvn": "Tsi txhoz nox nchơưk quk tsi pâuz hâur trôngz viv zôngx ziv trâus tshuôv tuôs."
+    },
+    {
+      "id": "READ_CORE_067",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Nếu thấy người lạ mặt vào bản có biểu hiện khả nghi hãy báo ngay cho công an xã.",
+      "mvn": "Zos pov tuk nênhs txơưr tuôx hâur jok muôx cêr txơưr, thor báo tav sim trâu công an xã.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_181",
+      "topic": "UBND & Chính sách",
+      "vi": "Danh sách các hộ được nhận gạo cứu đói giáp hạt niêm yết công khai tại nhà văn hóa xóm.",
+      "mvn": "Danh sách chor hộ txêik blêx paz tâu tsês mênhx nhoz nhà văn hóa jok.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_087",
+      "topic": "Chuyển đổi số",
+      "vi": "Xã mới lắp đặt thêm sáu camera an ninh ở ngã ba đường để theo dõi tình hình giao thông.",
+      "mvn": "Xã nhuôv lắp ntxir 6 camera an ninh ntơưv ngã ba cêr cov sêiz giao thông."
+    },
+    {
+      "id": "READ_CORE_097",
+      "topic": "Địa danh & Câu dài",
+      "vi": "Bác đi thẳng hai trăm mét nữa, qua cây cầu treo rẽ tay phải là tới trạm y tế xã ngay.",
+      "mvn": "Côx muk ncang oz puôk mêr ntxir, hla chox hla đêx lơưv qơưx saz pêz chêk txos trạm y tế xã."
+    },
+    {
+      "id": "READ_EXT_120",
+      "topic": "Đời sống",
+      "vi": "Ngày Tết cổ truyền người Mông gói bánh dày và thổi khèn trúc chúc mừng nhau.",
+      "mvn": "Hnuz chêx shông tshiêz pêx xênhv Hmôngz uô mor ntsuôz thiêz tshơưv kênhv."
+    },
+    {
+      "id": "READ_CORE_005",
+      "topic": "Chào hỏi",
+      "vi": "Xin hỏi bác tên đầy đủ là gì và năm nay bao nhiêu tuổi?",
+      "mvn": "Thor nus côx bê hu li châus thiêz shông no muôx pêk tsơưs shông?"
+    },
+    {
+      "id": "READ_CORE_018",
+      "topic": "Gia đình",
+      "vi": "Bếp củi đun xong nhớ dập tắt hết than hồng trước khi đi ngủ.",
+      "mvn": "Tôv hluôr tơưk tas tsuv tuô plox têx hluôr uô ntêx muk pư."
+    },
+    {
+      "id": "READ_CORE_029",
+      "topic": "Chợ & Tiền",
+      "vi": "Hôm nay giá phân bón giảm nhẹ, bà con mua về bón kịp vụ lúa xuân.",
+      "mvn": "Hnuz no grê phân bón qik mê ntsis, pêx xênhv zuôr lok bón blêx chêix tshiêz."
+    },
+    {
+      "id": "READ_EXT_139",
+      "topic": "Nông nghiệp",
+      "vi": "Xây mương dẫn nước thủy lợi bằng xi măng giúp ruộng cao không lo hạn hán.",
+      "mvn": "Cxiv txox đêx bê tông paz liêx sâuv tsi ntshai khuôr đêx."
+    },
+    {
+      "id": "READ_CORE_041",
+      "topic": "Thời tiết & PCCC",
+      "vi": "Đêm nay vùng núi Cao Bằng rét đậm xuống bảy độ C, mọi người mặc thêm áo ấm.",
+      "mvn": "Hmo no tox siêz Cao Bằng txiêk hênhr 7 độ C, sơưr đơưk hnar ntxir tsho sor.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_149",
+      "topic": "Y tế",
+      "vi": "Sổ tiêm chủng mở rộng của cháu phải giữ cẩn thận để đối chiếu mỗi lần đi tiêm.",
+      "mvn": "Phâu ntơưr txhax vắc xin mê nhuôv tsuv txuôs cov jông gra muk txhax yuôx."
+    },
+    {
+      "id": "READ_EXT_179",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Số điện thoại đường dây nóng của trưởng công an xã được dán công khai tại bảng tin bản.",
+      "mvn": "Số điện thoại đường dây nóng ntơưv trưởng công an xã tâu tsês nhoz bảng tin luz jok.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_074",
+      "topic": "UBND & Chính sách",
+      "vi": "Đảng bộ xã chỉ đạo tập trung phát triển kinh tế hộ gia đình gắn với bảo vệ rừng đầu nguồn.",
+      "mvn": "Đảng bộ xã chỉ đạo huôv tsar kinh tế tsêr nênhs côngv đros taz por trôngz.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_090",
+      "topic": "Chuyển đổi số",
+      "vi": "Nếu nghi ngờ bị lừa đảo qua mạng xã hội hãy gọi báo ngay cho công an xã hỗ trợ.",
+      "mvn": "Zos xar tiêk trâus ntxiêk hâur mạng xã hội thor hu báo tav sim trâu công an xã paz."
+    },
+    {
+      "id": "READ_CORE_098",
+      "topic": "Địa danh & Câu dài",
+      "vi": "Chào bà con bản Lũng Pán, sáng mai đúng bảy giờ ba mươi mời các hộ gia đình ra nhà văn hóa họp bàn về công tác phòng cháy chữa cháy rừng mùa khô.",
+      "mvn": "Nhoz jông pêx xênhv bản Lũng Pán, tas cik ntơưl 7:30 hu chor tsêr nênhs tuôx nhà văn hóa siz thav lok phòng cháy chữa cháy trôngz chêix khuôr."
+    },
+    {
+      "id": "READ_CORE_009",
+      "topic": "Chào hỏi",
+      "vi": "Cảm ơn bà con đã nhiệt tình giúp đỡ chúng tôi hoàn thành công việc.",
+      "mvn": "Uô tsâus pêx xênhv tâu paz pêz uô tiêr hâux lưv."
+    },
+    {
+      "id": "READ_EXT_109",
+      "topic": "Gia đình",
+      "vi": "Mùa đông thiếu nước sinh hoạt, bà con phải dùng tiết kiệm từng giọt.",
+      "mvn": "Chêix txiêk tsik txâuk đêx sir zôngv, pêx xênhv tsuv txuôs đêx."
+    },
+    {
+      "id": "READ_CORE_030",
+      "topic": "Chợ & Tiền",
+      "vi": "Nếu bác mua cả hai con lợn giống thì tôi bớt cho hai trăm nghìn đồng.",
+      "mvn": "Zos côx zuôr tas oz tus buô pêz no cur txo trâu côx 200.000 đồng."
+    },
+    {
+      "id": "READ_CORE_033",
+      "topic": "Nông nghiệp",
+      "vi": "Năm nay trời ít mưa nên ngô trên nương chậm lớn, phải dẫn nước suối về tưới.",
+      "mvn": "Shông no ntux tsơưs los nak poz cưk hâur têz lox max mav, tsuv txos đêx nhaz los zưx."
+    },
+    {
+      "id": "READ_CORE_048",
+      "topic": "Thời tiết & PCCC",
+      "vi": "Khi phát hiện cháy rừng phải báo ngay cho trưởng bản và công an xã huy động dập lửa.",
+      "mvn": "Thâuv pov hluôr tơưk trôngz tsuv báo tav sim trâu tsar jok thiêz công an xã tuô hluôr.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_151",
+      "topic": "Y tế",
+      "vi": "Gọi điện cho trạm y tế xã mang cáng cứu thương và bông băng ra đầu dốc bản.",
+      "mvn": "Hu trạm y tế xã nga yuôx thiêz bông băng tuôx hâur jok paz nênhs moz."
+    },
+    {
+      "id": "READ_CORE_069",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Công an xã phối hợp với bộ đội biên phòng tuần tra bảo vệ an ninh trật tự vùng biên.",
+      "mvn": "Công an xã côngv bộ đội biên phòng sêiz car an ninh trật tự thax tsav biên giới.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_078",
+      "topic": "UBND & Chính sách",
+      "vi": "Bà con nộp đơn đề nghị hỗ trợ sửa chữa nhà ở dột nát về ủy ban xã trước cuối tháng.",
+      "mvn": "Pêx xênhv xa ntâuz ntơưr thor paz kho tsêr muk trâu ủy ban xã uô ntêx tas hlik no.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_184",
+      "topic": "Chuyển đổi số",
+      "vi": "Tổ công nghệ số cộng đồng hướng dẫn người dân cài đặt ứng dụng thanh toán không dùng tiền mặt.",
+      "mvn": "Tổ công nghệ số kriê pêx xênhv cài app hlôngr nhiêx tsi sir zôngv nhiêx ntsuôz."
+    },
+    {
+      "id": "READ_CORE_099",
+      "topic": "Địa danh & Câu dài",
+      "vi": "Ủy ban nhân dân xã Nguyễn Huệ thông báo bà con thuộc diện hộ cận nghèo mang theo căn cước công dân và sổ hộ khẩu ra xã nhận tiền hỗ trợ bảo hiểm y tế.",
+      "mvn": "Ủy ban nhân dân xã Nguyễn Huệ tshax tơưv chor hộ cận nghèo nga căn cước công dân thiêz sổ hộ khẩu muk xã thêv nhiêx paz bảo hiểm y tế."
+    },
+    {
+      "id": "READ_CORE_010",
+      "topic": "Chào hỏi",
+      "vi": "Không có gì đâu, hàng xóm láng giềng với nhau phải giúp đỡ lúc khó khăn.",
+      "mvn": "Tsi uô li châus, pêz nhoz jê siz paz thâuv muôx phiv liv."
+    },
+    {
+      "id": "READ_CORE_020",
+      "topic": "Gia đình",
+      "vi": "Trẻ em trong bản đều được đi học đầy đủ, không bỏ học giữa chừng.",
+      "mvn": "Mê nhuôv hâur jok puôr lênhx tâu muk cơưv ntơưr txâuk, tsi tso tseg cêr cơưv."
+    },
+    {
+      "id": "READ_CORE_027",
+      "topic": "Chợ & Tiền",
+      "vi": "Bác kiểm tra lại tài khoản xem đã nhận đủ một triệu hai trăm nghìn đồng chưa.",
+      "mvn": "Côx shuôk sêiz hâur tài khoản puôk tâu txêik txâuk 1.200.000 đồng lơưv?"
+    },
+    {
+      "id": "READ_CORE_036",
+      "topic": "Nông nghiệp",
+      "vi": "Chịu khó vệ sinh chuồng lợn sạch sẽ thì vật nuôi mới mau lớn, ít ốm đau.",
+      "mvn": "Moz siêz txuôs tsêr buô cov hur si chêk tsiêx cxu mav li lox sai, tsi muôx moz."
+    },
+    {
+      "id": "READ_CORE_043",
+      "topic": "Thời tiết & PCCC",
+      "vi": "Trên đèo đang có sạt lở đất đá, xe máy và ô tô đi qua phải hết sức cẩn thận.",
+      "mvn": "Sâuv txox cêr hla muôx ar qênhs jêz, tshêz câux vaz thiêz ô tô hla tsuv njo hênhr.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_152",
+      "topic": "Y tế",
+      "vi": "Uống đủ hai lít nước lọc mỗi ngày và ăn nhiều rau xanh rất tốt cho sức khỏe.",
+      "mvn": "Hâuk txâuk oz lít đêx hur si niêx hnuz thiêz nox ntâu jâuz jông trâu đas jos."
+    },
+    {
+      "id": "READ_EXT_169",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Trẻ em đủ mười bốn tuổi có nhu cầu được cấp thẻ căn cước công dân gắn chip miễn phí.",
+      "mvn": "Mê nhuôv txâuk 14 shông tâu uô thẻ căn cước công dân miễn phí.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_182",
+      "topic": "UBND & Chính sách",
+      "vi": "Tiền chi trả dịch vụ môi trường rừng quý tư đã chuyển thẳng vào tài khoản ngân hàng của bà con.",
+      "mvn": "Nhiêx dịch vụ môi trường rừng quý tư tưz hlôngr trâu hâur tài khoản ngân hàng ntơưv pêx xênhv lơưv.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_185",
+      "topic": "Chuyển đổi số",
+      "vi": "Quét mã QR đặt tại quầy để tra cứu tiến độ giải quyết hồ sơ hành chính công của xã.",
+      "mvn": "Luôv mã QR nhoz quầy sêiz hồ sơ hành chính công ntơưv xã."
+    },
+    {
+      "id": "READ_CORE_100",
+      "topic": "Địa danh & Câu dài",
+      "vi": "Hiện nay trên mạng có nhiều kẻ xấu giả danh công an xã gọi điện yêu cầu chuyển khoản để cập nhật VNeID, bà con tuyệt đối không tin và không đưa mã OTP cho ai.",
+      "mvn": "Nhiv no hâur mạng muôx ntâu tuk nênhs uôk giả danh công an xã hu xor tôngx thor hlôngr nhiêx cập nhật VNeID, pêx xênhv tsi txhoz ntơưs thiêz tsi txhoz muôz mã OTP trâu lênhx tưs."
+    },
+    {
+      "id": "READ_CORE_016",
+      "topic": "Gia đình",
+      "vi": "Hôm nay cả bản cùng nhau dọn vệ sinh đường làng ngõ xóm cho sạch đẹp.",
+      "mvn": "Hnuz no tas nro luz jok siz côngv txuôs txox cêr hâur jok cov hur si."
+    },
+    {
+      "id": "READ_EXT_133",
+      "topic": "Nông nghiệp",
+      "vi": "Trồng gừng và nghệ dưới tán rừng vừa giữ đất chống xói mòn vừa tăng thu nhập.",
+      "mvn": "Chos khiêv thiêz ntsêr jê câuz trôngz paz tuôr têz thiêz sâu nhiêx ntxir."
+    },
+    {
+      "id": "READ_EXT_153",
+      "topic": "Y tế",
+      "vi": "Người cao tuổi nên đi kiểm tra đường huyết và tim mạch định kỳ sáu tháng một lần.",
+      "mvn": "Têx lâuk nênhs tsuv muk sêiz shuôk đas jos ntơưv trạm y tế 6 hlik iz jâus."
+    },
+    {
+      "id": "READ_EXT_170",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Bác ký xác nhận vào giấy hẹn trả kết quả, bảy ngày sau quay lại công an huyện nhận thẻ.",
+      "mvn": "Côx sâu bê trâu đaiv ntơưr hẹn, ziv hnuz tov qaz tror muk công an huyện txêik thẻ.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_071",
+      "topic": "UBND & Chính sách",
+      "vi": "Ủy ban nhân dân xã thông báo triển khai chính sách hỗ trợ hộ nghèo năm hai nghìn không trăm hai mươi sáu.",
+      "mvn": "Ủy ban nhân dân xã tshax tơưv triển khai chính sách paz hộ nghèo shông 2026.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_190",
+      "topic": "Chuyển đổi số",
+      "vi": "Tài khoản ngân hàng phải đặt mật khẩu mạnh, không dùng ngày tháng năm sinh để tránh bị đoán ra.",
+      "mvn": "Tài khoản ngân hàng tsuv tênhv mật khẩu truôx, tsi txhoz sir hnuz hlik shông zus."
+    },
+    {
+      "id": "READ_CORE_019",
+      "topic": "Gia đình",
+      "vi": "Mùa cưới hỏi bản ta giữ gìn phong tục tốt đẹp, không tổ chức tảo hôn.",
+      "mvn": "Chêix siz zuôr pêz tuôr tsês cêr lik jông, tsi txhoz zuôr nzor."
+    },
+    {
+      "id": "READ_CORE_034",
+      "topic": "Nông nghiệp",
+      "vi": "Hợp tác xã hướng dẫn bà con trồng cỏ voi dự trữ thức ăn mùa đông cho bò.",
+      "mvn": "Hợp tác xã kriê pêx xênhv chos jâuz cỏ voi txuôs trâu nhux nox chêix txiêk."
+    },
+    {
+      "id": "READ_EXT_154",
+      "topic": "Y tế",
+      "vi": "Trời trở lạnh đột ngột, người già không nên ra ngoài làm việc từ sáng sớm tinh mơ.",
+      "mvn": "Ntux txiêk đas tas cik sơưr ntxor têx lâuk nênhs tsi txhoz tơưv saz ntrâuv."
+    },
+    {
+      "id": "READ_EXT_174",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Khi làm thủ tục đăng ký tạm trú qua ứng dụng VNeID không cần phải xếp hàng chờ đợi lâu.",
+      "mvn": "Thâuv đăng ký tạm trú hâur VNeID tsi tsuv tok ntêr.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_188",
+      "topic": "UBND & Chính sách",
+      "vi": "Học sinh dân tộc nội trú tỉnh Cao Bằng được hưởng đầy đủ chế độ hỗ trợ gạo và tiền ăn hàng tháng.",
+      "mvn": "Học sinh dân tộc nội trú tỉnh Cao Bằng tâu hưởng txâuk chế độ paz blêx thiêz nhiêx nox niêx hlik.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_086",
+      "topic": "Chuyển đổi số",
+      "vi": "Không có cán bộ công an nào gọi điện yêu cầu người dân chuyển tiền để xác minh tài khoản cả.",
+      "mvn": "Tsi muôx công an tưs hu xor tôngx thor pêx xênhv hlôngr nhiêx xác minh tài khoản."
+    },
+    {
+      "id": "READ_CORE_017",
+      "topic": "Gia đình",
+      "vi": "Tối nay bảy giờ rưỡi cả bản tập trung tại nhà văn hóa nghe phổ biến việc mới.",
+      "mvn": "Hmo no zik xơưr ntraz pêx xênhv tuôx tsov nhoz nhà văn hóa mlôngs hâux lưv tshiêz."
+    },
+    {
+      "id": "READ_CORE_035",
+      "topic": "Nông nghiệp",
+      "vi": "Tiêm phòng vắc xin cho đàn trâu bò đầy đủ để tránh dịch bệnh lở mồm long móng.",
+      "mvn": "Txhax yuôx vắc xin trâu nhux tơưk cov phax tar moz lở mồm long móng."
+    },
+    {
+      "id": "READ_EXT_155",
+      "topic": "Y tế",
+      "vi": "Nếu thấy trẻ khó thở, co giật hoặc tím tái phải đưa đi cấp cứu ngay lập tức.",
+      "mvn": "Zos pov mê nhuôv uô tsi tâu pa lossik co giật tsuv chox muk cấp cứu tav sim."
+    },
+    {
+      "id": "READ_CORE_070",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Người dân cần kiểm tra kỹ thông tin trên giấy tờ, nếu có sai sót báo cán bộ sửa kịp thời.",
+      "mvn": "Pêx xênhv njo shuôk mênhx bê sâuv ntâuz ntơưr, zos zuôv cêr thor báo cán bộ kho tav sim.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_CORE_076",
+      "topic": "UBND & Chính sách",
+      "vi": "Chiều thứ Năm mời đại diện các hộ gia đình ra ủy ban nhân dân xã nhận tiền hỗ trợ bảo hiểm y tế.",
+      "mvn": "Tar su thứ Năm hu pêx xênhv muk ủy ban nhân dân xã thêv nhiêx paz bảo hiểm y tế.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_EXT_197",
+      "topic": "Chuyển đổi số",
+      "vi": "Chữ ký số công cộng giúp người dân nộp hồ sơ trực tuyến ngay tại nhà mà không cần đi xa.",
+      "mvn": "Chữ ký số paz pêx xênhv xa hồ sơ trực tuyến ntơưv tsêr tsi tsuv muk đêz."
+    },
+    {
+      "id": "READ_CORE_037",
+      "topic": "Nông nghiệp",
+      "vi": "Cây hồi và cây quế trên đồi năm nay được mùa, bán được giá cao hơn năm ngoái.",
+      "mvn": "Ntông hồi thiêz ntông quế sâuv trôngz shông no sâu tâu ntâu, muôs grê siêz đuô shông đhau."
+    },
+    {
+      "id": "READ_NEW_001",
+      "topic": "Chợ phiên",
+      "vi": "Tôi muốn mua hai con lợn.",
+      "mvn": "Cur xar zuôr oz tuk buô."
+    },
+    {
+      "id": "READ_NEW_002",
+      "topic": "Chợ phiên",
+      "vi": "Tôi muốn mua mười hai con lợn.",
+      "mvn": "Cur xar zuôr 12 tuk buô."
+    },
+    {
+      "id": "READ_NEW_003",
+      "topic": "Chợ phiên",
+      "vi": "Tôi muốn bán hai con lợn.",
+      "mvn": "Cur xar muôs oz tuk buô."
+    },
+    {
+      "id": "READ_NEW_004",
+      "topic": "Chợ phiên",
+      "vi": "Tôi muốn mua ba con gà.",
+      "mvn": "Cur xar zuôr pêz tuk kêiz."
+    },
+    {
+      "id": "READ_NEW_005",
+      "topic": "Chợ phiên",
+      "vi": "Tôi muốn bán bốn cân gạo.",
+      "mvn": "Cur xar muôs plâuz cir cxur."
+    },
+    {
+      "id": "READ_NEW_006",
+      "topic": "Chợ phiên",
+      "vi": "Tôi muốn mua một cân cá.",
+      "mvn": "Cur xar zuôr iz cir njês."
+    },
+    {
+      "id": "READ_NEW_007",
+      "topic": "Gia đình và sinh hoạt",
+      "vi": "Bật đèn lên.",
+      "mvn": "Kriz tênhv tuôx."
+    },
+    {
+      "id": "READ_NEW_008",
+      "topic": "Gia đình và sinh hoạt",
+      "vi": "Tắt đèn đi.",
+      "mvn": "Tuô tênhv muk."
+    },
+    {
+      "id": "READ_NEW_009",
+      "topic": "Gia đình và sinh hoạt",
+      "vi": "Khóa vòi nước lại.",
+      "mvn": "Tuô vor đêx trâu."
+    },
+    {
+      "id": "READ_NEW_010",
+      "topic": "Gia đình và sinh hoạt",
+      "vi": "Có sóng điện thoại.",
+      "mvn": "Muôx sóng xor tôngx."
+    },
+    {
+      "id": "READ_NEW_011",
+      "topic": "Gia đình và sinh hoạt",
+      "vi": "Không có sóng điện thoại.",
+      "mvn": "Tsik muôx sóng xor tôngx."
+    },
+    {
+      "id": "READ_NEW_012",
+      "topic": "Gia đình và sinh hoạt",
+      "vi": "Chị gái tôi ở đâu?",
+      "mvn": "Cur niêv tix nhoz qơư tưs?"
+    },
+    {
+      "id": "READ_NEW_013",
+      "topic": "Gọi điện và nhắn tin",
+      "vi": "Chị tôi đã gọi điện cho cán bộ.",
+      "mvn": "Cur niêv tix tưz hu xor tôngx trâu canr bôv.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_014",
+      "topic": "Gọi điện và nhắn tin",
+      "vi": "Bố tôi chưa gửi tin nhắn cho trưởng xóm.",
+      "mvn": "Cur txir tsik tâu xa tin nhắn trâu nus tsar jos.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_015",
+      "topic": "Gọi điện và nhắn tin",
+      "vi": "Bà tôi đã gọi điện cho em tôi.",
+      "mvn": "Cur pos tưz hu xor tôngx trâu cur tus nus.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_016",
+      "topic": "Gọi điện và nhắn tin",
+      "vi": "Em tôi chưa gọi điện cho công an xã.",
+      "mvn": "Cur tus nus tsik tâu hu xor tôngx trâu công an xã.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_017",
+      "topic": "Gọi điện và nhắn tin",
+      "vi": "Người lạ gửi tin nhắn cho tôi.",
+      "mvn": "Nênhs txơưr xa tin nhắn trâu cur.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_018",
+      "topic": "Gọi điện và nhắn tin",
+      "vi": "Mẹ tôi không đưa mã OTP cho người lạ.",
+      "mvn": "Cur niêv tsi muôz mã OTP trâu nênhs txơưr.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_019",
+      "topic": "Y tế và giấy tờ",
+      "vi": "Bà tôi chưa lấy thuốc.",
+      "mvn": "Cur pos tsik tâu gra yuôx.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_020",
+      "topic": "Y tế và giấy tờ",
+      "vi": "Chị tôi đã khám bệnh ở bệnh viện rồi.",
+      "mvn": "Cur niêv tix tưz seiz njuôs ntơưv tsêr kho moz lơưv.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_021",
+      "topic": "Y tế và giấy tờ",
+      "vi": "Mẹ tôi muốn khám bệnh ở trạm y tế xã.",
+      "mvn": "Cur niêv xar seiz njuôs ntơưv trạm y tế xã.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_022",
+      "topic": "Y tế và giấy tờ",
+      "vi": "Bố tôi đã mang hồ sơ đến ủy ban xã.",
+      "mvn": "Cur txir tưz chox hồ sơ muk ủy ban xã.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_023",
+      "topic": "Y tế và giấy tờ",
+      "vi": "Em tôi chưa mang thẻ căn cước tới xã.",
+      "mvn": "Cur tus nus tsik tâu chox thẻ căn cước muk xar.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_024",
+      "topic": "Y tế và giấy tờ",
+      "vi": "Bà tôi đợi mẹ tôi ở trạm y tế.",
+      "mvn": "Cur pos tos cur niêv ntơưv trạm y tế.",
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2000",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Giúp tôi với!",
+      "mvn": "Paz cur thiêz!",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2001",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi không hiểu.",
+      "mvn": "Cur tsik tâu gra siêz.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2002",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Cảm ơn nhiều.",
+      "mvn": "Uô tsâus ntâu.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2003",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Cảm ơn rất nhiều.",
+      "mvn": "Uô tsâus ntâu hênhr.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2004",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Chờ một chút nhé.",
+      "mvn": "Tal iz mê njik mel.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2005",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Đợi một chút.",
+      "mvn": "Tal iz mê njik.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2006",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Bạn làm tôi vui.",
+      "mvn": "Côx uô cur jông siêz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2007",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Giảng lại giúp tôi.",
+      "mvn": "Côx paz kriê trâu cur đuô.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2008",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Giúp tôi cái này với.",
+      "mvn": "Paz cur kror ni thiêz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2009",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Bạn giúp tôi việc này nhé.",
+      "mvn": "Côx paz cur uô zav hâux lưv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2010",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Rửa bát giúp tôi.",
+      "mvn": "Paz cur nzuôr ntiv.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2011",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Mở cửa giúp tôi.",
+      "mvn": "Paz cur kriz kror trôngx.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2012",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Đóng cửa giúp tôi.",
+      "mvn": "Paz cur cơư kror trôngx.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2013",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Đóng cửa lại nhé.",
+      "mvn": "Cơư kror trôngx đrôngl.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2014",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Đi ra ngoài.",
+      "mvn": "Muk đrâuv jôngr.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2015",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Đừng động vào!",
+      "mvn": "Tsi cxoz tuôr!",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2016",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Đừng xô đẩy.",
+      "mvn": "Tsik siz thơưz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2017",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi đồng ý.",
+      "mvn": "Cur pov jông.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2018",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi không đồng ý.",
+      "mvn": "Cur tsik pov jông.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2019",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi chưa đồng ý.",
+      "mvn": "Cur tsênhv tsik tâu pov jông.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2020",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Ký vào đây giúp tôi.",
+      "mvn": "Paz cur cok bê trâu ntơưv ni.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2021",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Ghi tên bạn vào đây giúp tôi.",
+      "mvn": "Paz cur sâu cox luz bê trâu ntơưv ni.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2022",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi muốn chuyển tiền.",
+      "mvn": "Cur xar xa nhiêx.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2023",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi muốn vay tiền.",
+      "mvn": "Cur xar txêik nhiêx.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2024",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi muốn mức giá tốt hơn.",
+      "mvn": "Cur xar tâu luz gri jông đuô.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2025",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Gọi công an đi.",
+      "mvn": "Hu trâu công an.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2026",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Đèn sáng.",
+      "mvn": "Luz tênhz tơưk.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2027",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Đèn không sáng.",
+      "mvn": "Luz tênhz tsik tơưk.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2028",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Máy bật được không?",
+      "mvn": "Máy puôk kriz tâu?",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2029",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Điện thoại bật được không?",
+      "mvn": "Luz xor tôngx puôk kriz tâu?",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2030",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Bạn có buồn không?",
+      "mvn": "Côx puôk qiv?",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2031",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi không bán một con lợn.",
+      "mvn": "Cur tsi muôs iz tuk buô.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2032",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi mua ba con gà.",
+      "mvn": "Cur zuôr pêz tuk kêiz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2033",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi bán bốn cân gạo.",
+      "mvn": "Cur muôs plâuz cir cxur.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2034",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi mua một cân rau.",
+      "mvn": "Cur zuôr iz cir jâuz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2035",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi mua 12 con vịt.",
+      "mvn": "Cur zuôr 12 tuk yil.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2036",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi chưa lấy thuốc.",
+      "mvn": "Cur tsik tâu gra yuôx.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2037",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Bà tôi đã lấy thuốc.",
+      "mvn": "Cur pos tưz gra yuôx.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2038",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Em tôi chưa lấy thuốc.",
+      "mvn": "Cur tus nus tsik tâu gra yuôx.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2039",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Mẹ tôi sẽ qua cầu.",
+      "mvn": "Cur niêv zuôr muk đhâu qox.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2040",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Chị tôi chưa qua cầu.",
+      "mvn": "Cur niêv tix tsik tâu muk đhâu qox.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2041",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Bố tôi đã qua cầu.",
+      "mvn": "Cur txir tưz muk đhâu qox.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2042",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Cán bộ gửi tin nhắn cho tôi.",
+      "mvn": "Canr bôv xa tin nhắn trâu cur.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2043",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Người lạ gọi điện cho tôi.",
+      "mvn": "Nênhs txơưr hu xor tôngx trâu cur.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2044",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi muốn mua năm con gà.",
+      "mvn": "Cur xar zuôr tsiz tuk kêiz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2045",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi bán ba cân cá.",
+      "mvn": "Cur muôs pêz cir njês.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2046",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi mua bốn cân gạo nếp.",
+      "mvn": "Cur zuôr plâuz cir cxur blâuv.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2047",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi chưa mua hai con gà.",
+      "mvn": "Cur tsik tâu zuôr oz tuk kêiz.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2048",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi bán 12 con lợn.",
+      "mvn": "Cur muôs 12 tuk buô.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2049",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Tôi không bán 20 con gà.",
+      "mvn": "Cur tsi muôs 20 tuk kêiz.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2050",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Chị tôi chưa bán ba con gà.",
+      "mvn": "Cur niêv tix tsik tâu muôs pêz tuk kêiz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2051",
+      "topic": "Câu nói ngắn thường ngày",
+      "vi": "Mẹ tôi mua hai con vịt.",
+      "mvn": "Cur niêv zuôr oz tuk yil.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2052",
+      "topic": "Gia đình và trường học",
+      "vi": "Chiều nay bố tôi đi đón con tôi ở trường.",
+      "mvn": "Zar hnuz no cur txir muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2053",
+      "topic": "Gia đình và trường học",
+      "vi": "Mẹ tôi chưa đi đón em tôi ở trường.",
+      "mvn": "Cur niêv tsik tâu muk gra cur tus nus ntơưv tsêr cơưv ntơưr.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2054",
+      "topic": "Gia đình và trường học",
+      "vi": "Chị tôi sẽ đi đón em tôi ở trường.",
+      "mvn": "Cur niêv tix zuôr muk gra cur tus nus ntơưv tsêr cơưv ntơưr.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2055",
+      "topic": "Gia đình và trường học",
+      "vi": "Hôm nay bà tôi ở nhà đợi mẹ tôi.",
+      "mvn": "Hnuz no cur pos nhoz ntơưv tsêr tos cur niêv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2056",
+      "topic": "Gia đình và trường học",
+      "vi": "Chiều nay mẹ tôi sẽ đi đón con tôi ở trường.",
+      "mvn": "Zar hnuz no cur niêv zuôr muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2057",
+      "topic": "Gia đình và trường học",
+      "vi": "Hôm nay chị tôi ở nhà đợi bà tôi.",
+      "mvn": "Hnuz no cur niêv tix nhoz ntơưv tsêr tos cur pos.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2058",
+      "topic": "Gia đình và trường học",
+      "vi": "Sáng nay bố tôi đã đi đón con tôi ở trường.",
+      "mvn": "Tas cik no cur txir tưz muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2059",
+      "topic": "Gia đình và trường học",
+      "vi": "Mẹ tôi đã đi đón em tôi ở trường.",
+      "mvn": "Cur niêv tưz muk gra cur tus nus ntơưv tsêr cơưv ntơưr.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2060",
+      "topic": "Gia đình và trường học",
+      "vi": "Hôm qua mẹ tôi đã đi đón con tôi ở trường.",
+      "mvn": "Hnuz kêix cur niêv tưz muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2061",
+      "topic": "Gia đình và trường học",
+      "vi": "Chiều nay em tôi ở nhà đợi bố tôi.",
+      "mvn": "Zar hnuz no cur tus nus nhoz ntơưv tsêr tos cur txir.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2062",
+      "topic": "Gia đình và trường học",
+      "vi": "Hôm nay bà tôi sẽ đi đón con tôi ở trường.",
+      "mvn": "Hnuz no cur pos zuôr muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2063",
+      "topic": "Gia đình và trường học",
+      "vi": "Bà tôi ở nhà chờ em tôi, còn chị tôi ở nhà chờ con tôi.",
+      "mvn": "Cur pos nhoz ntơưv tsêr tos cur tus nus, hok cur niêv tix nhoz ntơưv tsêr tos cur tuk nhuôv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2064",
+      "topic": "Gia đình và trường học",
+      "vi": "Bố tôi đã qua cầu, còn bà tôi chưa qua cầu.",
+      "mvn": "Cur txir tưz muk đhâu qox, hok cur pos tsik tâu muk đhâu qox.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2065",
+      "topic": "Gia đình và trường học",
+      "vi": "Mẹ tôi sẽ qua cầu, còn chị tôi đã qua cầu.",
+      "mvn": "Cur niêv zuôr muk đhâu qox, hok cur niêv tix tưz muk đhâu qox.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2066",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Tôi muốn mua 12 con lợn cho bố tôi.",
+      "mvn": "Cur xar zuôr 12 tuk buô trâu cur txir.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2067",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Chị tôi chưa mua 12 con lợn cho mẹ tôi.",
+      "mvn": "Cur niêv tix tsik tâu zuôr 12 tuk buô trâu cur niêv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2068",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Mẹ tôi không muốn bán 3 con gà cho bà tôi.",
+      "mvn": "Cur niêv tsi xar muôs pêz tuk kêiz trâu cur pos.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2069",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Bố tôi mua 4 cân gạo nếp cho em tôi.",
+      "mvn": "Cur txir zuôr plâuz cir cxur blâuv trâu cur tus nus.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2070",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Chị tôi mua hai cân cá cho mẹ tôi.",
+      "mvn": "Cur niêv tix zuôr oz cir njês trâu cur niêv.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2071",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Mẹ tôi chưa bán ba con vịt cho bà tôi.",
+      "mvn": "Cur niêv tsik tâu muôs pêz tuk yil trâu cur pos.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2072",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Tôi chưa mua bốn cân gạo nếp ở chợ.",
+      "mvn": "Cur tsik tâu zuôr plâuz cir cxur blâuv ntơưv ciêz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2073",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Tôi chỉ mua ba mươi lăm cân rau thôi.",
+      "mvn": "Cur tsuôk zuôr 35 cir jâuz xưz.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2074",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Tôi muốn mua một con lợn đen cho bố tôi.",
+      "mvn": "Cur xar zuôr iz tuk buô đuz trâu cur txir.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2075",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Tôi muốn mua mười hai con vịt cho chị tôi.",
+      "mvn": "Cur xar zuôr 12 tuk yil trâu cur niêv tix.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2076",
+      "topic": "Sức khỏe",
+      "vi": "Hôm nay mẹ tôi muốn khám bệnh ở trạm y tế xã.",
+      "mvn": "Hnuz no cur niêv xar seiz njuôs ntơưv trạm y tế xã.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2077",
+      "topic": "Sức khỏe",
+      "vi": "Hôm qua chị tôi đã khám bệnh ở bệnh viện rồi.",
+      "mvn": "Hnuz kêix cur niêv tix tưz seiz njuôs ntơưv tsêr kho moz lơưv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2078",
+      "topic": "Sức khỏe",
+      "vi": "Bà tôi chưa lấy thuốc ở trạm y tế.",
+      "mvn": "Cur pos tsik tâu gra yuôx ntơưv trạm y tế.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2079",
+      "topic": "Sức khỏe",
+      "vi": "Chiều nay em tôi sẽ lấy thuốc ở bệnh viện.",
+      "mvn": "Zar hnuz no cur tus nus zuôr gra yuôx ntơưv tsêr kho moz.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2080",
+      "topic": "Sức khỏe",
+      "vi": "Bố tôi muốn đi khám bệnh ở trạm y tế xã.",
+      "mvn": "Cur txir xar muk seiz njuôs ntơưv trạm y tế xã.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2081",
+      "topic": "Sức khỏe",
+      "vi": "Mẹ tôi chưa lấy thuốc ở trạm y tế xã.",
+      "mvn": "Cur niêv tsik tâu gra yuôx ntơưv trạm y tế xã.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2082",
+      "topic": "Sức khỏe",
+      "vi": "Chị tôi đã khám bệnh ở trạm y tế rồi.",
+      "mvn": "Cur niêv tix tưz seiz njuôs ntơưv trạm y tế lơưv.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2083",
+      "topic": "Sức khỏe",
+      "vi": "Hôm nay bố tôi đã lấy thuốc ở trạm y tế.",
+      "mvn": "Hnuz no cur txir tưz gra yuôx ntơưv trạm y tế.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2084",
+      "topic": "Sức khỏe",
+      "vi": "Chiều nay bà tôi sẽ đi khám bệnh ở trạm y tế.",
+      "mvn": "Zar hnuz no cur pos zuôr muk seiz njuôs ntơưv trạm y tế.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2085",
+      "topic": "Sức khỏe",
+      "vi": "Sáng nay tôi đã lấy thuốc ở trạm y tế rồi.",
+      "mvn": "Tas cik no cur tưz gra yuôx ntơưv trạm y tế lơưv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2086",
+      "topic": "Sức khỏe",
+      "vi": "Hôm qua em tôi đã khám bệnh ở bệnh viện.",
+      "mvn": "Hnuz kêix cur tus nus tưz seiz njuôs ntơưv tsêr kho moz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2087",
+      "topic": "Sức khỏe",
+      "vi": "Hôm nay mẹ tôi chưa đi khám bệnh ở trạm y tế xã.",
+      "mvn": "Hnuz no cur niêv tsik tâu muk seiz njuôs ntơưv trạm y tế xã.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2088",
+      "topic": "Sức khỏe",
+      "vi": "Tôi muốn lấy thuốc ở trạm y tế xã.",
+      "mvn": "Cur xar gra yuôx ntơưv trạm y tế xã.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2089",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Bố tôi chưa nhắn tin cho công an xã.",
+      "mvn": "Cur txir tsik tâu xa tin nhắn trâu công an xã.",
+      "batch": 3,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2090",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Em tôi đã gọi điện cho công an xã.",
+      "mvn": "Cur tus nus tưz hu xor tôngx trâu công an xã.",
+      "batch": 2,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2091",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Cán bộ gửi tin nhắn cho bố tôi chưa.",
+      "mvn": "Canr bôv xa tin nhắn trâu cur txir lơưv lok tsik tâu?",
+      "batch": 3,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2092",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Mẹ tôi có gọi điện cho trưởng xóm không.",
+      "mvn": "Cur niêv puôk hu xor tôngx trâu nus tsar jos?",
+      "batch": 2,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2093",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Bố tôi mang giấy khai sinh đến ủy ban xã.",
+      "mvn": "Cur txir chox giấy khai sinh muk ủy ban xã.",
+      "batch": 3,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2094",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Mẹ tôi đã mang thẻ căn cước đến xã.",
+      "mvn": "Cur niêv tưz chox thẻ căn cước muk xar.",
+      "batch": 2,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2095",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Tôi đến xã để hỏi về đăng ký tạm trú.",
+      "mvn": "Cur muk xar nus lok đăng cir tạm trú.",
+      "batch": 3,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2096",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Tôi nghe nói có khói gần xóm Lũng Gà.",
+      "mvn": "Cur hnor tiêk muôx pa hluôr jê jok Lũng Gà.",
+      "batch": 2,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2097",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Bố tôi chưa báo trưởng xóm có khói gần chợ.",
+      "mvn": "Cur txir tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz.",
+      "batch": 3,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2098",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Tôi đã báo công an xã có khói gần trường học.",
+      "mvn": "Cur tưz heik trâu công an xã muôx pa hluôr jê tsêr cơưv.",
+      "batch": 2,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2099",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Chị tôi đã đưa mã OTP cho mẹ tôi.",
+      "mvn": "Cur niêv tix tưz muôz mã OTP trâu cur niêv.",
+      "batch": 3,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2100",
+      "topic": "Gia đình và trường học",
+      "vi": "Chiều nay bố tôi đi đón con tôi ở trường, còn mẹ tôi ở nhà đợi tôi.",
+      "mvn": "Zar hnuz no cur txir muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok cur niêv nhoz ntơưv tsêr tos cur.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2101",
+      "topic": "Gia đình và trường học",
+      "vi": "Mẹ tôi chưa đi đón em tôi ở trường, còn bố tôi ở nhà đợi con tôi.",
+      "mvn": "Cur niêv tsik tâu muk gra cur tus nus ntơưv tsêr cơưv ntơưr, hok cur txir nhoz ntơưv tsêr tos cur tuk nhuôv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2102",
+      "topic": "Gia đình và trường học",
+      "vi": "Chị tôi sẽ đi đón em tôi ở trường, còn hôm nay bà tôi ở nhà đợi mẹ tôi.",
+      "mvn": "Cur niêv tix zuôr muk gra cur tus nus ntơưv tsêr cơưv ntơưr, hok hnuz no cur pos nhoz ntơưv tsêr tos cur niêv.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2103",
+      "topic": "Gia đình và trường học",
+      "vi": "Chiều nay mẹ tôi sẽ đi đón con tôi ở trường, còn hôm nay chị tôi ở nhà đợi bà tôi.",
+      "mvn": "Zar hnuz no cur niêv zuôr muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok hnuz no cur niêv tix nhoz ntơưv tsêr tos cur pos.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2104",
+      "topic": "Gia đình và trường học",
+      "vi": "Sáng nay bố tôi đã đi đón con tôi ở trường, còn mẹ tôi đã đi đón em tôi ở trường.",
+      "mvn": "Tas cik no cur txir tưz muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok cur niêv tưz muk gra cur tus nus ntơưv tsêr cơưv ntơưr.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2105",
+      "topic": "Gia đình và trường học",
+      "vi": "Hôm qua mẹ tôi đã đi đón con tôi ở trường, còn chiều nay em tôi ở nhà đợi bố tôi.",
+      "mvn": "Hnuz kêix cur niêv tưz muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok Zar hnuz no cur tus nus nhoz ntơưv tsêr tos cur txir.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2106",
+      "topic": "Gia đình và trường học",
+      "vi": "Hôm nay bà tôi sẽ đi đón con tôi ở trường, còn con tôi chưa qua cầu.",
+      "mvn": "Hnuz no cur pos zuôr muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok cur tuk nhuôv tsik tâu muk đhâu qox.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2107",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Tôi muốn mua 12 con lợn cho bố tôi, còn chị tôi chưa mua 12 con lợn cho mẹ tôi.",
+      "mvn": "Cur xar zuôr 12 tuk buô trâu cur txir, hok cur niêv tix tsik tâu zuôr 12 tuk buô trâu cur niêv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2108",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Mẹ tôi không muốn bán 3 con gà cho bà tôi, còn bố tôi mua 4 cân gạo nếp cho em tôi.",
+      "mvn": "Cur niêv tsi xar muôs pêz tuk kêiz trâu cur pos, hok cur txir zuôr plâuz cir cxur blâuv trâu cur tus nus.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2109",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Em tôi bán 5 con gà cho tôi, còn chị tôi mua hai cân cá cho mẹ tôi.",
+      "mvn": "Cur tus nus muôs tsiz tuk kêiz trâu cur, hok cur niêv tix zuôr oz cir njês trâu cur niêv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2110",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Mẹ tôi chưa bán ba con vịt cho bà tôi, còn bố tôi không muốn bán hai con lợn.",
+      "mvn": "Cur niêv tsik tâu muôs pêz tuk yil trâu cur pos, hok cur txir tsi xar muôs oz tuk buô.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2111",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Tôi mua mười một con gà ở chợ, còn tôi muốn bán mười ba con vịt.",
+      "mvn": "Cur zuôr 11 tuk kêiz ntơưv ciêz, hok cur xar muôs 13 tuk yil.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2112",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Tôi chưa mua bốn cân gạo nếp ở chợ, còn tôi chỉ mua ba mươi lăm cân rau thôi.",
+      "mvn": "Cur tsik tâu zuôr plâuz cir cxur blâuv ntơưv ciêz, hok cur tsuôk zuôr 35 cir jâuz xưz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2113",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Tôi muốn mua một con lợn đen cho bố tôi, còn tôi không bán ba mươi cân gạo nếp.",
+      "mvn": "Cur xar zuôr iz tuk buô đuz trâu cur txir, hok cur tsi muôs 30 cir cxur blâuv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2114",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Mẹ tôi bán mười hai cân rau, còn em tôi chưa mua mười một con gà.",
+      "mvn": "Cur niêv muôs 12 cir jâuz, hok cur tus nus tsik tâu zuôr 11 tuk kêiz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2115",
+      "topic": "Chợ, mua bán và tiền",
+      "vi": "Tôi muốn mua mười hai con vịt cho chị tôi, còn tôi không bán một con lợn ở chợ.",
+      "mvn": "Cur xar zuôr 12 tuk yil trâu cur niêv tix, hok cur tsi muôs iz tuk buô ntơưv ciêz.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2116",
+      "topic": "Sức khỏe",
+      "vi": "Hôm nay mẹ tôi muốn khám bệnh ở trạm y tế xã, còn hôm qua chị tôi đã khám bệnh ở bệnh viện rồi.",
+      "mvn": "Hnuz no cur niêv xar seiz njuôs ntơưv trạm y tế xã, hok hnuz kêix cur niêv tix tưz seiz njuôs ntơưv tsêr kho moz lơưv.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2117",
+      "topic": "Sức khỏe",
+      "vi": "Bà tôi chưa lấy thuốc ở trạm y tế, còn chiều nay em tôi sẽ lấy thuốc ở bệnh viện.",
+      "mvn": "Cur pos tsik tâu gra yuôx ntơưv trạm y tế, hok Zar hnuz no cur tus nus zuôr gra yuôx ntơưv tsêr kho moz.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2118",
+      "topic": "Sức khỏe",
+      "vi": "Bố tôi muốn đi khám bệnh ở trạm y tế xã, còn mẹ tôi chưa lấy thuốc ở trạm y tế xã.",
+      "mvn": "Cur txir xar muk seiz njuôs ntơưv trạm y tế xã, hok cur niêv tsik tâu gra yuôx ntơưv trạm y tế xã.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2119",
+      "topic": "Sức khỏe",
+      "vi": "Chị tôi đã khám bệnh ở trạm y tế rồi, còn em tôi chưa khám bệnh ở bệnh viện.",
+      "mvn": "Cur niêv tix tưz seiz njuôs ntơưv trạm y tế lơưv, hok cur tus nus tsik tâu seiz njuôs ntơưv tsêr kho moz.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2120",
+      "topic": "Sức khỏe",
+      "vi": "Hôm nay bố tôi đã lấy thuốc ở trạm y tế, còn chiều nay bà tôi sẽ đi khám bệnh ở trạm y tế.",
+      "mvn": "Hnuz no cur txir tưz gra yuôx ntơưv trạm y tế, hok Zar hnuz no cur pos zuôr muk seiz njuôs ntơưv trạm y tế.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2121",
+      "topic": "Sức khỏe",
+      "vi": "Bố tôi chưa lấy thuốc ở bệnh viện, còn sáng nay tôi đã lấy thuốc ở trạm y tế rồi.",
+      "mvn": "Cur txir tsik tâu gra yuôx ntơưv tsêr kho moz, hok Tas cik no cur tưz gra yuôx ntơưv trạm y tế lơưv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2122",
+      "topic": "Sức khỏe",
+      "vi": "Hôm qua em tôi đã khám bệnh ở bệnh viện, còn hôm nay mẹ tôi chưa đi khám bệnh ở trạm y tế xã.",
+      "mvn": "Hnuz kêix cur tus nus tưz seiz njuôs ntơưv tsêr kho moz, hok hnuz no cur niêv tsik tâu muk seiz njuôs ntơưv trạm y tế xã.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2123",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Chị tôi đã gọi điện cho trưởng xóm, còn bố tôi chưa nhắn tin cho công an xã.",
+      "mvn": "Cur niêv tix tưz hu xor tôngx trâu nus tsar jos, hok cur txir tsik tâu xa tin nhắn trâu công an xã.",
+      "batch": 3,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2124",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Người lạ gửi tin nhắn cho mẹ tôi, còn mẹ tôi không đưa mã otp cho người lạ.",
+      "mvn": "Nênhs txơưr xa tin nhắn trâu cur niêv, hok cur niêv tsi muôz mã OTP trâu nênhs txơưr.",
+      "batch": 2,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2125",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Bà tôi chưa gửi tiền cho cán bộ, còn em tôi đã gọi điện cho công an xã.",
+      "mvn": "Cur pos tsik tâu xa nhiêx txiêx trâu canr bôv, hok cur tus nus tưz hu xor tôngx trâu công an xã.",
+      "batch": 3,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2126",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Bà tôi sẽ nhắn tin cho mẹ tôi, còn người lạ không gọi điện cho chị tôi.",
+      "mvn": "Cur pos zuôr xa tin nhắn trâu cur niêv, hok nênhs txơưr tsi hu xor tôngx trâu cur niêv tix.",
+      "batch": 2,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2127",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Bố tôi mang giấy khai sinh đến ủy ban xã, còn chị tôi chưa mang hồ sơ tới xã.",
+      "mvn": "Cur txir chox giấy khai sinh muk ủy ban xã, hok cur niêv tix tsik tâu chox hồ sơ muk xar.",
+      "batch": 3,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2128",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Mẹ tôi đã mang thẻ căn cước đến xã, còn tôi đến xã để hỏi về đăng ký tạm trú.",
+      "mvn": "Cur niêv tưz chox thẻ căn cước muk xar, hok cur muk xar nus lok đăng cir tạm trú.",
+      "batch": 2,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2129",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Tôi nghe nói có khói gần xóm Lũng Gà, còn bố tôi chưa báo trưởng xóm có khói gần chợ.",
+      "mvn": "Cur hnor tiêk muôx pa hluôr jê jok Lũng Gà, hok cur txir tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz.",
+      "batch": 3,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2130",
+      "topic": "Liên lạc và tiếp dân",
+      "vi": "Tôi đã báo công an xã có khói gần trường học, còn em tôi chưa gửi tiền cho người lạ.",
+      "mvn": "Cur tưz heik trâu công an xã muôx pa hluôr jê tsêr cơưv, hok cur tus nus tsik tâu xa nhiêx txiêx trâu nênhs txơưr.",
+      "batch": 2,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2131",
+      "topic": "Nông nghiệp",
+      "vi": "Sau vụ gặt lúa, nông dân phơi rơm rạ khô cất làm thức ăn dự trữ mùa rét.",
+      "mvn": "Sâu blêx tas, pêx xênhv nzor nquôk cov khuôr txuôs trâu nhux tơưk nox chêix txiêk.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2132",
+      "topic": "Nông nghiệp",
+      "vi": "Áp dụng kỹ thuật mới vào trồng trọt kết hợp chăn nuôi sẽ đem lại thu nhập cao.",
+      "mvn": "Sir zôngv kỹ thuật tshiêz chos têz côngv tu zus zuôr chox lok chêx cuk kinh tế siêz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2133",
+      "topic": "Y tế",
+      "vi": "Cháu bé bị sốt cao ba mươi chín độ C từ đêm qua, đau bụng và nôn trớ nhiều.",
+      "mvn": "Mê nhuôv cuz tâuz hâu 39 độ C txix nak hmo, moz plaz thiêz ntuôr ntâu.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2134",
+      "topic": "Y tế",
+      "vi": "Bác uống thuốc hạ sốt ngày hai lần sau khi ăn cơm, mỗi lần một viên với nước ấm.",
+      "mvn": "Côx hâuk yuôx txo cuz tâuz hâu iz hnuz oz jâus tov qaz nox mor, iz jâus iz luz ntros đêx sor.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2135",
+      "topic": "Y tế",
+      "vi": "Khi đi khám bệnh ở bệnh viện huyện nhớ mang theo thẻ bảo hiểm y tế và căn cước công dân.",
+      "mvn": "Thâuv muk kho moz nhoz bệnh viện huyện njo nga bảo hiểm y tế thiêz căn cước công dân.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2136",
+      "topic": "Y tế",
+      "vi": "Sáng mai trạm y tế xã tổ chức tiêm vắc xin phòng bệnh sởi cho trẻ em dưới năm tuổi.",
+      "mvn": "Tas cik ntơưl trạm y tế xã txhax yuôx vắc xin phax moz sởi trâu mê nhuôv tsi txos 5 shông.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2137",
+      "topic": "Y tế",
+      "vi": "Ở đoạn đường cong gần cầu treo có người đi xe máy bị ngã gãy chân, chảy máu nhiều.",
+      "mvn": "Ntơưv txox cêr jê chox hla đêx muôx iz tus nênhs tsar tshêz câux vaz pôngz lov tơưk, nchar ntâu.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2138",
+      "topic": "Y tế",
+      "vi": "Hiện nay công tác khám chữa bệnh ở y tế cơ sở ngày càng thuận tiện hơn cho bà con.",
+      "mvn": "Nhiv no hâux lưv seiz njuôs thiêz kho moz nhoz y tế cơ sở zôngx ziv đuô trâu pêx xênhv.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2139",
+      "topic": "Y tế",
+      "vi": "Phụ nữ mang thai cần đến trạm y tế khám định kỳ để bảo đảm sức khỏe cho mẹ và bé.",
+      "mvn": "Pox nhuôs muôx mê nhuôv tsuv muk trạm y tế kho định kỳ cov niêv thiêz mê nhuôv nox qaz jông.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2140",
+      "topic": "Y tế",
+      "vi": "Tuyệt đối không tự ý lấy lá rừng không rõ nguồn gốc cho trẻ nhỏ uống khi bị sốt.",
+      "mvn": "Tsi txhoz nga jâuz nruôs trôngz tsi pâuz trâu mê nhuôv hâuk thâuv cuz tâuz hâu.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2141",
+      "topic": "Công an & Hộ tịch",
+      "vi": "Hôm qua đi chợ huyện tôi bị rơi mất ví tiền, bên trong có căn cước công dân và giấy phép lái xe.",
+      "mvn": "Nak hnuz muk tov khơ huyện cur pôngz plox hnaz nhiêx, hâur muôx căn cước công dân thiêz giấy phép lái xe.",
+      "batch": 3,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2142",
+      "topic": "Chuyển đổi số",
+      "vi": "Hôm nay cán bộ công an xã hướng dẫn bà con kích hoạt tài khoản định danh điện tử VNeID mức hai.",
+      "mvn": "Hnuz no cán bộ công an xã kriê pêx xênhv khiz tài khoản định danh điện tử VNeID mức 2.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2143",
+      "topic": "Y tế",
+      "vi": "Cháu bé bị tiêu chảy từ sáng, bác pha gói oresol với nước đun sôi để nguội cho uống.",
+      "mvn": "Mê nhuôv thâu plaz txix tas cik, côx tor gói oresol ntros đêx cuz đơưz trâu hâuk.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2144",
+      "topic": "Y tế",
+      "vi": "Nếu nhiệt kế chỉ ba mươi tám độ rưỡi thì lau mát trán và cho uống một viên hạ sốt.",
+      "mvn": "Zos ntsưr pov 38,5 độ C thor suôk đêx thiêz hâuk iz luz yuôx txo cuz tâuz hâu.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2145",
+      "topic": "Y tế",
+      "vi": "Thẻ bảo hiểm y tế giúp bà con giảm bớt rất nhiều tiền viện phí khi đi nằm viện.",
+      "mvn": "Thẻ bảo hiểm y tế paz pêx xênhv txo ntâu nhiêx thâuv muk kho moz tsêr kho moz.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2146",
+      "topic": "Y tế",
+      "vi": "Khi có biểu hiện ho kéo dài trên hai tuần hãy đến ngay cơ sở y tế chụp phim kiểm tra.",
+      "mvn": "Zos hôm ntêr đuô oz ziv tsuv muk trạm y tế sêiz shuôk kho moz.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2147",
+      "topic": "Y tế",
+      "vi": "Khoảng cách giữa hai lần uống thuốc hạ sốt tối thiểu từ bốn đến sáu tiếng đồng hồ.",
+      "mvn": "Hâuk yuôx txo cuz tâuz hâu oz jâus tsuv đêz 4 txos 6 xơưr.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2148",
+      "topic": "Y tế",
+      "vi": "Xây dựng nhà tiêu hợp vệ sinh cách xa giếng nước sinh hoạt bảo vệ sức khỏe gia đình.",
+      "mvn": "Uô tsuôx hur si đêz qơư đêx sir zôngv cov taz por đas jos tsêr nênhs.",
+      "batch": 2
+    },
+    {
+      "id": "READ_NEW_2149",
+      "topic": "Y tế",
+      "vi": "Đợt khám bệnh miễn phí lần này có các bác sĩ tuyến tỉnh về tận xã phục vụ bà con.",
+      "mvn": "Jâus kho moz miễn phí no muôx bác sĩ tỉnh tuôx txos xã kho moz trâu pêx xênhv.",
+      "batch": 3
+    },
+    {
+      "id": "READ_NEW_2200",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Tôi chưa nhận được giấy khai sinh, còn mẹ tôi đã mang thẻ căn cước đến xã.",
+      "mvn": "Cur tsik tâu txêik tâu giấy khai sinh, hok cur niêv tưz chox thẻ căn cước muk xar.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2201",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Tôi chưa gọi điện cho công an xã, còn tôi sẽ nhắn tin cho công an xã.",
+      "mvn": "Cur tsik tâu hu xor tôngx trâu công an xã, hok cur zuôr xa tin nhắn trâu công an xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2202",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Người lạ gửi tin nhắn cho tôi, còn bố tôi không đưa mã OTP cho người lạ.",
+      "mvn": "Nênhs txơưr xa tin nhắn trâu cur, hok cur txir tsi muôz mã OTP trâu nênhs txơưr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2203",
+      "topic": "Báo khói và sự việc",
+      "vi": "Tôi thấy khói gần chợ, còn tôi đã báo công an xã có khói gần chợ.",
+      "mvn": "Cur pov pa hluôr jê ciêz, hok cur tưz heik trâu công an xã muôx pa hluôr jê ciêz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2204",
+      "topic": "Đường ngập và hỏi địa điểm",
+      "vi": "Đường đến Co Pheo bị ngập.",
+      "mvn": "Cêr muk Co Pheo trâus đêx ngaz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2205",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Tôi chưa lấy thuốc ở trạm y tế xã, còn tôi muốn đi khám bệnh ở trạm y tế xã.",
+      "mvn": "Cur tsik tâu gra yuôx ntơưv trạm y tế xã, hok cur xar muk seiz njuôs ntơưv trạm y tế xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2206",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Bố tôi mang hồ sơ tới ủy ban xã.",
+      "mvn": "Cur txir chox hồ sơ muk ủy ban xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2207",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Tôi có gửi tin nhắn cho công an xã không?",
+      "mvn": "Cur puôk xa tin nhắn trâu công an xã?",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2208",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Tôi chưa gửi tiền cho người lạ, còn người lạ gửi tin nhắn cho tôi.",
+      "mvn": "Cur tsik tâu xa nhiêx txiêx trâu nênhs txơưr, hok nênhs txơưr xa tin nhắn trâu cur.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2209",
+      "topic": "Báo khói và sự việc",
+      "vi": "Tôi đã báo công an xã có khói gần chợ.",
+      "mvn": "Cur tưz heik trâu công an xã muôx pa hluôr jê ciêz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2210",
+      "topic": "Đường ngập và hỏi địa điểm",
+      "vi": "Đường đến Co Pheo bị ngập, còn tôi thấy nước trên đường đến Co Pheo.",
+      "mvn": "Cêr muk Co Pheo trâus đêx ngaz, hok cur pov đêx ntơưv cêr muk Co Pheo.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2211",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Tôi chưa lấy thuốc ở trạm y tế xã.",
+      "mvn": "Cur tsik tâu gra yuôx ntơưv trạm y tế xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2212",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Tôi chưa nhận được giấy khai sinh.",
+      "mvn": "Cur tsik tâu txêik tâu giấy khai sinh.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2213",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Tôi chưa gọi điện cho công an xã.",
+      "mvn": "Cur tsik tâu hu xor tôngx trâu công an xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2214",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Tôi không đưa mã OTP cho người lạ.",
+      "mvn": "Cur tsi muôz mã OTP trâu nênhs txơưr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2215",
+      "topic": "Báo khói và sự việc",
+      "vi": "Tôi thấy khói gần chợ.",
+      "mvn": "Cur pov pa hluôr jê ciêz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2216",
+      "topic": "Đường ngập và hỏi địa điểm",
+      "vi": "Tôi thấy nước trên đường đến Co Pheo.",
+      "mvn": "Cur pov đêx ntơưv cêr muk Co Pheo.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2217",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Tôi đã khám bệnh ở bệnh viện.",
+      "mvn": "Cur tưz seiz njuôs ntơưv tsêr kho moz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2218",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Bố tôi mang hồ sơ tới ủy ban xã, còn chị tôi chưa mang giấy khai sinh tới xã.",
+      "mvn": "Cur txir chox hồ sơ muk ủy ban xã, hok cur niêv tix tsik tâu chox giấy khai sinh muk xar.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2219",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Bố tôi chưa gọi điện cho trưởng xóm, còn bố tôi sẽ nhắn tin cho trưởng xóm.",
+      "mvn": "Cur txir tsik tâu hu xor tôngx trâu nus tsar jos, hok cur txir zuôr xa tin nhắn trâu nus tsar jos.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2220",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Người lạ đã gọi điện cho tôi, còn bố tôi chưa gửi tiền cho người lạ.",
+      "mvn": "Nênhs txơưr tưz hu xor tôngx trâu cur, hok cur txir tsik tâu xa nhiêx txiêx trâu nênhs txơưr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2221",
+      "topic": "Báo khói và sự việc",
+      "vi": "Tôi nghe nói có khói gần chợ, còn tôi chưa báo trưởng xóm có khói gần chợ.",
+      "mvn": "Cur hnor tiêk muôx pa hluôr jê ciêz, hok cur tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2222",
+      "topic": "Đường ngập và hỏi địa điểm",
+      "vi": "Đường đến Lũng Luông bị ngập.",
+      "mvn": "Cêr muk Lũng Luông trâus đêx ngaz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2223",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Tôi đã khám bệnh ở bệnh viện, còn tôi đợi mẹ tôi ở nhà văn hóa.",
+      "mvn": "Cur tưz seiz njuôs ntơưv tsêr kho moz, hok cur tos cur niêv ntơưv tsêr vênhx huôv.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2224",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Chị tôi chưa mang giấy khai sinh tới xã.",
+      "mvn": "Cur niêv tix tsik tâu chox giấy khai sinh muk xar.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2225",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Bố tôi có gửi tin nhắn cho trưởng xóm không?",
+      "mvn": "Cur txir puôk xa tin nhắn trâu nus tsar jos?",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2226",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Bố tôi không đưa mã OTP cho người lạ.",
+      "mvn": "Cur txir tsi muôz mã OTP trâu nênhs txơưr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2227",
+      "topic": "Báo khói và sự việc",
+      "vi": "Tôi chưa báo trưởng xóm có khói gần chợ.",
+      "mvn": "Cur tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2228",
+      "topic": "Đường ngập và hỏi địa điểm",
+      "vi": "Tôi nghe nói đường đến Co Pheo chưa bị ngập.",
+      "mvn": "Cur hnor tiêk cêr muk Co Pheo tsik tâu trâus đêx ngaz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2229",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Tôi muốn đi khám bệnh ở trạm y tế xã.",
+      "mvn": "Cur xar muk seiz njuôs ntơưv trạm y tế xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2230",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Tôi đã nhận được giấy khai sinh.",
+      "mvn": "Cur tưz txêik tâu giấy khai sinh.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2231",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Tôi đã gọi điện cho trưởng xóm.",
+      "mvn": "Cur tưz hu xor tôngx trâu nus tsar jos.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2232",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Tôi chưa gửi tiền cho người lạ.",
+      "mvn": "Cur tsik tâu xa nhiêx txiêx trâu nênhs txơưr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2233",
+      "topic": "Báo khói và sự việc",
+      "vi": "Tôi nghe nói có khói gần chợ.",
+      "mvn": "Cur hnor tiêk muôx pa hluôr jê ciêz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2234",
+      "topic": "Đường ngập và hỏi địa điểm",
+      "vi": "Đường đến Công Án bị ngập.",
+      "mvn": "Cêr muk Công Án trâus đêx ngaz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2235",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Tôi đợi mẹ tôi ở nhà văn hóa.",
+      "mvn": "Cur tos cur niêv ntơưv tsêr vênhx huôv.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2236",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Chị tôi chưa mang giấy khai sinh tới xã, còn em tôi sẽ mang thẻ căn cước tới xã.",
+      "mvn": "Cur niêv tix tsik tâu chox giấy khai sinh muk xar, hok cur tus nus zuôr chox thẻ căn cước muk xar.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2237",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Mẹ tôi chưa gọi điện cho cán bộ, còn mẹ tôi sẽ nhắn tin cho cán bộ.",
+      "mvn": "Cur niêv tsik tâu hu xor tôngx trâu canr bôv, hok cur niêv zuôr xa tin nhắn trâu canr bôv.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2238",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Bố tôi chưa gửi tiền cho người lạ, còn người lạ gửi tin nhắn cho bố tôi.",
+      "mvn": "Cur txir tsik tâu xa nhiêx txiêx trâu nênhs txơưr, hok nênhs txơưr xa tin nhắn trâu cur txir.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2239",
+      "topic": "Báo khói và sự việc",
+      "vi": "Tôi đã báo công an xã có khói gần chợ, còn bố tôi thấy khói gần nhà.",
+      "mvn": "Cur tưz heik trâu công an xã muôx pa hluôr jê ciêz, hok cur txir pov pa hluôr jê tsêr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2240",
+      "topic": "Đường ngập và hỏi địa điểm",
+      "vi": "Đường đến Đông Sằng bị ngập.",
+      "mvn": "Cêr muk Đông Sằng trâus đêx ngaz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2241",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Tôi đợi mẹ tôi ở nhà văn hóa, còn bố tôi chưa lấy thuốc ở trạm y tế xã.",
+      "mvn": "Cur tos cur niêv ntơưv tsêr vênhx huôv, hok cur txir tsik tâu gra yuôx ntơưv trạm y tế xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2242",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Em tôi sẽ mang thẻ căn cước tới xã.",
+      "mvn": "Cur tus nus zuôr chox thẻ căn cước muk xar.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2243",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Mẹ tôi đã gọi điện cho công an xã.",
+      "mvn": "Cur niêv tưz hu xor tôngx trâu công an xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2244",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Chị tôi không đưa mã OTP cho người lạ.",
+      "mvn": "Cur niêv tix tsi muôz mã OTP trâu nênhs txơưr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2245",
+      "topic": "Báo khói và sự việc",
+      "vi": "Bố tôi đã báo trưởng xóm có khói gần nhà.",
+      "mvn": "Cur txir tưz heik trâu nus tsar jos muôx pa hluôr jê tsêr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2246",
+      "topic": "Đường ngập và hỏi địa điểm",
+      "vi": "Đường đến Lũng Gà bị ngập.",
+      "mvn": "Cêr muk Lũng Gà trâus đêx ngaz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2247",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Bố tôi chưa lấy thuốc ở trạm y tế xã.",
+      "mvn": "Cur txir tsik tâu gra yuôx ntơưv trạm y tế xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2248",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Bố tôi chưa mang hồ sơ đến xã.",
+      "mvn": "Cur txir tsik tâu chox hồ sơ muk xar.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2249",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Tôi sẽ nhắn tin cho công an xã.",
+      "mvn": "Cur zuôr xa tin nhắn trâu công an xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2250",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Người lạ đã gọi điện cho tôi.",
+      "mvn": "Nênhs txơưr tưz hu xor tôngx trâu cur.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2251",
+      "topic": "Báo khói và sự việc",
+      "vi": "Bố tôi thấy khói gần nhà.",
+      "mvn": "Cur txir pov pa hluôr jê tsêr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2252",
+      "topic": "Đường ngập và hỏi địa điểm",
+      "vi": "Đường đến Lũng Nặm bị ngập.",
+      "mvn": "Cêr muk Lũng Nặm trâus đêx ngaz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2253",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Bố tôi đã khám bệnh ở bệnh viện.",
+      "mvn": "Cur txir tưz seiz njuôs ntơưv tsêr kho moz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2254",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Em tôi sẽ mang thẻ căn cước tới xã, còn tôi đã nhận được giấy khai sinh.",
+      "mvn": "Cur tus nus zuôr chox thẻ căn cước muk xar, hok cur tưz txêik tâu giấy khai sinh.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2255",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Chị tôi chưa gọi điện cho công an xã, còn chị tôi sẽ nhắn tin cho công an xã.",
+      "mvn": "Cur niêv tix tsik tâu hu xor tôngx trâu công an xã, hok cur niêv tix zuôr xa tin nhắn trâu công an xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2256",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Người lạ gửi tin nhắn cho bố tôi, còn mẹ tôi không đưa mã OTP cho người lạ.",
+      "mvn": "Nênhs txơưr xa tin nhắn trâu cur txir, hok cur niêv tsi muôz mã OTP trâu nênhs txơưr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2257",
+      "topic": "Báo khói và sự việc",
+      "vi": "Tôi chưa báo trưởng xóm có khói gần chợ, còn bố tôi nghe nói có khói gần nhà.",
+      "mvn": "Cur tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz, hok cur txir hnor tiêk muôx pa hluôr jê tsêr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2258",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Bố tôi chưa lấy thuốc ở trạm y tế xã, còn bố tôi muốn đi khám bệnh ở trạm y tế xã.",
+      "mvn": "Cur txir tsik tâu gra yuôx ntơưv trạm y tế xã, hok cur txir xar muk seiz njuôs ntơưv trạm y tế xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2259",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Bà tôi mang giấy khai sinh đến ủy ban xã.",
+      "mvn": "Cur pos chox giấy khai sinh muk ủy ban xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2260",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Mẹ tôi gọi điện cho công an xã chưa?",
+      "mvn": "Cur niêv hu xor tôngx trâu công an xã lơưv lok tsik tâu?",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2261",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Em tôi không đưa mã OTP cho người lạ.",
+      "mvn": "Cur tus nus tsi muôz mã OTP trâu nênhs txơưr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2262",
+      "topic": "Báo khói và sự việc",
+      "vi": "Bố tôi chưa báo cán bộ có khói gần nhà.",
+      "mvn": "Cur txir tsik tâu heik trâu canr bôv muôx pa hluôr jê tsêr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2263",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Bố tôi đợi mẹ tôi ở nhà văn hóa.",
+      "mvn": "Cur txir tos cur niêv ntơưv tsêr vênhx huôv.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2264",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Mẹ tôi mang hồ sơ tới xã.",
+      "mvn": "Cur niêv chox hồ sơ muk xar.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2265",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Tôi gọi điện cho trưởng xóm chưa?",
+      "mvn": "Cur hu xor tôngx trâu nus tsar jos lơưv lok tsik tâu?",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2266",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Bố tôi chưa gửi tiền cho người lạ.",
+      "mvn": "Cur txir tsik tâu xa nhiêx txiêx trâu nênhs txơưr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2267",
+      "topic": "Báo khói và sự việc",
+      "vi": "Bố tôi nghe nói có khói gần nhà.",
+      "mvn": "Cur txir hnor tiêk muôx pa hluôr jê tsêr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2268",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Mẹ tôi đã khám bệnh ở bệnh viện.",
+      "mvn": "Cur niêv tưz seiz njuôs ntơưv tsêr kho moz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2269",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Bà tôi mang giấy khai sinh đến ủy ban xã, còn tôi đến xã để hỏi về đăng ký tạm trú.",
+      "mvn": "Cur pos chox giấy khai sinh muk ủy ban xã, hok cur muk xar nus lok đăng cir tạm trú.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2270",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Em tôi chưa gọi điện cho trưởng xóm, còn em tôi sẽ nhắn tin cho trưởng xóm.",
+      "mvn": "Cur tus nus tsik tâu hu xor tôngx trâu nus tsar jos, hok cur tus nus zuôr xa tin nhắn trâu nus tsar jos.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2271",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Người lạ đã gọi điện cho bố tôi, còn mẹ tôi chưa gửi tiền cho người lạ.",
+      "mvn": "Nênhs txơưr tưz hu xor tôngx trâu cur txir, hok cur niêv tsik tâu xa nhiêx txiêx trâu nênhs txơưr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2272",
+      "topic": "Báo khói và sự việc",
+      "vi": "Bố tôi thấy khói gần nhà, còn bố tôi đã báo trưởng xóm có khói gần nhà.",
+      "mvn": "Cur txir pov pa hluôr jê tsêr, hok cur txir tưz heik trâu nus tsar jos muôx pa hluôr jê tsêr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2273",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Bố tôi đã khám bệnh ở bệnh viện, còn bố tôi đợi mẹ tôi ở nhà văn hóa.",
+      "mvn": "Cur txir tưz seiz njuôs ntơưv tsêr kho moz, hok cur txir tos cur niêv ntơưv tsêr vênhx huôv.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2274",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Chị tôi đã mang thẻ căn cước đến ủy ban xã.",
+      "mvn": "Cur niêv tix tưz chox thẻ căn cước muk ủy ban xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2275",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Mẹ tôi có gửi tin nhắn cho cán bộ không?",
+      "mvn": "Cur niêv puôk xa tin nhắn trâu canr bôv?",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2276",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Bà tôi không đưa mã OTP cho người lạ.",
+      "mvn": "Cur pos tsi muôz mã OTP trâu nênhs txơưr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2277",
+      "topic": "Báo khói và sự việc",
+      "vi": "Mẹ tôi nghe nói có khói gần trường học.",
+      "mvn": "Cur niêv hnor tiêk muôx pa hluôr jê tsêr cơưv.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2278",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Mẹ tôi muốn đi khám bệnh ở trạm y tế xã.",
+      "mvn": "Cur niêv xar muk seiz njuôs ntơưv trạm y tế xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2279",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Bà tôi chưa mang hồ sơ đến xã.",
+      "mvn": "Cur pos tsik tâu chox hồ sơ muk xar.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2280",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Bố tôi chưa gọi điện cho trưởng xóm.",
+      "mvn": "Cur txir tsik tâu hu xor tôngx trâu nus tsar jos.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2281",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Người lạ gửi tin nhắn cho bố tôi.",
+      "mvn": "Nênhs txơưr xa tin nhắn trâu cur txir.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2282",
+      "topic": "Báo khói và sự việc",
+      "vi": "Mẹ tôi thấy khói gần trường học.",
+      "mvn": "Cur niêv pov pa hluôr jê tsêr cơưv.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2283",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Chị tôi đã khám bệnh ở bệnh viện.",
+      "mvn": "Cur niêv tix tưz seiz njuôs ntơưv tsêr kho moz.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2284",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Tôi đã nhận được giấy khai sinh, còn bố tôi chưa mang hồ sơ đến xã.",
+      "mvn": "Cur tưz txêik tâu giấy khai sinh, hok cur txir tsik tâu chox hồ sơ muk xar.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2285",
+      "topic": "Nhận tin và liên lạc",
+      "vi": "Bà tôi chưa gọi điện cho cán bộ, còn bà tôi sẽ nhắn tin cho cán bộ.",
+      "mvn": "Cur pos tsik tâu hu xor tôngx trâu canr bôv, hok cur pos zuôr xa tin nhắn trâu canr bôv.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2286",
+      "topic": "Cảnh giác lừa đảo",
+      "vi": "Mẹ tôi chưa gửi tiền cho người lạ, còn người lạ gửi tin nhắn cho mẹ tôi.",
+      "mvn": "Cur niêv tsik tâu xa nhiêx txiêx trâu nênhs txơưr, hok nênhs txơưr xa tin nhắn trâu cur niêv.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2287",
+      "topic": "Báo khói và sự việc",
+      "vi": "Bố tôi nghe nói có khói gần nhà, còn bố tôi chưa báo cán bộ có khói gần nhà.",
+      "mvn": "Cur txir hnor tiêk muôx pa hluôr jê tsêr, hok cur txir tsik tâu heik trâu canr bôv muôx pa hluôr jê tsêr.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2288",
+      "topic": "Đến trụ sở và hỗ trợ y tế",
+      "vi": "Bố tôi đợi mẹ tôi ở nhà văn hóa, còn mẹ tôi chưa lấy thuốc ở trạm y tế xã.",
+      "mvn": "Cur txir tos cur niêv ntơưv tsêr vênhx huôv, hok cur niêv tsik tâu gra yuôx ntơưv trạm y tế xã.",
+      "batch": 4,
+      "priority": "service"
+    },
+    {
+      "id": "READ_NEW_2289",
+      "topic": "Tiếp dân và giấy tờ",
+      "vi": "Em tôi mang giấy khai sinh đến ủy ban xã.",
+      "mvn": "Cur tus nus chox giấy khai sinh muk ủy ban xã.",
+      "batch": 4,
+      "priority": "service"
+    }
+  ]
+}

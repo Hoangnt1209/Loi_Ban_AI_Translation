@@ -1,10 +1,10 @@
 /**
  * js/components/DictionaryTab.js
- * Cẩm nang tham khảo nghiệp vụ & Sổ tay học tiếng Mông (RPA).
+ * Cẩm nang tham khảo nghiệp vụ & Sổ tay học Chữ Mông Việt Nam.
  *
  * Designed as a comprehensive study & reference handbook for officers:
  * - Phonetic guides (phiên âm bồi chuẩn tiếng Việt)
- * - RPA Tone Rules (Bảng 8 thanh điệu tiếng Mông)
+ * - MVN Tone Rules (Bảng 8 thanh điệu tiếng Mông)
  * - Police situational examples & usage context
  * - Standalone audio practice
  * NOTE: Strictly separated from the AI translation engine.
@@ -12,7 +12,7 @@
 
 import { STRINGS } from '../strings.js';
 import { store } from '../state.js';
-import { CORPUS_DATA, RPA_PHONETIC_GUIDE, normalizeSearchText } from '../data/corpus.js';
+import { CORPUS_DATA, MVN_TONE_GUIDE, normalizeSearchText } from '../data/corpus.js';
 import { translatorService } from '../services/translatorService.js';
 import { broadcastService } from '../services/broadcastService.js';
 
@@ -51,7 +51,7 @@ export class DictionaryTab {
               <circle cx="6" cy="18" r="3"></circle>
               <circle cx="18" cy="16" r="3"></circle>
             </svg>
-            <span>8 Thanh điệu RPA</span>
+            <span>8 thanh điệu MVN</span>
           </button>
         </div>
       </section>
@@ -97,10 +97,10 @@ export class DictionaryTab {
         <div class="tones-intro-banner">
           <div class="tones-banner-header">
             <span class="tones-bulb-icon">💡</span>
-            <span class="tones-banner-title">Quy tắc 8 Thanh điệu chữ Mông RPA</span>
+            <span class="tones-banner-title">8 thanh điệu trong Chữ Mông Việt Nam</span>
           </div>
           <p class="tones-banner-text">
-            Chữ Hmong RPA không dùng dấu trên nguyên âm (như á, à, ả). Thay vào đó, <b>chữ cái phụ âm cuối cùng chính là ký hiệu thanh điệu</b> (trừ từ không có chữ cái cuối là thanh bằng ∅).
+            Bảy ký hiệu k, l, r, s, v, x, z ghi thanh ở cuối âm tiết. Thanh không được viết bằng âm tiết không có ký hiệu thanh ở cuối.
           </p>
         </div>
         <div class="tones-cards-scroll-container" id="tones-cards-list"></div>
@@ -217,7 +217,7 @@ export class DictionaryTab {
                 ${this.escapeHtml(item.vi)}
               </div>
 
-              <!-- Dòng 2: Câu chữ Mông RPA chuẩn -->
+              <!-- Dòng 2: Câu Chữ Mông Việt Nam -->
               <div class="dict-term-hmong" style="font-size: 13.5px; font-weight: 700; color: #0F766E; margin-top: 4px; line-height: 1.45;">
                 ${this.escapeHtml(item.hmong)}
               </div>
@@ -308,58 +308,17 @@ export class DictionaryTab {
     const container = this.container.querySelector('#tones-cards-list');
     if (!container) return;
 
-    container.innerHTML = RPA_PHONETIC_GUIDE.map((tone) => `
-      <article class="tone-executive-card" data-tone="${this.escapeHtml(tone.toneLetter)}">
-        
-        <!-- Header row: Tone Badge, Title, Contour and Audio Button -->
+    container.innerHTML = MVN_TONE_GUIDE.map(tone => `
+      <article class="tone-executive-card">
         <div class="tone-card-header">
           <div class="tone-badge-and-title">
-            <div class="tone-letter-capsule" style="width: 42px; height: 42px; min-width: 42px; max-width: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: ${tone.accentColor || '#1E293B'}; color: #ffffff; font-size: 18px; font-weight: 900; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
-              ${this.escapeHtml(tone.toneLetter)}
-            </div>
-            <div class="tone-titles-col">
-              <div class="tone-name-heading">
-                ${this.escapeHtml(tone.toneName)}
-              </div>
-              <div class="tone-pitch-row">
-                <span class="tone-contour-icon">${tone.pitchIcon || '🎵'}</span>
-                <span class="tone-contour-name">${this.escapeHtml(tone.pitchContour || '')}</span>
-                <span class="tone-pitch-number-tag">Pitch ${this.escapeHtml(tone.pitchNumber || '')}</span>
-              </div>
-            </div>
-          </div>
-
-
-        </div>
-
-        <!-- Description callout -->
-        <div class="tone-description-box" style="border-left-color: ${tone.accentColor || '#B65E48'};">
-          ${this.escapeHtml(tone.description)}
-        </div>
-
-        <!-- Structured Example Box -->
-        <div class="tone-examples-table">
-          <div class="tone-ex-line">
-            <span class="tone-ex-field-tag">TỪ MẪU:</span>
-            <div class="tone-ex-content">
-              <strong class="tone-rpa-word">${this.escapeHtml(tone.sampleWord)}</strong>
-              <span class="tone-phonetic-badge">🗣️ ${this.escapeHtml(tone.samplePhonetic)}</span>
-              <span class="tone-meaning-text">(${this.escapeHtml(tone.meaning)})</span>
-            </div>
-          </div>
-          <div class="tone-ex-line">
-            <span class="tone-ex-field-tag">CÂU MẪU:</span>
-            <div class="tone-ex-content">
-              <span class="tone-sentence-hmong">${this.escapeHtml(tone.exampleSentence)}</span>
-              <span class="tone-sentence-vi">➔ ${this.escapeHtml(tone.exampleMeaning)}</span>
-            </div>
+            <span class="tone-letter-capsule">${this.escapeHtml(tone.toneLetter)}</span>
+            <strong class="tone-name-heading">${this.escapeHtml(tone.toneName)}</strong>
           </div>
         </div>
-
+        <p class="tone-description-box">${this.escapeHtml(tone.description)}</p>
       </article>
     `).join('');
-
-
   }
 
   escapeHtml(str) {

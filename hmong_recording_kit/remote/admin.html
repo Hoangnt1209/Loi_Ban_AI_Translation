@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quản lý thu âm · MongLink</title>
+  <link rel="icon" type="image/svg+xml" href="/monglink.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <header class="top"><img class="brand-icon" src="/monglink.svg" width="42" height="42" alt="">Mông Link</header>
+  <main class="admin">
+    <section class="card">
+      <h1>Tiến độ thu âm</h1>
+      <p id="admin-status" role="status">Đang mở trang quản lý…</p>
+      <div id="admin-progress" hidden>
+        <button id="reload" type="button" class="text-button">Làm mới</button>
+        <ul id="users" class="plain-list"></ul>
+      </div>
+    </section>
+    <section id="batch-panel" class="card" hidden>
+      <h1>Thêm đợt câu thu âm</h1>
+      <form id="add-batch">
+        <label for="batch-topic">Chủ đề</label>
+        <input id="batch-topic" maxlength="80" required>
+        <label for="batch-pairs">Cặp câu Việt và Mông</label>
+        <p id="batch-help">Mỗi dòng nhập một cặp theo mẫu <code>Câu tiếng Việt | Câu tiếng Mông</code>. Tối đa 100 cặp một đợt.</p>
+        <textarea id="batch-pairs" rows="6" maxlength="64150" aria-describedby="batch-help" required></textarea>
+        <label class="consent"><input id="batch-priority" type="checkbox"><span>Ưu tiên câu Công an và tiếp dân</span></label>
+        <button id="batch-submit" class="primary">Thêm đợt</button>
+        <p id="batch-status" class="status" role="status"></p>
+      </form>
+    </section>
+    <section id="outreach-panel" class="card" hidden>
+      <h1>Bài tuyên truyền</h1>
+      <p>Mở một chủ đề, nhập bản Mông đã duyệt và tải bản thu đọc đúng bài.</p>
+      <ul id="drafts" class="plain-list"></ul>
+      <form id="publish" hidden>
+        <h2 id="active-title"></h2>
+        <a id="source" target="_blank" rel="noreferrer">Nguồn tham khảo</a>
+        <label for="outreach-vi">Bài tiếng Việt</label>
+        <textarea id="outreach-vi" rows="5" maxlength="3000" required></textarea>
+        <label for="outreach-mvn">Bài tiếng Mông đã duyệt</label>
+        <textarea id="outreach-mvn" rows="5" maxlength="3000" required spellcheck="false"></textarea>
+        <label for="reviewer">Tên người Mông đã duyệt</label>
+        <input id="reviewer" maxlength="100" required>
+        <label for="outreach-audio">Bản thu MP3 hoặc WAV</label>
+        <input id="outreach-audio" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" required>
+        <audio id="admin-preview" controls preload="metadata" hidden></audio>
+        <label class="consent"><input id="checked" type="checkbox" required><span>Tôi đã đối chiếu bản thu với bài Mông đã duyệt và có quyền phát hành.</span></label>
+        <button id="publish-button" class="primary">Phát hành bài này</button>
+        <p id="publish-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

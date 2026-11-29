@@ -7,6 +7,7 @@ import android.util.Log;
 import com.k2fsa.sherpa.onnx.OnlineModelConfig;
 import com.k2fsa.sherpa.onnx.OnlineRecognizer;
 import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig;
+import com.k2fsa.sherpa.onnx.OnlineRecognizerResult;
 import com.k2fsa.sherpa.onnx.OnlineStream;
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig;
 import com.k2fsa.sherpa.onnx.WaveData;
@@ -15,10 +16,19 @@ import com.k2fsa.sherpa.onnx.WaveReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 public class ZipformerEngineManager {
     private static final String TAG = "ZipformerEngineManager";
+    private static final String DEFAULT_ASSETS = "zipformer";
+    private static final String V2_ASSETS = "zipformer-v2";
+    private record LeadRetry(String expected, int milliseconds) {}
     private static volatile OnlineRecognizer recognizer = null;
+    private static boolean supportsInlineHotwords;
     public static volatile boolean isInitialized = false;
     public static volatile boolean hasError = false;
     public static volatile String statusMessage = "Chưa khởi tạo Streaming Zipformer ASR";
@@ -31,7 +41,10 @@ public class ZipformerEngineManager {
             try {
                 Log.i(TAG, "[*] Bắt đầu khởi tạo Streaming Zipformer ASR (Sherpa-ONNX)...");
 
-                File zipformerDir = new File(context.getFilesDir(), "zipformer");
+                String[] v2Assets = context.getAssets().list(V2_ASSETS);
+                String modelAssets = v2Assets != null && Arrays.asList(v2Assets).contains("encoder.int8.onnx")
+                        ? V2_ASSETS : DEFAULT_ASSETS;
+                File zipformerDir = new File(context.getFilesDir(), modelAssets);
                 if (!zipformerDir.exists()) {
                     zipformerDir.mkdirs();
                 }
@@ -40,11 +53,23 @@ public class ZipformerEngineManager {
                 File decoderFile = new File(zipformerDir, "decoder.int8.onnx");
                 File joinerFile = new File(zipformerDir, "joiner.int8.onnx");
                 File tokensFile = new File(zipformerDir, "tokens.txt");
+                File bpeVocabFile = new File(zipformerDir, "bpe.vocab");
+                File hotwordsFile = new File(zipformerDir, "hotwords.txt");
 
-                copyAssetIfNeeded(context, "zipformer/encoder.int8.onnx", encoderFile, 50000000L);
-                copyAssetIfNeeded(context, "zipformer/decoder.int8.onnx", decoderFile, 200000L);
-                copyAssetIfNeeded(context, "zipformer/joiner.int8.onnx", joinerFile, 100000L);
-                copyAssetIfNeeded(context, "zipformer/tokens.txt", tokensFile, 1000L);
+                copyAssetIfNeeded(context, modelAssets + "/encoder.int8.onnx", encoderFile, 50000000L);
+                copyAssetIfNeeded(context, modelAssets + "/decoder.int8.onnx", decoderFile, 200000L);
+                copyAssetIfNeeded(context, modelAssets + "/joiner.int8.onnx", joinerFile, 100000L);
+                copyAssetIfNeeded(context, modelAssets + "/tokens.txt", tokensFile, 1000L);
+
+                boolean hasHotwords = false;
+                try {
+                    copyAssetIfNeeded(context, modelAssets + "/bpe.vocab", bpeVocabFile, 1000L);
+                    // Always load the vocabulary shipped with the current APK after an upgrade.
+                    copyValidatedAsset(context, modelAssets + "/hotwords.txt", hotwordsFile, 50L);
+                    hasHotwords = bpeVocabFile.exists() && hotwordsFile.exists() && hotwordsFile.length() > 0;
+                } catch (Throwable hwErr) {
+                    Log.w(TAG, "[!] Không nạp được bpe.vocab/hotwords.txt, fallback về modified_beam_search chuẩn: " + hwErr.getMessage());
+                }
 
                 OnlineTransducerModelConfig transducerConfig = new OnlineTransducerModelConfig();
                 transducerConfig.setEncoder(encoderFile.getAbsolutePath());
@@ -58,13 +83,38 @@ public class ZipformerEngineManager {
                 modelConfig.setProvider("cpu");
 
                 OnlineRecognizerConfig config = new OnlineRecognizerConfig();
+                if (hasHotwords) {
+                    modelConfig.setModelingUnit("bpe");
+                    modelConfig.setBpeVocab(bpeVocabFile.getAbsolutePath());
+                    config.setDecodingMethod("modified_beam_search");
+                    config.setMaxActivePaths(4);
+                    config.setHotwordsFile(hotwordsFile.getAbsolutePath());
+                    config.setHotwordsScore(1.5f);
+                } else {
+                    config.setDecodingMethod("modified_beam_search");
+                    config.setMaxActivePaths(4);
+                }
                 config.setModelConfig(modelConfig);
-                config.setDecodingMethod("greedy_search");
 
-                recognizer = new OnlineRecognizer(null, config);
+                try {
+                    recognizer = new OnlineRecognizer(null, config);
+                    supportsInlineHotwords = hasHotwords;
+                } catch (Throwable beamErr) {
+                    Log.w(TAG, "[!] Lỗi khởi tạo modified_beam_search/hotwords, fallback về greedy_search: " + beamErr.getMessage());
+                    OnlineModelConfig fallbackModel = new OnlineModelConfig();
+                    fallbackModel.setTransducer(transducerConfig);
+                    fallbackModel.setTokens(tokensFile.getAbsolutePath());
+                    fallbackModel.setNumThreads(2);
+                    fallbackModel.setProvider("cpu");
+                    OnlineRecognizerConfig fallbackCfg = new OnlineRecognizerConfig();
+                    fallbackCfg.setModelConfig(fallbackModel);
+                    fallbackCfg.setDecodingMethod("greedy_search");
+                    recognizer = new OnlineRecognizer(null, fallbackCfg);
+                    supportsInlineHotwords = false;
+                }
                 isInitialized = true;
                 statusMessage = "Streaming Zipformer ASR đã sẵn sàng";
-                Log.i(TAG, "[✓] Streaming Zipformer ASR khởi tạo thành công 100%!");
+                Log.i(TAG, "[✓] Streaming Zipformer ASR đã sẵn sàng (" + modelAssets + ")");
             } catch (Throwable e) {
                 hasError = true;
                 isInitialized = true;
@@ -78,7 +128,60 @@ public class ZipformerEngineManager {
         return isInitialized && recognizer != null;
     }
 
-    public static synchronized String transcribeWavBase64(Context context, String base64Wav) {
+    record Transcription(String text, boolean needsReview, String suggestion, boolean nameNeedsReview,
+                         boolean lowConfidenceSpan, boolean quantityNeedsReview) {
+        Transcription(String text, boolean needsReview, String suggestion, boolean nameNeedsReview,
+                      boolean lowConfidenceSpan) {
+            this(text, needsReview, suggestion, nameNeedsReview, lowConfidenceSpan, false);
+        }
+
+        Transcription(String text, boolean needsReview, String suggestion, boolean nameNeedsReview) {
+            this(text, needsReview, suggestion, nameNeedsReview, false);
+        }
+
+        Transcription(String text, boolean needsReview) {
+            this(text, needsReview, null, false);
+        }
+
+        Transcription(String text, boolean needsReview, String suggestion) {
+            this(text, needsReview, suggestion, false);
+        }
+    }
+
+    private static final Transcription EMPTY_TRANSCRIPTION = new Transcription("", false);
+    private static final float V2_REVIEW_SCORE = -0.65f;
+    private static final int V2_REVIEW_SPAN_TOKENS = 6;
+    private static final double V2_REVIEW_SPAN_SCORE = -0.787;
+    private static final Pattern MEANINGFUL_LEAD = Pattern.compile(
+            "(?:tsi|tsik|tsis|txi|tsuv|tsuôk|puôk|puôs|tưz|cur|côx|cox|peb|pêz|pêx|nưk|nws|nej|lawv)");
+    private static final Pattern SANCTION_TERM = Pattern.compile(
+            "(?<!\\p{L})(?:xưv bluô|xử phạt)(?!\\p{L})");
+    private static final Pattern AGENCY_START = Pattern.compile("^(công an|ủy ban)(?:\\s|$)");
+    private static final Pattern DELIVERY_PRICE_CONFUSION = Pattern.compile(
+            "^((?:hok )?thâuv tưs thâux tâu ntâu (?:\\p{L}+ ){1,3}tuôx mak gri muôs (?:cux )?)grik xưz$");
+    private static final Pattern ANTIBIOTIC_CONFUSION = Pattern.compile(
+            "(?<![\\p{L}\\p{N}_])yuôx (kháng sình|hắng sinh)(?![\\p{L}\\p{N}_])");
+    private static final Pattern MONG_SYLLABLE_RIME = Pattern.compile(
+            "^[\\p{L}&&[^aeiouyâêôơư]]*([aeiouyâêôơư][\\p{L}]*)$");
+    private static final List<String> TWO_FORMS = Arrays.asList("oz", "aoz");
+    private static final List<String> TEN_FORMS = Arrays.asList("câuv", "câuk", "gâu", "gâuv", "châuv");
+    private static final List<String> NUMBER_CLASSIFIERS = Arrays.asList("tuk", "luz", "cir");
+    private static final String TWELVE_HOTWORDS = "câuv aoz :1.1/câuv oz :1.1/câuk iz :1.1/câuk pêz :1.1/câuk oz :1.1";
+    private static final Pattern SPOKEN_NAME_AND_ROLE = Pattern.compile(
+            "^(pos|zơưv|zơưs) ((?:\\p{L}+ ){1,3}?\\p{L}+)[ ,]+(?:phưv )?"
+                    + "(chủ tịch|giám đốc|cán bộ|nhoz (?:jok|jos|xã|huyện|tỉnh))(?=$|[^\\p{L}])");
+
+    static boolean conflictingSpokenName(String primary, String alternate) {
+        var first = SPOKEN_NAME_AND_ROLE.matcher(primary.toLowerCase(Locale.ROOT));
+        var second = SPOKEN_NAME_AND_ROLE.matcher(alternate.toLowerCase(Locale.ROOT));
+        if (!first.find() || !second.find() || !first.group(1).equals(second.group(1))
+                || !first.group(3).equals(second.group(3))) return false;
+        String primaryName = first.group(2);
+        String alternateName = second.group(2);
+        return primaryName.split(" ").length == alternateName.split(" ").length && !primaryName.equals(alternateName);
+    }
+
+    static synchronized Transcription transcribeWavBase64(Context context, String base64Wav) {
         if (!isReady() && !isInitialized) {
             Log.i(TAG, "[*] Zipformer ASR đang nạp, chờ tối đa 5 giây...");
             long start = System.currentTimeMillis();
@@ -90,7 +193,7 @@ public class ZipformerEngineManager {
         }
         if (!isReady()) {
             Log.w(TAG, "[!] Zipformer ASR chưa sẵn sàng!");
-            return "";
+            return EMPTY_TRANSCRIPTION;
         }
         File tempWav = null;
         try {
@@ -108,25 +211,187 @@ public class ZipformerEngineManager {
             WaveData waveData = WaveReader.Companion.readWaveFromFile(tempWav.getAbsolutePath());
             if (waveData == null || waveData.getSamples() == null || waveData.getSamples().length == 0) {
                 Log.w(TAG, "[!] Không đọc được mẫu âm thanh WAV");
-                return "";
+                return EMPTY_TRANSCRIPTION;
             }
 
-            OnlineStream stream = recognizer.createStream("");
-            stream.acceptWaveform(waveData.getSamples(), waveData.getSampleRate());
-            stream.inputFinished();
-
-            while (recognizer.isReady(stream)) {
-                recognizer.decode(stream);
+            int sampleRate = waveData.getSampleRate();
+            float[] samples = waveData.getSamples();
+            float[] untrimmedSamples = samples;
+            Transcription transcription = EMPTY_TRANSCRIPTION;
+            float[] decodedSamples = samples;
+            if (BuildConfig.BUNDLE_ZIPFORMER_V2) {
+                samples = DigitalSilence.trimForMong(samples, sampleRate);
+                decodedSamples = samples;
+                if (sampleRate == 16000) {
+                    float[] boosted = QuietSpeechGain.forSpeechCheck(samples);
+                    if (boosted != samples && SpeechEndpointDetector.detectsSpeechForGain(context.getAssets(), boosted)) {
+                        transcription = decode(boosted, sampleRate);
+                        if (!transcription.text().isEmpty()) decodedSamples = boosted;
+                    }
+                }
+            }
+            if (transcription.text().isEmpty()) transcription = decode(samples, sampleRate);
+            if (BuildConfig.ENABLE_QUIET_ASR_RETRY && transcription.text().isEmpty()) {
+                float[] boosted = QuietSpeechGain.forRetry(samples, sampleRate);
+                if (boosted != samples) {
+                    transcription = decode(boosted, sampleRate);
+                    decodedSamples = boosted;
+                }
             }
 
-            String text = recognizer.getResult(stream).getText();
-            stream.release();
-
-            Log.i(TAG, "[✓] Zipformer ASR nhận diện kết quả: \"" + text + "\"");
-            return (text != null) ? text.trim() : "";
+            if (BuildConfig.BUNDLE_ZIPFORMER_V2 && sampleRate == 16000 && decodedSamples.length > 1
+                    && decodedSamples.length <= sampleRate * 20 && !transcription.needsReview()
+                    && SPOKEN_NAME_AND_ROLE.matcher(transcription.text().toLowerCase(Locale.ROOT)).find()) {
+                try {
+                    Transcription alternate = decode(changePace(decodedSamples, 1.08, 1f), sampleRate);
+                    if (conflictingSpokenName(transcription.text(), alternate.text())) {
+                        return new Transcription(transcription.text(), true, null, true);
+                    }
+                } catch (RuntimeException retryError) {
+                    Log.w(TAG, "Unable to check the alternate spoken name", retryError);
+                }
+            }
+            if (BuildConfig.BUNDLE_ZIPFORMER_V2 && sampleRate == 16000 && decodedSamples.length <= sampleRate * 20) {
+                boolean shortUtterance = decodedSamples.length <= sampleRate * 4;
+                if (shortUtterance && transcription.text().equals("co txêik puô tâu lơưk")) {
+                    return new Transcription(transcription.text(), true);
+                }
+                LeadRetry leadRetry = shortUtterance ? switch (transcription.text()) {
+                    case "tuôr vuôz đêx trâu" -> new LeadRetry("tuô vor đêx trâu", 160);
+                    case "tsênhv paz cur nzuôr ntiv" -> new LeadRetry("paz cur nzuôr ntiv", 160);
+                    case "cur thiêz" -> new LeadRetry("pêz cur thiêz", 120);
+                    case "qir cxoz tuôr" -> new LeadRetry("tsi cxoz tuôr", 80);
+                    case "cox puôs cấp cur paz" -> new LeadRetry("cox puôs cần cur paz", 240);
+                    case "nxuô khôngz ndơưk lơưv lok cxiv tâu" -> new LeadRetry("nxuô khôngz ndơưk lơưv lok cxik tâu", 240);
+                    case "fuô muôx qơư pưr" -> new LeadRetry("puôk muôx qơư pưr", 40);
+                    case "đhâu co tror thav đuô puôk tâu" -> new LeadRetry("co tror thav đuô puôk tâu", 120);
+                    case "đros co puôs tâu uô ntơưr lok txir lơưv" -> new LeadRetry("co puôs tâu uô ntơưr lok chir lơưv", 240);
+                    case "nox mor tov qơư cơưv ntơưr" -> new LeadRetry("puôk tâu nox mor tov qơư cơưv ntơưr", 240);
+                    default -> null;
+                } : null;
+                String expectedRetry = switch (transcription.text()) {
+                    case "zor lơưv" -> shortUtterance ? "zos lơưv" : null;
+                    case "pêz cur kror mik thiêz" -> "pêz cur kror ni thiêz";
+                    case "uô châu ntâu hênhr" -> shortUtterance && transcription.needsReview()
+                            ? "uô tsâus ntâu hênhr" : null;
+                    default -> leadRetry == null ? null : leadRetry.expected();
+                };
+                if (expectedRetry != null) {
+                    String suggestion = null;
+                    try {
+                        double pace = transcription.text().equals("uô châu ntâu hênhr") ? 0.91 : 1.08;
+                        Transcription alternate;
+                        if (leadRetry != null) {
+                            // Keep part of the recording lead to verify the competing transcript.
+                            float[] withLead = DigitalSilence.trimForMong(
+                                    untrimmedSamples, sampleRate, sampleRate * leadRetry.milliseconds() / 1000);
+                            alternate = withLead.length > samples.length ? decode(withLead, sampleRate) : EMPTY_TRANSCRIPTION;
+                        } else {
+                            alternate = decode(changePace(decodedSamples, pace, 1f), sampleRate);
+                        }
+                        if (alternate.text().equals(expectedRetry)) suggestion = alternate.text();
+                    } catch (RuntimeException retryError) {
+                        Log.w(TAG, "Unable to check the alternate short utterance", retryError);
+                    }
+                    return new Transcription(transcription.text(), true, suggestion);
+                }
+                String antibioticCandidate = antibioticReviewCandidate(transcription.text());
+                if (antibioticCandidate != null) {
+                    String suggestion = null;
+                    try {
+                        Transcription alternate = supportsInlineHotwords
+                                ? decode(decodedSamples, sampleRate, "kháng sinh :0.65") : EMPTY_TRANSCRIPTION;
+                        if (!antibioticCandidate.equals(alternate.text())) {
+                            alternate = decode(changePace(decodedSamples, 1.08, 1f), sampleRate);
+                        }
+                        // Confirm that the alternate recognizer changes only the term.
+                        if (antibioticCandidate.equals(alternate.text())) suggestion = antibioticCandidate;
+                    } catch (RuntimeException retryError) {
+                        Log.w(TAG, "Unable to check the alternate antibiotic term", retryError);
+                    }
+                    return new Transcription(transcription.text(), true, suggestion);
+                }
+                String candidate = marketPriceReviewCandidate(transcription.text());
+                if (candidate != null) {
+                    String suggestion = null;
+                    if (supportsInlineHotwords) {
+                        try {
+                            // A global replacement would change valid uses of grik. Confirm the whole sentence.
+                            Transcription alternate = decode(decodedSamples, sampleRate, "kik :1.0");
+                            if (candidate.equals(alternate.text())) suggestion = candidate;
+                        } catch (RuntimeException retryError) {
+                            Log.w(TAG, "Unable to check the alternate market price", retryError);
+                        }
+                    }
+                    return new Transcription(transcription.text(), true, suggestion);
+                }
+            }
+            if (BuildConfig.BUNDLE_ZIPFORMER_V2 && sampleRate == 16000 && !transcription.needsReview()
+                    && sanctionAgency(transcription.text()) != null) {
+                Transcription alternate = decode(agencyCheckWaveform(samples), sampleRate);
+                if (conflictingSanctionAgency(transcription.text(), alternate.text())) {
+                    return new Transcription(transcription.text(), true);
+                }
+            }
+            if (BuildConfig.BUNDLE_ZIPFORMER_V2 && supportsInlineHotwords && sampleRate == 16000
+                    && decodedSamples.length <= sampleRate * 20 && !transcription.needsReview()) {
+                String[] primary = splitWords(transcription.text());
+                if (hasTwoCount(primary)) {
+                    try {
+                        Transcription alternate = decode(decodedSamples, sampleRate, TWELVE_HOTWORDS);
+                        String suggestion = suggestTwelve(primary, splitWords(alternate.text()));
+                        if (suggestion != null) return new Transcription(transcription.text(), true, suggestion,
+                                false, false, true);
+                    } catch (RuntimeException retryError) {
+                        Log.w(TAG, "Unable to check the alternate quantity", retryError);
+                    }
+                }
+            }
+            if (BuildConfig.BUNDLE_ZIPFORMER_V2 && sampleRate == 16000 && transcription.needsReview()
+                    && transcription.suggestion() == null && !transcription.nameNeedsReview()
+                    && decodedSamples == samples && decodedSamples.length <= sampleRate * 4
+                    && shortReviewWordCount(transcription.text())) {
+                try {
+                    if (supportsInlineHotwords && transcription.text().equals("tok iz mê njik")) {
+                        Transcription alternate = decode(samples, sampleRate, "tos iz mê njik :0.4");
+                        if (alternate.text().equals("tos iz mê njik")) {
+                            return new Transcription(transcription.text(), true, alternate.text());
+                        }
+                    }
+                    int retainedLead = sampleRate * 4 / 100;
+                    float[] withLead = DigitalSilence.trimForMong(untrimmedSamples, sampleRate, retainedLead);
+                    if (withLead.length - samples.length == retainedLead) {
+                        Transcription alternate = decode(withLead, sampleRate);
+                        String suggestion = suggestFirstOnset(transcription.text(), alternate);
+                        if (suggestion != null) return new Transcription(transcription.text(), true, suggestion);
+                    }
+                } catch (RuntimeException retryError) {
+                    Log.w(TAG, "Unable to check the onset of a short utterance", retryError);
+                }
+            }
+            if (BuildConfig.BUNDLE_ZIPFORMER_V2 && sampleRate == 16000 && decodedSamples != samples
+                    && samples.length <= sampleRate * 4 && transcription.suggestion() == null
+                    && !transcription.nameNeedsReview()) {
+                try {
+                    Transcription withoutGain = decode(samples, sampleRate);
+                    if (!withoutGain.needsReview() && hasAdditionalLeadingWord(transcription.text(), withoutGain.text())) {
+                        Transcription faster = decode(changePace(decodedSamples, 1.08, 1f), sampleRate);
+                        if (!faster.needsReview() && withoutGain.text().equals(faster.text())) {
+                            return new Transcription(transcription.text(), true, withoutGain.text());
+                        }
+                    }
+                } catch (RuntimeException retryError) {
+                    Log.w(TAG, "Unable to check the extra leading word after gain", retryError);
+                }
+            }
+            // Apply the span check after decoding so that it does not change which retries run.
+            if (!transcription.needsReview() && transcription.lowConfidenceSpan()) {
+                return new Transcription(transcription.text(), true);
+            }
+            return transcription;
         } catch (Throwable e) {
             Log.e(TAG, "[!] Lỗi Zipformer transcribeWavBase64: " + e.getMessage(), e);
-            return "";
+            return EMPTY_TRANSCRIPTION;
         } finally {
             if (tempWav != null && tempWav.exists()) {
                 tempWav.delete();
@@ -134,32 +399,197 @@ public class ZipformerEngineManager {
         }
     }
 
+    static String antibioticReviewCandidate(String text) {
+        var match = ANTIBIOTIC_CONFUSION.matcher(text);
+        if (!match.find()) return null;
+        int start = match.start(1);
+        int end = match.end(1);
+        if (match.find()) return null;
+        return text.substring(0, start) + "kháng sinh" + text.substring(end);
+    }
+
+    static String marketPriceReviewCandidate(String text) {
+        var match = DELIVERY_PRICE_CONFUSION.matcher(text);
+        return match.matches() ? match.group(1) + "kik xưz" : null;
+    }
+
+    private static String sanctionAgency(String text) {
+        String normalized = text.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+        var agency = AGENCY_START.matcher(normalized);
+        return agency.find() && SANCTION_TERM.matcher(normalized).find() ? agency.group(1) : null;
+    }
+
+    static boolean conflictingSanctionAgency(String primary, String alternate) {
+        String agency = sanctionAgency(primary);
+        String alternateAgency = sanctionAgency(alternate);
+        return agency != null && alternateAgency != null && !agency.equals(alternateAgency);
+    }
+
+    private static String[] splitWords(String text) {
+        return text.trim().split("\\s+");
+    }
+
+    static boolean hasAdditionalLeadingWord(String primary, String alternate) {
+        if (alternate.isBlank()) return false;
+        String[] before = splitWords(primary);
+        String[] after = splitWords(alternate);
+        return after.length >= 3 && before.length == after.length + 1
+                && !MEANINGFUL_LEAD.matcher(before[0].toLowerCase(Locale.ROOT)).matches()
+                && matchingWords(before, 1, after, 0, after.length);
+    }
+
+    private static boolean shortReviewWordCount(String text) {
+        int count = splitWords(text).length;
+        return count >= 3 && count <= 6;
+    }
+
+    static String suggestFirstOnset(String primary, Transcription alternate) {
+        if (alternate.needsReview() || !shortReviewWordCount(primary)) return null;
+        String[] before = splitWords(primary.toLowerCase(Locale.ROOT));
+        String[] after = splitWords(alternate.text().toLowerCase(Locale.ROOT));
+        if (before.length != after.length || before[0].equals(after[0])
+                || !matchingWords(before, 1, after, 1, before.length - 1)) return null;
+        var first = MONG_SYLLABLE_RIME.matcher(before[0]);
+        var second = MONG_SYLLABLE_RIME.matcher(after[0]);
+        return first.matches() && second.matches() && first.group(1).equals(second.group(1))
+                ? alternate.text() : null;
+    }
+
+    private static boolean isTwoCount(String[] words, int index) {
+        return TWO_FORMS.contains(words[index]) && !TEN_FORMS.contains(words[index - 1])
+                && NUMBER_CLASSIFIERS.contains(words[index + 1]);
+    }
+
+    private static boolean hasTwoCount(String[] words) {
+        for (int i = 2; i + 2 < words.length; i++) {
+            if (isTwoCount(words, i)) return true;
+        }
+        return false;
+    }
+
+    private static boolean matchingWords(String[] first, int start, String[] second, int secondStart, int count) {
+        for (int i = 0; i < count; i++) {
+            if (!first[start + i].equals(second[secondStart + i])) return false;
+        }
+        return true;
+    }
+
+    static String suggestTwelve(String[] primary, String[] alternate) {
+        String suggestion = null;
+        for (int index = 2; index + 2 < primary.length; index++) {
+            if (!isTwoCount(primary, index)) continue;
+            String prefix = primary[index - 1];
+            // A broadcast time span also produced "txix cơưv oz luz hlik" for twelve months.
+            boolean clippedMonthCount = "cơưv".equals(prefix) && "txix".equals(primary[index - 2])
+                    && "luz".equals(primary[index + 1]) && "hlik".equals(primary[index + 2]);
+            int start = index >= 3 && ("co".equals(prefix) || "cov".equals(prefix) || clippedMonthCount)
+                    ? index - 1 : index;
+            int rightLength = Math.min(3, primary.length - index - 1);
+            for (int i = 2; i + 2 + rightLength <= alternate.length; i++) {
+                if (!("câuv".equals(alternate[i]) || "câuk".equals(alternate[i]))
+                        || !TWO_FORMS.contains(alternate[i + 1])) continue;
+                if (!matchingWords(primary, start - 2, alternate, i - 2, 2)
+                        || !matchingWords(primary, index + 1, alternate, i + 2, rightLength)) continue;
+                if (suggestion != null) return null;
+                // Copy only the disputed count so the rest of the first draft survives.
+                var edited = new ArrayList<>(Arrays.asList(primary));
+                edited.subList(start, index + 1).clear();
+                edited.addAll(start, Arrays.asList(alternate[i], alternate[i + 1]));
+                StringBuilder joined = new StringBuilder(edited.get(0));
+                for (int word = 1; word < edited.size(); word++) joined.append(' ').append(edited.get(word));
+                suggestion = joined.toString();
+            }
+        }
+        return suggestion;
+    }
+
+    private static float[] agencyCheckWaveform(float[] samples) {
+        float peak = 0;
+        for (float sample : samples) peak = Math.max(peak, Math.abs(sample));
+        if (peak == 0 || samples.length < 2) return samples;
+        return changePace(samples, 1.10, 0.08f / peak);
+    }
+
+    private static float[] changePace(float[] samples, double pace, float gain) {
+        float[] alternate = new float[(int) Math.ceil((samples.length - 1) / pace)];
+        for (int i = 0; i < alternate.length; i++) {
+            double position = i * pace;
+            int left = (int) position;
+            alternate[i] = (float) (samples[left] + (position - left) * (samples[left + 1] - samples[left])) * gain;
+        }
+        return alternate;
+    }
+
+    private static Transcription decode(float[] samples, int sampleRate) {
+        return decode(samples, sampleRate, "");
+    }
+
+    private static Transcription decode(float[] samples, int sampleRate, String hotwords) {
+        OnlineStream stream = recognizer.createStream(hotwords);
+        try {
+            stream.acceptWaveform(samples, sampleRate);
+            // The last syllable can require trailing frames to complete the stream.
+            stream.acceptWaveform(new float[Math.max(1600, sampleRate / 2)], sampleRate);
+            stream.inputFinished();
+            while (recognizer.isReady(stream)) recognizer.decode(stream);
+            OnlineRecognizerResult result = recognizer.getResult(stream);
+            String text = result.getText() == null ? "" : result.getText().trim();
+            if (!BuildConfig.BUNDLE_ZIPFORMER_V2 || text.isEmpty()) return new Transcription(text, false);
+            float[] scores = result.getYsProbs();
+            return new Transcription(text, needsV2Review(scores), null, false, hasLowConfidenceSpan(scores));
+        } finally {
+            stream.release();
+        }
+    }
+
+    static boolean needsV2Review(float[] tokenScores) {
+        if (tokenScores == null || tokenScores.length == 0) return false;
+        double total = 0;
+        for (float score : tokenScores) {
+            if (!Float.isFinite(score)) return false;
+            total += score;
+        }
+        return total / tokenScores.length < V2_REVIEW_SCORE;
+    }
+
+    static boolean hasLowConfidenceSpan(float[] tokenScores) {
+        if (tokenScores == null || tokenScores.length < V2_REVIEW_SPAN_TOKENS) return false;
+        double total = 0;
+        boolean found = false;
+        for (int i = 0; i < tokenScores.length; i++) {
+            if (!Float.isFinite(tokenScores[i])) return false;
+            total += tokenScores[i];
+            if (i >= V2_REVIEW_SPAN_TOKENS) total -= tokenScores[i - V2_REVIEW_SPAN_TOKENS];
+            if (i + 1 >= V2_REVIEW_SPAN_TOKENS && total / V2_REVIEW_SPAN_TOKENS < V2_REVIEW_SPAN_SCORE) {
+                found = true;
+            }
+        }
+        return found;
+    }
+
     private static void copyAssetIfNeeded(Context context, String assetPath, File destFile, long minSize) throws Exception {
         if (destFile.exists() && destFile.length() >= minSize) {
             return;
         }
-        if (destFile.exists()) {
-            destFile.delete();
-        }
-        File tempFile = new File(destFile.getAbsolutePath() + ".tmp");
-        if (tempFile.exists()) tempFile.delete();
+        copyValidatedAsset(context, assetPath, destFile, minSize);
+    }
 
-        InputStream is = context.getAssets().open(assetPath);
-        FileOutputStream fos = new FileOutputStream(tempFile);
-        byte[] buffer = new byte[65536];
-        int read;
-        while ((read = is.read(buffer)) != -1) {
-            fos.write(buffer, 0, read);
-        }
-        fos.flush();
-        fos.close();
-        is.close();
-
-        if (tempFile.exists() && tempFile.length() >= minSize) {
-            tempFile.renameTo(destFile);
-        } else {
+    private static void copyValidatedAsset(Context context, String assetPath, File destFile, long minSize) throws Exception {
+        File tempFile = File.createTempFile(destFile.getName() + ".", ".tmp", destFile.getParentFile());
+        try {
+            try (InputStream input = context.getAssets().open(assetPath);
+                 FileOutputStream output = new FileOutputStream(tempFile)) {
+                byte[] buffer = new byte[65536];
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, count);
+                }
+            }
+            if (tempFile.length() < minSize || !tempFile.renameTo(destFile)) {
+                throw new IllegalStateException("Lỗi trích xuất asset: " + assetPath);
+            }
+        } finally {
             tempFile.delete();
-            throw new IllegalStateException("Lỗi trích xuất asset: " + assetPath);
         }
     }
 

@@ -296,7 +296,7 @@ export const STRINGS = {
   dictionary: {
     bannerDesc: 'Tra cứu nhanh thuật ngữ nghiệp vụ và mẫu câu giao tiếp Việt – Mông.',
     tabVocab: 'Tra cứu nghiệp vụ',
-    tabTones: 'Bảng thanh điệu RPA',
+    tabTones: 'Bảng thanh điệu Chữ Mông Việt Nam',
     searchPlaceholder: 'Tìm kiếm tiếng Việt hoặc tiếng Mông...',
     voiceSearchTitle: 'Tìm kiếm bằng giọng nói',
     allCategories: 'Tất cả',
