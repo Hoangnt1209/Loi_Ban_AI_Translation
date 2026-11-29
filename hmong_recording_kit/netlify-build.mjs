@@ -2,7 +2,7 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 
 const publish = new URL('./netlify-public/', import.meta.url);
 await mkdir(publish, { recursive: true });
-for (const file of ['index.html', 'admin.html', 'app.js', 'admin.js', 'style.css', 'monglink.svg']) {
+for (const file of ['index.html', 'admin.html', 'app.js', 'admin.js', 'style.css', 'logo_loi_ban.png']) {
   await copyFile(new URL('./remote/' + file, import.meta.url), new URL(file, publish));
 }
 await writeFile(new URL('_redirects', publish),

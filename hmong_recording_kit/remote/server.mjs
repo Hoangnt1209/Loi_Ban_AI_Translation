@@ -18,7 +18,7 @@ const publicFiles = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
-  '/monglink.svg': ['monglink.svg', 'image/svg+xml'],
+  '/logo_loi_ban.png': ['logo_loi_ban.png', 'image/png'],
   '/quan-ly': ['admin.html', 'text/html; charset=utf-8'],
   '/admin.js': ['admin.js', 'text/javascript; charset=utf-8'],
 };

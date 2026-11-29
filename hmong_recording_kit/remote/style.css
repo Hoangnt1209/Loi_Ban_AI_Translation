@@ -4,7 +4,7 @@
 body { margin: 0; min-height: 100svh; }
 .top, main { width: min(100% - 36px, 530px); margin-inline: auto; }
 .top { min-height: 70px; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 750; }
-.brand-icon { flex: none; border-radius: 12px; }
+.brand-logo { flex: none; object-fit: contain; object-position: left center; }
 .account-button { margin-left: auto; white-space: nowrap; font-size: 14px; }
 .account-button:not([hidden]) + .code { margin-left: 0; }
 .saved-people { display: grid; gap: 8px; margin: 18px 0; }

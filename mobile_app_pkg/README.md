@@ -1,6 +1,6 @@
-# Mông Link
+# Lời Bản
 
-Mông Link hỗ trợ giao tiếp ngoại tuyến Việt–Mông trong sinh hoạt, tiếp dân và công việc ở xã Nguyễn Huệ, Cao Bằng.
+Lời Bản hỗ trợ giao tiếp ngoại tuyến Việt–Mông trong sinh hoạt, tiếp dân và công việc ở xã Nguyễn Huệ, Cao Bằng.
 
 ## Mô hình ngoại tuyến
 
