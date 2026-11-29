@@ -157,6 +157,7 @@
       "topic": "UBND & Nông thôn",
       "vi": "Xã phấn đấu đến cuối năm đạt chuẩn nông thôn mới nâng cao ở ba tiêu chí giao thông, y tế và giáo dục.",
       "mvn": "Xã sir jos txos tas shông đạt chuẩn nông thôn mới lok giao thông, y tế thiêz giáo dục.",
+      "mvnNeedsReview": true,
       "priority": "service"
     },
     {
@@ -300,6 +301,7 @@
       "topic": "Công an & ATGT",
       "vi": "Đoàn thanh niên cùng công an xã sơn sửa lại gương cầu lồi trên đoạn đèo khuất tầm nhìn.",
       "mvn": "Đoàn thanh niên côngv công an xã kho gương cầu lồi sâuv txox cêr hla.",
+      "mvnNeedsReview": true,
       "priority": "service"
     },
     {
@@ -969,6 +971,7 @@
       "topic": "Công an & Hộ tịch",
       "vi": "Trẻ em đủ mười bốn tuổi có nhu cầu được cấp thẻ căn cước công dân gắn chip miễn phí.",
       "mvn": "Mê nhuôv txâuk 14 shông tâu uô thẻ căn cước công dân miễn phí.",
+      "mvnNeedsReview": true,
       "priority": "service"
     },
     {
@@ -982,7 +985,8 @@
       "id": "READ_EXT_185",
       "topic": "Chuyển đổi số",
       "vi": "Quét mã QR đặt tại quầy để tra cứu tiến độ giải quyết hồ sơ hành chính công của xã.",
-      "mvn": "Luôv mã QR nhoz quầy sêiz hồ sơ hành chính công ntơưv xã."
+      "mvn": "Luôv mã QR nhoz quầy sêiz hồ sơ hành chính công ntơưv xã.",
+      "mvnNeedsReview": true
     },
     {
       "id": "READ_CORE_100",
@@ -1096,6 +1100,7 @@
       "topic": "UBND & Chính sách",
       "vi": "Chiều thứ Năm mời đại diện các hộ gia đình ra ủy ban nhân dân xã nhận tiền hỗ trợ bảo hiểm y tế.",
       "mvn": "Tar su thứ Năm hu pêx xênhv muk ủy ban nhân dân xã thêv nhiêx paz bảo hiểm y tế.",
+      "mvnNeedsReview": true,
       "priority": "service"
     },
     {
