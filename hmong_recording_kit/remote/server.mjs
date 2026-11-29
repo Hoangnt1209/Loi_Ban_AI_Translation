@@ -21,11 +21,16 @@ const publicFiles = {
   '/logo_loi_ban.png': ['logo_loi_ban.png', 'image/png'],
   '/admin': ['admin.html', 'text/html; charset=utf-8'],
   '/admin.js': ['admin.js', 'text/javascript; charset=utf-8'],
+  '/auditor': ['auditor.html', 'text/html; charset=utf-8'],
+  '/auditor/': ['auditor.html', 'text/html; charset=utf-8'],
+  '/auditor.js': ['auditor.js', 'text/javascript; charset=utf-8'],
+  '/recording-audio.js': ['recording-audio.js', 'text/javascript; charset=utf-8'],
 };
 const voiceRoot = join(state, 'data', 'ban-thu');
 const profileRoot = join(state, 'data', 'nguoi-thu');
 const recoveryRoot = join(state, 'data', 'hoi-phuc');
 const outreachRoot = join(state, 'data', 'tuyen-truyen');
+const auditRoot = join(state, 'data', 'duyet-ban-thu');
 const batchFile = join(state, 'data', 'kich-ban-bo-sung.json');
 const drafts = hosted ? null : JSON.parse(await readFile(join(here, 'outreach.json'), 'utf8'));
 const outreachDrafts = () => hosted ? cloudData.outreach : drafts;
@@ -34,6 +39,7 @@ if (!hosted) {
   await mkdir(profileRoot, { recursive: true });
   await mkdir(recoveryRoot, { recursive: true });
   await mkdir(outreachRoot, { recursive: true });
+  await mkdir(auditRoot, { recursive: true });
   for (const code of speakers) await mkdir(join(voiceRoot, code), { recursive: true });
 }
 const inviteFile = join(state, 'invites.json');
@@ -56,10 +62,14 @@ async function loadKey(file) {
 }
 const joinKey = hosted ? process.env.MONG_JOIN_KEY : await loadKey('join-key.txt');
 const adminKey = hosted ? process.env.MONG_ADMIN_KEY : await loadKey('admin-key.txt');
+const auditorKey = hosted ? undefined : await loadKey('auditor-key.txt');
 const tokenPattern = /^[A-Za-z0-9_-]{32}$/u;
 const recordingName = /^READ_(?:CORE|EXT|NEW)_\d{3,}\.wav$/u;
 const backupKey = /^(?:nguoi-thu\/CB(?:0[1-3]|-[a-f0-9]{20})\.json|hoi-phuc\/[a-f0-9]{64}\.json|ban-thu\/CB(?:0[1-3]|-[a-f0-9]{20})\/READ_(?:CORE|EXT|NEW)_\d{3,}\.wav|kich-ban-bo-sung\.json|tuyen-truyen\/[a-z-]+(?:-[a-f0-9]{20}\.(?:wav|mp3)|\.json))$/u;
 const digest = value => createHash('sha256').update(value).digest('hex');
+const reviewFile = /^(?<clip>(?<code>CB(?:0[1-3]|-[a-f0-9]{20}))_(?<id>READ_(?:CORE|EXT|NEW)_\d{3,}))_(?<reviewerId>[a-f0-9]{32})\.json$/u;
+const reviewPrefix = 'duyet-ban-thu/';
+const isBackupKey = key => backupKey.test(key) || (key.startsWith(reviewPrefix) && reviewFile.test(key.slice(reviewPrefix.length)));
 const participantCode = key => 'CB-' + digest(key).slice(0, 20);
 const recoveryAttempts = new Map();
 const identityName = name => name.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
@@ -151,9 +161,12 @@ function checkKey(key, expected) {
 const blobKey = path => relative(join(state, 'data'), path).split(sep).join('/');
 const blobs = () => cloudData.store();
 async function requestCredentials() {
-  if (!hosted) return { admin: adminKey, join: joinKey, legacy: invitations };
-  return { admin: process.env.MONG_ADMIN_KEY?.trim(), join: process.env.MONG_JOIN_KEY?.trim(),
-    legacy: invitations };
+  if (!hosted) return { admin: adminKey, auditor: auditorKey, join: joinKey, legacy: invitations };
+  const admin = process.env.MONG_ADMIN_KEY?.trim();
+  const configuredAuditor = process.env.MONG_AUDITOR_KEY?.trim();
+  const auditor = tokenPattern.test(configuredAuditor || '') ? configuredAuditor : admin &&
+    createHmac('sha256', admin).update('loiban/auditor-key/v1').digest('base64url').slice(0, 32);
+  return { admin, join: process.env.MONG_JOIN_KEY?.trim(), auditor, legacy: invitations };
 }
 async function readData(path, encoding) {
   if (!hosted) return readFile(path, encoding);
@@ -330,6 +343,12 @@ async function adminRecording(res, code, id) {
       return { id: promptId, vi: prompt?.vi, mvn: prompt?.mvn, topic: prompt?.topic, mvnNeedsReview: prompt?.mvnNeedsReview };
     }));
   }
+  const { audio, metadata } = await readOriginalRecording(code, id);
+  return sendRecording(res, audio, metadata);
+}
+
+async function readOriginalRecording(code, id) {
+  const folder = join(voiceRoot, code);
   const path = join(folder, id + '.wav');
   try {
     let audio;
@@ -348,14 +367,175 @@ async function adminRecording(res, code, id) {
       audio = wav;
       metadata = saved?.promptId === id && saved.wavSha256 === digest(audio) ? saved : null;
     }
-    res.writeHead(200, { ...headers('audio/wav'), 'Content-Length': audio.length,
-      ...(metadata?.speechMode === 'free' && { 'X-Mong-Speech-Mode': 'free' }),
-      ...(typeof metadata?.text === 'string' && metadata.text.length > 0 && metadata.text.length <= 320 && { 'X-Mvn-Transcript': encodeURIComponent(metadata.text) }) });
-    return res.end(audio);
+    return { audio, metadata };
   } catch (error) {
     if (error.code === 'ENOENT') throw httpError(404, 'Không tìm thấy bản thu.');
     throw error;
   }
+}
+
+function sendRecording(res, audio, metadata) {
+  res.writeHead(200, { ...headers('audio/wav'), 'Content-Length': audio.length,
+    ...(metadata?.speechMode === 'free' && { 'X-Mong-Speech-Mode': 'free' }),
+    ...(typeof metadata?.text === 'string' && metadata.text.length > 0 && metadata.text.length <= 320 && { 'X-Mvn-Transcript': encodeURIComponent(metadata.text) }) });
+  return res.end(audio);
+}
+
+const auditPath = (code, id, reviewerId) => join(auditRoot, `${code}_${id}_${reviewerId}.json`);
+
+function readAuditor(req) {
+  let name;
+  try { name = decodeURIComponent(req.headers['x-mong-reviewer'] || '').normalize('NFC').trim().replace(/ +/gu, ' '); }
+  catch { throw httpError(422, 'Tên người duyệt không hợp lệ.'); }
+  if (!name || name.length > 80 || !/\p{L}/u.test(name) || /[\p{Cc}\p{Cf}]/u.test(name)) {
+    throw httpError(422, 'Nhập tên người duyệt, tối đa 80 ký tự.');
+  }
+  return { name, id: digest(name.toLocaleLowerCase('vi')).slice(0, 32) };
+}
+
+async function readAudit(path) {
+  if (hosted) {
+    const item = await blobs().getWithMetadata(blobKey(path), { type: 'json' });
+    return item ? { record: item.data, etag: item.etag } : {};
+  }
+  try { return { record: JSON.parse(await readData(path, 'utf8')) }; }
+  catch (error) { if (error.code !== 'ENOENT') throw error; return {}; }
+}
+
+async function auditQueue(reviewer) {
+  const [{ prompts }, profiles, reviews] = await Promise.all([loadDeck(), listData(profileRoot), listData(auditRoot)]);
+  const byId = new Map(prompts.map(row => [row.id, row]));
+  const counts = new Map();
+  const reviewed = new Set();
+  for (const name of reviews) {
+    const match = reviewFile.exec(name)?.groups;
+    if (!match) continue;
+    counts.set(match.clip, (counts.get(match.clip) || 0) + 1);
+    if (match.reviewerId === reviewer.id) reviewed.add(match.clip);
+  }
+  const users = profiles.filter(name => /^CB(?:0[1-3]|-[a-f0-9]{20})\.json$/u.test(name));
+  return (await Promise.all(users.sort().map(async name => {
+    const code = name.slice(0, -5);
+    const recordings = await recordedFiles(join(voiceRoot, code));
+    return recordings.sort().map(file => {
+      const id = file.slice(0, -4);
+      const prompt = byId.get(id);
+      const key = `${code}_${id}`;
+      return { code, id, vi: prompt?.vi, topic: prompt?.topic, reviewed: reviewed.has(key), opinions: counts.get(key) || 0 };
+    });
+  }))).flat();
+}
+
+function auditSummary(record, reviewerId) {
+  return record ? { revision: record.revision, reviewedAt: record.reviewedAt, text: record.text,
+    replacement: Boolean(record.replacement), decision: record.decision, note: record.note,
+    reviewer: record.reviewer, reviewerId } : null;
+}
+
+async function getOpinions(code, id, sourceSha256) {
+  const prefix = `${code}_${id}_`;
+  const files = hosted
+    ? (await blobs().list({ prefix: `${blobKey(auditRoot)}/${prefix}` })).blobs.map(({ key }) => key.split('/').at(-1))
+    : await listData(auditRoot);
+  const matches = files.filter(file => file.startsWith(prefix) && reviewFile.test(file));
+  const opinions = await Promise.all(matches.map(async file => {
+    const { record } = await readAudit(join(auditRoot, file));
+    return record?.sourceSha256 === sourceSha256 ? auditSummary(record, reviewFile.exec(file).groups.reviewerId) : null;
+  }));
+  return opinions.filter(Boolean).sort((a, b) => a.reviewer.localeCompare(b.reviewer, 'vi'));
+}
+
+async function adminAudits() {
+  const [{ prompts }, files] = await Promise.all([loadDeck(), listData(auditRoot)]);
+  const byId = new Map(prompts.map(row => [row.id, row]));
+  const checks = files.map(file => reviewFile.exec(file)).filter(Boolean);
+  const rows = await Promise.all(checks.map(async match => {
+    const { code, id, reviewerId } = match.groups;
+    const [file] = match;
+    const path = join(auditRoot, file);
+    const cached = hosted ? (await blobs().getMetadata(blobKey(path)))?.metadata?.summary : null;
+    const entry = cached || auditSummary((await readAudit(path)).record, reviewerId);
+    if (!entry) return null;
+    const prompt = byId.get(id);
+    return { ...entry, code, id, vi: prompt?.vi, topic: prompt?.topic };
+  }));
+  return rows.filter(Boolean).sort((a, b) => b.reviewedAt.localeCompare(a.reviewedAt));
+}
+
+async function reviewedRecording(original, code, id, reviewerId) {
+  const { record } = await readAudit(auditPath(code, id, reviewerId));
+  if (!record?.replacement || record.sourceSha256 !== digest(original.audio)) {
+    throw httpError(404, 'Không tìm thấy bản thu thay thế.');
+  }
+  return Buffer.from(record.replacement.wav, 'base64');
+}
+
+async function saveAudit(req, code, id, original, reviewer) {
+  const payload = await body(req, 1600000);
+  let input;
+  try { input = JSON.parse(payload); } catch { throw httpError(400, 'Dữ liệu duyệt không hợp lệ.'); }
+  const decision = input?.decision;
+  if (!['accepted', 'corrected', 'needs_work'].includes(decision)) throw httpError(422, 'Hãy chọn kết quả duyệt.');
+  const text = typeof input.text === 'string' ? input.text.trim().normalize('NFC').replace(/\s+/gu, ' ') : '';
+  const note = typeof input.note === 'string' ? input.note.trim().normalize('NFC').replace(/\s+/gu, ' ') : '';
+  if ((decision !== 'needs_work' && !text) || text.length > 320 || /[\p{Cc}\p{Cf}]/u.test(text)) {
+    throw httpError(422, 'Câu Mông cần có từ 1 đến 320 ký tự.');
+  }
+  if (note.length > 400 || /[\p{Cc}\p{Cf}]/u.test(note)) throw httpError(422, 'Ghi chú tối đa 400 ký tự.');
+  const sourceSha256 = digest(original.audio);
+  if (input.sourceSha256 !== sourceSha256) throw httpError(409, 'Bản gốc đã đổi. Hãy mở lại bản thu.');
+  let replacement;
+  if (input.replacement !== undefined) {
+    if (typeof input.replacement !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/u.test(input.replacement)) {
+      throw httpError(400, 'Bản thu thay thế không hợp lệ.');
+    }
+    const wav = Buffer.from(input.replacement, 'base64');
+    wavDuration(wav);
+    replacement = { wav: wav.toString('base64'), sha256: digest(wav) };
+  }
+  const path = auditPath(code, id, reviewer.id);
+  const conflict = () => httpError(409, 'Đã có người lưu bản duyệt khác. Hãy mở lại bản thu.');
+  const commit = async () => {
+    const { record: last, etag } = await readAudit(path);
+    if (input.revision !== (last?.revision ?? null)) throw conflict();
+    const voice = replacement || (input.keepReplacement === true && last?.sourceSha256 === sourceSha256 && last.replacement);
+    const record = { revision: randomBytes(12).toString('hex'), sourceSha256, text, decision, note, reviewer: reviewer.name,
+      reviewedAt: new Date().toISOString(), ...(voice && { replacement: voice }) };
+    if (hosted) {
+      if (last && !etag) throw conflict();
+      const condition = last ? { onlyIfMatch: etag } : { onlyIfNew: true };
+      const saved = await blobs().setJSON(blobKey(path), record, {
+        ...condition, metadata: { summary: auditSummary(record, reviewer.id) },
+      });
+      if (!saved.modified) throw conflict();
+    } else await writeAtomic(path, JSON.stringify(record));
+    return auditSummary(record, reviewer.id);
+  };
+  return hosted ? commit() : withFileLock(path, commit);
+}
+
+async function handleAudit(req, res, url, path) {
+  const reviewer = readAuditor(req);
+  if (req.method === 'GET' && path === '/api/auditor/queue') return json(res, 200, {
+    reviewerId: reviewer.id, rows: await auditQueue(reviewer),
+  });
+  const clip = /^\/api\/auditor\/recordings\/(CB(?:0[1-3]|-[a-f0-9]{20}))\/(READ_(?:CORE|EXT|NEW)_\d{3,})(\/audio)?$/u.exec(path);
+  if (!clip) throw httpError(404, 'Không tìm thấy thao tác duyệt.');
+  const [, code, id, isAudio] = clip;
+  const original = await readOriginalRecording(code, id);
+  if (req.method === 'GET' && isAudio) {
+    const owner = url.searchParams.get('reviewer');
+    if (!owner) return sendRecording(res, original.audio);
+    if (!/^[a-f0-9]{32}$/u.test(owner)) throw httpError(404, 'Không tìm thấy bản thu thay thế.');
+    return sendRecording(res, await reviewedRecording(original, code, id, owner));
+  }
+  if (req.method === 'GET' && !isAudio) {
+    const sourceSha256 = digest(original.audio);
+    return json(res, 200, { text: original.metadata?.text || '', sourceSha256,
+      opinions: await getOpinions(code, id, sourceSha256) });
+  }
+  if (req.method === 'PUT' && !isAudio) return json(res, 200, await saveAudit(req, code, id, original, reviewer));
+  throw httpError(405, 'Không hỗ trợ thao tác này.');
 }
 function wavDuration(wav) {
   if (wav.length < 44 || wav.toString('ascii', 0, 4) !== 'RIFF' || wav.readUInt32LE(4) !== wav.length - 8 ||
@@ -437,6 +617,13 @@ function json(res, status, value) {
   res.writeHead(status, headers('application/json; charset=utf-8')); res.end(JSON.stringify(value));
 }
 const locks = new Map();
+async function withFileLock(path, work) {
+  const previous = locks.get(path) || Promise.resolve();
+  const pending = previous.catch(() => {}).then(work);
+  locks.set(path, pending);
+  try { return await pending; } finally { if (locks.get(path) === pending) locks.delete(path); }
+}
+
 async function saveVoice(code, prompt, wav, text, speechMode) {
   const path = join(voiceRoot, code, prompt.id + '.wav');
   const transcriptPath = join(voiceRoot, code, prompt.id + '.json');
@@ -490,18 +677,32 @@ export async function handleRequest(req, res) {
     if (req.method === 'POST' && path === '/api/recover') {
       return json(res, 200, await recover(req, credentials));
     }
+    if (path.startsWith('/api/auditor/')) {
+      if (!checkKey(key, credentials.auditor) && !checkKey(key, credentials.admin)) {
+        throw httpError(401, 'Cần mã duyệt bản thu.');
+      }
+      return await handleAudit(req, res, url, path);
+    }
     if (path.startsWith('/api/admin/')) {
       if (!checkKey(key, credentials.admin)) throw httpError(401, 'Cần mã quản lý riêng.');
       if (req.method === 'GET' && path === '/api/admin/progress') return json(res, 200, await progress(true));
+      if (req.method === 'GET' && path === '/api/admin/auditor-key') return json(res, 200, { key: credentials.auditor });
+      if (req.method === 'GET' && path === '/api/admin/audits') return json(res, 200, await adminAudits());
+      const audited = path.match(/^\/api\/admin\/audit-audio\/(CB(?:0[1-3]|-[a-f0-9]{20}))\/(READ_(?:CORE|EXT|NEW)_\d{3,})\/([a-f0-9]{32})$/u);
+      if (req.method === 'GET' && audited) {
+        const [, code, id, reviewerId] = audited;
+        const audio = await reviewedRecording(await readOriginalRecording(code, id), code, id, reviewerId);
+        return sendRecording(res, audio);
+      }
       const recording = path.match(/^\/api\/admin\/recordings\/(CB(?:0[1-3]|-[a-f0-9]{20}))(?:\/(READ_(?:CORE|EXT|NEW)_\d{3,}))?$/u);
       if (req.method === 'GET' && recording) return await adminRecording(res, recording[1], recording[2]);
       if (hosted && req.method === 'GET' && path === '/api/admin/backup') {
         const storageKey = url.searchParams.get('file');
         if (!storageKey) {
           const listing = await blobs().list();
-          return json(res, 200, listing.blobs.filter(item => backupKey.test(item.key)));
+          return json(res, 200, listing.blobs.filter(item => isBackupKey(item.key)));
         }
-        if (!backupKey.test(storageKey)) throw httpError(404, 'Không tìm thấy tệp.');
+        if (!isBackupKey(storageKey)) throw httpError(404, 'Không tìm thấy tệp.');
         const file = await blobs().getWithMetadata(storageKey, { type: 'arrayBuffer' });
         if (!file) throw httpError(404, 'Không tìm thấy tệp.');
         const etag = file.etag;
@@ -547,7 +748,7 @@ export async function handleRequest(req, res) {
       }
       const { key: personalKey, ...details } = await readProfile(req);
       if (typeof personalKey !== 'string' || !tokenPattern.test(personalKey) ||
-          [credentials.join, credentials.admin].some(reserved => checkKey(personalKey, reserved))) {
+          [credentials.join, credentials.admin, credentials.auditor].some(reserved => checkKey(personalKey, reserved))) {
         throw httpError(400, 'Chưa tạo được mã người thu.');
       }
       const code = participantCode(personalKey);
@@ -556,7 +757,7 @@ export async function handleRequest(req, res) {
       if (!await profileFor(code)) await writeAtomic(join(profileRoot, code + '.json'), JSON.stringify(profile) + '\n');
       return json(res, 200, { code });
     }
-    if (!key || checkKey(key, credentials.join) || checkKey(key, credentials.admin)) throw httpError(401, 'Hãy mở lại link mời thu âm.');
+    if (!key || [credentials.join, credentials.admin, credentials.auditor].some(reserved => checkKey(key, reserved))) throw httpError(401, 'Hãy mở lại link mời thu âm.');
     const legacy = speakers.find(code => checkKey(key, credentials.legacy?.[code]));
     const recoveredCode = /^[a-f0-9]{20}/u.test(key) ? 'CB-' + key.slice(0, 20) : null;
     const signed = recoveredCode && credentials.admin && checkKey(key, resumeToken(recoveredCode, credentials.admin));

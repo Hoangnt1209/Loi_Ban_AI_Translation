@@ -12,6 +12,10 @@ let objectUrl;
 let audioLimit = 12 * 1024 * 1024;
 let recordingRequest;
 let recordingUrl;
+let auditAudioRequest;
+let auditAudioUrl;
+const auditDecisions = { accepted: 'Đạt', corrected: 'Đã sửa', needs_work: 'Cần xử lý' };
+
 
 async function request(route, options = {}, audio = false) {
   const res = await fetch('/api/admin/' + route, { ...options,
@@ -113,6 +117,135 @@ async function playRecording(code, row, item) {
   }
 }
 
+function clearAuditAudio() {
+  auditAudioRequest?.abort();
+  const panel = get('audit-player');
+  const player = get('audit-audio');
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+  player.hidden = panel.hidden = true;
+  get('audit-reviewer').append(panel);
+  if (auditAudioUrl) URL.revokeObjectURL(auditAudioUrl);
+  auditAudioUrl = undefined;
+}
+
+async function playAudit(row, replacement, item) {
+  clearAuditAudio();
+  const panel = get('audit-player');
+  const status = get('audit-player-status');
+  const player = get('audit-audio');
+  item.append(panel);
+  panel.hidden = false;
+  status.textContent = 'Đang tải bản thu…';
+  const controller = auditAudioRequest = new AbortController();
+  const clip = row.code + '/' + row.id;
+  try {
+    const path = replacement ? 'audit-audio/' + clip + '/' + row.reviewerId : 'recordings/' + clip;
+    const { blob } = await request(path, { signal: controller.signal }, true);
+    if (controller.signal.aborted) return;
+    auditAudioUrl = URL.createObjectURL(blob);
+    player.src = auditAudioUrl;
+    player.hidden = false;
+    status.textContent = replacement ? 'Bản thu thay thế' : 'Bản thu gốc';
+    await player.play().catch(() => {});
+  } catch (error) { if (!controller.signal.aborted) status.textContent = error.message; }
+}
+
+function showAuditor(reviewerRows, opener) {
+  clearAuditAudio();
+  for (const button of get('audit-reviewers').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button === opener));
+  }
+  const heading = get('audit-reviewer-title');
+  heading.textContent = reviewerRows[0].reviewer;
+  get('audit-results').replaceChildren(...reviewerRows.map(row => {
+    const item = document.createElement('li');
+    const prompt = document.createElement('strong');
+    prompt.textContent = row.vi || row.id;
+    const metadata = document.createElement('p');
+    metadata.textContent = [auditDecisions[row.decision], row.topic, row.code, row.id].filter(Boolean).join(' · ');
+    item.append(prompt, metadata);
+    for (const [label, value] of [['Chữ Mông', row.text], ['Ghi chú', row.note]]) {
+      if (!value) continue;
+      const p = document.createElement('p');
+      p.textContent = label + ' · ' + value;
+      item.append(p);
+    }
+    for (const replacement of row.replacement ? [false, true] : [false]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'text-button';
+      button.textContent = replacement ? 'Nghe bản thay thế' : 'Nghe bản gốc';
+      button.onclick = () => playAudit(row, replacement, item);
+      item.append(button);
+    }
+    return item;
+  }));
+  get('audit-reviewer').hidden = false;
+  heading.focus();
+}
+
+async function refreshAudits() {
+  const status = get('audit-status');
+  const reload = get('audit-reload');
+  if (!credential || reload.disabled) return;
+  reload.disabled = true;
+  status.textContent = 'Đang tải kết quả duyệt…';
+  clearAuditAudio();
+  get('audit-reviewer').hidden = true;
+  get('audit-reviewers').replaceChildren();
+  try {
+    const rows = await request('audits');
+    const grouped = new Map();
+    for (const row of rows) {
+      if (!grouped.has(row.reviewerId)) grouped.set(row.reviewerId, []);
+      grouped.get(row.reviewerId).push(row);
+    }
+    const reviewers = [...grouped.values()].sort((a, b) => a[0].reviewer.localeCompare(b[0].reviewer, 'vi'));
+    status.textContent = reviewers.length ? `${reviewers.length} người đã gửi · ${rows.length} ý kiến` : 'Chưa có ý kiến duyệt.';
+    get('audit-reviewers').replaceChildren(...reviewers.map(reviews => {
+      const li = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'text-button';
+      button.textContent = reviews[0].reviewer;
+      button.setAttribute('aria-pressed', 'false');
+      button.onclick = () => showAuditor(reviews, button);
+      const counts = Object.entries(auditDecisions).map(([decision, label]) =>
+        reviews.filter(row => row.decision === decision).length + ' ' + label.toLowerCase());
+      li.append(button, document.createTextNode(' · ' + counts.join(' · ')));
+      return li;
+    }));
+  } catch (error) { status.textContent = error.message; }
+  finally { reload.disabled = false; }
+}
+
+get('audit-details').ontoggle = event => {
+  if (event.currentTarget.open) void refreshAudits();
+  else {
+    clearAuditAudio();
+    get('auditor-key-output').hidden = true;
+    get('auditor-key-output').textContent = '';
+  }
+};
+get('audit-reload').onclick = refreshAudits;
+get('show-auditor-key').onclick = async () => {
+  const button = get('show-auditor-key');
+  const output = get('auditor-key-output');
+  if (!output.hidden) { output.hidden = true; output.textContent = ''; return; }
+  button.disabled = true;
+  try {
+    const { key } = await request('auditor-key');
+    output.textContent = key;
+  } catch (error) {
+    output.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    output.hidden = false;
+  }
+};
+
 function choose(row) {
   if (get('publish-button').disabled) return;
   active = row;
@@ -191,10 +324,12 @@ async function refresh() {
       return li;
     }));
     get('admin-progress').hidden = false;
+    get('admin-audits').hidden = false;
     get('batch-panel').hidden = false;
     get('outreach-panel').hidden = false;
   } catch (error) {
     clearRecording();
+    clearAuditAudio();
     get('recording-panel').hidden = true;
     if (error.status === 401) {
       credential = '';
@@ -203,6 +338,7 @@ async function refresh() {
     get('access-panel').hidden = false;
     get('access-panel').open = true;
     get('admin-progress').hidden = true;
+    get('admin-audits').hidden = true;
     get('batch-panel').hidden = true;
     get('outreach-panel').hidden = true;
     get('admin-status').hidden = false;

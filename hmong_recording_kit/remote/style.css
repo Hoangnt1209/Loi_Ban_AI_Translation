@@ -72,3 +72,28 @@ audio { width: 100%; margin-bottom: 12px; }
 #recording-clip-status:empty { display: none; }
 #outreach-list { margin-top: 16px; }
 #outreach-list p { white-space: pre-wrap; }
+
+.audit-top { width: min(100% - 36px, 760px); }
+.audit-signout { margin-left: auto; }
+.audit-guide { margin: 14px 0; }
+.audit-guide ol { margin-bottom: 0; }
+.audit-clip h2 { font-size: clamp(20px, 5vw, 26px); line-height: 1.35; margin: 0 0 18px; }
+.audit-clip .topic { max-width: 100%; overflow-wrap: anywhere; margin: 0 0 12px; }
+.audit-clip textarea { margin: 0; }
+.audit-fields { display: grid; gap: 11px; }
+#current-text { margin-top: 0; overflow-wrap: anywhere; }
+#replacement-panel { margin-bottom: 12px; }
+.audit-clip small { color: var(--subtle); line-height: 1.5; }
+.audit-clip details { margin-top: 16px; }
+.audit-clip li p { margin: 5px 0; }
+.audit-actions, .audit-voice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.audit-actions button { flex: 1 1 205px; min-height: 48px; }
+.audit-secondary { color: #654922; background: #f1ead7; padding: 10px 16px; border-radius: 15px; }
+.audit-voice .text-button, .audit-signout { min-height: 44px; }
+.audit-voice input { font-size: 14px; }
+.audit-file { color: var(--subtle); font-size: 14px; }
+#audit-details { margin: 14px 0 0; }
+#audit-reviewer-title { font-size: 21px; }
+#audit-results p { margin: 6px 0; }
+#audit-reviewers button, #audit-results button { min-height: 44px; }
+#audit-reviewers button[aria-pressed="true"] { text-decoration: underline; }

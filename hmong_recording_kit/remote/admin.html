@@ -39,6 +39,25 @@
         </section>
       </div>
     </section>
+    <section id="admin-audits" class="card" hidden>
+      <h1>Người duyệt</h1>
+      <details id="audit-details">
+        <summary>Xem kết quả duyệt</summary>
+        <p id="audit-status" class="status" role="status"></p>
+        <button id="show-auditor-key" type="button" class="text-button">Xem mã duyệt để chia sẻ</button>
+        <p id="auditor-key-output" class="status" role="status" hidden></p>
+        <button id="audit-reload" type="button" class="text-button">Làm mới kết quả duyệt</button>
+        <ul id="audit-reviewers" class="plain-list"></ul>
+        <section id="audit-reviewer" aria-labelledby="audit-reviewer-title" hidden>
+          <h2 id="audit-reviewer-title" tabindex="-1"></h2>
+          <ul id="audit-results" class="plain-list"></ul>
+          <div id="audit-player" hidden>
+            <p id="audit-player-status" class="status" role="status"></p>
+            <audio id="audit-audio" controls aria-label="Bản thu đang đối chiếu" hidden></audio>
+          </div>
+        </section>
+      </details>
+    </section>
     <section id="batch-panel" class="card" hidden>
       <h1>Thêm đợt câu thu âm</h1>
       <form id="add-batch">
