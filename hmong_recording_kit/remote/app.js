@@ -89,7 +89,9 @@ function showAccounts() {
     button.onclick = () => activate(row.key);
     return button;
   });
-  get('saved-people').replaceChildren(...buttons);
+  const saved = get('saved-people');
+  saved.replaceChildren(...buttons);
+  saved.hidden = buttons.length === 0;
   get('account-status').textContent = '';
   show('account-panel');
 }
@@ -469,5 +471,6 @@ try {
   }
   refreshOutreach();
 } catch (error) {
-  get('entry-message').textContent = error.message;
+  showAccounts();
+  get('account-status').textContent = error.message;
 }

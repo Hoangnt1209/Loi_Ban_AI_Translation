@@ -17,19 +17,19 @@
       <p id="entry-message" role="status">Đang mở gói thu âm…</p>
     </section>
     <section id="account-panel" class="card" hidden>
-      <h1>Ai sẽ thu âm?</h1>
-      <div id="saved-people" class="saved-people"></div>
-      <button class="primary" id="new-person" type="button">Tạo hồ sơ mới</button>
-      <details id="resume-form-panel">
-        <summary>Đăng nhập để thu tiếp</summary>
-        <form id="resume-form">
-          <label for="resume-name">Tên bạn đã nhập</label>
-          <input id="resume-name" maxlength="80" autocomplete="name" required>
-          <label for="resume-pin">Mã thu tiếp 4 số</label>
-          <input id="resume-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
-          <button class="text-button" id="resume-person" type="submit">Thu tiếp</button>
-        </form>
-      </details>
+      <h1>Thu âm tiếng Mông</h1>
+      <div id="saved-people" class="saved-people" hidden></div>
+      <form id="resume-form" aria-labelledby="resume-title">
+        <h2 id="resume-title">Đăng nhập để thu tiếp</h2>
+        <label for="resume-name">Tên bạn đã nhập</label>
+        <input id="resume-name" maxlength="80" autocomplete="name" required>
+        <label for="resume-pin">Mã thu tiếp 4 số</label>
+        <input id="resume-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+        <button class="primary" id="resume-person" type="submit">Đăng nhập</button>
+      </form>
+      <div class="new-account">
+        <button class="text-button" id="new-person" type="button">Tạo hồ sơ mới</button>
+      </div>
       <p id="account-status" class="status" role="status"></p>
     </section>
     <section id="profile-panel" class="card" hidden>
@@ -60,7 +60,7 @@
         <button class="primary" id="profile-submit">Bắt đầu thu</button>
         <p class="status" id="profile-status" role="status"></p>
       </form>
-      <button class="text-button" id="return-accounts" type="button" hidden>Về danh sách người thu</button>
+      <button class="text-button" id="return-accounts" type="button" hidden>Về trang đăng nhập</button>
     </section>
     <section id="record-panel" hidden>
       <div class="progress-line"><strong id="progress-label"></strong><button class="text-button" id="edit-profile">Thông tin</button></div>
