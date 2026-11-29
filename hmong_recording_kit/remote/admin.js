@@ -98,8 +98,9 @@ async function playRecording(code, row, item) {
     else if (!clip.transcript) transcript.textContent = 'Bản thu này chưa có chữ Mông lưu kèm.';
     else {
       const fromPrompt = clip.transcript.normalize('NFC') === row.mvn?.normalize('NFC');
-      transcript.textContent = (fromPrompt ? 'Câu Mông gợi ý từ kịch bản · ' : 'Chữ Mông lưu kèm · ') +
-        clip.transcript + ' (chưa đối chiếu bản thu)';
+      const label = fromPrompt && row.mvnNeedsReview ? 'Bản nháp kịch bản pha tiếng Việt'
+        : fromPrompt ? 'Câu Mông gợi ý từ kịch bản' : 'Chữ Mông lưu kèm';
+      transcript.textContent = label + ' · ' + clip.transcript + ' (chưa đối chiếu bản thu)';
     }
     transcript.hidden = false;
     recordingUrl = URL.createObjectURL(clip.blob);

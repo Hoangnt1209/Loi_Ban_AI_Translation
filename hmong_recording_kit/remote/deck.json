@@ -842,6 +842,7 @@
       "topic": "Công an & Hộ tịch",
       "vi": "Số điện thoại đường dây nóng của trưởng công an xã được dán công khai tại bảng tin bản.",
       "mvn": "Số điện thoại đường dây nóng ntơưv trưởng công an xã tâu tsês nhoz bảng tin luz jok.",
+      "mvnNeedsReview": true,
       "priority": "service"
     },
     {

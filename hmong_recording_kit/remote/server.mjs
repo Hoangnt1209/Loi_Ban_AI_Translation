@@ -327,7 +327,7 @@ async function adminRecording(res, code, id) {
     return json(res, 200, files.sort().map(file => {
       const promptId = file.slice(0, -4);
       const prompt = byId.get(promptId);
-      return { id: promptId, vi: prompt?.vi, mvn: prompt?.mvn, topic: prompt?.topic };
+      return { id: promptId, vi: prompt?.vi, mvn: prompt?.mvn, topic: prompt?.topic, mvnNeedsReview: prompt?.mvnNeedsReview };
     }));
   }
   const path = join(folder, id + '.wav');
@@ -568,8 +568,8 @@ export async function handleRequest(req, res) {
       const files = new Set(await listData(join(voiceRoot, code)));
       const recoveryCode = await registerRecovery(existingProfile, credentials.admin);
       return json(res, 200, { code, profile: existingProfile, recoveryCode, version,
-        prompts: orderFor(code, prompts).map(({ id, topic, vi, mvn, batch, priority }) =>
-          ({ id, topic, vi, mvn, batch, priority, done: files.has(id + '.wav') })) });
+        prompts: orderFor(code, prompts).map(({ id, topic, vi, mvn, batch, priority, mvnNeedsReview }) =>
+          ({ id, topic, vi, mvn: mvnNeedsReview ? undefined : mvn, mvnNeedsReview, batch, priority, done: files.has(id + '.wav') })) });
     }
     if (req.method === 'POST' && path === '/api/profile') {
       const { key: unused, ...details } = await readProfile(req);

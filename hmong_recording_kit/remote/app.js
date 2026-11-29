@@ -176,13 +176,14 @@ function nextPrompt() {
   window.speechSynthesis?.cancel();
   if (active?.id !== next.id) spokenText = next.mvn;
   active = next;
+  updateMongReference();
   get('topic').textContent = (active.batch > 1 ? 'Đợt ' + active.batch + ' · ' : '') + active.topic;
-  get('mong-text').textContent = spokenText;
+  get('mong-text').textContent = spokenText || '';
   get('vi-text').textContent = active.vi;
   show('record-panel');
   status(count > 0 && count % 40 === 0
     ? 'Bạn có thể nghỉ rồi mở lại trên cùng trình duyệt để thu tiếp.'
-    : get('read-mong').checked ? 'Bấm Ghi âm và đọc câu tiếng Mông.' : 'Bấm Ghi âm rồi nói ý trên bằng tiếng Mông.');
+    : readsMong() ? 'Bấm Ghi âm và đọc câu tiếng Mông.' : 'Bấm Ghi âm rồi nói ý trên bằng tiếng Mông.');
 }
 
 get('check-new').onclick = async () => {
@@ -279,9 +280,18 @@ function editor(open) {
     get('edit-text').focus();
   }
 }
+function readsMong() {
+  return !!active && !active.mvnNeedsReview && get('read-mong').checked;
+}
+
+function updateMongReference() {
+  get('mong-choice').hidden = !!active?.mvnNeedsReview;
+  get('mong-reference').hidden = !readsMong();
+}
+
 get('read-mong').onchange = () => {
-  get('mong-reference').hidden = !get('read-mong').checked;
-  if (!get('read-mong').checked && !get('text-editor').hidden) {
+  updateMongReference();
+  if (!readsMong() && !get('text-editor').hidden) {
     editor(false);
     get('read-mong').focus();
   }
@@ -382,7 +392,7 @@ async function upload() {
   try {
     const result = await api('voice/' + active.id, {method: 'PUT', headers: {
       'Content-Type': 'audio/wav',
-      ...(get('read-mong').checked ? { 'X-Mong-Text': encodeURIComponent(spokenText) } : { 'X-Mong-Speech-Mode': 'free' }),
+      ...(readsMong() ? { 'X-Mong-Text': encodeURIComponent(spokenText) } : { 'X-Mong-Speech-Mode': 'free' }),
     }, body: pending});
     if (result.saved !== active.id) throw Error('Chưa xác nhận được bản thu.');
     active.done = true;
