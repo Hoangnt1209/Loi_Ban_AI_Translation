@@ -1,0 +1,14 @@
+{
+  "id": "leviathan2507/hmong-vov4-voice1-full",
+  "title": "hmong-vov4-voice1-full",
+  "code_file": "job.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaP100",
+  "dataset_sources": ["leviathan2507/hmong-vov4-voice1-job"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

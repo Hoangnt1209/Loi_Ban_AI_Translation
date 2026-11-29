@@ -12,6 +12,7 @@
    Đầu ra: ../hmong_zipformer_vn/dataset/
      - manifests.jsonl (id, wav, text, speaker, duration)
 """
+import argparse
 import json
 import os
 import re
@@ -50,6 +51,14 @@ def clean_asr_text_vn(text: str) -> str:
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tts-keep", help="file id từ filter_tts_segments.py; nếu có, chỉ các câu VOV4 này vào Piper (speaker 1)")
+    args = ap.parse_args()
+    tts_keep = None
+    if args.tts_keep:
+        tts_keep = set(open(args.tts_keep, encoding="utf-8").read().split())
+        print(f"[*] Dùng danh sách lọc {args.tts_keep}: {len(tts_keep)} câu VOV4 cho Piper")
+
     os.makedirs(os.path.join(PIPER_DIR, "wav"), exist_ok=True)
     os.makedirs(ZIPF_DIR, exist_ok=True)
 
@@ -145,13 +154,16 @@ def main():
 
             # Đưa vào Piper TTS CHỈ KHI cả bài phát thanh là Giọng Nam thuần (median <= 130Hz, p75 <= 135Hz) và câu sạch nhạc
             wav22 = os.path.join(HERE, "data", "segments", "wav22", f"{sid}.wav")
-            if (
-                is_pure_male_article
-                and 75.0 <= r.get("f0_hz", 0) <= 135.0
-                and r.get("music_ratio", 1.0) < 0.05
-                and r.get("score", 0) >= 0.85
-                and os.path.exists(wav22)
-            ):
+            if tts_keep is not None:
+                use_for_tts = sid in tts_keep  # filter_tts_segments.py đã áp luật gốc + lọc bổ sung
+            else:
+                use_for_tts = (
+                    is_pure_male_article
+                    and 75.0 <= r.get("f0_hz", 0) <= 135.0
+                    and r.get("music_ratio", 1.0) < 0.05
+                    and r.get("score", 0) >= 0.85
+                )
+            if use_for_tts and os.path.exists(wav22):
                 dst = os.path.join(PIPER_DIR, "wav", f"{sid}.wav")
                 link_or_copy(wav22, dst)
                 piper_lines.append(f"{sid}|1|{text_vn}\n")

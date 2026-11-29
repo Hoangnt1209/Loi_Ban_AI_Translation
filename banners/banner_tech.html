@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lời Bản – Kiến trúc kỹ thuật</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="banner.css">
+<style>
+  .hero { --hero-h: 1572px; }
+
+  .speed { margin-top: 28px; }
+  .speed > div { padding: 16px 28px 16px; border-radius: 22px; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.14); }
+  .speed .hot { background: linear-gradient(150deg, rgba(235,165,58,.28), rgba(235,165,58,.08)); border-color: rgba(235,165,58,.6); }
+  .speed .k { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+  .speed .k svg { width: 20px; height: 20px; fill: var(--gold); }
+  .speed b { display: block; font-size: 56px; font-weight: 800; line-height: 1; color: #fff; letter-spacing: -.02em; white-space: nowrap; }
+  .speed .hot b { color: var(--gold); }
+  .speed b small { font-size: 30px; font-weight: 700; letter-spacing: 0; }
+  .speed .row { display: flex; align-items: center; gap: 26px; margin-top: 6px; }
+  .speed .row span { font-size: 20px; line-height: 1.4; color: var(--on-dark); white-space: nowrap; }
+
+  /* on-device architecture panel */
+  .panel { position: relative; z-index: 2; margin: 42px 40px 0; padding: 44px 28px 26px; border-radius: 34px;
+           background: #1A0B05; border: 1.5px solid rgba(235,165,58,.35); box-shadow: 0 30px 70px rgba(0,0,0,.35); }
+  .panel .tag { position: absolute; top: -20px; left: 30px; display: inline-flex; align-items: center; gap: 10px; background: var(--gold); color: var(--night);
+                border-radius: 999px; padding: 8px 18px 8px 14px; font-size: 16px; font-weight: 800; }
+  .panel .tag svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  .bubble { display: flex; align-items: center; gap: 14px; }
+  .bubble .ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; background: rgba(255,255,255,.1); color: var(--gold); }
+  .bubble .ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .bubble .t { flex: 1; border-radius: 18px 18px 18px 4px; padding: 11px 18px; background: #fff; color: var(--ink); font-size: 18px; line-height: 1.4; font-weight: 600; }
+  .bubble .t small { display: block; font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .bubble.out .ic { color: var(--teal-bright); }
+  .bubble.out .t { background: var(--teal); color: #fff; border-radius: 18px 18px 4px 18px; }
+  .bubble.out .t small { color: #C9F3EE; }
+
+  .flow { position: relative; margin: 14px 0; padding: 12px 0; }
+  .flow::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 0; width: 3px; border-radius: 2px;
+                  background: linear-gradient(180deg, rgba(255,255,255,.25), var(--teal-bright) 18%, var(--gold) 50%, #D97B4A 82%, rgba(255,255,255,.25)); }
+  .hop { position: relative; padding: 8px 0 8px 68px; font-size: 15px; color: var(--on-dark-muted); }
+  .hop b { color: #fff; font-weight: 600; }
+  .hop b.hm { color: var(--teal-bright); }
+  .node { position: relative; display: flex; gap: 22px; align-items: flex-start; padding: 6px 0; }
+  .node .dot { width: 46px; height: 46px; border-radius: 50%; flex: none; display: grid; place-items: center; position: relative; z-index: 1;
+               box-shadow: 0 0 0 7px #1A0B05; }
+  .node .dot svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .n1 .dot { background: var(--teal); } .n2 .dot { background: var(--gold); } .n3 .dot { background: #C9673A; }
+  .node .body { flex: 1; padding: 15px 20px 16px; border-radius: 22px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+  .node .verb { font-size: 14px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  .n1 .verb { color: var(--teal-bright); } .n2 .verb { color: var(--gold); } .n3 .verb { color: #F0956A; }
+  .node b { display: block; margin-top: 1px; font-size: 25px; line-height: 1.25; font-weight: 700; color: #fff; }
+  .node p { margin-top: 4px; font-size: 17px; line-height: 1.48; color: var(--on-dark-muted); }
+  .chips { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { font-family: "JetBrains Mono", Consolas, monospace; font-size: 14px; font-weight: 600; padding: 5px 11px; border-radius: 8px;
+                background: rgba(235,165,58,.14); color: #F6C77E; border: 1px solid rgba(235,165,58,.25); }
+
+  /* data timeline */
+  .light { margin-top: 22px; }
+  .timeline { position: relative; margin-top: 30px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; }
+  .timeline::before { content: ""; position: absolute; top: 36px; left: 12.5%; right: 12.5%; height: 3px; background: var(--line); }
+  .timeline .ico { position: relative; margin: 0 auto 14px; box-shadow: 0 0 0 8px var(--cream); }
+  .timeline b { display: block; font-size: 21px; font-weight: 700; }
+  .timeline p { margin-top: 4px; font-size: 16px; line-height: 1.42; color: var(--muted); }
+  .nums { margin-top: 30px; }
+  .nums b { font-size: 42px; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <section class="hero">
+    <div class="strip"></div>
+    <div class="top">
+      <div class="logobar">
+        <img class="cd" src="logo_cand_dfl.png" alt="Công an nhân dân · Data for Life">
+        <img class="tm" src="logo_team.png" alt="Logo nhóm">
+      </div>
+    </div>
+
+    <div class="headline">
+      <div class="pill">Kiến trúc kỹ thuật</div>
+      <h1>Ba mô hình AI nhỏ gọn<br>trong một <em>điện thoại</em></h1>
+      <div class="speed">
+        <div class="hot">
+          <span class="k"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Tốc độ xử lý</span>
+          <div class="row"><b>Thời gian thực</b><span>Chữ hiện ra ngay<br>khi người dân đang nói</span></div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="mountains" viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#3B1B0D" d="M0 195C30 130 70 125 100 190C130 140 170 120 205 185C240 150 285 135 320 195C350 150 390 140 420 192C455 140 505 125 540 190C570 150 610 140 645 195C680 145 730 130 770 185C785 165 795 160 800 162V260H0Z"/>
+      <path fill="#FBF6EE" d="M0 236C120 200 260 214 400 226C540 238 680 204 800 218V260H0Z"/>
+    </svg>
+
+    <div class="panel">
+      <div class="tag"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Ngay trên điện thoại · 100% ngoại tuyến</div>
+
+      <div class="bubble">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></div>
+        <div class="t"><small>Cán bộ nói</small>“Chào bà con, chúng tôi là Công an xã Nguyễn Huệ.”</div>
+      </div>
+
+      <div class="flow">
+                <div class="node n1">
+          <div class="dot"><svg viewBox="0 0 24 24"><path d="M3 12h1M7 8v8M11 4v16M15 7v10M19 10v4"/></svg></div>
+          <div class="body"><div class="verb">1 · Nghe</div><b>Nhận dạng giọng nói</b>
+            <p>Chuyển lời nói thành chữ, cho cả tiếng Việt và tiếng Mông.</p>
+            <div class="chips"><span>Zipformer ×2</span><span>Sherpa-ONNX</span><span>INT8</span></div></div>
+        </div>
+        <div class="hop">chữ tiếng Việt: <b>Chào bà con, chúng tôi là…</b></div>
+        <div class="node n2">
+          <div class="dot"><svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M6 5c0 4 2 7 5 8M10 5c0 4-3 7-6 8M13 21l4-10 4 10M14.5 18h5"/></svg></div>
+          <div class="body"><div class="verb">2 · Dịch</div><b>Dịch hai chiều Việt ⇄ Mông</b>
+            <p>Được dạy thêm bằng các cặp câu song ngữ nghiệp vụ.</p>
+            <div class="chips"><span>Sailor2-1B</span><span>GGUF</span><span>llama.cpp</span></div></div>
+        </div>
+        <div class="hop">chữ tiếng Mông: <b class="hm">Nhox zôngx pêx xênhv, pêz zos…</b></div>
+        <div class="node n3">
+          <div class="dot"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></div>
+          <div class="body"><div class="verb">3 · Nói</div><b>Đọc câu dịch thành tiếng</b>
+            <p>Giọng tiếng Mông học từ phát thanh viên đài VOV4.</p>
+            <div class="chips"><span>VITS · Piper</span><span>ONNX</span><span>22 kHz</span></div></div>
+        </div>
+              </div>
+
+      <div class="bubble out">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></div>
+        <div class="t"><small>Loa phát cho bà con</small>“Nhox zôngx pêx xênhv, pêz zos Công an xã…”</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="light">
+    <div class="eyebrow">Dữ liệu để dạy máy đến từ đâu</div>
+    <div class="timeline">
+      <div><div class="ico gold"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 16 0M7 10a5 5 0 0 1 10 0"/><circle cx="12" cy="10" r="1.5"/><path d="M12 12v9M9 21h6"/></svg></div>
+        <b>Thu thập</b><p>Bản tin tiếng Mông<br>của đài VOV4</p></div>
+      <div><div class="ico gold"><svg viewBox="0 0 24 24"><path d="M3 12h2l2-6 3 12 3-9 2 6 2-3h4"/></svg></div>
+        <b>Làm sạch</b><p>Tách giọng nói<br>khỏi nhạc nền</p></div>
+      <div><div class="ico teal"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></div>
+        <b>Cắt câu</b><p>Khớp từng câu<br>chữ với tiếng</p></div>
+      <div><div class="ico dark"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></div>
+        <b>Huấn luyện</b><p>Dạy trên GPU,<br>nén cho điện thoại</p></div>
+    </div>
+
+    <div class="nums">
+      <div><b>6.423</b><span>câu tiếng Mông<br>dạy máy nghe</span></div>
+      <div><b class="t">≈ 85%</b><span>ký tự tiếng Mông<br>nhận dạng đúng</span></div>
+      <div><b>~9.700</b><span>cặp câu song ngữ<br>dạy máy dịch</span></div>
+      <div><b>0</b><span>dữ liệu gửi<br>lên mạng</span></div>
+    </div>
+  </section>
+
+  <div class="strip bottom"></div>
+</div>
+</body>
+</html>

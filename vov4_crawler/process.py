@@ -31,18 +31,23 @@ import soundfile as sf
 import torch
 from scipy.signal import resample_poly
 
+from hmong_text import romanize
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 ARTICLES_FILE = os.path.join(DATA, "articles.jsonl")
 AUDIO_DIR = os.path.join(DATA, "audio")
 OUT = os.path.join(DATA, "segments")
 
-# Chuyên mục ca nhạc -> bỏ
+# Chuyên mục ca nhạc -> bỏ. Chương trình hằng ngày (tsaz-yenhx-nta-suoz-...) đã mở lại để lấy giọng người dẫn.
 SKIP_CATEGORIES = {
     "cer-lov-jev-hnuz-ciez-ca-nhac-chu-nhat",
     "suoz-gaux-cxuo-menhx-cxux-tsous-nenhs-ca-nhac-cac-dan-toc-thieu-so",
-    "tsaz-yenhx-nta-suoz-yenhx-hnuz-chuong-trinh-phat-thanh-hang-ngay",
 }
+
+# Khoảng dư quanh mỗi câu (giây), bị chặn bởi câu kề bên trong align()
+PAD_START = 0.15
+PAD_END = 0.25
 
 ALIGN_MODEL = "MahmoudAshraf/mms-300m-1130-forced-aligner"
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
@@ -200,27 +205,6 @@ def split_sentences(paragraphs, max_words=28):
     return sents
 
 
-def romanize(s):
-    """Chữ Mông VN (có dấu Việt) -> dạng ngữ âm để align chuẩn với MMS.
-    Loại bỏ phụ âm cuối ghi thanh điệu (-x, -z, -v, -s, -r, -k, -l) và ánh xạ âm đầu."""
-    s = s.lower().replace("đ", "d")
-    s = unicodedata.normalize("NFD", s)
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    s = re.sub(r"[^a-z0-9 ]+", " ", s)
-    out = []
-    for w in s.split():
-        # Bỏ chữ cái ghi thanh điệu ở cuối âm tiết chữ Mông VN (nếu không phải từ ngắn 1-2 ký tự)
-        if len(w) >= 3 and w[-1] in "xzvsrkl" and w[-2] not in "xzvsrkl":
-            w = w[:-1]
-        # Ánh xạ một số phụ âm đầu chữ Mông VN sang âm phát âm tương đương
-        for a, b in [("tx", "ch"), ("ts", "ch"), ("cx", "kh"), ("ntx", "nch"), ("nts", "nch"), ("z", "y")]:
-            if w.startswith(a):
-                w = b + w[len(a):]
-                break
-        out.append(w)
-    return " ".join(out)
-
-
 # --------------------------------------------------------------------------- alignment
 def align(lp, frame_dur, sents):
     """Căn chỉnh câu bằng Dynamic Programming trực tiếp trên chuỗi âm vị giải mã của MMS."""
@@ -313,17 +297,25 @@ def align(lp, frame_dur, sents):
             j -= 1
     t2d[i] = j
 
-    out = []
+    matched = []
     for s, (c0, c1) in zip(keep, spans):
         if c1 > max_matched_i or t2d[c0] < 0 or t2d[c1] < 0:
             # Câu này nằm ở phần văn bản không được đọc trong audio -> loại bỏ!
             continue
         j0 = max(0, min(M - 1, int(t2d[c0])))
         j1 = max(j0 + 1, min(M, int(t2d[c1])))
-        # Co hẹp 1 ký tự ở đầu câu và nới thêm 2 ký tự ở cuối câu để tránh dính âm cuối câu trước hoặc cắt sớm âm cuối câu này
-        j0_pad = min(j1 - 1, j0 + 1)
-        st = dec_frames[j0_pad] * frame_dur + 0.04
-        en = (dec_frames[j1 - 1] + 4) * frame_dur + 0.28
+        matched.append((s, c0, c1, j0, j1))
+
+    out = []
+    for k, (s, c0, c1, j0, j1) in enumerate(matched):
+        # Ranh giới câu: lấy từ ký tự ĐẦU (trước đây bỏ ký tự đầu -> mất âm đầu câu), nới PAD_START về trước
+        # và PAD_END về sau, nhưng không lấn qua ký tự cuối của câu trước / ký tự đầu của câu sau.
+        st = dec_frames[j0] * frame_dur - PAD_START
+        en = (dec_frames[j1 - 1] + 1) * frame_dur + PAD_END
+        if k > 0:
+            st = max(st, (dec_frames[matched[k - 1][4] - 1] + 1) * frame_dur)
+        if k + 1 < len(matched):
+            en = min(en, dec_frames[matched[k + 1][3]] * frame_dur)
         # Kiểm tra không có khoảng lặng/nhạc cắt ngang > 2.5s ở giữa câu
         frames_seg = dec_frames[j0:j1]
         max_gap = float(np.diff(frames_seg).max() * frame_dur) if len(frames_seg) > 1 else 0.0
@@ -389,6 +381,7 @@ def process_article(rec, args, fout):
 
 
 def main():
+    global OUT
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int)
     ap.add_argument("--only", help="chỉ xử lý id bài này")
@@ -397,20 +390,25 @@ def main():
     ap.add_argument("--max-dur", type=float, default=20.0)
     ap.add_argument("--max-audio-min", type=float, default=40)
     ap.add_argument("--music-margin-db", type=float, default=20.0)
+    ap.add_argument("--out-dir", default=OUT, help="thư mục ghi wav16/, wav22/, segments.jsonl, done.txt")
+    ap.add_argument("--category", action="append", help="chỉ xử lý chuyên mục này (lặp lại được)")
     args = ap.parse_args()
+    OUT = os.path.abspath(args.out_dir)
 
     os.makedirs(os.path.join(OUT, "wav16"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "wav22"), exist_ok=True)
     done_file = os.path.join(OUT, "done.txt")
     done = set(open(done_file).read().split()) if os.path.exists(done_file) else set()
 
+    audio_files = [f for f in os.listdir(AUDIO_DIR) if not f.endswith(".part")]
     recs = {}
     for line in open(ARTICLES_FILE, encoding="utf-8"):
         r = json.loads(line)
         recs[r["id"]] = r
     todo = [r for r in recs.values()
             if r["audio"] and r["n_words"] >= 50 and r["category"] not in SKIP_CATEGORIES
-            and r["id"] not in done and any(f.startswith(r["id"] + "_") for f in os.listdir(AUDIO_DIR))]
+            and r["id"] not in done and any(f.startswith(r["id"] + "_") for f in audio_files)
+            and (not args.category or r["category"] in args.category)]
     if args.only:
         todo = [recs[args.only]]
     if args.limit:

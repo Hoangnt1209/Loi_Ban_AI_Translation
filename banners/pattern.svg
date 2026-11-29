@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="34" viewBox="0 0 68 34">
+  <!-- Geometric motif inspired by Hmong cross-stitch embroidery (original drawing) -->
+  <rect width="68" height="34" fill="#6B3018"/>
+  <path d="M0 3h68M0 31h68" stroke="#E39A2D" stroke-width="2"/>
+  <path d="M17 8l9 9-9 9-9-9z" fill="none" stroke="#E39A2D" stroke-width="2.4"/>
+  <path d="M17 13l4 4-4 4-4-4z" fill="#FBF7F0"/>
+  <path d="M51 8l9 9-9 9-9-9z" fill="#168C83"/>
+  <path d="M51 12v10M46 17h10" stroke="#FBF7F0" stroke-width="2.2"/>
+  <circle cx="34" cy="17" r="2.2" fill="#E39A2D"/>
+  <circle cx="0" cy="17" r="2.2" fill="#E39A2D"/>
+  <circle cx="68" cy="17" r="2.2" fill="#E39A2D"/>
+</svg>

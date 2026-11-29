@@ -89,3 +89,18 @@ vov4_crawler/vov4_live_progress.json
 vov4_crawler/target_hours.txt
 vov4_crawler/data/segments/done.txt
 
+
+# Fine-tune TTS work: local backups, Kaggle scratch outputs, voice embeddings, previews
+vov4_crawler/data/backup_*/
+vov4_crawler/data/segments_daily/*.bak
+*.npz
+vov4_crawler/kaggle_job/out_*/
+vov4_crawler/kaggle_job/pulled/
+vov4_crawler/kaggle_job/kernel_test/
+vov4_crawler/kaggle_job/kernel_ping/
+vov4_crawler/kaggle_job/kernel_p100/
+vov4_crawler/kaggle_job/dataset/
+vov4_crawler/.pilot_proc.sh
+banners/preview_*.png
+banners/logo_team.jpg
+banners/logo_cand_dfl_dark.png
