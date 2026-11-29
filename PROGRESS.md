@@ -141,3 +141,20 @@ khi chưa có người Mông để ghi âm dữ liệu sạch -> dựng giọng 
 - rclone (drive.file scope) works there with: `/root/bin/rclone copy <file> gdrive:model --drive-root-folder-id 1r13L68CV7Ya9R971pBC2EzDuOh9NWArC`.
 - `gdrive:hmong_tts_voice1` (My Drive) is empty and no longer used.
 - Upload set when training ends: best ckpt (~846 MB), exported .onnx + .onnx.json (length_scale ~1.15), phonemes.json, config.json.
+- Dataset zip uploaded: `dataforlife/data/hmong_voice1_tts_data_2026-11-29.zip` (1.10 GB, 4101 voice-1 segments / 7.38 h, md5 2bd449ad28020066bd7abc15950e346c). Unzip at repo root of branch `chore/finetune-tts`, then `cd vov4_crawler && python build_piper_voice1.py`. Local copy: `vov4_crawler/data/` (gitignored).
+- Gotcha: `wsl.exe -- bash -c '...$VAR...'` expands `$VAR` too early (empty). Put WSL commands with variables in a .sh file and run `bash file.sh`; in Git Bash also set `MSYS_NO_PATHCONV=1`.
+- USER INSTRUCTION (2026-11-29): when the ~9 h dataset is ready (after Kaggle job 2 merge + filter + prune), zip it, upload to `dataforlife/data`, verify md5, THEN delete the old `hmong_voice1_tts_data_2026-11-29.zip` (7.38 h) from Drive (rclone default = Drive trash) and the old local zip, so only one dataset version remains.
+
+### 2026-11-29 Training done, job 2 merged, ~9 h dataset on Drive
+- 2000-epoch run finished (`~/piper_runs/voice1_full`). Top checkpoints: e1999 val_mel 0.4006 (best), e1724 0.4020, e1899/e1924 0.4021.
+- MMS CER on 6 unseen sentences (real voice-1 clips = 0.347): e1999 0.410 @ls1.0 / **0.347 @ls1.15**; e1724 0.423 / 0.368; e524 0.351 @ls1.15. -> chosen: **e1999, length_scale 1.15**. Not yet checked by ear.
+- Model package (`hmong_voice1_e1999.onnx` + `.onnx.json` with length_scale 1.15, README_model.txt, phonemes.json, config.json, `epoch=1999-val_mel=0.4006.ckpt`) -> `dataforlife/model`.
+- Kaggle job 2: 146 episodes, 64 with voice 1, +870 segments / 1.55 h. Merged (backup `data/backup_before_kaggle_job2/`). done.txt 696, pruned_articles.txt 318. 46 redundant pilot mp3 deleted (1.3 GB). prune dry-run: nothing to delete.
+- Voice-1 total: **4971 segments / 8.92 h** from 341 episodes. Note: Kaggle filter ran without `--verbalize-numbers`; `build_piper_voice1.py` verbalizes numbers when building.
+- New zip `dataforlife/data/hmong_voice1_tts_data_2026-11-29_v2.zip` (1.43 GB, md5 2a45540bab1fe8df4ca6748896a822ea, verified). Old 7.38 h zip trashed on Drive and deleted locally (user instruction done).
+- Next: continued fine-tune on 8.92 h — new RUN, warmstart from e1999 ckpt, same phonemes.json (rebuild with `build_piper_voice1.py`). User may train it on another machine.
+- rclone NOTICE: the shared rclone Google Drive client_id is being retired during 2026; create an own client_id if uploads start failing.
+- Fine-tune guide for another machine: `hmong_piper_vn/FINETUNE_9H.md` (steps 0-9, Drive md5s, smoke, 1000 epochs, choose by CER vs e1999).
+  `train_voice1.sh` now takes HERE / DATA / BASE from env; new `export_eval_voice1.sh` + `eval_tts_mms.py` + `eval_sentences.txt`
+  (portable version of the scratchpad eval). Verified here: smoke warmstart from e1999 copies 784 params, 0 skipped; 8.92 h build =
+  4971 clips, 41 symbols, all in the old phonemes.json. CER is stochastic (e1999 @1.15: 0.347 then 0.323 on a re-synthesis).

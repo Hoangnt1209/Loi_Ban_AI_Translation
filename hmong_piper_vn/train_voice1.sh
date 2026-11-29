@@ -6,9 +6,10 @@
 # File bị CRLF khi checkout trên Windows thì chạy:  tr -d '\r' < train_voice1.sh | bash -s -- full
 set -euo pipefail
 MODE="${1:-smoke}"
-HERE="/mnt/d/Data4Life/Loi_Ban_AI_Translation/hmong_piper_vn"
-DATA="$HERE/dataset_voice1"
-BASE="$HOME/piper_ckpt/vi_VN-vais1000-medium/base.ckpt"
+# HERE / DATA / BASE override qua biến môi trường (máy khác, hoặc fine-tune tiếp: BASE=<ckpt tốt nhất của run trước>)
+HERE="${HERE:-/mnt/d/Data4Life/Loi_Ban_AI_Translation/hmong_piper_vn}"
+DATA="${DATA:-$HERE/dataset_voice1}"
+BASE="${BASE:-$HOME/piper_ckpt/vi_VN-vais1000-medium/base.ckpt}"
 RUN="${RUN:-$HOME/piper_runs/voice1_$MODE}"
 MAX_EPOCHS="${MAX_EPOCHS:-2000}"
 BATCH="${BATCH:-16}"
