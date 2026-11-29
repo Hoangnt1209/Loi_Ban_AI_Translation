@@ -1,11 +1,12 @@
 const get = id => document.getElementById(id);
 const adminStorage = 'monglink-admin-key';
+const keyPattern = /^[A-Za-z0-9_-]{32}$/u;
 const fragment = location.hash.slice(1);
-if (/^[A-Za-z0-9_-]{32}$/u.test(fragment)) {
+if (keyPattern.test(fragment)) {
   sessionStorage.setItem(adminStorage, fragment);
   history.replaceState(null, '', location.pathname);
 }
-const credential = sessionStorage.getItem(adminStorage) || '';
+let credential = sessionStorage.getItem(adminStorage) || '';
 let active;
 let objectUrl;
 let audioLimit = 12 * 1024 * 1024;
@@ -14,7 +15,7 @@ async function request(route, options = {}) {
   const res = await fetch('/api/admin/' + route, { ...options,
     headers: { Authorization: 'Bearer ' + credential, ...options.headers } });
   const payload = await res.json().catch(() => ({}));
-  if (!res.ok) throw Error(payload.error || 'Máy chủ chưa phản hồi.');
+  if (!res.ok) throw Object.assign(Error(payload.error || 'Máy chủ chưa phản hồi.'), { status: res.status });
   return payload;
 }
 
@@ -47,19 +48,35 @@ function preview() {
 }
 get('outreach-audio').onchange = preview;
 
+async function refreshSummary() {
+  const status = get('summary-status');
+  try {
+    const res = await fetch('/api/progress');
+    if (!res.ok) throw Error('Chưa tải được số liệu. Hãy bấm Làm mới.');
+    const { participants, recorded, total } = await res.json();
+    status.textContent = `${participants} người đăng ký · ${recorded} bản thu · ${total} câu trong kịch bản`;
+  } catch {
+    status.textContent = 'Chưa tải được số liệu. Hãy bấm Làm mới.';
+  }
+}
+
 async function refresh() {
+  if (!credential) return;
   try {
     const report = await request('progress');
     const { users, total, outreach } = report;
     audioLimit = report.outreachMaxBytes || audioLimit;
-    get('admin-status').textContent = users.length
-      ? users.length + ' người đăng ký · ' + total + ' câu trong kịch bản hiện tại'
-      : 'Chưa có người đăng ký · ' + total + ' câu trong kịch bản hiện tại';
+    sessionStorage.setItem(adminStorage, credential);
+    get('access-form').reset();
+    get('access-panel').hidden = true;
+    get('admin-status').hidden = true;
     const items = users.map(user => {
       const li = document.createElement('li');
       const last = user.lastRecording ? new Date(user.lastRecording).toLocaleString('vi-VN') : 'Chưa có bản thu';
-      li.textContent = user.name + ' · ' + user.gender + ' · ' + user.code +
-        ' · ' + user.completed + '/' + total + ' câu · ' + last;
+      const dialect = { 'mong-do': 'Mông Đơ / Mông Trắng', 'mong-lenh': 'Mông Lềnh',
+        other: user.dialectOther || '' }[user.dialect];
+      li.textContent = [user.name, user.gender, dialect, user.code,
+        user.completed + '/' + total + ' câu', last].filter(Boolean).join(' · ');
       return li;
     });
     get('users').replaceChildren(...items);
@@ -77,11 +94,38 @@ async function refresh() {
     get('batch-panel').hidden = false;
     get('outreach-panel').hidden = false;
   } catch (error) {
+    if (error.status === 401) {
+      credential = '';
+      sessionStorage.removeItem(adminStorage);
+    }
+    get('access-panel').hidden = false;
+    get('access-panel').open = true;
+    get('admin-progress').hidden = true;
+    get('batch-panel').hidden = true;
+    get('outreach-panel').hidden = true;
+    get('admin-status').hidden = false;
     get('admin-status').textContent = error.message;
   }
 }
 
-get('reload').onclick = refresh;
+const refreshPage = () => Promise.all([refreshSummary(), refresh()]);
+get('reload').onclick = refreshPage;
+get('access-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const input = get('access-key');
+  const key = input.value.trim();
+  if (!keyPattern.test(key)) {
+    get('admin-status').hidden = false;
+    get('admin-status').textContent = 'Hãy nhập đủ mã quản trị.';
+    input.focus();
+    return;
+  }
+  const button = get('access-submit');
+  credential = key;
+  button.disabled = true;
+  try { await refresh(); }
+  finally { button.disabled = false; }
+});
 get('add-batch').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -105,7 +149,7 @@ get('add-batch').addEventListener('submit', async event => {
       body: JSON.stringify({ topic: get('batch-topic').value, pairs, service: get('batch-priority').checked }) });
     status.textContent = 'Đợt ' + result.batch + ' có ' + result.added + ' cặp câu.';
     form.reset();
-    await refresh();
+    await refreshPage();
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -136,4 +180,4 @@ get('publish').addEventListener('submit', async event => {
   }
 });
 
-await refresh();
+await refreshPage();

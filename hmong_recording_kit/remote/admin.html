@@ -13,9 +13,18 @@
   <main class="admin">
     <section class="card">
       <h1>Tiến độ thu âm</h1>
-      <p id="admin-status" role="status">Đang mở trang quản lý…</p>
+      <p id="summary-status" role="status">Đang tải số liệu…</p>
+      <button id="reload" type="button" class="text-button">Làm mới</button>
+      <details id="access-panel">
+        <summary>Mở phần quản trị</summary>
+        <form id="access-form">
+          <label for="access-key">Mã quản trị</label>
+          <input id="access-key" type="password" maxlength="32" spellcheck="false" autocapitalize="off" autocomplete="off" required>
+          <button id="access-submit" class="text-button" type="submit">Mở quản trị</button>
+        </form>
+      </details>
+      <p id="admin-status" class="status" role="status" hidden></p>
       <div id="admin-progress" hidden>
-        <button id="reload" type="button" class="text-button">Làm mới</button>
         <ul id="users" class="plain-list"></ul>
       </div>
     </section>

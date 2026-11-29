@@ -42,14 +42,22 @@ function status(text, state = '') {
   get('record-status').className = 'status' + (state ? ' ' + state : '');
 }
 
+function updateDialectField() {
+  const custom = get('dialect').value === 'other';
+  get('dialect-other-field').hidden = !custom;
+  get('dialect-other').disabled = !custom;
+}
+
 function showProfile() {
   get('profile-form').reset();
   if (session?.profile) {
     get('name').value = session.profile.name;
     get('gender').value = session.profile.gender;
     get('dialect').value = session.profile.dialect || '';
+    get('dialect-other').value = session.profile.dialectOther || '';
     get('consent').checked = session.profile.consent;
   }
+  updateDialectField();
   get('profile-status').textContent = '';
   get('return-accounts').hidden = !savedPeople().length;
   show('profile-panel');
@@ -219,10 +227,16 @@ function newToken() {
   return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_');
 }
 
+get('dialect').onchange = () => {
+  updateDialectField();
+  if (get('dialect').value === 'other') get('dialect-other').focus();
+};
+
 get('profile-form').addEventListener('submit', async event => {
   event.preventDefault();
   get('profile-submit').disabled = true;
   const details = {name: get('name').value, gender: get('gender').value, dialect: get('dialect').value,
+    dialectOther: get('dialect-other').disabled ? '' : get('dialect-other').value,
     consent: get('consent').checked};
   const options = {method: 'POST', headers: {'Content-Type': 'application/json'}};
   try {

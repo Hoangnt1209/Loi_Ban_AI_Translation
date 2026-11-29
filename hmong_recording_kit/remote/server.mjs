@@ -19,7 +19,7 @@ const publicFiles = {
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/logo_loi_ban.png': ['logo_loi_ban.png', 'image/png'],
-  '/quan-ly': ['admin.html', 'text/html; charset=utf-8'],
+  '/admin': ['admin.html', 'text/html; charset=utf-8'],
   '/admin.js': ['admin.js', 'text/javascript; charset=utf-8'],
 };
 const voiceRoot = join(state, 'data', 'ban-thu');
@@ -178,10 +178,16 @@ async function readProfile(req) {
   const name = typeof input?.name === 'string' ? input.name.trim().normalize('NFC') : '';
   const gender = input?.gender;
   const dialect = ['', 'mong-do', 'mong-lenh', 'other'].includes(input?.dialect) ? input.dialect : '';
+  const dialectOther = dialect === 'other' && typeof input.dialectOther === 'string'
+    ? input.dialectOther.trim().normalize('NFC') : '';
   if (!name || name.length > 80 || !['Nam', 'Nữ', 'Khác', 'Không muốn ghi'].includes(gender) || input.consent !== true) {
     throw httpError(400, 'Hãy điền tên, chọn giới tính và xác nhận đồng ý thu âm.');
   }
-  return { name, gender, dialect, consent: true, key: input.key, updatedAt: new Date().toISOString() };
+  if (dialectOther.length > 80 || /[\p{Cc}\p{Cf}]/u.test(dialectOther)) {
+    throw httpError(400, 'Hãy viết cách gọi giọng Mông trong một dòng, tối đa 80 ký tự.');
+  }
+  return { name, gender, dialect, ...(dialectOther && { dialectOther }),
+    consent: true, key: input.key, updatedAt: new Date().toISOString() };
 }
 async function profileFor(code) {
   try { return JSON.parse(await readData(join(profileRoot, code + '.json'), 'utf8')); }
@@ -258,26 +264,30 @@ async function listOutreach(includeDrafts) {
   }))).filter(Boolean);
 }
 
-async function progress() {
+async function progress(includeDetails) {
   const { prompts, version } = await loadDeck();
   const ids = new Set(prompts.map(row => row.id));
   const profiles = (await listData(profileRoot)).filter(file => /^CB(?:0[1-3]|-[a-f0-9]{20})\.json$/u.test(file));
   const users = await Promise.all(profiles.map(async file => {
     const code = file.slice(0, -5);
-    const profile = await profileFor(code);
     const folder = join(voiceRoot, code);
     const files = await listData(folder).catch(error => {
       if (error.code !== 'ENOENT') throw error;
       return [];
     });
     const records = files.filter(name => /^READ_(?:CORE|EXT|NEW)_\d{3,}\.wav$/u.test(name));
+    const counts = { recorded: records.length, completed: records.filter(name => ids.has(name.slice(0, -4))).length };
+    if (!includeDetails) return counts;
+    const profile = await profileFor(code);
     const stamps = await Promise.all(records.map(name => hosted
       ? blobs().getMetadata(blobKey(join(folder, name))).then(item => item?.metadata.modifiedAt || 0)
       : stat(join(folder, name)).then(info => info.mtimeMs)));
     const lastRecording = stamps.length ? new Date(Math.max(...stamps)).toISOString() : null;
-    return { code, name: profile.name, gender: profile.gender, lastRecording,
-      recorded: records.length, completed: records.filter(name => ids.has(name.slice(0, -4))).length };
+    return { code, name: profile.name, gender: profile.gender, dialect: profile.dialect,
+      dialectOther: profile.dialectOther, lastRecording, ...counts };
   }));
+  if (!includeDetails) return { total: prompts.length, participants: users.length,
+    recorded: users.reduce((sum, user) => sum + user.recorded, 0) };
   return { version, total: prompts.length, users, outreach: await listOutreach(true), outreachMaxBytes };
 }
 function wavDuration(wav) {
@@ -397,11 +407,16 @@ export async function handleRequest(req, res) {
   try {
     const url = new URL(req.url, 'http://localhost');
     const path = url.pathname.replace(/^\/\.netlify\/functions\/recorder(?=\/)/u, '/api');
+    if (req.method === 'GET' && path === '/quan-ly') {
+      res.writeHead(301, { Location: '/admin' });
+      return res.end();
+    }
     const asset = Object.hasOwn(publicFiles, path) && publicFiles[path];
     if (req.method === 'GET' && asset) {
       res.writeHead(200, headers(asset[1])); res.end(await readFile(join(here, asset[0]))); return;
     }
     if (!path.startsWith('/api/')) return json(res, 404, { error: 'Không tìm thấy trang.' });
+    if (req.method === 'GET' && path === '/api/progress') return json(res, 200, await progress(false));
     const key = keyFrom(req);
     const credentials = key || path === '/api/recover' ? await requestCredentials() : {};
     if (req.method === 'POST' && path === '/api/recover') {
@@ -410,7 +425,7 @@ export async function handleRequest(req, res) {
     }
     if (path.startsWith('/api/admin/')) {
       if (!checkKey(key, credentials.admin)) throw httpError(401, 'Cần mã quản lý riêng.');
-      if (req.method === 'GET' && path === '/api/admin/progress') return json(res, 200, await progress());
+      if (req.method === 'GET' && path === '/api/admin/progress') return json(res, 200, await progress(true));
       if (hosted && req.method === 'GET' && path === '/api/admin/backup') {
         const storageKey = url.searchParams.get('file');
         if (!storageKey) {

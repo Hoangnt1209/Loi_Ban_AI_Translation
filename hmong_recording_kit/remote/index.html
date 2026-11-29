@@ -45,13 +45,17 @@
         <select id="gender" name="gender" required>
           <option value="">Chọn</option><option>Nam</option><option>Nữ</option><option>Khác</option><option>Không muốn ghi</option>
         </select>
-        <label for="dialect">Cách gọi giọng Mông của bạn (tùy chọn)</label>
+        <label for="dialect">Bạn gọi giọng Mông mình nói là gì? (tùy chọn)</label>
         <select id="dialect" name="dialect">
           <option value="">Chưa rõ hoặc muốn bỏ qua</option>
           <option value="mong-do">Mông Đơ / Mông Trắng</option>
           <option value="mong-lenh">Mông Lềnh</option>
-          <option value="other">Cách gọi khác</option>
+          <option value="other">Tự nhập cách gọi</option>
         </select>
+        <div id="dialect-other-field" hidden>
+          <label for="dialect-other">Tên bạn hoặc người trong bản thường gọi</label>
+          <input id="dialect-other" name="dialectOther" maxlength="80" disabled>
+        </div>
         <label class="consent"><input id="consent" name="consent" type="checkbox" required><span>Tôi đồng ý cho dự án lưu bản thu và thông tin trên để huấn luyện hoặc kiểm thử công cụ tiếng Mông.</span></label>
         <button class="primary" id="profile-submit">Bắt đầu thu</button>
         <p class="status" id="profile-status" role="status"></p>

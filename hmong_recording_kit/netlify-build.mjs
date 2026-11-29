@@ -6,7 +6,7 @@ for (const file of ['index.html', 'admin.html', 'app.js', 'admin.js', 'style.css
   await copyFile(new URL('./remote/' + file, import.meta.url), new URL(file, publish));
 }
 await writeFile(new URL('_redirects', publish),
-  '/quan-ly /admin.html 200\n/api/* /.netlify/functions/recorder/:splat 200\n');
+  '/admin /admin.html 200\n/quan-ly /admin 301\n/api/* /.netlify/functions/recorder/:splat 200\n');
 await writeFile(new URL('_headers', publish), [
   '/*', '  X-Content-Type-Options: nosniff', '  Referrer-Policy: no-referrer',
   '  Permissions-Policy: microphone=(self), camera=(), geolocation=()',
