@@ -49,7 +49,8 @@ async function sync() {
         continue;
       }
       await atomic(dest.replace(/\.wav$/u, '.json'), JSON.stringify({ promptId: metadata.promptId,
-        text: metadata.text, wavSha256: metadata.wavSha256 }));
+        text: metadata.text, wavSha256: metadata.wavSha256,
+        ...(metadata.speechMode === 'free' && { speechMode: 'free' }) }));
     }
     await atomic(dest, bytes);
     etags.set(key, resp.headers.get('etag'));

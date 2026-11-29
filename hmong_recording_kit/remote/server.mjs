@@ -327,18 +327,18 @@ async function adminRecording(res, code, id) {
     return json(res, 200, files.sort().map(file => {
       const promptId = file.slice(0, -4);
       const prompt = byId.get(promptId);
-      return { id: promptId, vi: prompt?.vi, topic: prompt?.topic };
+      return { id: promptId, vi: prompt?.vi, mvn: prompt?.mvn, topic: prompt?.topic };
     }));
   }
   const path = join(folder, id + '.wav');
   try {
     let audio;
-    let transcript;
+    let metadata;
     if (hosted) {
       const stored = await blobs().getWithMetadata(blobKey(path), { type: 'arrayBuffer' });
       if (!stored) throw httpError(404, 'Không tìm thấy bản thu.');
       audio = Buffer.from(stored.data);
-      transcript = stored.metadata?.promptId === id ? stored.metadata.text : null;
+      metadata = stored.metadata?.promptId === id ? stored.metadata : null;
     } else {
       const [wav, saved] = await Promise.all([readData(path),
         readData(join(folder, id + '.json'), 'utf8').then(JSON.parse).catch(error => {
@@ -346,10 +346,11 @@ async function adminRecording(res, code, id) {
           return null;
         })]);
       audio = wav;
-      transcript = saved?.promptId === id && saved.wavSha256 === digest(audio) ? saved.text : null;
+      metadata = saved?.promptId === id && saved.wavSha256 === digest(audio) ? saved : null;
     }
     res.writeHead(200, { ...headers('audio/wav'), 'Content-Length': audio.length,
-      ...(typeof transcript === 'string' && transcript.length <= 320 && { 'X-Mvn-Transcript': encodeURIComponent(transcript) }) });
+      ...(metadata?.speechMode === 'free' && { 'X-Mong-Speech-Mode': 'free' }),
+      ...(typeof metadata?.text === 'string' && metadata.text.length > 0 && metadata.text.length <= 320 && { 'X-Mvn-Transcript': encodeURIComponent(metadata.text) }) });
     return res.end(audio);
   } catch (error) {
     if (error.code === 'ENOENT') throw httpError(404, 'Không tìm thấy bản thu.');
@@ -436,17 +437,18 @@ function json(res, status, value) {
   res.writeHead(status, headers('application/json; charset=utf-8')); res.end(JSON.stringify(value));
 }
 const locks = new Map();
-async function saveVoice(code, prompt, wav, text) {
+async function saveVoice(code, prompt, wav, text, speechMode) {
   const path = join(voiceRoot, code, prompt.id + '.wav');
   const transcriptPath = join(voiceRoot, code, prompt.id + '.json');
   const wavHash = digest(wav);
+  const metadata = { promptId: prompt.id, text, wavSha256: wavHash, ...(speechMode && { speechMode }) };
   if (hosted) {
     const key = blobKey(path);
     const saved = await blobs().set(key, new Blob([wav]), { onlyIfNew: true,
-      metadata: { promptId: prompt.id, text, wavSha256: wavHash, modifiedAt: Date.now() } });
+      metadata: { ...metadata, modifiedAt: Date.now() } });
     if (saved.modified) return;
     const existing = await blobs().getMetadata(key);
-    if (existing?.metadata.wavSha256 === wavHash && existing.metadata.text === text) return;
+    if (existing?.metadata.wavSha256 === wavHash && existing.metadata.text === text && existing.metadata.speechMode === speechMode) return;
     throw httpError(409, 'Câu này đã được lưu. Hãy tải lại để tiếp tục.');
   }
   const previous = locks.get(path) || Promise.resolve();
@@ -457,12 +459,12 @@ async function saveVoice(code, prompt, wav, text) {
         if (error.code !== 'ENOENT') throw error;
         return null;
       });
-      if (digest(saved) !== wavHash || (transcript?.text ?? prompt.mvn) !== text) {
+      if (digest(saved) !== wavHash || (transcript?.text ?? prompt.mvn) !== text || transcript?.speechMode !== speechMode) {
         throw httpError(409, 'Câu này đã được lưu. Hãy tải lại để tiếp tục.');
       }
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
-      await writeAtomic(transcriptPath, JSON.stringify({ promptId: prompt.id, text, wavSha256: wavHash }) + '\n');
+      await writeAtomic(transcriptPath, JSON.stringify(metadata) + '\n');
       await writeAtomic(path, wav);
     }
   });
@@ -582,15 +584,17 @@ export async function handleRequest(req, res) {
       if (!prompt) throw httpError(404, 'Câu này không thuộc gói của bạn.');
       if (!(await profileFor(code))) throw httpError(409, 'Hãy lưu thông tin người thu trước.');
       if (req.headers['content-type'] !== 'audio/wav') throw httpError(415, 'Hãy gửi tệp WAV.');
+      const speechMode = req.headers['x-mong-speech-mode'];
+      if (speechMode !== undefined && speechMode !== 'free') throw httpError(422, 'Cách thu âm không hợp lệ.');
       let text;
       try {
         const header = req.headers['x-mong-text'];
-        text = header === undefined && legacy ? prompt.mvn : decodeURIComponent(header || '').trim().normalize('NFC');
+        text = speechMode === 'free' ? '' : header === undefined && legacy ? prompt.mvn : decodeURIComponent(header || '').trim().normalize('NFC');
       } catch { throw httpError(422, 'Chưa đọc được câu Mông. Hãy kiểm tra lại chữ.'); }
-      if (!text || text.length > 320 || /[\p{Cc}\p{Cf}]/u.test(text)) throw httpError(422, 'Câu Mông cần có từ 1 đến 320 ký tự.');
+      if (speechMode !== 'free' && (!text || text.length > 320 || /[\p{Cc}\p{Cf}]/u.test(text))) throw httpError(422, 'Câu Mông cần có từ 1 đến 320 ký tự.');
       const wav = await body(req, 1120044);
       const seconds = wavDuration(wav);
-      await saveVoice(code, prompt, wav, text);
+      await saveVoice(code, prompt, wav, text, speechMode);
       return json(res, 200, { saved: prompt.id, seconds });
     }
     return json(res, 404, { error: 'Không tìm thấy thao tác.' });

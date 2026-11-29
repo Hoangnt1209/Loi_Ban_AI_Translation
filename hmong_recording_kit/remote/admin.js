@@ -18,6 +18,7 @@ async function request(route, options = {}, audio = false) {
     headers: { Authorization: 'Bearer ' + credential, ...options.headers } });
   if (res.ok && audio) return {
     blob: await res.blob(),
+    freeSpeech: res.headers.get('x-mong-speech-mode') === 'free',
     transcript: decodeURIComponent(res.headers.get('x-mvn-transcript') || ''),
   };
   const payload = await res.json().catch(() => ({}));
@@ -69,7 +70,7 @@ async function showRecordings(user, opener) {
       button.type = 'button';
       button.className = 'text-button recording-button';
       button.textContent = row.vi ? 'Nghe · ' + row.vi : 'Nghe bản thu ' + row.id;
-      button.onclick = () => playRecording(user.code, row.id, item);
+      button.onclick = () => playRecording(user.code, row, item);
       item.append(label, button);
       return item;
     }));
@@ -79,7 +80,7 @@ async function showRecordings(user, opener) {
   }
 }
 
-async function playRecording(code, id, item) {
+async function playRecording(code, row, item) {
   clearRecording();
   const player = get('recording-player');
   const status = get('recording-clip-status');
@@ -91,9 +92,15 @@ async function playRecording(code, id, item) {
   status.textContent = 'Đang tải bản thu…';
   const controller = recordingRequest = new AbortController();
   try {
-    const clip = await request('recordings/' + code + '/' + id, { signal: controller.signal }, true);
+    const clip = await request('recordings/' + code + '/' + row.id, { signal: controller.signal }, true);
     if (controller.signal.aborted) return;
-    transcript.textContent = clip.transcript ? 'Tiếng Mông đã lưu · ' + clip.transcript : 'Bản thu này chưa có chữ Mông lưu kèm.';
+    if (clip.freeSpeech) transcript.textContent = 'Người thu nói theo cách của mình. Cần nghe và chép lời.';
+    else if (!clip.transcript) transcript.textContent = 'Bản thu này chưa có chữ Mông lưu kèm.';
+    else {
+      const fromPrompt = clip.transcript.normalize('NFC') === row.mvn?.normalize('NFC');
+      transcript.textContent = (fromPrompt ? 'Câu Mông gợi ý từ kịch bản · ' : 'Chữ Mông lưu kèm · ') +
+        clip.transcript + ' (chưa đối chiếu bản thu)';
+    }
     transcript.hidden = false;
     recordingUrl = URL.createObjectURL(clip.blob);
     audio.src = recordingUrl;

@@ -173,6 +173,7 @@ function nextPrompt() {
     show('done-panel');
     return;
   }
+  window.speechSynthesis?.cancel();
   if (active?.id !== next.id) spokenText = next.mvn;
   active = next;
   get('topic').textContent = (active.batch > 1 ? 'Đợt ' + active.batch + ' · ' : '') + active.topic;
@@ -181,7 +182,7 @@ function nextPrompt() {
   show('record-panel');
   status(count > 0 && count % 40 === 0
     ? 'Bạn có thể nghỉ rồi mở lại trên cùng trình duyệt để thu tiếp.'
-    : 'Bấm Ghi âm và đọc câu tiếng Mông.');
+    : get('read-mong').checked ? 'Bấm Ghi âm và đọc câu tiếng Mông.' : 'Bấm Ghi âm rồi nói ý trên bằng tiếng Mông.');
 }
 
 get('check-new').onclick = async () => {
@@ -278,6 +279,38 @@ function editor(open) {
     get('edit-text').focus();
   }
 }
+get('read-mong').onchange = () => {
+  get('mong-reference').hidden = !get('read-mong').checked;
+  if (!get('read-mong').checked && !get('text-editor').hidden) {
+    editor(false);
+    get('read-mong').focus();
+  }
+};
+get('listen-vi').onclick = () => {
+  if (busy || recorder || pending || !active) return;
+  const speech = window.speechSynthesis;
+  if (!speech || typeof SpeechSynthesisUtterance !== 'function') {
+    status('Thiết bị chưa đọc được câu tiếng Việt. Bạn có thể nhờ người bên cạnh đọc giúp.', 'error');
+    return;
+  }
+  speech.cancel();
+  const utterance = new SpeechSynthesisUtterance(active.vi);
+  utterance.lang = 'vi-VN';
+  utterance.rate = 0.9;
+  const voices = speech.getVoices();
+  const voice = voices.find(item => /^vi(?:-|$)/iu.test(item.lang));
+  if (voices.length && !voice) {
+    status('Thiết bị chưa có giọng đọc tiếng Việt. Bạn có thể nhờ người bên cạnh đọc giúp.', 'error');
+    return;
+  }
+  if (voice) utterance.voice = voice;
+  utterance.onerror = ({error}) => {
+    if (error !== 'canceled' && error !== 'interrupted') {
+      status('Thiết bị chưa đọc được câu tiếng Việt. Bạn có thể nhờ người bên cạnh đọc giúp.', 'error');
+    }
+  };
+  speech.speak(utterance);
+};
 get('edit-text').onclick = () => editor(true);
 get('cancel-text').onclick = () => editor(false);
 get('apply-text').onclick = () => {
@@ -329,6 +362,8 @@ function resetDraft() {
   get('record').hidden = false;
   get('edit-profile').disabled = false;
   get('edit-text').disabled = false;
+  get('read-mong').disabled = false;
+  get('listen-vi').disabled = false;
   get('record-label').textContent = 'Ghi âm';
   get('save').textContent = 'Lưu và sang câu tiếp';
 }
@@ -346,14 +381,14 @@ async function upload() {
   status('Đang lưu bản thu…');
   try {
     const result = await api('voice/' + active.id, {method: 'PUT', headers: {
-      'Content-Type': 'audio/wav', 'X-Mong-Text': encodeURIComponent(spokenText),
+      'Content-Type': 'audio/wav',
+      ...(get('read-mong').checked ? { 'X-Mong-Text': encodeURIComponent(spokenText) } : { 'X-Mong-Speech-Mode': 'free' }),
     }, body: pending});
     if (result.saved !== active.id) throw Error('Chưa xác nhận được bản thu.');
     active.done = true;
-    resetDraft();
-    get('record').disabled = true;
     status('✓ Đã lưu', 'saved');
     await new Promise(resolve => setTimeout(resolve, 650));
+    resetDraft();
     nextPrompt();
   } catch (error) {
     if (error.status === 409) {
@@ -391,6 +426,9 @@ async function startRecording() {
   get('record').disabled = true;
   get('edit-profile').disabled = true;
   get('edit-text').disabled = true;
+  get('read-mong').disabled = true;
+  get('listen-vi').disabled = true;
+  window.speechSynthesis?.cancel();
   try {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder || !Audio) {

@@ -36,7 +36,7 @@
       <h1>Thông tin người thu</h1>
       <p>Thông tin cá nhân được lưu riêng với bản thu.</p>
       <details open><summary>Cách thu âm</summary>
-        <ol><li>Nhập tên, chọn giới tính rồi bấm Bắt đầu thu.</li><li>Đọc câu Mông. Nếu chữ chưa đúng cách nói của bạn, bấm Sửa câu Mông rồi đọc câu đã sửa.</li><li>Bấm Ghi âm, nói xong bấm Dừng. Nghe lại, sau đó bấm Lưu và sang câu tiếp.</li></ol>
+        <ol><li>Nhập tên, chọn giới tính rồi bấm Bắt đầu thu.</li><li>Nghe hoặc đọc câu tiếng Việt rồi nói ý đó bằng tiếng Mông theo cách của bạn. Bạn có thể mở câu Mông gợi ý để đọc.</li><li>Bấm Ghi âm, nói xong bấm Dừng. Nghe lại, sau đó bấm Lưu và sang câu tiếp.</li></ol>
       </details>
       <form id="profile-form">
         <label for="name">Tên hoặc tên gọi</label>
@@ -66,24 +66,28 @@
       <div class="progress-line"><strong id="progress-label"></strong><button class="text-button" id="edit-profile">Thông tin</button></div>
       <progress id="progress" value="0" max="1" aria-label="Số câu đã thu"></progress>
       <details class="help"><summary>Cách thu âm</summary>
-        <ol><li>Sửa câu Mông nếu cần. Giữ ý của câu tiếng Việt.</li><li>Bấm Ghi âm, đọc câu Mông rồi bấm Dừng.</li><li>Nghe lại, chọn Thu lại hoặc Lưu và sang câu tiếp.</li></ol>
+        <ol><li>Đọc câu tiếng Việt hoặc bấm Nghe tiếng Việt.</li><li>Bấm Ghi âm, nói ý đó bằng tiếng Mông rồi bấm Dừng. Bạn có thể nói theo cách thường dùng ở nhà, không cần gõ chữ Mông.</li><li>Nghe lại, chọn Thu lại hoặc Lưu và sang câu tiếp.</li></ol>
         <p>Bạn có thể nghỉ và mở lại trang trên cùng trình duyệt để thu tiếp.</p>
         <p>Web ưu tiên câu Công an và tiếp dân, xen với câu sinh hoạt.</p>
       </details>
       <article class="card lesson">
         <div class="topic" id="topic"></div>
-        <div class="language">Tiếng Mông</div>
-        <h1 id="mong-text"></h1>
-        <button class="text-button" id="edit-text" type="button">Sửa câu Mông</button>
-        <div id="text-editor" hidden>
-          <label for="mong-edit">Câu Mông bạn sẽ đọc</label>
-          <textarea id="mong-edit" rows="3" maxlength="320" spellcheck="false"></textarea>
-          <button class="text-button" id="apply-text" type="button">Dùng câu này</button>
-          <button class="text-button" id="cancel-text" type="button">Hủy sửa</button>
-        </div>
-        <div class="separator"></div>
         <div class="language">Tiếng Việt</div>
-        <p id="vi-text"></p>
+        <h1 id="vi-text"></h1>
+        <button class="text-button" id="listen-vi" type="button">Nghe tiếng Việt</button>
+        <label class="consent show-mong"><input id="read-mong" type="checkbox"><span>Hiện câu Mông để đọc hoặc sửa</span></label>
+        <div id="mong-reference" hidden>
+          <div class="separator"></div>
+          <div class="language">Tiếng Mông gợi ý</div>
+          <p id="mong-text"></p>
+          <button class="text-button" id="edit-text" type="button">Sửa câu Mông</button>
+          <div id="text-editor" hidden>
+            <label for="mong-edit">Câu Mông bạn sẽ đọc</label>
+            <textarea id="mong-edit" rows="3" maxlength="320" spellcheck="false"></textarea>
+            <button class="text-button" id="apply-text" type="button">Dùng câu này</button>
+            <button class="text-button" id="cancel-text" type="button">Hủy sửa</button>
+          </div>
+        </div>
       </article>
       <div class="action">
         <button class="primary record" id="record"><span class="mic" aria-hidden="true"></span><span id="record-label">Ghi âm</span></button>
