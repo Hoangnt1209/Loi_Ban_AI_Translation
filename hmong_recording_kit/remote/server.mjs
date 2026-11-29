@@ -42,7 +42,12 @@ if (!hosted) {
     await writeFile(inviteFile, JSON.stringify(Object.fromEntries(speakers.map(code => [code, randomBytes(24).toString('base64url')]))), { flag: 'wx', mode: 0o600 });
   } catch (error) { if (error.code !== 'EEXIST') throw error; }
 }
-const invitations = JSON.parse(hosted ? process.env.MONG_LEGACY_INVITES || '{}' : await readFile(inviteFile, 'utf8'));
+let invitations = {};
+if (!hosted) invitations = JSON.parse(await readFile(inviteFile, 'utf8'));
+else {
+  try { invitations = JSON.parse(process.env.MONG_LEGACY_INVITES || '{}'); }
+  catch { console.warn('Optional legacy invitations are unavailable.'); }
+}
 async function loadKey(file) {
   const path = join(state, file);
   try { await writeFile(path, randomBytes(24).toString('base64url'), { flag: 'wx', mode: 0o600 }); }
