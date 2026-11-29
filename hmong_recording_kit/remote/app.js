@@ -59,7 +59,7 @@ function showProfile() {
   }
   updateDialectField();
   get('profile-status').textContent = '';
-  get('return-accounts').hidden = !savedPeople().length;
+  get('return-accounts').hidden = !!session && !savedPeople().length;
   show('profile-panel');
 }
 
@@ -90,7 +90,6 @@ function showAccounts() {
     return button;
   });
   get('saved-people').replaceChildren(...buttons);
-  get('new-person').hidden = !tokenPattern.test(invite);
   get('resume-form-panel').hidden = !tokenPattern.test(invite);
   get('account-status').textContent = '';
   show('account-panel');
@@ -124,7 +123,7 @@ get('accounts').onclick = () => {
 };
 get('return-accounts').onclick = showAccounts;
 get('new-person').onclick = () => {
-  if (busy || !tokenPattern.test(invite)) return;
+  if (busy) return;
   session = undefined;
   token = '';
   enrollmentKey = undefined;
@@ -463,12 +462,8 @@ try {
     if (session.profile && directToken) nextPrompt();
     else if (session.profile) showAccounts();
     else showProfile();
-  } else if (tokenPattern.test(invite)) {
-    get('accounts').hidden = false;
-    showAccounts();
   } else {
     showAccounts();
-    get('account-status').textContent = 'Mở link mời của nhóm để bắt đầu hoặc thu tiếp.';
   }
   refreshOutreach();
 } catch (error) {

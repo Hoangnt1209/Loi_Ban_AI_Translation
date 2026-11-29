@@ -418,7 +418,7 @@ export async function handleRequest(req, res) {
     if (!path.startsWith('/api/')) return json(res, 404, { error: 'Không tìm thấy trang.' });
     if (req.method === 'GET' && path === '/api/progress') return json(res, 200, await progress(false));
     const key = keyFrom(req);
-    const credentials = key || path === '/api/recover' ? await requestCredentials() : {};
+    const credentials = key || path === '/api/recover' || path === '/api/enroll' ? await requestCredentials() : {};
     if (req.method === 'POST' && path === '/api/recover') {
       if (!checkKey(key, credentials.join)) throw httpError(401, 'Hãy mở link mời thu âm của nhóm.');
       return json(res, 200, await recover(req, credentials));
@@ -473,7 +473,9 @@ export async function handleRequest(req, res) {
       return res.end(audio);
     }
     if (req.method === 'POST' && path === '/api/enroll') {
-      if (!checkKey(key, credentials.join)) throw httpError(401, 'Hãy mở lại link mời thu âm.');
+      if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+        throw httpError(415, 'Hãy mở trang thu âm để tạo hồ sơ.');
+      }
       const { key: personalKey, ...details } = await readProfile(req);
       if (typeof personalKey !== 'string' || !tokenPattern.test(personalKey) ||
           [credentials.join, credentials.admin].some(reserved => checkKey(personalKey, reserved))) {
