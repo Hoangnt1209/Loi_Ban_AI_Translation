@@ -310,8 +310,24 @@ async function adminRecording(res, code, id) {
   }
   const path = join(folder, id + '.wav');
   try {
-    const audio = await readData(path);
-    res.writeHead(200, { ...headers('audio/wav'), 'Content-Length': audio.length });
+    let audio;
+    let transcript;
+    if (hosted) {
+      const stored = await blobs().getWithMetadata(blobKey(path), { type: 'arrayBuffer' });
+      if (!stored) throw httpError(404, 'Không tìm thấy bản thu.');
+      audio = Buffer.from(stored.data);
+      transcript = stored.metadata?.promptId === id ? stored.metadata.text : null;
+    } else {
+      const [wav, saved] = await Promise.all([readData(path),
+        readData(join(folder, id + '.json'), 'utf8').then(JSON.parse).catch(error => {
+          if (error.code !== 'ENOENT') throw error;
+          return null;
+        })]);
+      audio = wav;
+      transcript = saved?.promptId === id && saved.wavSha256 === digest(audio) ? saved.text : null;
+    }
+    res.writeHead(200, { ...headers('audio/wav'), 'Content-Length': audio.length,
+      ...(typeof transcript === 'string' && transcript.length <= 320 && { 'X-Mvn-Transcript': encodeURIComponent(transcript) }) });
     return res.end(audio);
   } catch (error) {
     if (error.code === 'ENOENT') throw httpError(404, 'Không tìm thấy bản thu.');

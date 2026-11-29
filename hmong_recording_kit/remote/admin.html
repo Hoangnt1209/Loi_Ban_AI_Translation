@@ -26,16 +26,16 @@
       <p id="admin-status" class="status" role="status" hidden></p>
       <div id="admin-progress" hidden>
         <ul id="users" class="plain-list"></ul>
-        <section id="recording-panel" hidden>
+        <section id="recording-panel" aria-labelledby="recording-title" hidden>
           <h2 id="recording-title"></h2>
+          <button id="recording-close" class="text-button" type="button">Đóng bản thu</button>
           <p id="recording-status" class="status" role="status"></p>
-          <div id="recording-controls" hidden>
-            <label for="recording-clip">Chọn bản thu</label>
-            <select id="recording-clip"></select>
-            <button id="recording-play" class="text-button" type="button">Phát bản thu</button>
+          <ul id="recording-list" class="plain-list"></ul>
+          <div id="recording-player" hidden>
+            <p id="recording-clip-status" class="status" role="status"></p>
+            <p id="recording-transcript" hidden></p>
             <audio id="recording-audio" aria-label="Bản thu của người tham gia" controls hidden></audio>
           </div>
-          <button id="recording-close" class="text-button" type="button">Đóng bản thu</button>
         </section>
       </div>
     </section>

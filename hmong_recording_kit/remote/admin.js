@@ -10,14 +10,16 @@ let credential = sessionStorage.getItem(adminStorage) || '';
 let active;
 let objectUrl;
 let audioLimit = 12 * 1024 * 1024;
-let recordingCode;
 let recordingRequest;
 let recordingUrl;
 
 async function request(route, options = {}, audio = false) {
   const res = await fetch('/api/admin/' + route, { ...options,
     headers: { Authorization: 'Bearer ' + credential, ...options.headers } });
-  if (res.ok && audio) return res.blob();
+  if (res.ok && audio) return {
+    blob: await res.blob(),
+    transcript: decodeURIComponent(res.headers.get('x-mvn-transcript') || ''),
+  };
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(Error(payload.error || 'Máy chủ chưa phản hồi.'), { status: res.status });
   return payload;
@@ -25,6 +27,9 @@ async function request(route, options = {}, audio = false) {
 
 function clearRecording() {
   recordingRequest?.abort();
+  const player = get('recording-player');
+  player.hidden = true;
+  get('recording-panel').append(player);
   const audio = get('recording-audio');
   audio.pause();
   audio.hidden = true;
@@ -38,12 +43,12 @@ function clearRecording() {
 
 async function showRecordings(user, opener) {
   clearRecording();
-  recordingCode = user.code;
   const panel = get('recording-panel');
   const title = get('recording-title');
   const status = get('recording-status');
+  const list = get('recording-list');
   title.textContent = 'Bản thu của ' + user.name;
-  get('recording-controls').hidden = true;
+  list.replaceChildren();
   panel.hidden = false;
   get('recording-close').onclick = () => {
     clearRecording();
@@ -54,46 +59,51 @@ async function showRecordings(user, opener) {
   status.textContent = 'Đang tải danh sách bản thu…';
   const controller = recordingRequest = new AbortController();
   try {
-    const rows = await request('recordings/' + recordingCode, { signal: controller.signal });
+    const rows = await request('recordings/' + user.code, { signal: controller.signal });
     if (controller.signal.aborted) return;
-    get('recording-clip').replaceChildren(...rows.map(row =>
-      new Option([row.id, row.vi].filter(Boolean).join(' · '), row.id)));
-    get('recording-play').disabled = false;
-    get('recording-controls').hidden = rows.length === 0;
+    list.replaceChildren(...rows.map(row => {
+      const item = document.createElement('li');
+      const label = document.createElement('small');
+      label.textContent = [row.id, row.topic].filter(Boolean).join(' · ');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'text-button recording-button';
+      button.textContent = row.vi ? 'Nghe · ' + row.vi : 'Nghe bản thu ' + row.id;
+      button.onclick = () => playRecording(user.code, row.id, item);
+      item.append(label, button);
+      return item;
+    }));
     status.textContent = rows.length ? rows.length + ' bản thu' : 'Người này chưa có bản thu.';
   } catch (error) {
     if (!controller.signal.aborted) status.textContent = error.message;
   }
 }
 
-get('recording-clip').onchange = () => {
+async function playRecording(code, id, item) {
   clearRecording();
-  get('recording-status').textContent = '';
-  get('recording-play').disabled = false;
-};
-get('recording-play').onclick = async () => {
-  clearRecording();
-  const button = get('recording-play');
-  const status = get('recording-status');
+  const player = get('recording-player');
+  const status = get('recording-clip-status');
+  const transcript = get('recording-transcript');
   const audio = get('recording-audio');
-  const id = get('recording-clip').value;
-  button.disabled = true;
+  item.append(player);
+  player.hidden = false;
+  transcript.hidden = true;
   status.textContent = 'Đang tải bản thu…';
   const controller = recordingRequest = new AbortController();
   try {
-    const clip = await request('recordings/' + recordingCode + '/' + id, { signal: controller.signal }, true);
+    const clip = await request('recordings/' + code + '/' + id, { signal: controller.signal }, true);
     if (controller.signal.aborted) return;
-    recordingUrl = URL.createObjectURL(clip);
+    transcript.textContent = clip.transcript ? 'Tiếng Mông đã lưu · ' + clip.transcript : 'Bản thu này chưa có chữ Mông lưu kèm.';
+    transcript.hidden = false;
+    recordingUrl = URL.createObjectURL(clip.blob);
     audio.src = recordingUrl;
     audio.hidden = false;
     status.textContent = '';
     await audio.play().catch(() => {});
   } catch (error) {
     if (!controller.signal.aborted) status.textContent = error.message;
-  } finally {
-    if (!controller.signal.aborted) button.disabled = false;
   }
-};
+}
 
 function choose(row) {
   if (get('publish-button').disabled) return;
@@ -151,17 +161,14 @@ async function refresh() {
       const last = user.lastRecording ? new Date(user.lastRecording).toLocaleString('vi-VN') : 'Chưa có bản thu';
       const dialect = { 'mong-do': 'Mông Đơ / Mông Trắng', 'mong-lenh': 'Mông Lềnh',
         other: user.dialectOther || '' }[user.dialect];
-      li.textContent = [user.name, user.gender, dialect, user.code,
-        user.completed + '/' + total + ' câu', last].filter(Boolean).join(' · ');
-      if (user.recorded > 0) {
-        const listen = document.createElement('button');
-        listen.type = 'button';
-        listen.className = 'text-button';
-        listen.textContent = 'Nghe bản thu';
-        listen.setAttribute('aria-label', 'Nghe bản thu của ' + user.name);
-        listen.onclick = () => showRecordings(user, listen);
-        li.append(listen);
-      }
+      const name = document.createElement('button');
+      name.type = 'button';
+      name.className = 'text-button';
+      name.textContent = user.name;
+      name.setAttribute('aria-label', 'Xem bản thu của ' + user.name);
+      name.onclick = () => showRecordings(user, name);
+      li.append(name, document.createTextNode(' · ' + [user.gender, dialect, user.code,
+        user.completed + '/' + total + ' câu', last].filter(Boolean).join(' · ')));
       return li;
     });
     get('users').replaceChildren(...items);

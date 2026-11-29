@@ -62,5 +62,9 @@ audio { width: 100%; margin-bottom: 12px; }
 #recovery-number { font-size: 28px; font-weight: 800; letter-spacing: .25em; }
 .plain-list { padding: 0; list-style: none; }
 .plain-list li { padding: 8px 0; border-bottom: 1px solid var(--line); line-height: 1.5; overflow-wrap: anywhere; }
+#recording-list small { display: block; color: var(--subtle); }
+.recording-button { display: block; padding: 8px 0; text-align: left; }
+#recording-transcript { margin: 6px 0; }
+#recording-clip-status:empty { display: none; }
 #outreach-list { margin-top: 16px; }
 #outreach-list p { white-space: pre-wrap; }
