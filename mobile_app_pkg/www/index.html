@@ -65,13 +65,29 @@
     <p class="bootstrap-note">Các mô hình AI được tích hợp sẵn trên thiết bị.</p>
     <div class="bootstrap-footer">ĐỒNG HÀNH DATA FOR LIFE</div>
   </div>
+  <script>
+    // Web version (iPhone/PC): the AI runs on the server, not on the device, so the
+    // on-device wording is for the Android app only. Also matches the iOS launch image.
+    if (!window.AndroidLlama && !window.Capacitor) {
+      document.querySelector('.bootstrap-subtitle').textContent = 'TRỢ LÝ PHIÊN DỊCH TIẾNG MÔNG';
+      var note = document.querySelector('.bootstrap-note'); if (note) note.remove();
+    }
+  </script>
 
   <script>
-    // Fail-safe auto dismiss: ensures splash screen is NEVER stuck
-    setTimeout(function() {
-      var s = document.getElementById('app-bootstrap-screen');
-      if (s) { s.classList.add('is-hidden'); setTimeout(function() { s.remove(); }, 240); }
-    }, 800);
+    // Splash: stays until the page (scripts, styles, images) has loaded, and at least
+    // 0.8 s so it is seen rather than flashed; 8 s fail-safe so it is never stuck.
+    (function () {
+      var MIN_MS = 800, MAX_MS = 8000, t0 = Date.now(), done = false;
+      window.__loibanSplashUntil = t0 + MIN_MS; // read by the app's own dismiss
+      function hide() {
+        if (done) return; done = true;
+        var s = document.getElementById('app-bootstrap-screen');
+        if (s) { s.classList.add('is-hidden'); setTimeout(function() { s.remove(); }, 240); }
+      }
+      window.addEventListener('load', function () { setTimeout(hide, Math.max(0, MIN_MS - (Date.now() - t0))); });
+      setTimeout(hide, MAX_MS);
+    })();
   </script>
 
   <!-- Central Mobile Container (360x800 Mobile / Max 430px Desktop) -->
@@ -108,7 +124,7 @@
 
   <!-- Web Bridge & Main ES6 Modules Entrypoint -->
   <script src="js/web_bridge.js?v=10"></script>
-  <script defer src="js/bundle.js?v=11"></script>
+  <script defer src="js/bundle.js?v=12"></script>
   <script defer src="js/pwa.js?v=19"></script>
 
 </body>

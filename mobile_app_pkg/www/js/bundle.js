@@ -4994,11 +4994,12 @@ ${text}`;
         dismissBootstrapScreen() {
           const screen = document.getElementById("app-bootstrap-screen");
           if (!screen) return;
-          requestAnimationFrame(() => {
+          const wait = Math.max(0, (window.__loibanSplashUntil || 0) - Date.now());
+          setTimeout(() => requestAnimationFrame(() => {
             screen.classList.add("is-hidden");
             screen.setAttribute("aria-hidden", "true");
             setTimeout(() => screen.remove(), 280);
-          });
+          }), wait);
         }
         renderHeader() {
           const headerEl = document.getElementById("app-header");
