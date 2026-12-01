@@ -836,7 +836,7 @@ ${text}`;
             try {
               const b64 = await this.blobToBase64(audioBlob);
               const fn = direction === "hmong_to_vi" ? window.AndroidLlama.transcribeHmongWav : window.AndroidLlama.transcribeViWav;
-              const text = fn(b64);
+              const text = await fn(b64);
               if (text && text.trim().length > 0) return text.trim();
             } catch (e) {
             }
@@ -874,12 +874,13 @@ ${text}`;
               source: "verified_core_lexicon"
             };
           }
-          const llamaServerUrls = typeof window.AndroidLlama !== "undefined" ? ["http://127.0.0.1:8080/v1/chat/completions"] : [];
+          const webBridge = window.AndroidLlama && window.AndroidLlama._isWebMock ? window.AndroidLlama : null;
+          const llamaServerUrls = webBridge ? [webBridge.apiUrl("/v1/chat/completions")] : typeof window.AndroidLlama !== "undefined" ? ["http://127.0.0.1:8080/v1/chat/completions"] : [];
           const messages = buildQwenMessages(normalized, direction);
           for (const lUrl of llamaServerUrls) {
             try {
               const controller = new AbortController();
-              const timeoutId = setTimeout(() => controller.abort(), 8e3);
+              const timeoutId = setTimeout(() => controller.abort(), webBridge ? 6e4 : 8e3);
               const res = await fetch(lUrl, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -974,7 +975,7 @@ ${text}`;
             return res;
           }
           const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
-          const llamaServerUrls = isRealAndroid || typeof window.AndroidLlama !== "undefined" ? ["http://127.0.0.1:8080/v1/chat/completions"] : [];
+          const llamaServerUrls = !isRealAndroid && window.AndroidLlama && window.AndroidLlama._isWebMock ? [window.AndroidLlama.apiUrl("/v1/chat/completions")] : isRealAndroid || typeof window.AndroidLlama !== "undefined" ? ["http://127.0.0.1:8080/v1/chat/completions"] : [];
           const messages = buildQwenMessages(normalized, direction);
           for (const lUrl of llamaServerUrls) {
             let attempts = 0;
@@ -2906,7 +2907,8 @@ ${text}`;
           const role = direction === "vi_to_hmong" ? "officer" : "villager";
           const isOfficer = role === "officer";
           this.createStreamingBubble(role, isOfficer);
-          if (!isRealAndroid && webSpeechService.isSupported) {
+          this.usingWebSpeech = !isRealAndroid && webSpeechService.isSupported && direction === "vi_to_hmong";
+          if (this.usingWebSpeech) {
             const lang = direction === "vi_to_hmong" ? "vi-VN" : "vi-VN";
             webSpeechService.start(
               lang,
@@ -2946,8 +2948,7 @@ ${text}`;
         async cancelRecordingProcess() {
           this.removeStreamingBubble();
           await audioRecorder.cancel();
-          const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
-          if (!isRealAndroid && webSpeechService.isSupported) {
+          if (this.usingWebSpeech) {
             try {
               webSpeechService.stop();
             } catch (e) {
@@ -2968,7 +2969,7 @@ ${text}`;
           }
           const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
           let webSpeechPromise = null;
-          if (!isRealAndroid && webSpeechService.isSupported) {
+          if (this.usingWebSpeech) {
             webSpeechPromise = webSpeechService.stop();
           }
           const audioBlob = await audioRecorder.stop();
@@ -5005,7 +5006,7 @@ ${text}`;
           headerEl.innerHTML = `
       <div class="header-brand">
         <img src="logo_loi_ban.png" class="header-app-logo" alt="L\u1EDDi B\u1EA3n">
-        <span class="header-title">${STRINGS.appTitle || STRINGS.app?.name || "L\u1EDDi B\u1EA3n"}</span>
+        <h1 class="header-title">${STRINGS.appTitle || STRINGS.app?.name || "L\u1EDDi B\u1EA3n"}</h1>
       </div>
       <div class="header-actions">
         <div class="sponsor-brand-logo" title="Nh\xE0 t\xE0i tr\u1EE3 Data for Life" aria-label="Nh\xE0 t\xE0i tr\u1EE3 Data for Life"></div>

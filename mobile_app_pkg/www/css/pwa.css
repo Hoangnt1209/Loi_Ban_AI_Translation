@@ -1,0 +1,200 @@
+/* PWA layer: install guide sheet, install banner, in-app toasts.
+   Uses tokens from tokens.css; Safari 16 safe (no CSS nesting). */
+
+.pwa-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10001; /* above the app's splash screen (10000) */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(15, 35, 56, 0.55);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.pwa-sheet-overlay.open { opacity: 1; }
+
+.pwa-sheet {
+  width: 100%;
+  max-width: 430px;
+  max-height: 88vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  transform: translateY(24px);
+  transition: transform 0.2s ease;
+  font-family: var(--font-system);
+}
+.pwa-sheet-overlay.open .pwa-sheet { transform: none; }
+
+.pwa-sheet h2 {
+  margin: 0 0 4px;
+  font-size: var(--text-xl);
+  line-height: 1.3;
+}
+.pwa-sheet .pwa-lead {
+  margin: 0 0 16px;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.pwa-steps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  counter-reset: step;
+}
+.pwa-steps li {
+  counter-increment: step;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+.pwa-steps li::before {
+  content: counter(step);
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pwa-icon-inline {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+  color: #007AFF;
+}
+
+.pwa-note {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--amber-light);
+  border: 1px solid var(--amber-border);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.pwa-actions {
+  display: flex;
+  gap: 8px;
+}
+.pwa-btn {
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--teal);
+  color: #fff;
+}
+.pwa-btn:active { background: var(--teal-hover); }
+.pwa-btn.secondary {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+/* Small install banner (Android / desktop Chrome) */
+.pwa-banner {
+  position: fixed;
+  left: 50%;
+  /* under the app header, so it never covers the mic dock or the bottom tabs */
+  top: calc(var(--header-height, 66px) + env(safe-area-inset-top) + 8px);
+  transform: translateX(-50%);
+  z-index: 1500;
+  width: calc(100% - 32px);
+  max-width: 398px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(15, 35, 56, 0.25);
+  font-family: var(--font-system);
+  font-size: var(--text-sm);
+}
+.pwa-banner span { flex: 1; }
+.pwa-banner .pwa-btn { flex: 0 0 auto; min-height: 44px; padding: 0 16px; font-size: 15px; display: inline-flex; align-items: center; text-decoration: none; background: var(--hmong-ink-dark, #f2c27a); color: #2b1a0b; }
+.pwa-banner .pwa-btn:active { background: #e0a94f; }
+.pwa-banner b { color: var(--hmong-ink-dark, #f2c27a); }
+.pwa-banner .pwa-close {
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 20px;
+  min-width: 36px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+/* In-app toast: fallback for notifications */
+.pwa-toast {
+  position: fixed;
+  left: 50%;
+  top: calc(12px + env(safe-area-inset-top));
+  transform: translate(-50%, -16px);
+  z-index: 10002; /* above the install sheet, so "Tải lại" stays tappable */
+  width: calc(100% - 32px);
+  max-width: 398px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--navy-dark);
+  color: #fff;
+  font-family: var(--font-system);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(15, 35, 56, 0.3);
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.pwa-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.pwa-toast span { flex: 1; }
+.pwa-toast button {
+  border: 0;
+  background: var(--teal);
+  color: #fff;
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-sheet-overlay, .pwa-sheet, .pwa-toast { transition: none; }
+}
+
+/* Installed app on iPad / desktop: fill the window instead of the phone mock frame. */
+@media (min-width: 431px) and (display-mode: standalone) {
+  #app-root {
+    max-width: 720px;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+}

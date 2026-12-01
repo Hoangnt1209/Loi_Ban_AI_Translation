@@ -1,0 +1,190 @@
+/* responsive.css — tablet and desktop layout, loaded last. CSS only.
+ *
+ * Phones (< 768px wide, or short landscape phones) keep the one-column app.
+ * From 768px the app stops being a phone in a frame: it fills the screen,
+ * the four tabs move to a rail on the left (like iPadOS apps), and content
+ * either stays a readable column (chat, broadcast) or spreads into a grid
+ * (dictionary, tones, settings). Scroll areas stay full width so the
+ * scrollbar sits at the screen edge; centring is done with padding.
+ * Safari 16 safe: grid, max(), min(), dvh with vh fallback.
+ */
+@media (min-width: 768px) and (min-height: 520px) {
+  :root {
+    --rail-w: 104px;
+    /* side padding that centres a 880px reading column / 1240px grid */
+    --gutter: max(24px, calc((100% - 880px) / 2));
+    --gutter-wide: max(24px, calc((100% - 1240px) / 2));
+  }
+
+  body { display: block; background: var(--bg) !important; }
+
+  #app-root {
+    width: 100%;
+    max-width: none !important;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: grid;
+    grid-template-columns: calc(var(--rail-w) + env(safe-area-inset-left, 0px)) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .app-header {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-left: calc(28px + env(safe-area-inset-left, 0px)) !important;
+    padding-right: calc(24px + env(safe-area-inset-right, 0px)) !important;
+  }
+
+  /* ---- Tabs: bottom bar becomes a left rail ---- */
+  .bottom-nav {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    height: auto;
+    padding: 16px 10px calc(16px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px)) !important;
+    border-top: 0 !important;
+    border-right: 1px solid var(--border);
+    box-shadow: none !important;
+  }
+  .nav-item {
+    flex: 0 0 auto;
+    min-height: 76px;
+    border-radius: 14px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .nav-item svg { width: 24px; height: 24px; }
+  .nav-item:hover { background: var(--bg); }
+  .nav-item.active { background: var(--brand-tint); }
+  .nav-item.active::before {
+    top: 20px; bottom: 20px; left: -10px; right: auto;
+    width: 3px; height: auto;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .main-viewport { grid-column: 2; grid-row: 2; min-height: 0; }
+  .mini-player-bar { grid-column: 2; grid-row: 3; }
+  /* full-screen broadcast covers the whole screen, not just the content area */
+  .fullscreen-broadcast-modal { position: fixed; padding: 32px max(32px, calc((100% - 1080px) / 2)); }
+  /* shown to people standing back from the screen: scale with the screen */
+  .fs-content-col { max-width: 1000px; margin-inline: auto; }
+  .fs-hmong-text { font-size: calc(clamp(36px, 4.6vw, 64px) * var(--font-scale, 1)); line-height: 1.25; }
+  .fs-vi-text { font-size: calc(clamp(20px, 2.2vw, 28px) * var(--font-scale, 1)); }
+
+  /* ---- Hội thoại: one readable column ---- */
+  .direction-bar,
+  .chat-scroll-area,
+  .quick-chips-drawer,
+  .conversation-dock {
+    padding-left: var(--gutter) !important;
+    padding-right: var(--gutter) !important;
+  }
+  .direction-control { width: 100%; max-width: 560px; margin-inline: auto; }
+  .bubble { max-width: min(80%, 680px); }
+
+  /* ---- Từ điển + Thanh điệu: cards in a grid ---- */
+  .dict-segmented-header,
+  .dict-search-header,
+  .dict-list-area,
+  .tones-back-row,
+  .tones-cards-scroll-container {
+    padding-left: var(--gutter-wide) !important;
+    padding-right: var(--gutter-wide) !important;
+  }
+  .tones-intro-banner {
+    margin-left: var(--gutter-wide) !important;
+    margin-right: var(--gutter-wide) !important;
+  }
+  .dict-segmented-header .segmented-pill-container { max-width: 560px; }
+  .dict-list-area,
+  .tones-cards-scroll-container {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    align-content: start;
+    align-items: start;
+    gap: 14px !important;
+  }
+  .dict-list-area > *,
+  .tones-cards-scroll-container > * { min-width: 0; }
+  /* empty states, banners, headings: full row */
+  .dict-list-area > :not(.dict-card),
+  .tones-cards-scroll-container > :not(.tone-executive-card) { grid-column: 1 / -1; }
+
+  /* ---- Phát loa: readable column, two columns on wide screens ---- */
+  .broadcast-viewport {
+    padding-left: var(--gutter) !important;
+    padding-right: var(--gutter) !important;
+  }
+
+  /* ---- Cài đặt: cards side by side ---- */
+  .settings-viewport {
+    padding-left: var(--gutter-wide) !important;
+    padding-right: var(--gutter-wide) !important;
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    align-content: start;
+    align-items: start;
+  }
+  .settings-viewport > * { min-width: 0; }
+  .settings-viewport > .about-card { grid-column: 1 / -1; }
+
+  /* ---- Sheets and dialogs: a centred card, not a phone-wide drawer ---- */
+  .bottom-sheet-dialog { max-width: 600px !important; }
+}
+
+@media (min-width: 1100px) and (min-height: 520px) {
+  :root { --gutter: max(32px, calc((100% - 1080px) / 2)); }
+
+  .broadcast-viewport {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    column-gap: 20px;
+  }
+  .broadcast-viewport > * { min-width: 0; grid-column: 1 / -1; }
+  .broadcast-viewport > .broadcast-sentence-card { grid-column: 1; grid-row: 2; }
+  .broadcast-viewport > .broadcast-hero-cta { grid-column: 1; grid-row: 3; }
+  .broadcast-viewport > .btn-open-fullscreen { grid-column: 1; grid-row: 4; }
+  .broadcast-viewport > .broadcast-controls-card { grid-column: 2; grid-row: 2 / span 3; }
+  .broadcast-viewport > .broadcast-history-details { grid-row: 5; }
+}
+
+/* ---- Installed app (iOS home screen) and phones ----
+ * With the translucent status bar, iOS sizes `height: 100%` / `100vh` / `100dvh` shorter
+ * than the real screen in a home-screen app, which left an empty strip at the bottom
+ * about the height of Safari's toolbar. A box pinned to all four edges of the screen is
+ * always exactly the screen, so the app root is fixed there. The header and the tab bar
+ * already pad themselves for the notch and the home indicator. */
+@media (max-width: 430px) {
+  html, body { background: var(--bg); }
+  #app-root { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto !important; max-height: none !important; }
+}
+.is-standalone body { background: var(--bg) !important; }
+.is-standalone #app-root {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+  width: auto; height: auto !important; max-height: none !important;
+  margin: 0 auto; border: 0 !important; border-radius: 0 !important;
+}
+/* same rule without waiting for pwa.js, where the browser reports display-mode */
+@media (display-mode: standalone) {
+  body { background: var(--bg) !important; }
+  #app-root { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto !important; max-height: none !important; margin: 0 auto; border: 0 !important; border-radius: 0 !important; }
+}
+/* iOS home-screen app: on some launches iOS pins `bottom: 0` to a frame one status-bar
+   height short of the screen (innerHeight 812 on an 874pt iPhone 17), while `100vh`
+   still measures the whole screen. Sizing by 100vh from the top fills the screen in
+   both cases (a home-screen app has no browser bars, so 100vh is the screen). */
+/* Not position: fixed here, because iOS clips fixed layers to that short frame. */
+.is-standalone, .is-standalone body { height: 100vh; overflow: hidden; }
+.is-standalone #app-root { position: relative; top: auto; bottom: auto; height: 100vh !important; }
+@media (display-mode: standalone) {
+  html, body { height: 100vh; overflow: hidden; }
+  #app-root { position: relative; top: auto; bottom: auto; height: 100vh !important; }
+}
