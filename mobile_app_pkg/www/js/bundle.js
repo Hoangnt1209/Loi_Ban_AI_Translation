@@ -3546,319 +3546,678 @@ ${text}`;
       init_translatorService();
       init_broadcastService();
       DictionaryTab = class {
+        // Tab "Từ điển": two sections.
+        //  - Từ điển: the 160 reviewed phrases (window.LOIBAN_LEXICON, scripts/make-lexicon.cjs).
+        //  - Học tập: lessons like Duolingo / ELSA. Listen, pick the meaning, then say it;
+        //    the on-device (Android) or server (web) Hmong recogniser hears it and every word
+        //    is marked right, close or wrong against the expected text. Progress stays on the device.
         constructor(containerElement) {
           this.container = containerElement;
-          this.activeView = "vocab";
-          this.expandedCards = /* @__PURE__ */ new Set();
-          this.voiceSampleIndex = 0;
+          this.items = window.LOIBAN_LEXICON || [];
+          this.byId = new Map(this.items.map((it) => [it.id, it]));
+          this.mode = "dict";
+          this.filter = "all";
+          this.query = "";
+          this.progress = this.loadProgress();
+          this.units = this.buildUnits();
+          this.session = null;
           this.renderShell();
           this.bindEvents();
-          this.renderContent();
-          store.subscribe((state) => {
-            this.updateCategoryPills(state.dictionaryFilter);
+          this.renderList();
+        }
+        // ---------- data ----------
+        buildUnits() {
+          const order = ["Ch\xE0o hỏi & Giao tiếp", "Xưng h\xF4 & Gia đ\xECnh", "C\xE2u thường d\xF9ng", "Số đếm & Thời gian", "Sức khỏe & Trạng th\xE1i", "Chỉ đường & Thời tiết", "Chợ phi\xEAn & Vật nu\xF4i", "Cộng đồng & An ninh"];
+          const cats = [...new Set(this.items.map((it) => it.cat))];
+          const sorted = [...order.filter((c) => cats.includes(c)), ...cats.filter((c) => !order.includes(c))];
+          return sorted.map((cat, index) => {
+            const list = this.items.filter((it) => it.cat === cat);
+            const size = Math.ceil(list.length / Math.ceil(list.length / 7));
+            const lessons = [];
+            for (let i = 0; i < list.length; i += size) lessons.push({ id: "L_" + list[i].id, items: list.slice(i, i + size) });
+            return { cat, index, isSteps: list[0].kind === "step", lessons };
           });
         }
+        loadProgress() {
+          const empty = { xp: 0, streak: 0, lastDay: "", lessons: {}, best: {}, noMicUntil: 0 };
+          try {
+            return Object.assign(empty, JSON.parse(localStorage.getItem("loiban.learn.v1") || "{}"));
+          } catch (e) {
+            return empty;
+          }
+        }
+        saveProgress() {
+          try {
+            localStorage.setItem("loiban.learn.v1", JSON.stringify(this.progress));
+          } catch (e) {
+          }
+        }
+        dayKey(offsetDays = 0) {
+          const d = new Date(Date.now() - offsetDays * 864e5);
+          return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        }
+        currentStreak() {
+          const p = this.progress;
+          return p.lastDay === this.dayKey(0) || p.lastDay === this.dayKey(1) ? p.streak : 0;
+        }
+        // ---------- shell ----------
         renderShell() {
+          const chips = [["all", `Tất cả (${this.items.length})`], ["steps", "Quy tr\xECnh nghiệp vụ"], ...this.units.filter((u) => !u.isSteps).map((u) => [u.cat, u.cat])];
           this.container.innerHTML = `
-      <!-- Educational & Reference Header Segmented Control -->
-      <section class="dict-segmented-header" aria-label="B\u1ED9 ch\u1ECDn ch\u1EBF \u0111\u1ED9 c\u1EA9m nang">
+      <section class="dict-segmented-header" aria-label="Chọn mục">
         <div class="segmented-pill-container" role="tablist">
-          <button class="segmented-pill active" id="btn-mode-vocab" type="button" role="tab" aria-selected="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            </svg>
-            <span>Thu\u1EADt ng\u1EEF (27)</span>
+          <button class="segmented-pill active" id="btn-mode-dict" type="button" role="tab" aria-selected="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <span>Từ điển</span>
           </button>
-          <button class="segmented-pill" id="btn-mode-tones" type="button" role="tab" aria-selected="false">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M9 18V5l12-2v13"></path>
-              <circle cx="6" cy="18" r="3"></circle>
-              <circle cx="18" cy="16" r="3"></circle>
-            </svg>
-            <span>8 Thanh \u0111i\u1EC7u RPA</span>
+          <button class="segmented-pill" id="btn-mode-learn" type="button" role="tab" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg>
+            <span>Học tập</span>
           </button>
         </div>
       </section>
 
-      <!-- Vocabulary View Container -->
       <section id="dict-vocab-view" class="dict-view-section">
         <div class="dict-search-header">
           <div class="search-input-box">
-            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="search" class="dict-input-field" id="dict-search-input"
-              placeholder="${STRINGS.dictionary.searchPlaceholder}"
-              aria-label="${STRINGS.dictionary.searchPlaceholder}"
-              autocomplete="off">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" class="dict-input-field" id="dict-search-input" placeholder="T\xECm tiếng Việt hoặc tiếng M\xF4ng..." aria-label="T\xECm trong từ điển" autocomplete="off">
           </div>
-
           <div class="dict-categories-scroll" role="tablist">
-            ${Object.entries(STRINGS.dictionary.categories).map(([key, name]) => `
-              <button class="category-chip ${key === "all" ? "active" : ""}" data-cat="${key}" type="button" role="tab" aria-selected="${key === "all"}">
-                ${name}
-              </button>
-            `).join("")}
+            ${chips.map(([key, name]) => `<button class="category-chip ${key === "all" ? "active" : ""}" data-cat="${this.escapeHtml(key)}" type="button" role="tab" aria-selected="${key === "all"}">${this.escapeHtml(name)}</button>`).join("")}
           </div>
         </div>
-
-        <main class="dict-list-area" id="dict-cards-list" role="region" aria-label="Danh m\u1EE5c thu\u1EADt ng\u1EEF"></main>
+        <main class="dict-list-area" id="dict-cards-list" role="region" aria-label="Danh s\xE1ch từ v\xE0 c\xE2u"></main>
       </section>
 
-      <!-- Polished Tone Rules View Container (Hidden by default) -->
-      <section id="dict-tones-view" class="dict-view-section" style="display: none;">
-        <div class="tones-back-row">
-          <button id="btn-tones-return" class="tones-return-pill" type="button" aria-label="Quay l\u1EA1i danh s\xE1ch t\u1EEB \u0111i\u1EC3n">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <line x1="19" y1="12" x2="5" y2="12"></line>
-              <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            <span>Quay l\u1EA1i 27 Thu\u1EADt ng\u1EEF nghi\u1EC7p v\u1EE5</span>
-          </button>
-        </div>
-
-        <div class="tones-intro-banner">
-          <div class="tones-banner-header">
-            <span class="tones-bulb-icon">\u{1F4A1}</span>
-            <span class="tones-banner-title">Quy t\u1EAFc 8 Thanh \u0111i\u1EC7u ch\u1EEF M\xF4ng RPA</span>
-          </div>
-          <p class="tones-banner-text">
-            Ch\u1EEF Hmong RPA kh\xF4ng d\xF9ng d\u1EA5u tr\xEAn nguy\xEAn \xE2m (nh\u01B0 \xE1, \xE0, \u1EA3). Thay v\xE0o \u0111\xF3, <b>ch\u1EEF c\xE1i ph\u1EE5 \xE2m cu\u1ED1i c\xF9ng ch\xEDnh l\xE0 k\xFD hi\u1EC7u thanh \u0111i\u1EC7u</b> (tr\u1EEB t\u1EEB kh\xF4ng c\xF3 ch\u1EEF c\xE1i cu\u1ED1i l\xE0 thanh b\u1EB1ng \u2205).
-          </p>
-        </div>
-        <div class="tones-cards-scroll-container" id="tones-cards-list"></div>
-      </section>
+      <section id="learn-view" class="dict-view-section learn-view" style="display: none;"></section>
     `;
         }
         bindEvents() {
-          const btnVocab = this.container.querySelector("#btn-mode-vocab");
-          const btnTones = this.container.querySelector("#btn-mode-tones");
-          const vocabView = this.container.querySelector("#dict-vocab-view");
-          const tonesView = this.container.querySelector("#dict-tones-view");
+          const btnDict = this.container.querySelector("#btn-mode-dict");
+          const btnLearn = this.container.querySelector("#btn-mode-learn");
           const switchMode = (mode) => {
-            this.activeView = mode;
-            if (mode === "vocab") {
-              btnVocab.classList.add("active");
-              btnVocab.setAttribute("aria-selected", "true");
-              btnTones.classList.remove("active");
-              btnTones.setAttribute("aria-selected", "false");
-              vocabView.style.display = "flex";
-              tonesView.style.display = "none";
-              this.renderList();
-            } else {
-              btnTones.classList.add("active");
-              btnTones.setAttribute("aria-selected", "true");
-              btnVocab.classList.remove("active");
-              btnVocab.setAttribute("aria-selected", "false");
-              vocabView.style.display = "none";
-              tonesView.style.display = "flex";
-              this.renderToneGuide();
-            }
+            this.mode = mode;
+            btnDict.classList.toggle("active", mode === "dict");
+            btnLearn.classList.toggle("active", mode === "learn");
+            btnDict.setAttribute("aria-selected", String(mode === "dict"));
+            btnLearn.setAttribute("aria-selected", String(mode === "learn"));
+            this.container.querySelector("#dict-vocab-view").style.display = mode === "dict" ? "flex" : "none";
+            this.container.querySelector("#learn-view").style.display = mode === "learn" ? "flex" : "none";
+            if (mode === "learn") this.renderLearnHome();
+            else this.renderList();
           };
-          btnVocab.addEventListener("click", () => switchMode("vocab"));
-          btnTones.addEventListener("click", () => switchMode("tones"));
-          const btnReturn = this.container.querySelector("#btn-tones-return");
-          if (btnReturn) {
-            btnReturn.addEventListener("click", () => switchMode("vocab"));
-          }
-          const input = this.container.querySelector("#dict-search-input");
-          const catChips = this.container.querySelectorAll(".category-chip");
-          input.addEventListener("input", (e) => {
-            store.setState({ query: e.target.value.trim() });
+          this.switchMode = switchMode;
+          btnDict.addEventListener("click", () => switchMode("dict"));
+          btnLearn.addEventListener("click", () => switchMode("learn"));
+          this.container.querySelector("#dict-search-input").addEventListener("input", (e) => {
+            this.query = e.target.value.trim();
             this.renderList();
           });
-          catChips.forEach((chip) => {
+          this.container.querySelectorAll(".category-chip").forEach((chip) => {
             chip.addEventListener("click", () => {
-              const cat = chip.dataset.cat;
-              store.setState({ dictionaryFilter: cat });
+              this.filter = chip.dataset.cat;
+              this.container.querySelectorAll(".category-chip").forEach((c) => {
+                c.classList.toggle("active", c === chip);
+                c.setAttribute("aria-selected", String(c === chip));
+              });
               this.renderList();
             });
           });
-        }
-        renderContent() {
-          this.renderList();
-        }
-        updateCategoryPills(activeCat) {
-          this.container.querySelectorAll(".category-chip").forEach((chip) => {
-            const isActive = chip.dataset.cat === activeCat;
-            chip.classList.toggle("active", isActive);
-            chip.setAttribute("aria-selected", isActive);
+          this.container.querySelector("#dict-cards-list").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-act]");
+            if (!btn) return;
+            const item = this.byId.get(btn.dataset.id);
+            if (!item) return;
+            if (btn.dataset.act === "listen") this.playItem(item, 1, btn);
+            if (btn.dataset.act === "practice") this.startSession([item], "Luyện n\xF3i", null, { speakOnly: true });
+            if (btn.dataset.act === "pin") {
+              broadcastService.setSentence({ vi: item.vi, hmong: item.hmong, isVerified: true, source: "dict" });
+              btn.classList.add("is-done");
+              setTimeout(() => btn.classList.remove("is-done"), 1200);
+            }
+          });
+          this.container.querySelector("#learn-view").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-lesson]");
+            if (!btn) return;
+            if (btn.dataset.lesson === "review") {
+              this.startSession(this.weakItems().slice(0, 7), "\xD4n c\xE2u chưa đạt", null);
+              return;
+            }
+            const unit = this.units.find((u) => u.lessons.some((l) => l.id === btn.dataset.lesson));
+            const lesson = unit && unit.lessons.find((l) => l.id === btn.dataset.lesson);
+            if (lesson) this.startSession(lesson.items, unit.cat, lesson.id);
           });
         }
-        getFilteredData() {
-          const state = store.getState();
-          const query = normalizeSearchText(state.query);
-          const filter = state.dictionaryFilter;
-          return CORPUS_DATA.filter((item) => {
-            const matchCat = filter === "all" || item.category === filter;
-            if (!matchCat) return false;
-            if (!query) return true;
-            const matchVi = normalizeSearchText(item.vi).includes(query);
-            const matchHmong = normalizeSearchText(item.hmong).includes(query);
-            const matchPhonetic = item.phonetic ? normalizeSearchText(item.phonetic).includes(query) : false;
-            return matchVi || matchHmong || matchPhonetic;
+        playItem(item, rate = 1, btn = null) {
+          if (btn) btn.classList.add("playing");
+          return translatorService.speak(item.hmong, "hmn", item.vi, rate === 1 ? null : rate).catch(() => {
+          }).finally(() => {
+            if (btn) btn.classList.remove("playing");
           });
         }
+        // ---------- Từ điển ----------
         renderList() {
           const listEl = this.container.querySelector("#dict-cards-list");
-          const filtered = this.getFilteredData();
-          if (filtered.length === 0) {
-            listEl.innerHTML = `
-        <div class="dict-empty-state">
-          <div class="dict-empty-title">${STRINGS.dictionary.emptyTitle}</div>
-          <div class="dict-empty-note">${STRINGS.dictionary.emptyNote}</div>
-        </div>
-      `;
+          const q = normalizeSearchText(this.query);
+          const list = this.items.filter((it) => {
+            if (this.filter === "steps" && it.kind !== "step") return false;
+            if (this.filter !== "all" && this.filter !== "steps" && it.cat !== this.filter) return false;
+            return !q || normalizeSearchText(it.vi).includes(q) || normalizeSearchText(it.hmong).includes(q);
+          });
+          if (!list.length) {
+            listEl.innerHTML = `<div class="dict-empty-state"><div class="dict-empty-title">Kh\xF4ng t\xECm thấy</div><div class="dict-empty-note">Thử g\xF5 ngắn hơn, hoặc g\xF5 kh\xF4ng dấu.</div></div>`;
             return;
           }
-          listEl.innerHTML = filtered.map((item) => {
-            const categoryName = STRINGS.dictionary.categories[item.category] || item.category || "Kh\xE1c";
+          listEl.innerHTML = list.map((it) => {
+            const best = this.progress.best[it.id];
             return `
-        <article class="dict-card" data-id="${item.id}" tabindex="0" role="region">
-          <div class="dict-card-main">
-            <div class="dict-card-terms">
-              <!-- D\xF2ng 1: C\xE2u ti\u1EBFng Vi\u1EC7t ho\xE0n ch\u1EC9nh -->
-              <div class="dict-term-vi" style="font-size: 14.5px; font-weight: 800; color: #1E293B; line-height: 1.45;">
-                ${this.escapeHtml(item.vi)}
-              </div>
-
-              <!-- D\xF2ng 2: C\xE2u ch\u1EEF M\xF4ng RPA chu\u1EA9n -->
-              <div class="dict-term-hmong" style="font-size: 13.5px; font-weight: 700; color: #0F766E; margin-top: 4px; line-height: 1.45;">
-                ${this.escapeHtml(item.hmong)}
-              </div>
-
-              <!-- D\xF2ng 3: Phi\xEAn \xE2m \u0111\u1ECDc b\u1ED3i chu\u1EA9n cho c\u1EA3 c\xE2u -->
-              ${item.phonetic ? `
-                <div class="dict-phonetic-badge" style="margin-top: 6px; padding: 4px 10px; background: #F1F5F9; border-radius: 8px; font-size: 12px; color: #475569; display: inline-flex; align-items: center; gap: 6px;">
-                  <span class="phonetic-icon">\u{1F4D6}</span>
-                  <span>\u0110\u1ECDc b\u1ED3i: <b style="color: #9A3412;">${this.escapeHtml(item.phonetic)}</b></span>
-                </div>
-              ` : ""}
-
-              <!-- Tag danh m\u1EE5c & Ng\u1EEF c\u1EA3nh -->
-              <div class="dict-meta-row" style="margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span class="dict-tag-category" style="background: #FEF3C7; color: #92400E; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 6px;">
-                  ${categoryName}
-                </span>
-                ${item.scenario ? `
-                  <span class="dict-scenario-tag" style="font-size: 11px; color: #64748B;">
-                    ${this.escapeHtml(item.scenario)}
-                  </span>
-                ` : ""}
-              </div>
-            </div>
-
-            <!-- N\xFAt Nghe ph\xE1t \xE2m & Ghim sang ph\xE1t loa -->
-            <div class="dict-card-actions">
-              <button class="btn-card-audio touch-target" data-text="${this.escapeHtml(item.hmong)}" data-vi="${this.escapeHtml(item.vi)}" data-lang="hmn" title="Nghe ph\xE1t \xE2m ti\u1EBFng M\xF4ng" aria-label="Nghe ph\xE1t \xE2m ti\u1EBFng M\xF4ng">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                </svg>
-              </button>
-              <button class="btn-card-pin touch-target" data-vi="${this.escapeHtml(item.vi)}" data-hmong="${this.escapeHtml(item.hmong)}" title="${STRINGS.dictionary.pinToBroadcast}" aria-label="${STRINGS.dictionary.pinToBroadcast}">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M16 3H8v2l2 2v5l-3 3v2h10v-2l-3-3V7l2-2V3z"></path>
-                  <path d="M12 17v5"></path>
-                </svg>
-              </button>
-            </div>
+        <article class="dict-card lx-card">
+          <div class="lx-meta">
+            <span>${it.kind === "step" ? `Bước ${it.step} \xB7 ` : ""}${this.escapeHtml(it.cat)}</span>
+            ${best != null ? `<span class="lx-best ${best >= 80 ? "ok" : best >= 60 ? "near" : "miss"}">Điểm n\xF3i ${best}</span>` : ""}
           </div>
-        </article>
-      `;
+          <div class="lx-vi">${this.escapeHtml(it.vi)}</div>
+          <div class="lx-hmong" lang="hmn">${this.escapeHtml(it.hmong)}</div>
+          ${it.tone ? `<div class="lx-tone">${this.escapeHtml(it.tone)}</div>` : ""}
+          <div class="lx-actions">
+            <button class="lx-btn" type="button" data-act="listen" data-id="${it.id}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+              <span>Nghe</span>
+            </button>
+            <button class="lx-btn" type="button" data-act="practice" data-id="${it.id}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><line x1="12" y1="18" x2="12" y2="22"></line></svg>
+              <span>Luyện n\xF3i</span>
+            </button>
+            <button class="lx-btn lx-icon" type="button" data-act="pin" data-id="${it.id}" title="${STRINGS.dictionary.pinToBroadcast}" aria-label="${STRINGS.dictionary.pinToBroadcast}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3H8v2l2 2v5l-3 3v2h10v-2l-3-3V7l2-2V3z"></path><path d="M12 17v5"></path></svg>
+            </button>
+          </div>
+        </article>`;
           }).join("");
-          listEl.querySelectorAll(".btn-toggle-examples").forEach((btn) => {
-            btn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              const id = btn.dataset.id;
-              if (this.expandedCards.has(id)) {
-                this.expandedCards.delete(id);
-              } else {
-                this.expandedCards.add(id);
-              }
-              this.renderList();
-            });
-          });
-          listEl.querySelectorAll(".btn-card-audio").forEach((btn) => {
-            btn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              const text = btn.dataset.text;
-              const vi = btn.dataset.vi || "";
-              const lang = btn.dataset.lang || "hmn";
-              btn.classList.add("playing");
-              translatorService.speak(text, lang, vi).finally(() => {
-                btn.classList.remove("playing");
-              });
-            });
-          });
-          listEl.querySelectorAll(".btn-card-pin").forEach((btn) => {
-            btn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              const vi = btn.dataset.vi;
-              const hmong = btn.dataset.hmong;
-              broadcastService.setSentence({ vi, hmong, isVerified: true, source: "dict" });
-              btn.style.color = "var(--color-primary)";
-              setTimeout(() => {
-                btn.style.color = "";
-              }, 1200);
-            });
-          });
         }
-        renderToneGuide() {
-          const container = this.container.querySelector("#tones-cards-list");
-          if (!container) return;
-          container.innerHTML = RPA_PHONETIC_GUIDE.map((tone) => `
-      <article class="tone-executive-card" data-tone="${this.escapeHtml(tone.toneLetter)}">
-        
-        <!-- Header row: Tone Badge, Title, Contour and Audio Button -->
-        <div class="tone-card-header">
-          <div class="tone-badge-and-title">
-            <div class="tone-letter-capsule" style="width: 42px; height: 42px; min-width: 42px; max-width: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: ${tone.accentColor || "#1E293B"}; color: #ffffff; font-size: 18px; font-weight: 900; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
-              ${this.escapeHtml(tone.toneLetter)}
-            </div>
-            <div class="tone-titles-col">
-              <div class="tone-name-heading">
-                ${this.escapeHtml(tone.toneName)}
-              </div>
-              <div class="tone-pitch-row">
-                <span class="tone-contour-icon">${tone.pitchIcon || "\u{1F3B5}"}</span>
-                <span class="tone-contour-name">${this.escapeHtml(tone.pitchContour || "")}</span>
-                <span class="tone-pitch-number-tag">Pitch ${this.escapeHtml(tone.pitchNumber || "")}</span>
-              </div>
-            </div>
-          </div>
-
-
+        // ---------- Học tập: home ----------
+        weakItems() {
+          return this.items.filter((it) => this.progress.best[it.id] != null && this.progress.best[it.id] < 60);
+        }
+        renderLearnHome() {
+          const view = this.container.querySelector("#learn-view");
+          const p = this.progress;
+          const mastered = this.items.filter((it) => (p.best[it.id] || 0) >= 80).length;
+          const all = this.units.flatMap((u) => u.lessons.map((l) => ({ unit: u, lesson: l })));
+          const next = all.find((x) => !p.lessons[x.lesson.id]) || all[0];
+          const nextNo = next.unit.lessons.indexOf(next.lesson) + 1;
+          const weak = this.weakItems();
+          const hues = ["#8a5200", "#356a55", "#a84739", "#2f5d7c", "#6d4f86", "#7a6a1f", "#b0612f", "#3f6b6b"];
+          const zig = [0, 48, 72, 48, 0, -48, -72, -48];
+          const star = (on) => `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="${on ? "#e9a23b" : "#d8d2ca"}"></path></svg>`;
+          let stepsHeading = false;
+          view.innerHTML = `
+      <div class="learn-home">
+        <div class="learn-stats" role="group" aria-label="Tiến độ">
+          <div class="lstat"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 1.7 1 2.8 2.2 3.2C11 8.5 11 5 12 2z" fill="#e8742a"></path></svg><b>${this.currentStreak()}</b><span>ng\xE0y li\xEAn tiếp</span></div>
+          <div class="lstat"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#e9a23b"></path></svg><b>${p.xp}</b><span>điểm XP</span></div>
+          <div class="lstat"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#356a55"></circle><path d="m7.5 12.5 3 3 6-6.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg><b>${mastered}<small>/${this.items.length}</small></b><span>c\xE2u n\xF3i đạt</span></div>
         </div>
 
-        <!-- Description callout -->
-        <div class="tone-description-box" style="border-left-color: ${tone.accentColor || "#B65E48"};">
-          ${this.escapeHtml(tone.description)}
+        <div class="learn-next" style="--unit:${hues[next.unit.index % hues.length]}">
+          ${this.mascot(Object.keys(p.lessons).length ? "happy" : "cheer", 56)}
+          <div class="ln-text">
+            <div class="ln-kicker">${Object.keys(p.lessons).length ? "Chào bạn! Mình học tiếp nhé" : "Chào bạn! Mình là Bé Trống"}</div>
+            <div class="ln-title">${this.escapeHtml(next.unit.cat)}</div>
+            <div class="ln-sub">B\xE0i ${nextNo}/${next.unit.lessons.length} \xB7 ${next.lesson.items.length} c\xE2u \xB7 nghe, chọn nghĩa v\xE0 n\xF3i</div>
+          </div>
+          <button class="learn-cta" type="button" data-lesson="${next.lesson.id}">Bắt đầu</button>
         </div>
 
-        <!-- Structured Example Box -->
-        <div class="tone-examples-table">
-          <div class="tone-ex-line">
-            <span class="tone-ex-field-tag">T\u1EEA M\u1EAAU:</span>
-            <div class="tone-ex-content">
-              <strong class="tone-rpa-word">${this.escapeHtml(tone.sampleWord)}</strong>
-              <span class="tone-phonetic-badge">\u{1F5E3}\uFE0F ${this.escapeHtml(tone.samplePhonetic)}</span>
-              <span class="tone-meaning-text">(${this.escapeHtml(tone.meaning)})</span>
-            </div>
-          </div>
-          <div class="tone-ex-line">
-            <span class="tone-ex-field-tag">C\xC2U M\u1EAAU:</span>
-            <div class="tone-ex-content">
-              <span class="tone-sentence-hmong">${this.escapeHtml(tone.exampleSentence)}</span>
-              <span class="tone-sentence-vi">\u2794 ${this.escapeHtml(tone.exampleMeaning)}</span>
-            </div>
-          </div>
-        </div>
+        ${weak.length ? `
+        <button class="learn-review" type="button" data-lesson="review">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+          <span><b>\xD4n ${Math.min(weak.length, 7)} c\xE2u chưa đạt</b><small>Những c\xE2u bạn n\xF3i dưới 60 điểm</small></span>
+        </button>` : ""}
 
-      </article>
-    `).join("");
+        <div class="learn-path">
+          ${this.units.map((u) => {
+            const hue = hues[u.index % hues.length];
+            const done = u.lessons.filter((l) => p.lessons[l.id]).length;
+            let head = "";
+            if (u.isSteps && !stepsHeading) {
+              stepsHeading = true;
+              head = `<h3 class="learn-path-heading">T\xECnh huống nghiệp vụ<small>N\xF3i trọn quy tr\xECnh 5 bước khi l\xE0m việc với b\xE0 con</small></h3>`;
+            }
+            return `${head}
+          <section class="unit" style="--unit:${hue}">
+            <header class="unit-band">
+              <div><div class="unit-kicker">Phần ${u.index + 1}</div><div class="unit-title">${this.escapeHtml(u.cat)}</div></div>
+              <div class="unit-count">${done}/${u.lessons.length}</div>
+            </header>
+            <div class="unit-nodes">
+              ${u.lessons.map((l, i) => {
+                const stars = p.lessons[l.id] || 0;
+                const isNext = l === next.lesson;
+                return `<button class="node ${stars ? "done" : ""} ${isNext ? "next" : ""}" type="button" data-lesson="${l.id}" style="--x:${zig[i % zig.length]}px" aria-label="B\xE0i ${i + 1}: ${l.items.length} c\xE2u${stars ? `, ${stars} sao` : ""}">
+                  ${isNext ? `<span class="node-tip">Bắt đầu</span>` : ""}
+                  <span class="node-disc">${stars ? `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="m6 12.5 4 4 8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>` : `<span class="node-no">${i + 1}</span>`}</span>
+                  <span class="node-stars">${stars ? [1, 2, 3].map((s) => star(s <= stars)).join("") : `${l.items.length} c\xE2u`}</span>
+                </button>`;
+              }).join("")}
+            </div>
+          </section>`;
+          }).join("")}
+        </div>
+      </div>`;
+        }
+        // ---------- Học tập: a lesson ----------
+        startSession(items, title, lessonId, opts = {}) {
+          if (!items.length) return;
+          const ex = [];
+          items.forEach((item, i) => {
+            if (!opts.speakOnly && i % 2 === 0) ex.push({ type: "choose", item, options: this.pickOptions(item) });
+            ex.push({ type: "speak", item });
+          });
+          const root = document.getElementById("app-root") || document.body;
+          const el = document.createElement("div");
+          el.className = "learn-session";
+          el.setAttribute("role", "dialog");
+          el.setAttribute("aria-modal", "true");
+          el.setAttribute("aria-label", title);
+          el.innerHTML = `
+        <header class="ls-top">
+          <button class="ls-close" type="button" aria-label="Tho\xE1t b\xE0i học"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+          <div class="ls-bar" role="progressbar" aria-label="Tiến độ b\xE0i học" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+        </header>
+        <main class="ls-body"></main>
+        <footer class="ls-foot"></footer>`;
+          root.appendChild(el);
+          this.session = { title, lessonId, ex, i: 0, el, results: [], xp: 0, speakOnly: !!opts.speakOnly };
+          el.querySelector(".ls-close").addEventListener("click", () => this.endSession(false));
+          this.renderExercise();
+        }
+        pickOptions(item) {
+          const pool = this.items.filter((it) => it.id !== item.id && it.vi !== item.vi && it.kind === item.kind);
+          const same = pool.filter((it) => it.cat === item.cat);
+          const src = (same.length >= 2 ? same : pool).slice().sort(() => Math.random() - 0.5);
+          return [item, src[0], src[1]].filter(Boolean).sort(() => Math.random() - 0.5);
+        }
+        async endSession(finished) {
+          const s = this.session;
+          if (!s) return;
+          if (audioRecorder.isRecording) await audioRecorder.cancel();
+          translatorService.stopSpeaking();
+          s.el.remove();
+          this.session = null;
+          if (finished && this.mode === "learn") this.renderLearnHome();
+          if (finished && this.mode === "dict") this.renderList();
+        }
+        setProgressBar() {
+          const s = this.session;
+          const bar = s.el.querySelector(".ls-bar");
+          const pct = Math.round(s.i / s.ex.length * 100);
+          bar.querySelector("span").style.width = pct + "%";
+          bar.setAttribute("aria-valuenow", String(pct));
+        }
+        renderExercise() {
+          const s = this.session;
+          while (s.i < s.ex.length && s.ex[s.i].type === "speak" && !s.speakOnly && Date.now() < this.progress.noMicUntil) s.i++;
+          this.setProgressBar();
+          if (s.i >= s.ex.length) return this.renderDone();
+          const ex = s.ex[s.i];
+          ex.best = null;
+          const body = s.el.querySelector(".ls-body");
+          const foot = s.el.querySelector(".ls-foot");
+          const it = ex.item;
+          const audio = `
+          <div class="ex-audio">
+            <button class="ex-play" type="button" data-rate="1" aria-label="Nghe ph\xE1t \xE2m"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
+            <button class="ex-play slow" type="button" data-rate="0.65" aria-label="Nghe chậm">0.6\xD7</button>
+          </div>`;
+          if (ex.type === "choose") {
+            body.innerHTML = `
+          <div class="ex-prompt">C\xE2u n\xE0y nghĩa l\xE0 g\xEC?</div>
+          <div class="ex-card">${audio}<div class="ex-hmong" lang="hmn">${this.escapeHtml(it.hmong)}</div></div>
+          <div class="ex-options" role="radiogroup" aria-label="Chọn nghĩa tiếng Việt">
+            ${ex.options.map((o, k) => `<button class="ex-opt" type="button" role="radio" aria-checked="false" data-id="${o.id}"><span class="ex-opt-no">${k + 1}</span><span>${this.escapeHtml(o.vi)}</span></button>`).join("")}
+          </div>`;
+            foot.className = "ls-foot";
+            foot.innerHTML = `<button class="ls-main" type="button" disabled>Kiểm tra</button>`;
+            let picked = null;
+            body.querySelectorAll(".ex-opt").forEach((b) => b.addEventListener("click", () => {
+              picked = b.dataset.id;
+              body.querySelectorAll(".ex-opt").forEach((x) => {
+                x.classList.toggle("picked", x === b);
+                x.setAttribute("aria-checked", String(x === b));
+              });
+              foot.querySelector(".ls-main").disabled = false;
+            }));
+            foot.querySelector(".ls-main").addEventListener("click", () => {
+              if (!picked) return;
+              const ok = picked === it.id;
+              body.querySelectorAll(".ex-opt").forEach((x) => {
+                x.disabled = true;
+                if (x.dataset.id === it.id) x.classList.add("right");
+                else if (x.dataset.id === picked) x.classList.add("wrong");
+              });
+              ex.best = ok ? 100 : 0;
+              this.feedback(ok ? "ok" : "miss", ok ? this.pickLine(["Chính xác!", "Đúng rồi!", "Giỏi quá!"]) : "Gần rồi, xem lại nhé", ok ? "" : `Câu đúng là: ${it.vi}`, false);
+            });
+          } else {
+            const words = it.hmong.split(/\s+/);
+            body.innerHTML = `
+          <div class="ex-prompt">N\xF3i c\xE2u n\xE0y bằng tiếng M\xF4ng</div>
+          <div class="ex-card">
+            ${audio}
+            <div class="ex-hmong ex-words" lang="hmn">${words.map((w) => `<span class="w">${this.escapeHtml(w)}</span>`).join(" ")}</div>
+            <div class="ex-vi">${this.escapeHtml(it.vi)}</div>
+            ${it.tone ? `<div class="ex-tone">${this.escapeHtml(it.tone)}</div>` : ""}
+          </div>
+          <div class="ex-mic-wrap">
+            <button class="ex-mic" type="button" aria-label="Bấm để n\xF3i"><span class="ex-mic-ring"></span><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><line x1="12" y1="18" x2="12" y2="22"></line></svg></button>
+            <div class="ex-mic-hint" aria-live="polite">Bấm mic rồi đọc to c\xE2u tr\xEAn</div>
+          </div>`;
+            foot.className = "ls-foot";
+            foot.innerHTML = `<button class="ls-ghost" type="button">Kh\xF4ng n\xF3i được l\xFAc n\xE0y</button>`;
+            foot.querySelector(".ls-ghost").addEventListener("click", () => {
+              this.progress.noMicUntil = Date.now() + 15 * 60 * 1e3;
+              this.saveProgress();
+              s.i++;
+              this.renderExercise();
+            });
+            body.querySelector(".ex-mic").addEventListener("click", () => this.toggleMic());
+          }
+          body.querySelectorAll(".ex-play").forEach((b) => b.addEventListener("click", () => this.playItem(it, Number(b.dataset.rate), b)));
+          setTimeout(() => {
+            if (this.session === s && s.ex[s.i] === ex) this.playItem(it, 1, body.querySelector(".ex-play"));
+          }, 250);
+        }
+        async toggleMic() {
+          const s = this.session;
+          const body = s.el.querySelector(".ls-body");
+          const mic = body.querySelector(".ex-mic");
+          const hint = body.querySelector(".ex-mic-hint");
+          if (!mic || mic.classList.contains("busy")) return;
+          if (audioRecorder.isRecording) return this.stopAndScore();
+          translatorService.stopSpeaking();
+          s.el.querySelector(".ls-foot").innerHTML = "";
+          body.querySelectorAll(".ex-words .w").forEach((w) => w.className = "w");
+          const oldFix = body.querySelector(".ex-fix");
+          if (oldFix) oldFix.remove();
+          mic.classList.add("rec");
+          hint.textContent = "Mình đang nghe đây… nói xong thì bấm mic lần nữa";
+          const ring = mic.querySelector(".ex-mic-ring");
+          const started = await audioRecorder.start((freq) => {
+            let sum = 0;
+            for (let k = 0; k < freq.length; k++) sum += freq[k];
+            ring.style.transform = `scale(${1 + Math.min(0.5, sum / freq.length / 140)})`;
+          }, () => this.stopAndScore());
+          if (started === false) {
+            mic.classList.remove("rec");
+            hint.textContent = "Kh\xF4ng mở được micro. H\xE3y cho ph\xE9p ứng dụng d\xF9ng micro trong c\xE0i đặt m\xE1y.";
+            this.offerSkip();
+          }
+        }
+        async stopAndScore() {
+          const s = this.session;
+          if (!s || !audioRecorder.isRecording) return;
+          const ex = s.ex[s.i];
+          const body = s.el.querySelector(".ls-body");
+          const mic = body.querySelector(".ex-mic");
+          const hint = body.querySelector(".ex-mic-hint");
+          mic.classList.remove("rec");
+          mic.classList.add("busy");
+          mic.querySelector(".ex-mic-ring").style.transform = "";
+          hint.innerHTML = `<span class="spinner-icon"></span> Để mình nghe lại xem…`;
+          const blob = await audioRecorder.stop();
+          let heard = "";
+          try {
+            heard = await translatorService.transcribe(blob, "hmong_to_vi");
+          } catch (e) {
+          }
+          if (this.session !== s) return;
+          mic.classList.remove("busy");
+          if (!heard) {
+            hint.textContent = "Mình chưa nghe rõ. Bạn để điện thoại gần miệng, nói to và chậm hơn chút nhé.";
+            this.offerSkip();
+            return;
+          }
+          const r = this.scoreSpeech(ex.item.target, heard);
+          const spans = body.querySelectorAll(".ex-words .w");
+          if (spans.length === r.words.length) spans.forEach((w, k) => w.className = "w " + r.words[k]);
+          this.renderFixes(body, r, heard);
+          ex.best = Math.max(ex.best || 0, r.score);
+          hint.textContent = "";
+          const level = r.score >= 80 ? "ok" : r.score >= 60 ? "near" : "miss";
+          const title = this.pickLine(level === "ok" ? (r.score >= 95 ? ["Giỏi quá!", "Chuẩn luôn!", "Tuyệt vời!"] : ["Tốt lắm!", "Hay quá!", "Làm tốt lắm!"]) : level === "near" ? ["Sắp được rồi!", "Gần đúng lắm!", "Chỉ còn chút xíu!"] : ["Thử lại nhé!", "Không sao, lần nữa nào!", "Cố lên, bạn làm được!"]);
+          this.feedback(level, title, level === "miss" ? "Nghe mẫu chậm rồi nói lại, hoặc bỏ qua cũng được." : "", true, r.score);
+        }
+        offerSkip() {
+          const foot = this.session.el.querySelector(".ls-foot");
+          foot.className = "ls-foot";
+          foot.innerHTML = `<button class="ls-ghost" type="button">Bỏ qua câu này</button>`;
+          foot.querySelector(".ls-ghost").addEventListener("click", () => this.next());
+        }
+        // Every expected word gets 0..1 for how close the heard word aligned to it is
+        // (edit distance on letters, so a wrong tone letter costs one letter, not the word).
+        normWords(s) {
+          return String(s || "").normalize("NFC").toLowerCase().replace(/[.,!?;:"“”()…\/-]/g, " ").split(/\s+/).filter(Boolean);
+        }
+        charSim(a, b) {
+          if (a === b) return 1;
+          const m = a.length, n = b.length;
+          if (!m || !n) return 0;
+          let prev = Array.from({ length: n + 1 }, (_, j) => j);
+          for (let i = 1; i <= m; i++) {
+            const cur = [i];
+            for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            prev = cur;
+          }
+          return 1 - prev[n] / Math.max(m, n);
+        }
+        scoreSpeech(targetText, heardText) {
+          const t = this.normWords(targetText), h = this.normWords(heardText);
+          const m = t.length, n = h.length;
+          const D = [], B = [];
+          for (let i = 0; i <= m; i++) {
+            D[i] = [];
+            B[i] = [];
+            for (let j = 0; j <= n; j++) {
+              if (!i && !j) {
+                D[0][0] = 0;
+                continue;
+              }
+              let best = Infinity, step = null;
+              if (i && j) {
+                const sim = this.charSim(t[i - 1], h[j - 1]);
+                const c = D[i - 1][j - 1] + (1 - sim);
+                if (c < best) { best = c; step = ["s", sim]; }
+              }
+              if (i && D[i - 1][j] + 1 < best) { best = D[i - 1][j] + 1; step = ["d", 0]; }
+              if (j && D[i][j - 1] + 0.5 < best) { best = D[i][j - 1] + 0.5; step = ["i", 0]; }
+              D[i][j] = best;
+              B[i][j] = step;
+            }
+          }
+          const sims = new Array(m).fill(0), got = new Array(m).fill(null), extras = [];
+          let extra = 0;
+          for (let i = m, j = n; i > 0 || j > 0; ) {
+            const [k, sim] = B[i][j];
+            if (k === "s") { sims[i - 1] = sim; got[i - 1] = h[j - 1]; i--; j--; }
+            else if (k === "d") i--;
+            else { extra++; extras.unshift(h[j - 1]); j--; }
+          }
+          const mean = m ? sims.reduce((a, b) => a + b, 0) / m : 0;
+          return {
+            score: Math.round(100 * mean * (m / (m + 0.5 * extra))),
+            words: sims.map((x) => x === 1 ? "ok" : x >= 0.5 ? "near" : "miss"),
+            pairs: t.map((want, i) => ({ want, got: got[i] })),
+            extras
+          };
+        }
+        // "Bé Trống": a small bronze drum (the app's own Đông Sơn drum) who listens and
+        // talks to the learner, so feedback reads as a friend's advice, not a machine's verdict.
+        mascot(mood = "happy", size = 64) {
+          const eyes = mood === "cheer"
+            ? `<path d="M22 31q4-5 8 0M34 31q4-5 8 0" stroke="#3b2414" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+            : `<circle cx="26" cy="31" r="3.2" fill="#3b2414"/><circle cx="38" cy="31" r="3.2" fill="#3b2414"/><circle cx="27.2" cy="29.8" r="1" fill="#fff"/><circle cx="39.2" cy="29.8" r="1" fill="#fff"/>`;
+          const mouth = {
+            happy: `<path d="M26 39q6 5 12 0" stroke="#3b2414" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+            cheer: `<path d="M24 37q8 10 16 0z" fill="#3b2414"/><path d="M28 41q4 3 8 0" fill="#e0675a"/>`,
+            think: `<ellipse cx="32" cy="40" rx="3" ry="3.4" fill="#3b2414"/>`,
+            kind: `<path d="M27 40q5 3 10 0" stroke="#3b2414" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+          }[mood] || "";
+          const brow = mood === "think" ? `<path d="M22 24l7 2M42 24l-7 2" stroke="#3b2414" stroke-width="2.2" stroke-linecap="round"/>` : "";
+          return `<svg class="mascot" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">
+            <ellipse cx="32" cy="60" rx="18" ry="3" fill="rgba(0,0,0,.1)"/>
+            <circle cx="32" cy="32" r="27" fill="#c98a3c"/><circle cx="32" cy="32" r="27" fill="none" stroke="#9a6224" stroke-width="3"/>
+            <circle cx="32" cy="32" r="21.5" fill="none" stroke="#e3b06a" stroke-width="1.4" stroke-dasharray="2 3"/>
+            <path d="M32 6.5l1.6 4.4 4.6-.6-3 3.5 2 4.2-5.2-2.2-5.2 2.2 2-4.2-3-3.5 4.6.6z" fill="#f3d08f"/>
+            <circle cx="20" cy="38" r="3.6" fill="#e58b6f" opacity=".55"/><circle cx="44" cy="38" r="3.6" fill="#e58b6f" opacity=".55"/>
+            ${brow}${eyes}${mouth}</svg>`;
+        }
+        pickLine(lines) {
+          return lines[Math.floor(Math.random() * lines.length)];
+        }
+        // A Hmong (chữ Mông Việt Nam) syllable: initial consonants, rhyme, and the tone
+        // letter at the end (z x s v r k; none = thanh ngang).
+        splitSyllable(w) {
+          let tone = "", base = w;
+          if (w.length > 1 && "zxsvrk".includes(w[w.length - 1])) {
+            tone = w[w.length - 1];
+            base = w.slice(0, -1);
+          }
+          const chars = [...base];
+          let k = chars.findIndex((c) => "aeiouy".includes(c.normalize("NFD")[0]));
+          if (k < 0) k = chars.length;
+          return { init: chars.slice(0, k).join(""), rhyme: chars.slice(k).join(""), tone };
+        }
+        // Says in plain words what is wrong with one word: missing, or which part differs.
+        diagnoseWord(want, got) {
+          if (!got) return "Bạn quên đọc từ này rồi.";
+          if (want === got) return "";
+          const q = (x) => `<b class="say-it">${this.escapeHtml(x)}</b>`;
+          const toneName = (x) => x ? `thanh ${x}` : "thanh ngang (giọng đều)";
+          const a = this.splitSyllable(want), b = this.splitSyllable(got);
+          const tips = [];
+          if (a.init !== b.init) tips.push(a.init ? `Đầu từ đọc là ${q(a.init)}, bạn đang đọc ${b.init ? q(b.init) : "thiếu âm này"}.` : `Từ này không có âm đầu ${q(b.init)}.`);
+          if (a.rhyme !== b.rhyme) tips.push(`Phần vần đọc là ${q(a.rhyme)}, bạn đang đọc ${q(b.rhyme || "…")}.`);
+          if (a.tone !== b.tone) tips.push(`Giọng cần ${toneName(a.tone)}, bạn đang đọc ${toneName(b.tone)}.`);
+          if (tips.length === 3) return `Mình nghe thành ${q(got)}, chưa giống lắm. Bấm loa nghe chậm rồi nói theo nhé.`;
+          return tips.join(" ");
+        }
+        renderFixes(body, r, heard) {
+          const old = body.querySelector(".ex-fix");
+          if (old) old.remove();
+          const rows = r.pairs.map((p, i) => ({ ...p, level: r.words[i], why: this.diagnoseWord(p.want, p.got) })).filter((p) => p.why);
+          const shown = rows.slice(0, 4);
+          const perfect = !rows.length && !r.extras.length;
+          const mood = perfect ? "cheer" : r.score >= 60 ? "happy" : "kind";
+          const lead = perfect
+            ? this.pickLine(["Mình nghe rõ từng từ luôn. Chuẩn lắm!", "Bạn nói giống hệt mẫu rồi!", "Nghe rất tự nhiên, cứ thế phát huy nhé!"])
+            : `Mình nghe bạn nói: <i>“${this.escapeHtml(heard)}”</i>. ${rows.length + r.extras.length === 1 ? "Chỉ cần sửa một chỗ nhỏ:" : "Mình cùng sửa mấy chỗ này nhé:"}`;
+          const say = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>`;
+          const el = document.createElement("div");
+          el.className = "ex-fix";
+          el.innerHTML = `
+            <div class="buddy">${this.mascot(mood, 52)}<p class="buddy-say">${lead}</p></div>
+            ${perfect ? "" : `<ul>
+              ${shown.map((p) => `<li>
+                <button class="fix-say" type="button" data-say="${this.escapeHtml(p.want)}" aria-label="Nghe mẫu từ ${this.escapeHtml(p.want)}">${say}</button>
+                <div><b class="w ${p.level}">${this.escapeHtml(p.want)}</b><span>${p.why}</span></div>
+              </li>`).join("")}
+              ${r.extras.length ? `<li class="fix-extra"><div><b class="w miss">${this.escapeHtml(r.extras.join(" "))}</b><span>Câu mẫu không có từ này, bỏ đi là được.</span></div></li>` : ""}
+            </ul>
+            ${rows.length > shown.length ? `<div class="ex-fix-more">Còn ${rows.length - shown.length} từ nữa, xem chỗ tô màu trong câu.</div>` : ""}`}`;
+          el.querySelectorAll(".fix-say").forEach((b) => b.addEventListener("click", () => {
+            b.classList.add("playing");
+            translatorService.speak(b.dataset.say, "hmn", "", 0.75).catch(() => {
+            }).finally(() => b.classList.remove("playing"));
+          }));
+          body.insertBefore(el, body.querySelector(".ex-mic-wrap"));
+        }
+        feedback(level, title, detail, isSpeak, score = null) {
+          const s = this.session;
+          const foot = s.el.querySelector(".ls-foot");
+          const pass = level !== "miss";
+          this.chime(pass);
+          foot.className = `ls-foot fb ${level}`;
+          foot.innerHTML = `
+          <div class="fb-row">
+            ${score != null ? `<div class="fb-score" aria-label="${score} điểm"><b>${score}</b><span>điểm</span></div>` : `<div class="fb-mark" aria-hidden="true">${pass ? "✓" : "✕"}</div>`}
+            <div class="fb-text"><div class="fb-title" role="status">${title}</div>${detail ? `<div class="fb-detail">${this.escapeHtml(detail)}</div>` : ""}</div>
+          </div>
+          <div class="fb-actions">
+            ${isSpeak ? `<button class="ls-second" type="button" data-fb="retry">N\xF3i lại</button>` : ""}
+            <button class="ls-main" type="button" data-fb="next">${isSpeak && !pass ? "Bỏ qua" : "Tiếp tục"}</button>
+          </div>`;
+          foot.querySelector('[data-fb="next"]').addEventListener("click", () => this.next());
+          const retry = foot.querySelector('[data-fb="retry"]');
+          if (retry) retry.addEventListener("click", () => this.toggleMic());
+          foot.querySelector('[data-fb="next"]').focus({ preventScroll: true });
+        }
+        next() {
+          const s = this.session;
+          const ex = s.ex[s.i];
+          if (ex.best != null) {
+            s.results.push(ex.best);
+            if (ex.best >= 60) s.xp += 10;
+            if (ex.type === "speak") this.progress.best[ex.item.id] = Math.max(this.progress.best[ex.item.id] || 0, ex.best);
+          }
+          s.i++;
+          this.renderExercise();
+        }
+        renderDone() {
+          const s = this.session;
+          const p = this.progress;
+          const acc = s.results.length ? Math.round(s.results.reduce((a, b) => a + b, 0) / s.results.length) : 0;
+          const stars = acc >= 90 ? 3 : acc >= 70 ? 2 : 1;
+          if (s.results.length) {
+            const today = this.dayKey(0);
+            if (p.lastDay !== today) {
+              p.streak = this.currentStreak() + 1;
+              p.lastDay = today;
+            }
+            p.xp += s.xp;
+            if (s.lessonId) p.lessons[s.lessonId] = Math.max(p.lessons[s.lessonId] || 0, stars);
+          }
+          this.saveProgress();
+          this.chime(true);
+          const big = (on) => `<svg viewBox="0 0 24 24" width="54" height="54" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="${on ? "#e9a23b" : "#e4ded6"}"></path></svg>`;
+          s.el.querySelector(".ls-body").innerHTML = `
+          <div class="ls-done">
+            <div class="buddy buddy-done">${this.mascot(s.results.length ? "cheer" : "kind", 88)}<p class="buddy-say">${!s.results.length ? "Lần sau mình cùng luyện nói nhé!" : stars === 3 ? "Xuất sắc! Bạn nói hay quá!" : stars === 2 ? "Bạn tiến bộ rồi đấy, giữ vững nhé!" : "Học là phải luyện dần, mai mình học tiếp nhé!"}</p></div>
+            ${s.results.length ? `<div class="done-stars" aria-label="${stars} sao">${[1, 2, 3].map((k) => big(k <= stars)).join("")}</div>` : ""}
+            <h2 class="done-title">${s.results.length ? "Ho\xE0n th\xE0nh b\xE0i học!" : "Đ\xE3 bỏ qua phần n\xF3i"}</h2>
+            <p class="done-sub">${this.escapeHtml(s.title)}</p>
+            <div class="done-stats">
+              <div><b>+${s.xp}</b><span>XP</span></div>
+              <div><b>${acc}%</b><span>Độ ch\xEDnh x\xE1c</span></div>
+              <div><b>${this.currentStreak()}</b><span>Ng\xE0y li\xEAn tiếp</span></div>
+            </div>
+          </div>`;
+          const foot = s.el.querySelector(".ls-foot");
+          foot.className = "ls-foot";
+          foot.innerHTML = `<button class="ls-main" type="button">Tiếp tục</button>`;
+          foot.querySelector(".ls-main").addEventListener("click", () => this.endSession(true));
+        }
+        // short two-note sound for right / wrong, like a learning app; respects silent mode on phones
+        chime(good) {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            this.chimeCtx = this.chimeCtx || new Ctx();
+            const ctx = this.chimeCtx, t0 = ctx.currentTime;
+            (good ? [660, 880] : [330, 247]).forEach((f, k) => {
+              const o = ctx.createOscillator(), g = ctx.createGain();
+              o.frequency.value = f;
+              o.type = "sine";
+              g.gain.setValueAtTime(0.0001, t0 + k * 0.11);
+              g.gain.exponentialRampToValueAtTime(0.18, t0 + k * 0.11 + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + k * 0.11 + 0.18);
+              o.connect(g).connect(ctx.destination);
+              o.start(t0 + k * 0.11);
+              o.stop(t0 + k * 0.11 + 0.2);
+            });
+          } catch (e) {
+          }
         }
         escapeHtml(str) {
           if (!str) return "";
