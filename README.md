@@ -50,6 +50,9 @@ Mô hình `Hy-MT3-1.8B` được tinh chỉnh trên **187.731 mẫu song ngữ s
 | **ASR Tiếng Việt** | `Streaming Zipformer VI` | `~32 MB` · INT8 | Nhận dạng nhanh thuật ngữ hành chính và pháp luật ngoại tuyến |
 | **TTS Tiếng Mông** | `Piper VITS` · Giọng VOV4 | `60,6 MB` · `22,05 kHz` | **`RTF = 0,023`** gần tức thì · chuẩn hóa Unicode NFD · đọc tự nhiên số điện thoại, CCCD và từ viết tắt (`VNeID`, `OTP`, `QR`, `AI`) |
 
+- **Huấn luyện ASR Tiếng Mông**: huấn luyện kiến trúc `Streaming Zipformer2` Transducer với BPE 300 token chuẩn MVN trên **119,5 giờ** âm thanh thực tế (gồm **37,4 giờ** giọng nam VOV4), kết hợp tăng cường dữ liệu thực địa (`SpecAugment`, nhiễu môi trường ESC-50, mô phỏng micro điện thoại và vang phòng) và giải mã cùng `RNN-LM` (`blank_penalty = 0,40`, không dùng hotword).
+- **Huấn luyện TTS Tiếng Mông**: tinh chỉnh `Piper VITS` `22,05 kHz` trên **~9 giờ** dữ liệu giọng phát thanh viên VOV4 sạch với bộ ký tự 174 ký hiệu Unicode NFD viết thường (không phụ thuộc eSpeak), giữ âm sắc trầm ấm và phát âm chính xác thanh điệu Chữ Mông Việt Nam.
+
 ---
 
 ## 3. Tính Năng Chính Của Ứng Dụng Android · Phiên Bản 1.0
