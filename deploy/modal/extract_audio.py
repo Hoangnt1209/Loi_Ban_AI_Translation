@@ -9,7 +9,11 @@ import sys
 from pathlib import Path
 
 audio_dir = Path(sys.argv[1])
-embedded = json.loads((audio_dir / "vits_embedded_preview.json").read_text())
+source = audio_dir / "vits_embedded_preview.json"
+if not source.exists():  # newer app builds speak every phrase with live TTS (audio/manifest.json is empty)
+    print("no embedded audio, nothing to extract")
+    sys.exit(0)
+embedded = json.loads(source.read_text())
 for name, data_uri in embedded.items():
     out = audio_dir / f"{name}.wav"
     if not out.exists():

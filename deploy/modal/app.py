@@ -28,7 +28,7 @@ image = (
     .add_local_file(HERE / "extract_audio.py", "/opt/extract_audio.py", copy=True)
     .run_commands("python /opt/extract_audio.py /web/audio")
     .env({"MODELS_DIR": "/vol/models", "WEB_DIR": "/web", "NUM_THREADS": "4"})
-    .add_local_python_source("server")
+    .add_local_python_source("server", "mvn_text")
 )
 
 app = modal.App("loiban", image=image)

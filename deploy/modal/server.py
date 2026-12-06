@@ -4,14 +4,15 @@ Endpoints match what www/js/web_bridge.js and translatorService.js call:
   GET  /api/health                -> {"ok": bool, "engines": {...}}
   POST /api/transcribe_b64        {"base64": <16 kHz mono WAV>, "lang": "hmong"|"vi"} -> {"text": str}
   GET  /api/tts_stream?text=&rate= -> audio/wav (VITS Piper, same config as Android)
-  POST /v1/chat/completions       OpenAI-style, forwarded to Qwen2.5-1.5B GGUF (llama.cpp)
+  POST /v1/chat/completions       OpenAI-style, forwarded to the Hy-MT3-1.8B GGUF (llama.cpp, GGUF chat template)
 Everything else is the static PWA from WEB_DIR.
 
 Model layout under MODELS_DIR mirrors android/app/src/main/assets:
-  llm/hmong-qwen2.5-1.5b-q4_k_m.gguf
-  zipformer/{encoder.int8.onnx,decoder.int8.onnx,joiner.int8.onnx,tokens.txt}
+  llm/hmong-hy-mt3-*.gguf          (newest by name wins; LOIBAN_LLM picks one explicitly)
+  zipformer/{encoder,decoder,joiner}.int8.onnx, tokens.txt, mvn_rnn_lm_v2.int8.onnx (ASR V7 + RNN-LM v2)
   zipformer_vi/{encoder.int8.onnx,decoder.onnx,joiner.int8.onnx,tokens.txt}
-  vits/{model.onnx,tokens.txt,espeak-ng-data/}
+  vits/{model.onnx,tokens.txt}     (Piper VITS, NFD character frontend, no espeak)
+Engine settings and text/audio front-ends mirror the APK (see mvn_text.py).
 
 Run locally:  MODELS_DIR=... WEB_DIR=mobile_app_pkg/www uvicorn server:app --port 8088
 """
@@ -26,6 +27,7 @@ import wave
 from pathlib import Path
 
 import numpy as np
+from mvn_text import prepare_text_for_piper, quiet_gain_for_retry, trim_for_mong
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -41,7 +43,7 @@ NUM_THREADS = int(os.environ.get("NUM_THREADS", "4"))
 MAX_AUDIO_SECONDS = 30
 MAX_TTS_CHARS = 500
 MAX_PROMPT_CHARS = 2000
-MAX_NEW_TOKENS = 128
+MAX_NEW_TOKENS = 256  # llama-server --n-predict 256 in the APK
 
 
 class Engines:
@@ -78,13 +80,18 @@ class Engines:
         import sherpa_onnx
 
         d = MODELS_DIR / "zipformer"
+        lm = d / "mvn_rnn_lm_v2.int8.onnx"
+        # Same as ZipformerEngineManager.java: beam search, 4 paths, blank penalty 0.40, RNN-LM scale 0.15, 0 hotwords.
         return sherpa_onnx.OnlineRecognizer.from_transducer(
             tokens=self._need(d / "tokens.txt"),
             encoder=self._need(d / "encoder.int8.onnx"),
             decoder=self._need(d / "decoder.int8.onnx"),
             joiner=self._need(d / "joiner.int8.onnx"),
             num_threads=NUM_THREADS,
-            decoding_method="greedy_search",
+            decoding_method="modified_beam_search",
+            max_active_paths=4,
+            blank_penalty=0.40,
+            **({"lm": str(lm), "lm_scale": 0.15} if lm.exists() else {}),
         )
 
     def _load_asr_vi(self):
@@ -107,10 +114,10 @@ class Engines:
         vits = sherpa_onnx.OfflineTtsVitsModelConfig(
             model=self._need(d / "model.onnx"),
             tokens=self._need(d / "tokens.txt"),
-            data_dir=self._need(d / "espeak-ng-data"),
-            noise_scale=0.4,  # same values as VitsPiperEngineManager.java
-            noise_scale_w=0.6,
-            length_scale=1.0,
+            data_dir="",  # character (NFD) frontend, no espeak
+            noise_scale=0.45,  # same values as VitsPiperEngineManager.java
+            noise_scale_w=0.55,
+            length_scale=0.98,
         )
         cfg = sherpa_onnx.OfflineTtsConfig(
             model=sherpa_onnx.OfflineTtsModelConfig(vits=vits, num_threads=NUM_THREADS, provider="cpu")
@@ -120,9 +127,12 @@ class Engines:
     def _load_llm(self):
         from llama_cpp import Llama
 
-        path = self._need(MODELS_DIR / "llm" / "hmong-qwen2.5-1.5b-q4_k_m.gguf")
-        # n_ctx 1024 matches the llama-server flags used inside the APK.
-        return Llama(model_path=path, n_ctx=1024, n_threads=NUM_THREADS, verbose=False)
+        name = os.environ.get("LOIBAN_LLM")
+        found = sorted((MODELS_DIR / "llm").glob("hmong-hy-mt3-*.gguf"))
+        path = self._need(MODELS_DIR / "llm" / name) if name else (str(found[-1]) if found else self._need(MODELS_DIR / "llm" / "hmong-hy-mt3.gguf"))
+        log.info("LLM: %s", Path(path).name)
+        # -c 2048 as llama-server in the APK; the GGUF's own chat template (Hy-MT) builds the prompt.
+        return Llama(model_path=path, n_ctx=2048, n_threads=NUM_THREADS, verbose=False)
 
     def status(self) -> dict:
         return {
@@ -189,15 +199,24 @@ def transcribe(body: TranscribeIn):
     samples, sr = read_wav_b64(body.base64)
     if body.lang == "hmong":
         rec = require("asr_hmong")
-        with engines.locks["asr_hmong"]:
+
+        def decode(x):
             s = rec.create_stream()
-            s.accept_waveform(sr, samples)
-            s.accept_waveform(sr, np.zeros(int(0.66 * sr), dtype=np.float32))  # flush streaming tail
+            s.accept_waveform(sr, x)
+            s.accept_waveform(sr, np.zeros(max(1600, sr // 2), dtype=np.float32))  # trailing frames, as the APK
             s.input_finished()
             while rec.is_ready(s):
                 rec.decode_stream(s)
             res = rec.get_result(s)
-        text = res if isinstance(res, str) else getattr(res, "text", "")
+            return (res if isinstance(res, str) else getattr(res, "text", "")).strip()
+
+        with engines.locks["asr_hmong"]:
+            samples = trim_for_mong(samples, sr)
+            text = decode(samples)
+            if not text:  # quiet speaker: retry louder, as QuietSpeechGain.forRetry
+                boosted = quiet_gain_for_retry(samples, sr)
+                if boosted is not samples:
+                    text = decode(boosted.astype(np.float32))
     else:
         rec = require("asr_vi")
         with engines.locks["asr_vi"]:
@@ -214,9 +233,12 @@ def tts_stream(text: str, lang: str = "vi", rate: float = 1.0):
     if not text:
         raise HTTPException(400, "empty text")
     tts = require("tts")
+    nfd = prepare_text_for_piper(text)
     speed = min(max(rate, 0.5), 1.5)
+    if 0 < len(nfd.split()) <= 3:  # short phrases a little slower, as speakPhonetic in the APK
+        speed = max(0.75, speed * 0.84)
     with engines.locks["tts"]:
-        audio = tts.generate(text, sid=0, speed=speed)
+        audio = tts.generate(nfd, sid=0, speed=speed)
     pcm = (np.clip(np.asarray(audio.samples), -1, 1) * 32767).astype(np.int16)
     buf = io.BytesIO()
     with wave.open(buf, "wb") as w:

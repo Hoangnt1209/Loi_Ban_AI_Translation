@@ -112,7 +112,7 @@
         <div class="qr" id="qr-android" role="img" aria-label="Mã QR tải Lời Bản cho Android"></div>
         <a class="pwa-btn secondary" id="btn-android" href="#">Tải APK (~1,5 GB)</a>
         <ol>
-          <li>Quét mã, tải file <b>loiban_v2.apk</b> (nên dùng Wi-Fi).</li>
+          <li>Quét mã, tải file <b>Loiban.apk</b> (nên dùng Wi-Fi).</li>
           <li>Mở file, cho phép <b>cài ứng dụng không rõ nguồn</b> nếu được hỏi.</li>
           <li>Mở Lời Bản và cấp quyền <b>Micro</b>.</li>
         </ol>
@@ -130,7 +130,7 @@
       var params = new URLSearchParams(location.search);
       var APP_URL = params.get('app') || 'https://leviathan3311--loiban.us-east.modal.run/';
       var APK_URL = params.get('apk') ||
-        'https://drive.google.com/file/d/1xTL5x8gZM9RzECCfI_5npfaf4Us_ZH6Y/view';
+        'https://drive.google.com/file/d/1nnAIc-dOQcoZJG8MXq-VS5us_X40k8wh/view';
       var IOS_URL = APP_URL.replace(/\/?$/, '/') + 'index.html?install=ios';
 
       function renderQR(el, text) {
