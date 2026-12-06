@@ -14,6 +14,11 @@ import { webSpeechService } from '../services/webSpeechService.js';
 import { WaveformCanvas } from './WaveformCanvas.js';
 import { QuickPhraseChips } from './Chips.js';
 
+const MIC_OPENING = 'Đang mở micro…';
+
+const VOICE_TRANSLATION_TIMEOUT_MS = 35000;
+const CHAT_HISTORY_PAGE_SIZE = 32;
+
 export class ChatTab {
   constructor(containerElement) {
     this.container = containerElement;
@@ -23,16 +28,37 @@ export class ChatTab {
     this.isHolding = false;
     this.dockMode = 'collapsed'; // 'collapsed' | 'typing' | 'recording'
     this.isChipsOpen = false;
+    this.recordingReady = false;
+    this.recordingTurn = null;
+    this.visibleMessageCount = CHAT_HISTORY_PAGE_SIZE;
 
     this.renderShell();
     this.bindEvents();
-    this.renderMessages(store.getState().messages);
+    let { messages, direction, recordingState, contextMeta } = store.getState();
+    this.renderMessages(messages);
+    this.updateDirectionUI(direction);
+    this.updateRecordingUI(recordingState);
+    this.updateContextBar(store.getState());
 
     // Subscribe to state changes
     store.subscribe((state) => {
-      this.updateDirectionUI(state.direction);
-      this.renderMessages(state.messages);
-      this.updateRecordingUI(state.recordingState);
+      if (state.direction !== direction) {
+        direction = state.direction;
+        this.updateDirectionUI(direction);
+      }
+      if (state.messages !== messages) {
+        messages = state.messages;
+        this.renderMessages(messages);
+        this.updateContextBar(state);
+      }
+      if (state.contextMeta !== contextMeta) {
+        contextMeta = state.contextMeta;
+        this.updateContextBar(state);
+      }
+      if (state.recordingState !== recordingState) {
+        recordingState = state.recordingState;
+        this.updateRecordingUI(recordingState);
+      }
     });
 
     // Native Android SpeechRecognizer Bridge Listeners
@@ -57,9 +83,7 @@ export class ChatTab {
         store.setState({ recordingState: 'processing' });
         await this.handleRecognizedVoice(recognizedText.trim());
       } else {
-        this.removeStreamingBubble();
-        store.setState({ recordingState: 'idle' });
-        this.setDockMode('collapsed');
+        this.showUnrecognizedVoice(store.getState().direction);
       }
     });
 
@@ -77,6 +101,7 @@ export class ChatTab {
       const checkAiInterval = setInterval(() => {
         if (typeof window.AndroidLlama.isAiReady === 'function' && window.AndroidLlama.isAiReady()) {
           clearInterval(checkAiInterval);
+          store.syncContextSupportWithModel?.();
           const label = this.container.querySelector('#mic-status-label');
           if (label && store.getState().recordingState === 'idle') {
             label.textContent = STRINGS.recording.idle;
@@ -98,6 +123,17 @@ export class ChatTab {
             ${STRINGS.direction.hmongToVi}
           </button>
         </div>
+      </section>
+
+      <!-- a2) Persistent Multi-Turn Context Status Bar -->
+      <section class="context-bar" aria-label="Ngữ cảnh hội thoại">
+        <button class="context-pill" id="btn-toggle-context" type="button" aria-pressed="false" title="${STRINGS.contextBar?.toggleTitle || ''}">
+          <span class="context-pill-dot" aria-hidden="true"></span>
+          <span class="context-pill-text" id="context-pill-text">${STRINGS.contextBar?.singleMode || 'Dịch câu đơn'}</span>
+        </button>
+        <button class="btn-new-session" id="btn-new-session" type="button" title="${STRINGS.contextBar?.newSessionTitle || ''}">
+          ${STRINGS.contextBar?.newSession || 'Phiên mới'}
+        </button>
       </section>
 
       <!-- b) Scrollable Chat Messages Area -->
@@ -229,10 +265,7 @@ export class ChatTab {
       if (textInput) {
         setTimeout(() => textInput.focus(), 60);
       }
-    } else if (mode === 'recording') {
-      const label = this.container.querySelector('#mic-status-label');
-      if (label) label.textContent = 'Đang lắng nghe... Tự động gửi khi bạn dừng nói';
-    } else {
+    } else if (mode === 'collapsed') {
       // mode-collapsed
       const textInput = this.container.querySelector('#chat-text-input');
       if (textInput) textInput.blur();
@@ -259,6 +292,8 @@ export class ChatTab {
   bindEvents() {
     const btnVi = this.container.querySelector('#btn-dir-vi');
     const btnHmong = this.container.querySelector('#btn-dir-hmong');
+    const btnToggleContext = this.container.querySelector('#btn-toggle-context');
+    const btnNewSession = this.container.querySelector('#btn-new-session');
     const btnToggleChips = this.container.querySelector('#btn-toggle-chips');
     const inputTrigger = this.container.querySelector('#dock-input-trigger');
     const btnCollapseTyping = this.container.querySelector('#btn-collapse-typing');
@@ -275,6 +310,20 @@ export class ChatTab {
     btnHmong.addEventListener('click', () => {
       store.setState({ direction: 'hmong_to_vi' });
     });
+
+    if (btnToggleContext) {
+      btnToggleContext.addEventListener('click', () => {
+        const cur = Boolean(store.getState().contextMeta?.contextEnabled);
+        store.setContextEnabled?.(!cur);
+      });
+    }
+
+    if (btnNewSession) {
+      btnNewSession.addEventListener('click', () => {
+        if (store.getState().recordingState !== 'idle') return;
+        store.startNewContextSession?.();
+      });
+    }
 
     // Toggle Quick Phrase Chips Drawer
     if (btnToggleChips) {
@@ -350,6 +399,7 @@ export class ChatTab {
     if (inputForm && textInput) {
       inputForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (store.getState().recordingState !== 'idle') return;
         const text = textInput.value;
         textInput.value = '';
         this.setDockMode('collapsed');
@@ -358,7 +408,7 @@ export class ChatTab {
     }
   }
 
-  createStreamingBubble(role, isOfficer) {
+  createStreamingBubble(role, isOfficer, openingMic = false) {
     this.removeStreamingBubble();
     const chatScroll = this.container.querySelector('#chat-scroll-area');
     if (!chatScroll) return;
@@ -369,7 +419,7 @@ export class ChatTab {
     }
 
     const roleLabel = isOfficer ? STRINGS.direction.roleOfficer : STRINGS.direction.roleVillager;
-    const isHmongTranslation = store.getState().direction === 'vi_to_hmong';
+    const isHmongTranslation = isOfficer;
     const transColorClass = isHmongTranslation ? 'is-hmong' : 'is-vi';
 
     const row = document.createElement('article');
@@ -381,13 +431,13 @@ export class ChatTab {
           <span class="bubble-role-tag">${roleLabel}</span>
           <div class="streaming-live-badge" id="streaming-live-badge">
             <span class="streaming-pulse-dot"></span>
-            <span class="streaming-badge-text">Đang lắng nghe...</span>
+            <span class="streaming-badge-text">${openingMic ? MIC_OPENING : 'Đang lắng nghe...'}</span>
           </div>
         </div>
 
         <!-- Spoken input: begins as interim muted gray text with blinking cursor -->
         <div class="bubble-original interim-text" id="streaming-original-text">
-          <span class="stream-content">Đang lắng nghe tiếng nói...</span><span class="streaming-cursor"></span>
+          <span class="stream-content">${openingMic ? MIC_OPENING : 'Đang lắng nghe tiếng nói...'}</span><span class="streaming-cursor"></span>
         </div>
 
         <!-- Target translation: streams token-by-token at phone inference speed -->
@@ -446,12 +496,13 @@ export class ChatTab {
     }
   }
 
-  async processTextInput(text) {
+  async processTextInput(text, direction = store.getState().direction, revision = null) {
     const cleanText = (text || '').trim();
-    if (!cleanText) return;
+    const state = store.getState();
+    if (!cleanText || state.recordingState !== 'idle') return;
+    if (revision && !state.messages.some(message => message.id === revision.id)) return;
 
     store.setState({ recordingState: 'processing' });
-    const direction = store.getState().direction;
     const role = direction === 'vi_to_hmong' ? 'officer' : 'villager';
     const isOfficer = role === 'officer';
 
@@ -472,8 +523,25 @@ export class ChatTab {
     const chatScroll = this.container.querySelector('#chat-scroll-area');
     if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
 
+    const finish = () => {
+      store.setState({ recordingState: 'idle' });
+      this.setDockMode('collapsed');
+    };
+    const showError = (error) => {
+      this.removeStreamingBubble();
+      if (!revision) store.addMessage({ ...error, role });
+      finish();
+      revision?.onError(error.errorMessage);
+    };
+
+    const contextHistory = typeof store.getActiveContextWindow === 'function'
+      ? store.getActiveContextWindow(4, 250, 15 * 60 * 1000, revision?.id || null)
+      : [];
+
     try {
       await translatorService.translateStream(cleanText, direction, {
+        fromVoice: revision?.fromVoice === true,
+        contextHistory,
         onToken: (_token, currentFull) => {
           if (transEl) {
             const contentEl = transEl.querySelector('.stream-trans-content');
@@ -483,27 +551,38 @@ export class ChatTab {
         },
         onComplete: (res) => {
           this.removeStreamingBubble();
-          store.addMessage({
+          const message = {
             role: role,
             original: res.original,
             translation: res.translation,
             errorMessage: res.errorMessage,
             isHmongTranslation: res.isHmongTranslation,
             source: res.source,
-          });
-          translatorService.speak(res.translation, res.isHmongTranslation ? 'hmn' : 'vi-VN', cleanText);
-          store.setState({ recordingState: 'idle' });
-          this.setDockMode('collapsed');
+          };
+          let saved = true;
+          if (revision) {
+            saved = store.replaceMessage(revision.id, { ...message, voiceDirection: direction });
+          } else {
+            store.addMessage(message);
+          }
+          if (saved) translatorService.speak(res.translation, res.isHmongTranslation ? 'hmn' : 'vi-VN', cleanText);
+          finish();
+          if (revision && saved) {
+            requestAnimationFrame(() => {
+              const row = this.container.querySelector(`.chat-row[data-id="${CSS.escape(revision.id)}"]`);
+              row?.scrollIntoView({ block: 'nearest' });
+              row?.querySelector('.btn-bubble-revise')?.focus({ preventScroll: true });
+            });
+          }
         },
-        onError: (errRes) => {
-          this.removeStreamingBubble();
-          store.addMessage(errRes);
-          store.setState({ recordingState: 'idle' });
-          this.setDockMode('collapsed');
-        }
+        onError: showError,
       });
     } catch (err) {
       console.error('Translation stream error:', err);
+      if (revision) {
+        showError({});
+        return;
+      }
       this.removeStreamingBubble();
       store.setState({ recordingState: 'error' });
       setTimeout(() => {
@@ -513,18 +592,51 @@ export class ChatTab {
     }
   }
 
-  async handleRecognizedVoice(recognizedText) {
-    if (!recognizedText || recognizedText.trim().length === 0) {
+  showUnrecognizedVoice(direction, errorMessage = 'Chưa nhận dạng được câu nói. Hãy đưa máy lại gần rồi nói lại.') {
+    this.removeStreamingBubble();
+    store.setState({ recordingState: 'idle' });
+    this.setDockMode('collapsed');
+    store.addMessage({
+      original: '',
+      translation: '',
+      role: direction === 'vi_to_hmong' ? 'officer' : 'villager',
+      voiceDirection: direction,
+      source: 'unrecognized_voice',
+      isError: true,
+      errorMessage,
+    });
+  }
+
+  async handleRecognizedVoice(recognizedText, needsReview = false, suggestion, nameNeedsReview = false,
+    direction = store.getState().direction, recognitionError, vietnameseAlternative, verifiedDetails) {
+    const cleanInput = recognizedText?.trim() || '';
+    if (!cleanInput && !vietnameseAlternative) return this.showUnrecognizedVoice(direction, recognitionError);
+
+    const role = direction === 'vi_to_hmong' ? 'officer' : 'villager';
+    const isOfficer = role === 'officer';
+    if (needsReview || vietnameseAlternative) {
       this.removeStreamingBubble();
+      store.addMessage({
+        original: cleanInput,
+        translation: '',
+        role,
+        voiceDirection: direction,
+        suggestion,
+        placeNeedsReview: nameNeedsReview === 'place',
+        vietnameseAlternative,
+        verifiedDetails,
+        source: verifiedDetails?.length ? 'incomplete_voice_statement' : 'unverified_voice_transcript',
+        isError: true,
+        errorMessage: recognitionError || (nameNeedsReview === 'place'
+          ? 'Chưa nghe rõ tên xóm. Hãy kiểm tra địa danh trong câu gốc hoặc nói lại.'
+          : nameNeedsReview
+            ? 'Chưa nghe rõ họ tên. Hãy kiểm tra họ tên trong câu gốc hoặc nói lại.'
+            : 'Câu nói chưa được nhận dạng rõ. Bạn có thể sửa câu gốc hoặc nói lại.'),
+      });
       store.setState({ recordingState: 'idle' });
       this.setDockMode('collapsed');
       return;
     }
-
-    const cleanInput = recognizedText.trim();
-    const direction = store.getState().direction;
-    const role = direction === 'vi_to_hmong' ? 'officer' : 'villager';
-    const isOfficer = role === 'officer';
 
     if (!this.container.querySelector('#streaming-chat-row')) {
       this.createStreamingBubble(role, isOfficer);
@@ -545,9 +657,34 @@ export class ChatTab {
     const chatScroll = this.container.querySelector('#chat-scroll-area');
     if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
 
+    let settled = false;
+    let timeoutId;
+    const controller = new AbortController();
+    const showVoiceError = (error) => {
+      if (settled) return;
+      settled = true;
+      this.removeStreamingBubble();
+      store.addMessage({ ...error, original: cleanInput, role, voiceDirection: direction, suggestion: error.suggestion || suggestion });
+      store.setState({ recordingState: 'idle' });
+      this.setDockMode('collapsed');
+    };
+    const timeout = new Promise(resolve => {
+      timeoutId = setTimeout(() => {
+        showVoiceError(translatorService.voiceTimeoutResult(cleanInput, direction));
+        controller.abort();
+        resolve();
+      }, VOICE_TRANSLATION_TIMEOUT_MS);
+    });
+    const contextHistory = typeof store.getActiveContextWindow === 'function'
+      ? store.getActiveContextWindow(4, 250)
+      : [];
     try {
-      await translatorService.translateStream(cleanInput, direction, {
+      await Promise.race([timeout, translatorService.translateStream(cleanInput, direction, {
+        fromVoice: true,
+        contextHistory,
+        signal: controller.signal,
         onToken: (_token, currentFull) => {
+          if (settled) return;
           if (transEl) {
             const contentEl = transEl.querySelector('.stream-trans-content');
             if (contentEl) contentEl.textContent = currentFull;
@@ -555,9 +692,12 @@ export class ChatTab {
           }
         },
         onComplete: (res) => {
+          if (settled) return;
+          settled = true;
           this.removeStreamingBubble();
           store.addMessage({
             role: role,
+            voiceDirection: direction,
             original: res.original,
             translation: res.translation,
             errorMessage: res.errorMessage,
@@ -568,13 +708,8 @@ export class ChatTab {
           store.setState({ recordingState: 'idle' });
           this.setDockMode('collapsed');
         },
-        onError: (errRes) => {
-          this.removeStreamingBubble();
-          store.addMessage(errRes);
-          store.setState({ recordingState: 'idle' });
-          this.setDockMode('collapsed');
-        }
-      });
+        onError: showVoiceError,
+      })]);
     } catch (err) {
       console.error('Translation stream error:', err);
       this.removeStreamingBubble();
@@ -583,34 +718,41 @@ export class ChatTab {
         store.setState({ recordingState: 'idle' });
         this.setDockMode('collapsed');
       }, 2000);
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 
   async startRecordingProcess() {
-    if (store.getState().recordingState === 'recording') return;
+    const { recordingState, direction } = store.getState();
+    if (recordingState !== 'idle') return;
+    const isRealAndroid = typeof window.AndroidLlama !== 'undefined' && !window.AndroidLlama._isWebMock;
+    const useWebSpeech = !isRealAndroid && direction === 'vi_to_hmong' && webSpeechService.isSupported;
+    const turn = { direction, useWebSpeech };
+    this.recordingTurn = turn;
 
-    // Safety constraint: Starting a recording must pause any ongoing broadcast playback
+    // Keep app playback out of the microphone capture.
     if (broadcastService.getState().isPlaying) {
       broadcastService.stop('MIC_RECORDING');
+    } else {
+      translatorService.stopSpeaking();
     }
 
+    this.recordingReady = false;
     this.setDockMode('recording');
     store.setState({ recordingState: 'recording' });
 
-    const isRealAndroid = typeof window.AndroidLlama !== 'undefined' && !window.AndroidLlama._isWebMock;
-
     // 0. Initialize Live Streaming Bubble in Chat View immediately
-    const direction = store.getState().direction;
     const role = direction === 'vi_to_hmong' ? 'officer' : 'villager';
     const isOfficer = role === 'officer';
-    this.createStreamingBubble(role, isOfficer);
+    this.createStreamingBubble(role, isOfficer, true);
 
     // 1. Hands-Free Web Speech API on Web browser with automatic silence detection
-    if (!isRealAndroid && webSpeechService.isSupported) {
-      const lang = direction === 'vi_to_hmong' ? 'vi-VN' : 'vi-VN';
+    if (useWebSpeech) {
       webSpeechService.start(
-        lang,
+        'vi-VN',
         (interim, isInterim) => {
+          if (this.recordingTurn !== turn) return;
           const label = this.container.querySelector('#mic-status-label');
           if (label && interim) {
             label.textContent = `ðŸ—£ï¸ "${interim}"`;
@@ -619,7 +761,7 @@ export class ChatTab {
         },
         () => {
           // Auto-stop when speech finishes
-          this.stopRecordingProcess();
+          if (this.recordingTurn === turn) this.stopRecordingProcess();
         }
       );
     }
@@ -633,11 +775,26 @@ export class ChatTab {
       },
       () => {
         // Auto-stop when speech finishes
-        this.stopRecordingProcess();
+        if (this.recordingTurn === turn) this.stopRecordingProcess();
+      },
+      () => {
+        if (this.recordingTurn !== turn) return;
+        this.recordingReady = true;
+        this.updateRecordingUI('recording');
+        const badge = this.container.querySelector('#streaming-live-badge .streaming-badge-text');
+        if (badge?.textContent === MIC_OPENING) badge.textContent = 'Đang lắng nghe...';
+        const content = this.container.querySelector('#streaming-original-text .stream-content');
+        if (content?.textContent === MIC_OPENING) content.textContent = 'Đang lắng nghe tiếng nói...';
+      },
+      async () => {
+        if (this.recordingTurn !== turn) return;
+        await this.cancelRecordingProcess();
+        this.showUnrecognizedVoice(direction, 'Micro bị ngắt giữa chừng. Hãy kiểm tra micro rồi nói lại.');
       }
     );
 
-    if (started === false && !webSpeechService.isListening) {
+    if (this.recordingTurn === turn && started === false && !(useWebSpeech && webSpeechService.isListening)) {
+      this.recordingTurn = null;
       console.warn('[!] Không thể kích hoạt microphone');
       store.setState({ recordingState: 'error' });
       const label = this.container.querySelector('#mic-status-label');
@@ -650,10 +807,12 @@ export class ChatTab {
   }
 
   async cancelRecordingProcess() {
+    if (!this.recordingTurn) return;
+    const { useWebSpeech } = this.recordingTurn;
+    this.recordingTurn = null;
     this.removeStreamingBubble();
     await audioRecorder.cancel();
-    const isRealAndroid = typeof window.AndroidLlama !== 'undefined' && !window.AndroidLlama._isWebMock;
-    if (!isRealAndroid && webSpeechService.isSupported) {
+    if (useWebSpeech) {
       try { webSpeechService.stop(); } catch (e) {}
     }
     if (this.waveformCanvas) {
@@ -664,7 +823,9 @@ export class ChatTab {
   }
 
   async stopRecordingProcess() {
-    if (store.getState().recordingState !== 'recording') return;
+    if (!this.recordingTurn || store.getState().recordingState !== 'recording') return;
+    const { direction, useWebSpeech } = this.recordingTurn;
+    this.recordingTurn = null;
 
     store.setState({ recordingState: 'processing' });
     const label = this.container.querySelector('#mic-status-label');
@@ -672,43 +833,46 @@ export class ChatTab {
       label.innerHTML = `<span class="spinner-icon"></span><span>Đang dịch câu nói...</span>`;
     }
 
-    const isRealAndroid = typeof window.AndroidLlama !== 'undefined' && !window.AndroidLlama._isWebMock;
-
-    let webSpeechPromise = null;
-    if (!isRealAndroid && webSpeechService.isSupported) {
-      webSpeechPromise = webSpeechService.stop();
-    }
-
-    const audioBlob = await audioRecorder.stop();
-    if (this.waveformCanvas) {
-      this.waveformCanvas.clear();
-    }
-
     try {
-      const direction = store.getState().direction;
+      const webSpeechPromise = useWebSpeech ? webSpeechService.stop() : null;
+      const audioBlob = await audioRecorder.stop({ filterForMong: direction === 'hmong_to_vi' });
+      this.waveformCanvas?.clear();
       let recognizedText = '';
+      let needsReview = false;
+      let suggestion;
+      let nameNeedsReview = false;
+      let recognitionError;
+      let vietnameseAlternative;
+      let verifiedDetails;
       if (webSpeechPromise) {
         recognizedText = await webSpeechPromise;
       }
+      if (!audioBlob && !recognizedText?.trim()) {
+        this.showUnrecognizedVoice(direction, 'Chưa thu đủ âm thanh. Hãy chờ micro sẵn sàng rồi nói lại cả câu.');
+        return;
+      }
       if (!recognizedText || recognizedText.trim().length === 0) {
-        recognizedText = await translatorService.transcribe(audioBlob, direction);
+        const result = await translatorService.transcribe(audioBlob, direction, {
+          onWaiting: () => {
+            if (label) label.textContent = 'Đang nạp bộ nhận dạng giọng nói…';
+          },
+        });
+        recognizedText = result.text;
+        needsReview = result.needsReview;
+        suggestion = result.suggestion;
+        nameNeedsReview = result.placeNeedsReview ? 'place' : result.nameNeedsReview;
+        recognitionError = result.errorMessage;
+        vietnameseAlternative = result.vietnameseAlternative;
+        verifiedDetails = result.verifiedDetails;
       }
 
-      if (!recognizedText || recognizedText.trim().length === 0) {
-        console.warn('[!] Không nhận diện được âm thanh từ microphone');
-        this.removeStreamingBubble();
-        store.setState({ recordingState: 'error' });
-        if (label) {
-          label.textContent = 'Chưa nghe thấy tiếng nói, vui lòng thử lại';
-        }
-        setTimeout(() => {
-          store.setState({ recordingState: 'idle' });
-          this.setDockMode('collapsed');
-        }, 1800);
+      if (!recognizedText?.trim() && !vietnameseAlternative) {
+        this.showUnrecognizedVoice(direction, recognitionError);
         return;
       }
 
-      await this.handleRecognizedVoice(recognizedText);
+      await this.handleRecognizedVoice(recognizedText, needsReview, suggestion, nameNeedsReview, direction,
+        recognitionError, vietnameseAlternative, verifiedDetails);
     } catch (err) {
       console.error('ASR / Translation error:', err);
       store.setState({ recordingState: 'error' });
@@ -734,9 +898,27 @@ export class ChatTab {
     }
   }
 
+  updateContextBar(state) {
+    const btnToggle = this.container.querySelector('#btn-toggle-context');
+    const pillText = this.container.querySelector('#context-pill-text');
+    if (!btnToggle || !pillText) return;
+    const enabled = Boolean(state?.contextMeta?.contextEnabled);
+    const activeCount = enabled && typeof store.getActiveContextWindow === 'function'
+      ? store.getActiveContextWindow(4, 250).length
+      : 0;
+    btnToggle.classList.toggle('active', enabled);
+    btnToggle.setAttribute('aria-pressed', String(enabled));
+    const labels = STRINGS.contextBar || {};
+    pillText.textContent = enabled
+      ? `${labels.active || 'Ngữ cảnh'}: ${activeCount}/4 câu`
+      : (labels.singleMode || 'Dịch câu đơn');
+  }
+
   updateRecordingUI(recordingState) {
     const label = this.container.querySelector('#mic-status-label');
     const micBtn = this.container.querySelector('#btn-main-mic');
+    const cancel = this.container.querySelector('#btn-cancel-recording');
+    if (cancel) cancel.disabled = recordingState !== 'recording';
     if (!label) return;
 
     label.className = 'mic-helper-text';
@@ -744,8 +926,10 @@ export class ChatTab {
     switch (recordingState) {
       case 'recording':
         label.classList.add('recording');
-        label.textContent = 'Đang lắng nghe... Tự động gửi khi bạn dừng nói';
-        if (micBtn) micBtn.setAttribute('aria-label', STRINGS.recording.recording);
+        label.textContent = this.recordingReady
+          ? 'Micro đã sẵn sàng. Bạn có thể nói.'
+          : MIC_OPENING;
+        if (micBtn) micBtn.setAttribute('aria-label', label.textContent);
         break;
 
       case 'processing':
@@ -762,22 +946,24 @@ export class ChatTab {
 
       case 'idle':
       default:
-        const isAiStarting = typeof window.AndroidLlama !== 'undefined' && 
-                             typeof window.AndroidLlama.isAiReady === 'function' && 
+        const isAiStarting = typeof window.AndroidLlama !== 'undefined' &&
+                             typeof window.AndroidLlama.isAiReady === 'function' &&
                              !window.AndroidLlama.isAiReady();
-        label.textContent = isAiStarting 
-          ? '⚡ Đang nạp AI ngoại tuyến... (khoảng 2-3s)' 
+        label.textContent = isAiStarting
+          ? 'Đang nạp AI ngoại tuyến…'
           : STRINGS.recording.idle;
         if (micBtn) micBtn.setAttribute('aria-label', STRINGS.recording.idle);
         break;
     }
   }
 
-  renderMessages(messages) {
+  renderMessages(messages, preserveScroll = false) {
     const chatScroll = this.container.querySelector('#chat-scroll-area');
     if (!chatScroll) return;
+    const previousScrollOffset = preserveScroll ? chatScroll.scrollHeight - chatScroll.scrollTop : 0;
 
     if (!messages || messages.length === 0) {
+      this.visibleMessageCount = CHAT_HISTORY_PAGE_SIZE;
       chatScroll.innerHTML = `
         <div class="empty-chat-state">
           <svg class="empty-chat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -791,10 +977,23 @@ export class ChatTab {
       return;
     }
 
-    chatScroll.innerHTML = messages.map((m) => {
+    const hiddenCount = Math.max(0, messages.length - this.visibleMessageCount);
+    const earlier = hiddenCount > 0 ? `<button type="button" class="chat-history-earlier touch-target">
+      Xem câu trước (${Math.min(CHAT_HISTORY_PAGE_SIZE, hiddenCount)})</button>` : '';
+    chatScroll.innerHTML = earlier + messages.slice(hiddenCount).map((m) => {
+      if (m.type === 'session_divider') {
+        const divLabel = STRINGS.contextBar?.divider || 'Bắt đầu phiên hội thoại mới';
+        return `<div class="chat-session-divider" data-id="${m.id}" role="separator"><span>${this.escapeHtml(divLabel)} (${this.escapeHtml(m.timestamp || '')})</span></div>`;
+      }
       const isOfficer = m.role === 'officer';
       const roleLabel = isOfficer ? STRINGS.direction.roleOfficer : STRINGS.direction.roleVillager;
       const transColorClass = m.isHmongTranslation ? 'is-hmong' : 'is-vi';
+      const vietnameseAlternative = m.voiceDirection === 'hmong_to_vi' && m.vietnameseAlternative;
+      const canReviseVoice = (m.original || vietnameseAlternative) &&
+        ['vi_to_hmong', 'hmong_to_vi'].includes(m.voiceDirection);
+      const canRetryVoice = ['unrecognized_voice', 'unverified_voice_transcript', 'incomplete_voice_statement',
+        'voice_translation_timeout'].includes(m.source) &&
+        ['vi_to_hmong', 'hmong_to_vi'].includes(m.voiceDirection);
 
       return `
         <article class="chat-row ${m.role}" data-id="${m.id}">
@@ -803,7 +1002,7 @@ export class ChatTab {
               <span class="bubble-role-tag">${roleLabel}</span>
               <div class="bubble-actions-group">
                 <!-- Pin to Broadcast button -->
-                ${m.isError ? '' : `<button class="btn-bubble-action btn-bubble-pin touch-target" data-vi="${this.escapeHtml(m.original)}" data-hmong="${this.escapeHtml(m.translation)}" title="${STRINGS.chat.pinToBroadcast}" aria-label="${STRINGS.chat.pinToBroadcast}">
+                ${m.isError ? '' : `<button class="btn-bubble-action btn-bubble-pin touch-target" data-vi="${this.escapeHtml(m.isHmongTranslation === false ? m.translation : m.original)}" data-hmong="${this.escapeHtml(m.isHmongTranslation === false ? m.original : m.translation)}" title="${STRINGS.chat.pinToBroadcast}" aria-label="${STRINGS.chat.pinToBroadcast}">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -822,21 +1021,121 @@ export class ChatTab {
             </div>
 
             <!-- Original sentence (small, muted) -->
-            <div class="bubble-original">${this.escapeHtml(m.original)}</div>
+            ${m.original ? `<div class="bubble-original">${this.escapeHtml(m.original)}</div>` : ''}
+            ${canReviseVoice ? `<form class="bubble-voice-revision" data-direction="${m.voiceDirection}" hidden>
+              ${m.suggestion && !m.placeNeedsReview ? '<p>Gợi ý sửa câu nhận dạng. Hãy kiểm tra trước khi dịch.</p>' : ''}
+              <input class="chat-text-field" name="original" type="text" value="${this.escapeHtml(m.placeNeedsReview ? m.original : m.suggestion || m.original)}" aria-label="Câu gốc nhận dạng" autocomplete="off" required>
+              <p class="bubble-revision-error" role="status" hidden></p>
+              <div class="bubble-voice-revision-actions">
+                <button type="button" class="btn-bubble-cancel-revision">Hủy</button>
+                <button type="submit">Dịch lại</button>
+              </div>
+            </form>` : ''}
+
 
             <!-- Translation (large, bold; Hmong in teal) -->
             ${m.isError
-              ? `<div class="bubble-error-note" role="status">${this.escapeHtml(m.errorMessage || 'Chưa kết nối được bộ máy dịch. Hãy kiểm tra trạng thái AI trong Cài đặt.')}</div>`
+              ? `<div class="bubble-error-note" role="status">
+                  ${this.escapeHtml(m.errorMessage || 'Chưa kết nối được bộ máy dịch. Hãy kiểm tra trạng thái AI trong Cài đặt.')}
+                  ${m.verifiedSentences?.length ? '<p>Câu đã dịch được</p><ul>' +
+                    m.verifiedSentences.map(({ original, translation }) =>
+                      '<li>' + this.escapeHtml(original) + ' → ' + this.escapeHtml(translation) + '</li>').join('') +
+                    '</ul>' : ''}
+                  ${m.verifiedDetails?.length ? `<p>${m.source === 'incomplete_voice_statement' ? 'Phần đã dịch' : 'Cụm đọc được trong câu gốc'}</p><ul>${
+                    m.verifiedDetails.map(item => `<li>${this.escapeHtml(item)}</li>`).join('')
+                  }</ul>` : ''}
+                </div>`
               : `<div class="bubble-translation ${transColorClass}">${this.escapeHtml(m.translation)}</div>`}
 
             <!-- Bubble footer meta -->
             <div class="bubble-actions-row">
               <span class="bubble-footer-meta">${m.timestamp}</span>
+              ${canReviseVoice && m.original ? `<button type="button" class="btn-bubble-revise btn-bubble-revise-original" aria-expanded="false">Sửa câu gốc</button>` : ''}
+              ${vietnameseAlternative ? `<button type="button" class="btn-bubble-revise btn-bubble-revise-vietnamese" aria-expanded="false" data-transcript="${this.escapeHtml(vietnameseAlternative)}">Kiểm tra câu tiếng Việt</button>` : ''}
+              ${canRetryVoice ? `<button type="button" class="btn-bubble-revise btn-bubble-retry-recording" data-direction="${m.voiceDirection}">Nói lại</button>` : ''}
+
+              ${m.isHmongTranslation && !m.isError
+                ? `<button type="button" class="btn-bubble-verify" data-hmong="${this.escapeHtml(m.translation)}" title="Dịch ngược sang tiếng Việt để kiểm tra lại ý" style="font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid rgba(13,148,136,0.35);background:rgba(13,148,136,0.08);color:#0f766e;cursor:pointer;margin-left:8px;">↩ Kiểm chứng</button>`
+                : ''}
             </div>
+            ${m.isHmongTranslation && !m.isError
+              ? `<div class="bubble-backtrans-note" hidden style="margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(15,118,110,0.07);color:#115e59;font-size:12px;line-height:1.4;"></div>`
+              : ''}
           </div>
         </article>
       `;
     }).join('');
+
+    chatScroll.querySelector('.chat-history-earlier')?.addEventListener('click', () => {
+      this.visibleMessageCount += CHAT_HISTORY_PAGE_SIZE;
+      this.renderMessages(store.getState().messages, true);
+      chatScroll.querySelector('.chat-history-earlier')?.focus({ preventScroll: true });
+    });
+
+    chatScroll.querySelectorAll('.btn-bubble-retry-recording').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (store.getState().recordingState !== 'idle') return;
+        store.setState({ direction: button.dataset.direction });
+        this.startRecordingProcess();
+      });
+    });
+
+    chatScroll.querySelectorAll('.bubble-voice-revision').forEach((form) => {
+      const bubble = form.closest('.bubble');
+      const originalButton = bubble.querySelector('.btn-bubble-revise-original');
+      const vietnameseButton = bubble.querySelector('.btn-bubble-revise-vietnamese');
+      const field = form.elements.namedItem('original');
+      const error = form.querySelector('.bubble-revision-error');
+      const id = form.closest('.chat-row').dataset.id;
+      const originalDirection = form.dataset.direction;
+      let activeButton;
+      const close = () => {
+        form.reset();
+        error.hidden = true;
+        form.hidden = true;
+        activeButton?.setAttribute('aria-expanded', 'false');
+        activeButton?.focus();
+        activeButton = null;
+      };
+
+      const open = (button, direction, draft) => {
+        if (store.getState().recordingState !== 'idle') return;
+        if (!form.hidden && activeButton === button) {
+          close();
+          return;
+        }
+        activeButton?.setAttribute('aria-expanded', 'false');
+        activeButton = button;
+        form.dataset.direction = direction;
+        field.value = draft;
+        error.hidden = true;
+        form.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+        field.focus();
+      };
+      originalButton?.addEventListener('click', () => open(originalButton, originalDirection, field.defaultValue));
+      vietnameseButton?.addEventListener('click', () => open(
+        vietnameseButton, 'vi_to_hmong', vietnameseButton.dataset.transcript));
+      form.querySelector('.btn-bubble-cancel-revision').addEventListener('click', close);
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const text = field.value.trim();
+        if (text && store.getState().recordingState === 'idle') {
+          error.hidden = true;
+          this.processTextInput(text, form.dataset.direction, {
+            id,
+            fromVoice: !!vietnameseButton && activeButton === vietnameseButton &&
+              text === vietnameseButton.dataset.transcript,
+            onError: (message) => {
+              if (!form.isConnected) return;
+              error.textContent = message || 'Chưa dịch được câu đã sửa. Bạn có thể thử lại.';
+              error.hidden = false;
+              field.focus();
+            },
+          });
+        }
+      });
+    });
 
     // Attach TTS audio listeners to speaker buttons
     chatScroll.querySelectorAll('.btn-bubble-play').forEach((btn) => {
@@ -864,9 +1163,34 @@ export class ChatTab {
       });
     });
 
-    // Auto-scroll to latest
+    // Attach Back-Translation Verification listeners for Hmong bubbles
+    chatScroll.querySelectorAll('.btn-bubble-verify').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const bubble = btn.closest('.bubble');
+        const noteEl = bubble ? bubble.querySelector('.bubble-backtrans-note') : null;
+        const hmongText = btn.dataset.hmong;
+        if (!noteEl || !hmongText) return;
+
+        btn.disabled = true;
+        noteEl.hidden = false;
+        noteEl.textContent = 'Đang dịch ngược kiểm chứng...';
+        try {
+          const backRes = await translatorService.translate(hmongText, 'hmong_to_vi', { contextHistory: [] });
+          if (backRes && !backRes.isError && backRes.translation) {
+            noteEl.textContent = `↩ Dịch ngược: ${backRes.translation}`;
+          } else {
+            noteEl.textContent = backRes?.errorMessage || 'Không thể dịch ngược lúc này.';
+          }
+        } catch (err) {
+          noteEl.textContent = 'Không thể dịch ngược lúc này.';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
     requestAnimationFrame(() => {
-      chatScroll.scrollTop = chatScroll.scrollHeight;
+      chatScroll.scrollTop = chatScroll.scrollHeight - previousScrollOffset;
     });
   }
 

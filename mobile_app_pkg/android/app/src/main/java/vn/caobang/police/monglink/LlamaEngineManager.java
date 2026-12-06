@@ -1,46 +1,92 @@
 package vn.caobang.police.monglink;
 
 import android.content.Context;
+import android.content.res.AssetFileDescriptor;
 import android.os.Environment;
 import android.util.Log;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.InetSocketAddress;
-import java.net.Socket;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
+import java.util.StringJoiner;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class LlamaEngineManager {
     private static final String TAG = "LlamaEngineManager";
-    private static final String BUNDLED_MODEL_ASSET = "models/hmong-qwen2.5-1.5b-q4_k_m.gguf";
-    private static final String EXTRACTED_MODEL_NAME = "hmong-qwen2.5-1.5b-q4_k_m.gguf";
+    private static final String ROLE_MODEL = "hmong-sailor2-1b-attention-merge-q8_0.gguf";
+    private static final String ROLE_ADAPTER = "hmong-sailor2-1b-family-lora-126-f16.gguf";
+    private static final String[] BUNDLED_MODEL_CANDIDATES = new String[]{
+            "models/hmong-hy-mt3-1.8b-v23-blackwell-imatrix-q4_k_m.gguf",
+            "models/hmong-hy-mt1.5-1.8b-v22_5-zerop0-imatrix-q4_k_m.gguf",
+            "models/hmong-hy-mt1.5-1.8b-v22-apex-imatrix-q4_k_m.gguf",
+            "models/hmong-hy-mt1.5-1.8b-v21-platinum-imatrix-q4_k_m.gguf",
+            "models/hmong-hy-mt1.5-1.8b-v20-hackathon-master-imatrix-q4_k_m.gguf",
+            "models/hmong-sailor2-1b-v8.1a-soup-q8_0.gguf",
+            "models/hmong-sailor2-1b-v8.1d-soup-q8_0.gguf",
+            "models/hmong-sailor2-1b-v8-q8_0.gguf",
+            "models/hmong-sailor2-1b-v7.1b-soup-q8_0.gguf",
+            "models/hmong-sailor2-1b-v7.1a-soup-q8_0.gguf",
+            "models/hmong-sailor2-1b-v7-q8_0.gguf",
+            "models/hmong-sailor2-1b-v6.1c-soup-q8_0.gguf",
+            "models/hmong-sailor2-1b-v6-q8_0.gguf",
+            "models/hmong-sailor2-1b-v5.3-q8_0.gguf",
+            "models/hmong-sailor2-1b-v5.2-q8_0.gguf",
+            "models/hmong-sailor2-1b-v5.1-q8_0.gguf",
+            "models/hmong-sailor2-1b-v5-q8_0.gguf",
+            "models/hmong-sailor2-1b-v4.1-q8_0.gguf",
+            "models/hmong-sailor2-1b-v4-q8_0.gguf",
+            "models/hmong-sailor2-1b-attention-merge-q8_0.gguf",
+            "models/hmong-sailor2-1b-v3.7-q8_0.gguf",
+            "models/hmong-sailor2-1b-v3.6-q8_0.gguf",
+            "models/hmong-sailor2-1b-v3.5-q8_0.gguf",
+            "models/hmong-sailor2-1b-v3.4-q8_0.gguf",
+            "models/hmong-sailor2-1b-v3.3-q8_0.gguf",
+            "models/hmong-sailor2-1b-v3.2-q8_0.gguf",
+            "models/hmong-sailor2-1b-v3.1-q8_0.gguf",
+            "models/hmong-sailor2-1b-v3-q8_0.gguf",
+            "models/hmong-sailor2-1b-v3-q4_k_m.gguf",
+            "models/hmong-sailor2-1b-v2.1-q4_k_m.gguf",
+            "models/hmong-sailor2-1b-q4_k_m.gguf",
+            "models/hmong-qwen2.5-1.5b-q4_k_m.gguf"
+    };
+    private static final long MIN_MODEL_SIZE = 500000000L; // ~500 MB minimum valid size (Sailor2-1B Q4_K_M ~704 MB)
+    private static final int SERVER_PORT = 8080;
+    private static final int STARTUP_POLLS = 120;
 
     private static Process serverProcess = null;
-    private static boolean isStarting = false;
+    private static volatile Thread serverThread;
     public static volatile String statusMessage = "Chưa khởi động";
     public static volatile String detectedModelPath = "";
     public static volatile boolean isRunning = false;
     public static volatile boolean hasError = false;
+    public static volatile boolean roleAdapterReady = false;
+    public static volatile boolean dialogueAdapterReady = false;
+    public static volatile boolean forwardAdapterReady = false;
 
     public static synchronized void initAndStart(final Context context) {
-        if (serverProcess != null && isPortOpen("127.0.0.1", 8080)) {
-            isRunning = true;
-            statusMessage = "Đang chạy (Port 8080) - " + (detectedModelPath.isEmpty() ? "Llama-3.2-1B" : new File(detectedModelPath).getName());
+        if (serverThread != null || isRunning) {
             return;
         }
-        if (isStarting) {
-            return;
-        }
-        isStarting = true;
+        hasError = false;
+        roleAdapterReady = false;
+        dialogueAdapterReady = false;
+        forwardAdapterReady = false;
         statusMessage = "Đang kiểm tra binaries và quét file model...";
 
-        new Thread(new Runnable() {
+        serverThread = new Thread(new Runnable() {
             @Override
             public void run() {
+                Process process = null;
                 try {
                     // 1. Tìm native binary libllama-server.so trong nativeLibraryDir (chuẩn SELinux Android)
                     String nativeDir = context.getApplicationInfo().nativeLibraryDir;
@@ -59,33 +105,60 @@ public class LlamaEngineManager {
                         Log.i(TAG, "[✓] Đã tìm thấy Native Binary được cấp quyền SELinux: " + serverBin.getAbsolutePath());
                     }
 
-                    // 2. Kiểm tra xem port 8080 đã có service nào chạy chưa
-                    if (isPortOpen("127.0.0.1", 8080)) {
-                        isRunning = true;
-                        statusMessage = "Đang chạy (Port 8080) - Đã kết nối";
-                        Log.i(TAG, "[✓] " + statusMessage);
-                        isStarting = false;
+                    if (isServerHealthy(SERVER_PORT)) {
+                        synchronized (LlamaEngineManager.class) {
+                            if (Thread.currentThread() != serverThread) return;
+                            isRunning = true;
+                            statusMessage = "READY";
+                        }
                         return;
                     }
 
                     // 3. Tìm file Model GGUF: ưu tiên bundled trong APK, rồi mới quét thư mục Download
                     File modelFile = null;
-                    final long MIN_MODEL_SIZE = 900000000L; // ~900 MB minimum valid size
-
-                    // 3a. Kiểm tra model đã giải nén từ assets lần trước chưa (phải nguyên vẹn)
                     File modelsDir = new File(context.getFilesDir(), "models");
-                    File legacyModel = new File(modelsDir, "monglink_llama_1b_q8_0.gguf");
-                    if (legacyModel.exists() && legacyModel.delete()) {
-                        Log.i(TAG, "Removed replaced legacy Llama model from app storage.");
+                    String[] supersededLegacyModels = new String[]{
+                            "monglink_llama_1b_q8_0.gguf",
+                            "hmong-qwen2.5-1.5b-q4_k_m.gguf"
+                    };
+
+                    // Xác định asset GGUF bundled mới nhất có trong APK (v23 Hy-MT3 -> v22.5 -> v22 -> v21 -> legacy)
+                    String selectedAsset = BUNDLED_MODEL_CANDIDATES[BUNDLED_MODEL_CANDIDATES.length - 1];
+                    String selectedName = new File(selectedAsset).getName();
+                    for (String candidate : BUNDLED_MODEL_CANDIDATES) {
+                        try {
+                            InputStream probe = context.getAssets().open(candidate);
+                            probe.close();
+                            selectedAsset = candidate;
+                            selectedName = new File(candidate).getName();
+                            break;
+                        } catch (Exception ignored) {
+                        }
                     }
-                    File extractedModel = new File(modelsDir, EXTRACTED_MODEL_NAME);
+                    for (String legacyName : supersededLegacyModels) {
+                        if (!legacyName.equals(selectedName)) {
+                            File legacyModel = new File(modelsDir, legacyName);
+                            if (legacyModel.exists() && legacyModel.delete()) {
+                                Log.i(TAG, "Removed superseded legacy model from app storage: " + legacyName);
+                            }
+                        }
+                    }
+
+                    long expectedModelLength = -1L;
+                    try (AssetFileDescriptor descriptor = context.getAssets().openFd(selectedAsset)) {
+                        expectedModelLength = descriptor.getLength();
+                    } catch (IOException ignored) {
+                        // Compressed or missing assets do not expose a file range.
+                    }
+
+                    File extractedModel = new File(modelsDir, selectedName);
 
                     if (extractedModel.exists()) {
-                        if (extractedModel.length() >= MIN_MODEL_SIZE) {
+                        if (isCompleteModel(extractedModel, expectedModelLength)) {
                             modelFile = extractedModel;
                             Log.i(TAG, "[✓] Dùng model đã giải nén nguyên vẹn: " + extractedModel.getAbsolutePath() + " (" + (extractedModel.length() / (1024 * 1024)) + " MB)");
                         } else {
-                            Log.w(TAG, "[!] Phát hiện file model bị gián đoạn/lỗi kích thước (" + extractedModel.length() + " bytes). Đang xóa để trích xuất lại...");
+                            Log.w(TAG, "[!] Tệp mô hình đã lưu không hợp lệ. Đang trích xuất lại.");
                             extractedModel.delete();
                         }
                     }
@@ -95,7 +168,7 @@ public class LlamaEngineManager {
                         statusMessage = "Đang giải nén model AI MôngLink từ APK (chỉ 1 lần đầu, ~1-2 phút)...";
                         Log.i(TAG, "[*] " + statusMessage);
 
-                        File tempModel = new File(modelsDir, EXTRACTED_MODEL_NAME + ".tmp");
+                        File tempModel = new File(modelsDir, selectedName + ".tmp");
                         try {
                             if (!modelsDir.exists()) {
                                 modelsDir.mkdirs();
@@ -106,26 +179,14 @@ public class LlamaEngineManager {
 
                             // Thử dùng AssetFileDescriptor và FileChannel transferTo để zero-copy siêu tốc
                             boolean fastCopied = false;
-                            try {
-                                android.content.res.AssetFileDescriptor afd = context.getAssets().openFd(BUNDLED_MODEL_ASSET);
-                                java.io.FileInputStream fis = afd.createInputStream();
-                                java.nio.channels.FileChannel inChannel = fis.getChannel();
-                                java.io.FileOutputStream fos = new java.io.FileOutputStream(tempModel);
-                                java.nio.channels.FileChannel outChannel = fos.getChannel();
+                            try (AssetFileDescriptor afd = context.getAssets().openFd(selectedAsset);
+                                 FileInputStream fis = afd.createInputStream();
+                                 FileOutputStream fos = new FileOutputStream(tempModel)) {
                                 long length = afd.getLength();
-                                long transferred = 0;
-                                while (transferred < length) {
-                                    long count = inChannel.transferTo(transferred, Math.min(32 * 1024 * 1024, length - transferred), outChannel);
-                                    if (count <= 0) break;
-                                    transferred += count;
-                                    long mb = transferred / (1024 * 1024);
-                                    statusMessage = "Đang giải nén model AI (" + mb + " MB / 940 MB)...";
-                                }
+                                boolean copied = length >= MIN_MODEL_SIZE && copyAssetRange(
+                                        fis.getChannel(), fos.getChannel(), afd.getStartOffset(), length);
                                 fos.flush();
-                                fos.close();
-                                fis.close();
-                                afd.close();
-                                fastCopied = (tempModel.length() >= MIN_MODEL_SIZE);
+                                fastCopied = copied && isCompleteModel(tempModel, length);
                                 if (fastCopied) {
                                     Log.i(TAG, "[✓] Zero-copy transferTo thành công!");
                                 }
@@ -134,7 +195,7 @@ public class LlamaEngineManager {
                             }
 
                             if (!fastCopied) {
-                                InputStream assetStream = context.getAssets().open(BUNDLED_MODEL_ASSET);
+                                InputStream assetStream = context.getAssets().open(selectedAsset);
                                 FileOutputStream fos = new FileOutputStream(tempModel);
                                 byte[] buffer = new byte[1048576]; // 1MB buffer siêu tốc (thay vì 64KB)
                                 int bytesRead;
@@ -144,7 +205,7 @@ public class LlamaEngineManager {
                                     totalCopied += bytesRead;
                                     if (totalCopied % (32 * 1024 * 1024) < 1048576) {
                                         long mb = totalCopied / (1024 * 1024);
-                                        statusMessage = "Đang giải nén model AI (" + mb + " MB / 940 MB)...";
+                                        statusMessage = "Đang giải nén model AI (" + mb + " MB)...";
                                     }
                                 }
                                 fos.flush();
@@ -152,7 +213,7 @@ public class LlamaEngineManager {
                                 assetStream.close();
                             }
 
-                            if (tempModel.exists() && tempModel.length() >= MIN_MODEL_SIZE) {
+                            if (isCompleteModel(tempModel, expectedModelLength)) {
                                 if (extractedModel.exists()) {
                                     extractedModel.delete();
                                 }
@@ -182,9 +243,8 @@ public class LlamaEngineManager {
                     }
 
                     if (modelFile == null || !modelFile.exists()) {
-                        statusMessage = "Chưa tìm thấy model Qwen. Vui lòng chép file \"hmong-qwen2.5-1.5b-q4_k_m.gguf\" vào thư mục Download.";
+                        statusMessage = "Chưa tìm thấy model GGUF. Vui lòng chép file \"" + selectedName + "\" vào thư mục Download.";
                         Log.w(TAG, "[!] " + statusMessage);
-                        isStarting = false;
                         return;
                     }
 
@@ -192,14 +252,16 @@ public class LlamaEngineManager {
                     statusMessage = "Đang nạp mô hình vào bộ nhớ RAM...";
                     Log.i(TAG, "[*] " + statusMessage + " (" + modelFile.getName() + ")");
 
+                    int inferenceThreads = Math.min(4, Runtime.getRuntime().availableProcessors());
                     ProcessBuilder pb = new ProcessBuilder(
                             serverBin.getAbsolutePath(),
                             "-m", modelFile.getAbsolutePath(),
                             "--host", "127.0.0.1",
-                            "--port", "8080",
-                            "-c", "1024",
-                            "-t", "4",
-                            "--n-predict", "128"
+                            "--port", Integer.toString(SERVER_PORT),
+                            "-c", "2048",
+                            "-t", Integer.toString(inferenceThreads),
+                            "--parallel", "1",
+                            "--n-predict", "256"
                     );
 
                     String cleanNativeDir = new File(nativeDir).getAbsolutePath().replace('\\', '/');
@@ -214,63 +276,214 @@ public class LlamaEngineManager {
                     }
                     pb.redirectErrorStream(true);
 
-                    serverProcess = pb.start();
+                    File roleAdapter = ROLE_MODEL.equals(modelFile.getName()) ? stageAdapter(context, "role", ROLE_ADAPTER) : null;
+                    File dialogueAdapter = roleAdapter != null ? stageAdapter(context, "dialogue", null) : null;
+                    File forwardAdapter = dialogueAdapter != null ? stageAdapter(context, "forward", null) : null;
+                    int baseArgCount = pb.command().size();
+                    appendAdapterArguments(pb.command(), roleAdapter, dialogueAdapter, forwardAdapter);
+                    process = startServerProcess(pb);
+                    if (process == null) return;
 
-                    // Chờ kiểm tra port 8080 mở (tối đa 30s)
-                    for (int i = 0; i < 60; i++) {
+                    for (int i = 0; i < STARTUP_POLLS; i++) {
                         try {
-                            int exitCode = serverProcess.exitValue();
+                            int exitCode = process.exitValue();
+                            if (roleAdapter != null) {
+                                pb.command().subList(baseArgCount, pb.command().size()).clear();
+                                if (forwardAdapter != null) {
+                                    Log.w(TAG, "Forward adapter startup failed, retrying with the role and dialogue adapters");
+                                    forwardAdapter = null;
+                                } else if (dialogueAdapter != null) {
+                                    Log.w(TAG, "Dialogue adapter startup failed, retrying with the role adapter");
+                                    dialogueAdapter = null;
+                                } else {
+                                    Log.w(TAG, "Role adapter startup failed, retrying with the base model");
+                                    roleAdapter = null;
+                                }
+                                appendAdapterArguments(pb.command(), roleAdapter, dialogueAdapter, forwardAdapter);
+                                process = startServerProcess(pb);
+                                if (process == null) return;
+                                i = -1;
+                                continue;
+                            }
                             statusMessage = "Lỗi khởi động llama-server (exit code: " + exitCode + ")";
                             Log.e(TAG, "[!] Server process đã thoát sớm với exit code: " + exitCode);
                             hasError = true;
-                            break;
+                            return;
                         } catch (IllegalThreadStateException ignored) {
                             // Process vẫn đang chạy bình thường
                         }
 
                         Thread.sleep(500);
-                        if (isPortOpen("127.0.0.1", 8080)) {
-                            isRunning = true;
-                            statusMessage = "READY";
-                            Log.i(TAG, "[✓] AI MôngLink port 8080 đã mở và sẵn sàng!");
-                            break;
+                        if (isServerHealthy(SERVER_PORT)) {
+                            synchronized (LlamaEngineManager.class) {
+                                if (Thread.currentThread() != serverThread) return;
+                                dialogueAdapterReady = dialogueAdapter != null;
+                                forwardAdapterReady = forwardAdapter != null;
+                                roleAdapterReady = roleAdapter != null;
+                                statusMessage = "READY";
+                                isRunning = true;
+                            }
+                            Log.i(TAG, "Sailor2 /health confirmed ready");
+                            int exitCode = process.waitFor();
+                            if (Thread.currentThread() == serverThread) {
+                                statusMessage = "Bộ máy dịch đã dừng (mã " + exitCode + ")";
+                                hasError = true;
+                            }
+                            return;
                         } else if (i % 2 == 0) {
                             statusMessage = "Đang nạp AI vào RAM (" + (i / 2 + 1) + "s)...";
                         }
                     }
 
-                    // Đọc log ngầm từ stdout
-                    InputStream is = serverProcess.getInputStream();
-                    byte[] buffer = new byte[1024];
-                    int len;
-                    while ((len = is.read(buffer)) != -1) {
-                        String logLine = new String(buffer, 0, len);
-                        Log.d("LlamaServer", logLine);
-                    }
-
-                } catch (Exception e) {
+                    statusMessage = "Quá thời gian nạp mô hình dịch ngoại tuyến";
                     hasError = true;
-                    statusMessage = "Lỗi khởi động: " + e.getMessage();
-                    Log.e(TAG, "[!] " + statusMessage, e);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (Exception e) {
+                    if (Thread.currentThread() == serverThread) {
+                        hasError = true;
+                        statusMessage = "Lỗi khởi động: " + e.getMessage();
+                        Log.e(TAG, "[!] " + statusMessage, e);
+                    }
                 } finally {
-                    isStarting = false;
+                    if (process != null) process.destroy();
+                    synchronized (LlamaEngineManager.class) {
+                        if (Thread.currentThread() == serverThread) {
+                            serverThread = null;
+                            serverProcess = null;
+                            if (process != null || hasError) isRunning = false;
+                            roleAdapterReady = false;
+                            dialogueAdapterReady = false;
+                            forwardAdapterReady = false;
+                        }
+                    }
                 }
             }
-        }).start();
+        }, "MongLink-Llama");
+        serverThread.start();
     }
 
     public static synchronized void stop() {
+        roleAdapterReady = false;
+        dialogueAdapterReady = false;
+        forwardAdapterReady = false;
+        isRunning = false;
+        statusMessage = "Đã dừng";
+        if (serverThread != null) {
+            serverThread.interrupt();
+            serverThread = null;
+        }
         if (serverProcess != null) {
             try {
                 serverProcess.destroy();
                 serverProcess = null;
-                isRunning = false;
-                statusMessage = "Đã dừng";
                 Log.i(TAG, "[✓] Đã tắt Llama Server process.");
             } catch (Exception e) {
                 Log.e(TAG, "Lỗi khi dừng server:", e);
             }
         }
+    }
+
+    private static synchronized Process startServerProcess(ProcessBuilder builder) throws IOException {
+        if (Thread.currentThread() != serverThread) return null;
+        Process process = builder.start();
+        serverProcess = process;
+        // llama-server writes startup logs before its HTTP worker is available.
+        new Thread(() -> {
+            try (InputStream input = process.getInputStream()) {
+                byte[] buffer = new byte[1024];
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    Log.d("LlamaServer", new String(buffer, 0, count, StandardCharsets.UTF_8));
+                }
+            } catch (IOException ignored) {
+                // Stopping the process can close its output pipe.
+            }
+        }, "MongLink-LlamaLog").start();
+        return process;
+    }
+
+    static boolean copyAssetRange(FileChannel input, FileChannel output, long offset, long length)
+            throws IOException {
+        long transferred = 0;
+        long totalMb = Math.max(1, length / (1024 * 1024));
+        while (transferred < length) {
+            long count = input.transferTo(offset + transferred, Math.min(32 * 1024 * 1024, length - transferred), output);
+            if (count <= 0) break;
+            transferred += count;
+            long mb = transferred / (1024 * 1024);
+            statusMessage = "Đang giải nén model AI (" + mb + " MB / " + totalMb + " MB)...";
+        }
+        return transferred == length;
+    }
+
+    private static boolean isCompleteModel(File model, long expectedLength) {
+        return model.isFile() && model.length() >= MIN_MODEL_SIZE
+                && (expectedLength <= 0 || model.length() == expectedLength) && hasGgufHeader(model);
+    }
+
+    static boolean hasGgufHeader(File file) {
+        try (InputStream input = new FileInputStream(file)) {
+            return input.read() == 'G' && input.read() == 'G' && input.read() == 'U' && input.read() == 'F';
+        } catch (IOException ignored) {
+            return false;
+        }
+    }
+
+    private static void appendAdapterArguments(List<String> command, File... adapters) {
+        StringJoiner argument = new StringJoiner(",");
+        for (File adapter : adapters) {
+            if (adapter != null) argument.add("adapters/" + adapter.getName() + ":0");
+        }
+        if (argument.length() != 0) {
+            command.add("--lora-scaled");
+            command.add(argument.toString());
+        }
+    }
+
+    private static File stageAdapter(Context context, String kind, String fallback) {
+        try {
+            String assetName = null;
+            String[] bundled = context.getAssets().list("adapters");
+            if (bundled != null) {
+                String pattern = "hmong-sailor2-" + kind + "-[a-f0-9]{64}\\.gguf";
+                for (String candidate : bundled) {
+                    if (!candidate.matches(pattern)) continue;
+                    if (assetName != null) throw new IOException("Multiple " + kind + " adapters bundled");
+                    assetName = candidate;
+                }
+            }
+            if (assetName == null) assetName = fallback;
+            return assetName == null ? null : copyRoleAdapter(context, assetName);
+        } catch (java.io.FileNotFoundException ignored) {
+            // Ordinary APKs have no role adapter.
+        } catch (Exception error) {
+            Log.w(TAG, "Unable to stage " + kind + " adapter", error);
+        }
+        return null;
+    }
+
+    private static File copyRoleAdapter(Context context, String assetName) throws java.io.IOException {
+        try (AssetFileDescriptor descriptor = context.getAssets().openFd("adapters/" + assetName)) {
+            long expected = descriptor.getLength();
+            File folder = new File(context.getFilesDir(), "adapters");
+            if (!folder.isDirectory() && !folder.mkdirs()) return null;
+            File target = new File(folder, assetName);
+            if (expected > 0 && target.isFile() && target.length() == expected && hasGgufHeader(target)) return target;
+            File pending = File.createTempFile("role-adapter-", ".tmp", folder);
+            try {
+                try (InputStream input = descriptor.createInputStream(); OutputStream output = new FileOutputStream(pending)) {
+                    byte[] buffer = new byte[65536];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                }
+                if (expected > 0 && pending.length() == expected && hasGgufHeader(pending) && pending.renameTo(target)) return target;
+                Log.w(TAG, "Unable to install the complete role adapter");
+            } finally {
+                pending.delete();
+            }
+        }
+        return null;
     }
 
     public static File scanForModelFile(Context context) {
@@ -285,6 +498,37 @@ public class LlamaEngineManager {
 
         // 1. Quét tìm theo tên ưu tiên
         String[] preferredNames = new String[]{
+                "hmong-hy-mt3-1.8b-v23-blackwell-imatrix-q4_k_m.gguf",
+                "hmong-hy-mt1.5-1.8b-v22_5-zerop0-imatrix-q4_k_m.gguf",
+                "hmong-hy-mt1.5-1.8b-v22-apex-imatrix-q4_k_m.gguf",
+                "hmong-hy-mt1.5-1.8b-v21-platinum-imatrix-q4_k_m.gguf",
+                "hmong-hy-mt1.5-1.8b-v20-hackathon-master-imatrix-q4_k_m.gguf",
+                "hmong-sailor2-1b-v8.1a-soup-q8_0.gguf",
+                "hmong-sailor2-1b-v8.1d-soup-q8_0.gguf",
+                "hmong-sailor2-1b-v8-q8_0.gguf",
+                "hmong-sailor2-1b-v7.1b-soup-q8_0.gguf",
+                "hmong-sailor2-1b-v7.1a-soup-q8_0.gguf",
+                "hmong-sailor2-1b-v7-q8_0.gguf",
+                "hmong-sailor2-1b-v6.1c-soup-q8_0.gguf",
+                "hmong-sailor2-1b-v6-q8_0.gguf",
+                "hmong-sailor2-1b-v5.3-q8_0.gguf",
+                "hmong-sailor2-1b-v5.2-q8_0.gguf",
+                "hmong-sailor2-1b-v5.1-q8_0.gguf",
+                "hmong-sailor2-1b-v5-q8_0.gguf",
+                "hmong-sailor2-1b-v4.1-q8_0.gguf",
+                "hmong-sailor2-1b-v4-q8_0.gguf",
+                "hmong-sailor2-1b-attention-merge-q8_0.gguf",
+                "hmong-sailor2-1b-v3.7-q8_0.gguf",
+                "hmong-sailor2-1b-v3.6-q8_0.gguf",
+                "hmong-sailor2-1b-v3.5-q8_0.gguf",
+                "hmong-sailor2-1b-v3.4-q8_0.gguf",
+                "hmong-sailor2-1b-v3.3-q8_0.gguf",
+                "hmong-sailor2-1b-v3.2-q8_0.gguf",
+                "hmong-sailor2-1b-v3.1-q8_0.gguf",
+                "hmong-sailor2-1b-v3-q8_0.gguf",
+                "hmong-sailor2-1b-v3-q4_k_m.gguf",
+                "hmong-sailor2-1b-v2.1-q4_k_m.gguf",
+                "hmong-sailor2-1b-q4_k_m.gguf",
                 "hmong-qwen2.5-1.5b-q4_k_m.gguf",
                 "monglink_1b.gguf",
                 "monglink.gguf"
@@ -320,14 +564,18 @@ public class LlamaEngineManager {
         return null;
     }
 
-    public static boolean isPortOpen(String host, int port) {
+    static boolean isServerHealthy(int port) {
+        HttpURLConnection connection = null;
         try {
-            Socket socket = new Socket();
-            socket.connect(new InetSocketAddress(host, port), 350);
-            socket.close();
-            return true;
-        } catch (Exception e) {
+            connection = (HttpURLConnection) new URL("http://127.0.0.1:" + port + "/health").openConnection();
+            connection.setConnectTimeout(350);
+            connection.setReadTimeout(350);
+            connection.setInstanceFollowRedirects(false);
+            return connection.getResponseCode() == HttpURLConnection.HTTP_OK;
+        } catch (IOException e) {
             return false;
+        } finally {
+            if (connection != null) connection.disconnect();
         }
     }
 

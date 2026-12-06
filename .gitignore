@@ -89,3 +89,34 @@ vov4_crawler/vov4_live_progress.json
 vov4_crawler/target_hours.txt
 vov4_crawler/data/segments/done.txt
 
+
+# Local Netlify folder
+.netlify
+
+# Local participant review and training exports
+/hmong_recording_kit/collected/
+
+# Presentation slides (NEVER commit per AGENTS.md)
+slide_bao_cao_loi_ban.html
+*.pptx
+presentation_charts/
+
+# Training artifacts, large datasets, staged checkpoints & evaluation JSON dumps
+monglink_v23/
+v28/
+*.imatrix
+colab_hy_mt_7b_bundle/
+qwen25_hmong_mvn_package/data_v*/
+qwen25_hmong_mvn_package/models/
+qwen25_hmong_mvn_package/base_model/
+qwen25_hmong_mvn_package/merged_*/
+hmong_piper_vn/voice1_*/
+hmong_piper_vn/dataset_voice1_*/
+hmong_piper_vn/work_*/
+hmong_zipformer_vn/onnx_release_*/
+hmong_zipformer_vn/*.json
+vov4_crawler/data/
+evaluation/daily_qa_round/
+mobile_app_pkg/android/app/src/main/assets/zipformer*/*hotwords*
+mobile_app_pkg/android/app/src/main/assets/zipformer*/*.vocab
+

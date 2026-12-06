@@ -1,101 +1,25 @@
-# Lời Bản — Ứng Dụng Phiên Dịch Tiếng Mông Ngoại Tuyến (100% Offline)
-> **Phiên bản:** 2.1 (Build hoàn tất: 31/10/2026 - 17:40)  
-> **Dung lượng APK:** **1.39 GB** (Tối ưu hóa giảm từ 3.45 GB nhờ chuyển đổi toàn bộ sang Zipformer)  
-> **Đơn vị phối hợp:** Công an xã Nguyễn Huệ, tỉnh Cao Bằng & Đội ngũ Kỹ thuật
+# Lời Bản
 
----
+Lời Bản hỗ trợ giao tiếp ngoại tuyến Việt–Mông trong sinh hoạt, tiếp dân và công việc ở xã Nguyễn Huệ, Cao Bằng.
 
-## 1. Kiến Trúc Hệ Thống Đã Tích Hợp (Assembled Architecture)
+## Mô hình ngoại tuyến
 
-Ứng dụng **Lời Bản** hoạt động **100% ngoại tuyến (Standalone)**, không cần Internet hay 4G/Wifi. Toàn bộ các mô hình AI chạy trực tiếp bằng phần cứng thiết bị Android (CPU ARM64 & NPU).
+- **ASR** dùng Zipformer. Gói thẩm định Mông dùng Zipformer V2 INT8. Giữ âm thanh và bản chép lời từ người nói mới để đánh giá riêng theo người.
+- **Dịch** dùng **Sailor2-1B** đã tinh chỉnh Việt–Mông. Cấu hình ưu tiên `hmong-sailor2-1b-attention-merge-q8_0.gguf`. Ứng dụng còn có từ điển, mẫu dịch ngoại tuyến và bước kiểm tra số lượng, địa danh, phủ định trước khi phát lời dịch.
+- **Đọc thành tiếng** ưu tiên bản thu khớp với câu đang hiển thị. Khi phải dùng giọng tổng hợp tiếng Việt, cách đọc bồi dùng ký hiệu thanh của Chữ Mông Việt Nam và chỉ mang tính gần đúng.
 
-```
-[Người dùng nói]
-       │
-       ▼
-┌─────────────────────────────────────────────────────────────┐
-│ 1. NHẬN DIỆN GIỌNG NÓI (ASR) — 100% ZIPFORMER ONNX INT8     │
-│  • Tiếng Mông (Chữ Mông VN): Streaming Zipformer (72 MB)    │
-│    Tốc độ: RTF 0.015 (~0.05s phản hồi), Chính xác ~92%      │
-│  • Tiếng Việt (Giọng Cán bộ): Zipformer 30M INT8 (34 MB)   │
-│    Tốc độ: ~0.05s phản hồi, bắt chuẩn âm điệu tiếng Việt    │
-└──────────────────────────────┬──────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│ 2. DỊCH THUẬT 2 CHIỀU (MT) — QWEN2.5-1.5B GGUF Q4_K_M       │
-│  • Mô hình: hmong-qwen2.5-1.5b-q4_k_m.gguf (940 MB)         │
-│  • Fine-tune LoRA 2 epochs, 10.000 cặp câu thực địa CAX     │
-│  • Triệt tiêu hoàn toàn lỗi lặp từ "Bản đồ..."              │
-│  • Chuẩn hóa Chữ Mông Việt Nam & thuật ngữ nghiệp vụ        │
-└──────────────────────────────┬──────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│ 3. PHÁT ÂM GIỌNG NÓI (TTS) — VITS PIPER                     │
-│  • Engine: VITS Piper ONNX (60 MB)                          │
-│  • Bản Demo hiện tại: Giữ nguyên cơ chế chuyển âm tiếng bồi │
-│    (hmongRpaToPhonetic) để app lập tức phát âm trơn tru     │
-│  • Đang chạy ngầm: Huấn luyện Single-Speaker VOV4 Nam 6.5h  │
-│    để thay thế model phát âm chính thức đạt chuẩn phòng thu │
-└──────────────────────────────┬──────────────────────────────┘
-                               │
-                               ▼
-            [Loa điện thoại phát âm thanh 2 chiều]
-```
+Gói Android dùng Sailor2 với `-PbundleSailorModel -PsailorCheckpoint=attention-merge` và mặc định kèm Zipformer V2 INT8. Giữ các tệp GGUF, ONNX và BPE tương ứng ở thư mục mô hình cục bộ. Để chạy đối chứng Zipformer V1, dùng `-PbundleZipformerV2=false`.
 
----
+Khi thử trên máy ảo Android x86_64, thêm `-PsailorEmulatorJniDir=<thư-mục-jni>` vào lệnh build debug. Thư mục này chứa `x86_64/libllama-server.so` được biên dịch cho Android. Kiểm tra nhật ký có `Sailor2 /health confirmed ready` trước khi đánh giá câu cần mô hình dịch.
 
-## 2. Chi Tiết Các Mảnh Ghép Trong Gói Cài Đặt (APK)
+## Hệ chữ và nguồn dữ liệu
 
-### A. Nhận diện giọng nói (ASR): ĐÃ CHUYỂN SANG ZIPFORMER CẢ 2 CHIỀU
-1. **Tiếng Mông (Chiều Người Dân):**
-   - **Mô hình:** Streaming Zipformer Emformer (Sherpa-ONNX).
-   - **Tệp nạp:** `assets/zipformer/` gồm `encoder.int8.onnx` (67.2 MB), `decoder.int8.onnx` (0.42 MB), `joiner.int8.onnx` (0.15 MB), `tokens.txt` (300 BPE tokens Chữ Mông VN).
-   - **Quản lý bởi:** [`ZipformerEngineManager.java`](android/app/src/main/java/vn/caobang/police/loiban/ZipformerEngineManager.java).
-   - **Ưu điểm:** Khử bỏ hoàn toàn độ trễ 4–6s của Whisper Large; nhận diện trực tiếp dạng luồng thời gian thực với độ trễ chỉ ~0.05 giây.
+Giao diện, bảng thanh điệu, kịch bản thu âm và đích dịch dùng **Chữ Mông Việt Nam**. Hệ chữ ghi tám thanh, gồm các ký hiệu cuối âm tiết `k l r s v x z` và thanh không. Từ điển vẫn nhận một số đầu vào RPA có đối chiếu để dịch sang tiếng Việt. Những mục đó chỉ phục vụ nhận đầu vào và tra cứu. [Chương trình tiếng Mông của Bộ GD&ĐT](https://moet.gov.vn/content/vanban/Lists/VBPQ/Attachments/1372/CT%20Tieng%20Mong.pdf) · [Báo cáo mô hình Sailor2](https://arxiv.org/abs/2502.12982)
 
-2. **Tiếng Việt (Chiều Cán Bộ Công An):**
-   - **Mô hình:** Offline Zipformer Transducer 30M INT8.
-   - **Tệp nạp:** `assets/zipformer_vi/` gồm `encoder.int8.onnx` (26.4 MB), `decoder.onnx` (4.9 MB), `joiner.int8.onnx` (1.0 MB), `tokens.txt` (bảng từ vị tiếng Việt chuẩn).
-   - **Quản lý bởi:** [`ZipformerViEngineManager.java`](android/app/src/main/java/vn/caobang/police/loiban/ZipformerViEngineManager.java).
-   - **Ưu điểm:** Nhận diện câu nói của cán bộ trong chớp mắt (<100ms), loại bỏ phụ thuộc vào Google Speech Service hoặc Whisper Tiny nặng nề.
+Pakorn là nguồn âm thanh song song Mông–Thái. Manifest đầu vào ASR hiện có 1.657 mục Pakorn, tổng cộng 4,57 giờ. Chuyển bản chép lời sang Chữ Mông Việt Nam bằng quy tắc chỉ đổi cách ghi chữ. Nguồn đó cần nhãn xuất xứ riêng khi so sánh với giọng Cao Bằng. Phương ngữ của người thu được ghi theo cách họ tự gọi nếu họ muốn cung cấp. Mục chưa biết được để trống. [Bộ dữ liệu Pakorn](https://huggingface.co/datasets/Pakorn2112/hmong-dataset-audio-v1)
 
-### B. Bộ Dịch Thuật 2 Chiều (MT): ĐÃ CHUYỂN ĐỔI GGUF Q4_K_M
-- **Mô hình:** `hmong-qwen2.5-1.5b-q4_k_m.gguf` (940.37 MB) đặt tại `assets/models/`.
-- **Nguồn gốc:** Chuyển đổi từ `merged_hmong_mvn_model` (LoRA 2 epochs trên 10.000 cặp câu Chữ Mông Việt Nam nghiệp vụ công an xã).
-- **Đặc tính:** 
-  - Đảm bảo 0% hallucination (không còn hiện tượng lặp từ "Bản đồ").
-  - Xử lý mượt mà các từ mượn hành chính tiếng Việt: *công an xã, căn cước công dân, tạm trú, hộ khẩu, ủy ban, biên bản*.
+Kết quả trên VOV4 và các câu kiểm thử có sẵn mô tả các mẫu đã đo. Độ chính xác nhận dạng giọng hội thoại ở Cao Bằng vẫn cần đo bằng bản thu thực địa đã duyệt. Bài tuyên truyền hướng đến cộng đồng cần bản Mông do người Mông duyệt và bản thu đọc đúng văn bản đó.
 
-### C. Phát Âm Giọng Nói (TTS):
-- **Bản Demo:** VITS Piper ONNX Engine (`assets/vits/model.onnx`, 60.5 MB) kết hợp bộ chuyển âm âm vị học tiếng bồi RPA (`hmongRpaToPhonetic` trong `translatorService.js`) giúp app phát âm ngay lập tức mọi câu tiếng Mông mà cán bộ dịch ra.
-- **Tiến trình VOV4 Single-Speaker:** Đang tự động crawl và lọc giọng Nam VOV4 sạch mục tiêu 6.5 – 7.0 giờ trong tiến trình ngầm để chuẩn bị nạp bản cập nhật giọng nói tự nhiên nhất.
+## Web thu âm
 
----
-
-## 3. Thông Số Kỹ Thuật APK
-
-| Thuộc tính | Giá trị chi tiết |
-| :--- | :--- |
-| **Tên tệp APK** | `app-debug.apk` |
-| **Vị trí tệp** | [`mobile_app_pkg/android/app/build/outputs/apk/debug/app-debug.apk`](android/app/build/outputs/apk/debug/app-debug.apk) |
-| **Kích thước APK** | **1.39 GB (1,427 MB)** *(Giảm hơn 2 GB so với bản cũ)* |
-| **Thời gian xuất file** | **31/10/2026 - 17:40** |
-| **Trạng thái Build** | **BUILD SUCCESSFUL (Gradle 8.5 / JDK 17)** |
-| **Yêu cầu phần cứng tối thiểu** | Thiết bị Android RAM $\ge$ 4GB (Khuyên dùng 6GB - 8GB), bộ nhớ trống $\ge$ 3GB |
-
----
-
-## 4. Hướng Dẫn Cài Đặt và Thử Nghiệm
-
-### Cách 1: Cài đặt nhanh qua USB Debugging (Khuyên dùng)
-Kết nối điện thoại với máy tính qua cáp USB, bật **Gỡ lỗi USB**, mở Terminal trên máy tính và chạy:
-```bash
-adb install -r C:\Users\Admin\Documents\learn\voice_recognition\mobile_app_pkg\android\app\build\outputs\apk\debug\app-debug.apk
-```
-
-### Cách 2: Sao chép file trực tiếp
-1. Chép file `app-debug.apk` vào bộ nhớ máy (thư mục Download/Zalo/...).
-2. Bấm vào file để cài đặt (cho phép cài đặt từ nguồn không xác định nếu máy yêu cầu).
-3. Khi mở ứng dụng lần đầu: Cấp quyền **Microphone (Ghi âm)** để sử dụng tính năng nhận dạng giọng nói.
+Mã nguồn web nằm ở `hmong_recording_kit/remote`. Người thu dùng mã hồ sơ riêng, có thể sửa chữ Mông, nghe lại trước khi gửi và thu tiếp đợt mới. Mã truy cập, hồ sơ, bản thu, kho dữ liệu và trọng số mô hình được quản lý bên ngoài Git.

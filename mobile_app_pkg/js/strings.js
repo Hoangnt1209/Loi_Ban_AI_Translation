@@ -50,6 +50,14 @@ export const STRINGS = {
     playSpeech: 'Nghe phát âm',
     pinToBroadcast: 'Ghim vào Phát loa',
   },
+  contextBar: {
+    active: 'Ngữ cảnh',
+    singleMode: 'Dịch câu đơn',
+    newSession: 'Phiên mới',
+    divider: 'Bắt đầu phiên hội thoại mới',
+    toggleTitle: 'Bật hoặc tắt trí nhớ ngữ cảnh 4 câu gần nhất',
+    newSessionTitle: 'Xóa trí nhớ ngữ cảnh AI khi chuyển sang tiếp người dân mới',
+  },
   quickPhrases: [
     {
         "vi": "Xin chào, tôi có thể giúp gì cho bạn?",
@@ -296,7 +304,7 @@ export const STRINGS = {
   dictionary: {
     bannerDesc: 'Tra cứu nhanh thuật ngữ nghiệp vụ và mẫu câu giao tiếp Việt – Mông.',
     tabVocab: 'Tra cứu nghiệp vụ',
-    tabTones: 'Bảng thanh điệu RPA',
+    tabTones: 'Bảng thanh điệu Chữ Mông Việt Nam',
     searchPlaceholder: 'Tìm kiếm tiếng Việt hoặc tiếng Mông...',
     voiceSearchTitle: 'Tìm kiếm bằng giọng nói',
     allCategories: 'Tất cả',

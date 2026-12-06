@@ -29,6 +29,70 @@ function resampleAudio(audioBuffer, fromSampleRate, toSampleRate = 16000) {
   return result;
 }
 
+export function resampleForRecognition(samples, sampleRate) {
+  if (sampleRate <= 16000) return resampleAudio(samples, sampleRate);
+
+  // Apply the low-pass filter before reducing the sample rate to keep
+  // frequencies above the speech model's Nyquist limit from folding back.
+  const radius = Math.max(31, Math.round(31 * sampleRate / 48000));
+  const cutoff = 2 * 7300 / sampleRate;
+  const taps = new Float32Array(2 * radius + 1);
+  let gain = 0;
+  for (let i = 0; i < taps.length; i++) {
+    const offset = i - radius;
+    const sinc = offset === 0 ? cutoff : Math.sin(Math.PI * cutoff * offset) / (Math.PI * offset);
+    taps[i] = sinc * (0.54 + 0.46 * Math.cos(Math.PI * offset / radius));
+    gain += taps[i];
+  }
+
+  const ratio = sampleRate / 16000;
+  const output = new Float32Array(Math.round(samples.length / ratio));
+  if (Number.isInteger(ratio)) {
+    // At an integer ratio, every output is centered on a recorded sample.
+    // Skip interpolation and read the original buffer, with zero extension at the edges.
+    for (let i = 0; i < output.length; i++) {
+      const left = i * ratio - radius;
+      const firstTap = Math.max(0, -left);
+      const lastTap = Math.min(taps.length, samples.length - left);
+      let filtered = 0;
+      for (let tap = firstTap; tap < lastTap; tap++) {
+        filtered += taps[tap] * samples[left + tap];
+      }
+      output[i] = filtered / gain;
+    }
+    return output;
+  }
+
+  const padded = new Float32Array(samples.length + taps.length);
+  padded.set(samples, radius);
+  for (let i = 0; i < output.length; i++) {
+    const position = i * ratio;
+    const left = Math.floor(position);
+    const weight = position - left;
+    let filtered = 0;
+    for (let tap = 0; tap < taps.length; tap++) {
+      const first = padded[left + tap];
+      filtered += taps[tap] * (first + (padded[left + tap + 1] - first) * weight);
+    }
+    output[i] = filtered / gain;
+  }
+  return output;
+}
+
+function writePcm16(view, offset, samples) {
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+}
+
+function endpointFrame(samples, sampleRate) {
+  const resampled = resampleAudio(samples, sampleRate);
+  const pcm = new DataView(new ArrayBuffer(resampled.length * 2));
+  writePcm16(pcm, 0, resampled);
+  return btoa(String.fromCharCode(...new Uint8Array(pcm.buffer)));
+}
+
 function encodeWavBlob(samples, sampleRate = 16000) {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const view = new DataView(buffer);
@@ -53,12 +117,7 @@ function encodeWavBlob(samples, sampleRate = 16000) {
   view.setUint32(40, samples.length * 2, true);
 
   // PCM data conversion
-  let offset = 44;
-  for (let i = 0; i < samples.length; i++) {
-    const s = Math.max(-1, Math.min(1, samples[i]));
-    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-    offset += 2;
-  }
+  writePcm16(view, 44, samples);
 
   return new Blob([view], { type: 'audio/wav' });
 }
@@ -66,18 +125,18 @@ function encodeWavBlob(samples, sampleRate = 16000) {
 export class AudioRecorder {
   constructor() {
     this.mediaStream = null;
+    this.onTrackEnded = null;
     this.audioContext = null;
     this.analyser = null;
     this.sourceNode = null;
     this.processorNode = null;
+    this.finishCaptureFlush = null;
     this.silenceGain = null;
     this.animationFrameId = null;
     this.isRecording = false;
+    this.isStopping = false;
     this.pcmChunks = [];
     this.startPromise = null;
-    this.startTime = 0;
-    this.hasSpoken = false;
-    this.lastSpeechTime = 0;
     this.onAutoStopCallback = null;
   }
 
@@ -93,10 +152,14 @@ export class AudioRecorder {
   cleanupStream() {
     if (this.mediaStream) {
       try {
-        this.mediaStream.getTracks().forEach((t) => t.stop());
+        for (const track of this.mediaStream.getTracks()) {
+          if (this.onTrackEnded) track.removeEventListener('ended', this.onTrackEnded);
+          track.stop();
+        }
       } catch (e) {}
       this.mediaStream = null;
     }
+    this.onTrackEnded = null;
   }
 
   cleanupNodes() {
@@ -105,6 +168,7 @@ export class AudioRecorder {
       this.sourceNode = null;
     }
     if (this.processorNode) {
+      this.processorNode.port?.close();
       try { this.processorNode.disconnect(); } catch (e) {}
       this.processorNode = null;
     }
@@ -118,13 +182,10 @@ export class AudioRecorder {
     }
   }
 
-  async start(onDataCallback, onAutoStop = null) {
-    if (this.isRecording) return this.startPromise;
+  async start(onDataCallback, onAutoStop = null, onReady = null, onInterrupted = null) {
+    if (this.isRecording || this.isStopping) return this.isRecording ? this.startPromise : false;
     this.isRecording = true;
     this.pcmChunks = [];
-    this.startTime = Date.now();
-    this.hasSpoken = false;
-    this.lastSpeechTime = Date.now();
     this.onAutoStopCallback = onAutoStop;
     this.triggerHaptic();
 
@@ -149,6 +210,17 @@ export class AudioRecorder {
           this.cleanupStream();
           return false;
         }
+        if (onInterrupted) {
+          const tracks = this.mediaStream.getTracks();
+          this.onTrackEnded = () => {
+            if (this.isRecording) onInterrupted();
+          };
+          for (const track of tracks) track.addEventListener('ended', this.onTrackEnded, { once: true });
+          if (tracks.some(track => track.readyState === 'ended')) {
+            this.onTrackEnded();
+            return false;
+          }
+        }
 
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         this.audioContext = new AudioCtx();
@@ -163,35 +235,87 @@ export class AudioRecorder {
         this.sourceNode = this.audioContext.createMediaStreamSource(this.mediaStream);
         this.sourceNode.connect(this.analyser);
 
-        // 2. Real PCM recording using ScriptProcessorNode
-        // universally supported in Edge, Chrome, Safari, Android
-        this.processorNode = this.audioContext.createScriptProcessor(4096, 1, 1);
-        this.processorNode.onaudioprocess = (e) => {
-          if (!this.isRecording) return;
-          const input = e.inputBuffer.getChannelData(0);
+        // 2. Capture PCM on the audio rendering thread when available.
+        const native = window.AndroidLlama;
+        let useNativeVad = Boolean(this.onAutoStopCallback &&
+          typeof native?.detectSpeechEndpoint === 'function' &&
+          native.beginSpeechEndpointDetection?.());
+        let leadSamples = 0;
+        let quietLead = true;
+        let capturedSamples = 0;
+        let firstSpeechSample = 0;
+        let lastSpeechSample = 0;
+        let lastAudibleSample = 0;
+        const autoStop = () => {
+          const callback = this.onAutoStopCallback;
+          this.onAutoStopCallback = null;
+          callback?.();
+        };
+        const capture = input => {
+          if (!this.isRecording && !this.isStopping) return;
           this.pcmChunks.push(new Float32Array(input));
-
-          // 3. Real-time Voice Activity Detection (VAD)
+          if (!this.isRecording) return;
+          if (this.pcmChunks.length === 1) onReady?.();
+          if (!this.onAutoStopCallback) return;
           let sum = 0;
           for (let i = 0; i < input.length; i++) {
             sum += input[i] * input[i];
           }
           const rms = Math.sqrt(sum / input.length);
 
-          const now = Date.now();
+          capturedSamples += input.length;
+          const sampleRate = this.audioContext.sampleRate;
+          if (leadSamples < sampleRate * 0.16) {
+            leadSamples += input.length;
+            quietLead &&= rms < 0.004;
+          }
+          if (rms >= 0.004) lastAudibleSample = capturedSamples;
           if (rms > 0.018) {
-            this.hasSpoken = true;
-            this.lastSpeechTime = now;
-          } else if (this.hasSpoken && (now - this.lastSpeechTime > 1200)) {
-            // User paused for > 1.2 seconds after speaking
-            if (this.onAutoStopCallback && this.isRecording) {
-              console.log('[VAD] Phát hiện ngưng nói (1.2s im lặng), tự động gửi dịch!');
-              const cb = this.onAutoStopCallback;
-              this.onAutoStopCallback = null;
-              cb();
+            if (!firstSpeechSample) firstSpeechSample = capturedSamples;
+            lastSpeechSample = capturedSamples;
+          }
+
+          if (useNativeVad) {
+            const endpoint = native.detectSpeechEndpoint(endpointFrame(input, sampleRate));
+            if (endpoint === 1) {
+              console.log('[VAD] Bộ phát hiện lời nói ngoại tuyến đã dừng thu.');
+              autoStop();
+              return;
             }
+            useNativeVad = endpoint >= 0;
+          }
+
+          // A short reply such as “Có” may be shorter than the native detector's
+          // minimum duration. Use levels for it only between very quiet margins.
+          const quietShortReply = quietLead && lastSpeechSample - firstSpeechSample < sampleRate * 0.55 &&
+            capturedSamples - lastAudibleSample > sampleRate * 1.2;
+          if (firstSpeechSample && capturedSamples - lastSpeechSample > sampleRate * 1.2 &&
+              (!useNativeVad || quietShortReply)) {
+            console.log('[VAD] Phát hiện ngưng nói theo mức âm lượng, tự động gửi dịch.');
+            autoStop();
           }
         };
+
+        if (this.audioContext.audioWorklet && typeof AudioWorkletNode === 'function') {
+          try {
+            await this.audioContext.audioWorklet.addModule(new URL('js/audio-capture-worklet.js', document.baseURI));
+            if (!this.isRecording) return false;
+            this.processorNode = new AudioWorkletNode(this.audioContext, 'monglink-capture', {
+              channelCount: 1, channelCountMode: 'explicit',
+            });
+            this.processorNode.port.onmessage = ({ data }) => {
+              if (data === null) this.finishCaptureFlush?.();
+              else capture(data);
+            };
+          } catch (error) {
+            console.warn('AudioWorklet unavailable, using PCM capture fallback', error);
+          }
+        }
+        if (!this.isRecording) return false;
+        if (!this.processorNode) {
+          this.processorNode = this.audioContext.createScriptProcessor(4096, 1, 1);
+          this.processorNode.onaudioprocess = event => capture(event.inputBuffer.getChannelData(0));
+        }
 
         // Connect through silent gain to destination to keep processor alive
         this.silenceGain = this.audioContext.createGain();
@@ -250,9 +374,10 @@ export class AudioRecorder {
     this.pcmChunks = [];
   }
 
-  async stop() {
+  async stop({ filterForMong = false } = {}) {
     if (!this.isRecording) return null;
     this.isRecording = false;
+    this.isStopping = true;
     this.onAutoStopCallback = null;
     this.triggerHaptic();
 
@@ -261,10 +386,17 @@ export class AudioRecorder {
       this.startPromise = null;
     }
 
-    // Ensure at least 350ms to allow sound buffers to collect
-    const elapsed = Date.now() - this.startTime;
-    if (elapsed < 350) {
-      await new Promise((r) => setTimeout(r, 350 - elapsed));
+    const port = this.processorNode?.port;
+    if (port) {
+      await new Promise(resolve => {
+        const timer = setTimeout(() => this.finishCaptureFlush?.(), 250);
+        this.finishCaptureFlush = () => {
+          clearTimeout(timer);
+          this.finishCaptureFlush = null;
+          resolve();
+        };
+        port.postMessage(null);
+      });
     }
 
     if (this.animationFrameId) {
@@ -281,6 +413,7 @@ export class AudioRecorder {
     }
 
     this.cleanupStream();
+    this.isStopping = false;
 
     // Process recorded PCM
     if (this.pcmChunks.length === 0) {
@@ -293,8 +426,8 @@ export class AudioRecorder {
     for (let c of this.pcmChunks) {
       totalSamples += c.length;
     }
-    if (totalSamples < 1200) {
-      console.warn('[!] AudioRecorder: Dữ liệu âm thanh quá ngắn (< 1200 samples)');
+    if (totalSamples < currentSampleRate * 0.075) {
+      console.warn('[!] AudioRecorder: Dữ liệu âm thanh ngắn hơn 75 ms');
       return null;
     }
 
@@ -308,7 +441,9 @@ export class AudioRecorder {
     console.log(`[*] AudioRecorder: Thu được ${fullBuffer.length} samples (${(fullBuffer.length / currentSampleRate).toFixed(2)}s)`);
 
     // Resample to 16,000 Hz for Zipformer / Whisper AI
-    const resampled = resampleAudio(fullBuffer, currentSampleRate, 16000);
+    const resampled = filterForMong
+      ? resampleForRecognition(fullBuffer, currentSampleRate)
+      : resampleAudio(fullBuffer, currentSampleRate);
 
     // Encode to real standard WAV Blob
     const wavBlob = encodeWavBlob(resampled, 16000);

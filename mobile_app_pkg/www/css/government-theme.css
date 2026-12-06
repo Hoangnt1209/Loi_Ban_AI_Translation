@@ -682,6 +682,16 @@ body {
 .sheet-empty-state strong { color: var(--text); font-size: 15px; }
 
 .fullscreen-broadcast-modal { background: var(--navy); }
+.chat-history-earlier {
+  align-self: center;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
 .fs-vi-text { color: #f2e7dc; }
 .fs-hmong-text { color: var(--teal-bubble); }
 .fs-status-label { background: rgba(255, 255, 255, 0.14); }
@@ -718,13 +728,31 @@ body {
 [data-theme="contrast"] .sheet-badge.badge-unverified { border: 1px solid #6a4300; color: #533400; }
 [data-theme="contrast"] .btn-fs-huge-stop { background: #762317; border: 2px solid #fff; }
 
-@media (min-width: 600px) {
+@media (min-width: 600px) and (pointer: fine) {
   .bottom-sheet-overlay { align-items: center; padding: 24px; }
   .bottom-sheet-dialog { height: min(86vh, 780px); border: 1px solid var(--border); border-radius: 22px; }
 }
 
+@media (max-width: 430px), (pointer: coarse) {
+  .btn-dock-quick, .dock-input-trigger, .btn-dock-mic { min-height: 48px; }
+  .bottom-sheet-overlay {
+    padding-left: var(--phone-edge-left);
+    padding-right: var(--phone-edge-right);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .bottom-sheet-dialog { height: 92dvh !important; max-height: 94dvh !important; }
+  .fullscreen-broadcast-modal {
+    padding-left: max(20px, var(--phone-edge-left));
+    padding-right: max(20px, var(--phone-edge-right));
+  }
+}
+
 @media (max-width: 380px) {
   .app-header { padding-left: 10px; padding-right: 8px; }
+  .dock-bar-collapsed { gap: 6px; padding-inline: 8px; }
+  .dock-input-trigger { padding-inline: 8px; }
+  .btn-dock-quick, .btn-dock-mic { padding-inline: 10px; }
   .header-brand::before { flex-basis: 60px; width: 60px; height: 34px; }
   .header-title { font-size: 15px; }
   .status-chip { gap: 4px; padding: 4px 6px; font-size: 10px; }
@@ -732,6 +760,12 @@ body {
   .broadcast-sentence-card,
   .broadcast-controls-card { padding: 12px; }
   .sheet-tab-btn { font-size: 10px; }
+}
+
+@media (max-height: 450px) and (orientation: landscape) {
+  .fullscreen-broadcast-modal { padding-block: 12px; }
+  .fs-content-col { gap: 8px; }
+  .btn-fs-huge-stop { min-height: 52px; }
 }
 
 /* Brand & Sponsor Logos Updated */

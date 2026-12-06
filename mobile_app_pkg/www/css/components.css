@@ -399,6 +399,15 @@
   color: var(--muted);
 }
 
+.bubble-error-note p {
+  margin: 8px 0 0;
+}
+
+.bubble-error-note ul {
+  margin: 2px 0 0;
+  padding-inline-start: 20px;
+}
+
 .chat-row.officer .bubble-translation.is-hmong {
   color: var(--teal-bubble);
 }
@@ -422,6 +431,38 @@
   margin-top: 2px;
   padding-top: 6px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bubble-voice-revision:not([hidden]) {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.bubble-voice-revision .chat-text-field {
+  width: 100%;
+  min-width: 0;
+  background: var(--surface, #fff);
+  color: var(--navy);
+}
+
+.bubble-voice-revision-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-bubble-revise,
+.bubble-voice-revision-actions button {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
 }
 
 .chat-row.villager .bubble-actions-row {
@@ -692,6 +733,7 @@
 
 .dock-input-trigger {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -722,6 +764,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.dock-input-trigger svg { flex-shrink: 0; }
 
 .btn-dock-mic {
   display: inline-flex;
@@ -1642,6 +1686,8 @@
   display: flex;
 }
 
+.fs-top-bar, .fs-bottom-controls { flex-shrink: 0; }
+
 .btn-exit-fullscreen {
   align-self: flex-start;
   background: rgba(255, 255, 255, 0.15);
@@ -1655,11 +1701,15 @@
 .fs-content-col {
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
   align-items: center;
   text-align: center;
   gap: 16px;
   margin: auto 0;
 }
+
+.fs-content-col > * { flex-shrink: 0; }
 
 .fs-vi-text {
   font-size: var(--text-base);

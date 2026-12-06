@@ -26,10 +26,13 @@ import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
 import java.util.ArrayList;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitListener {
 
     private static final String TAG = "MainActivity";
+    private static final ExecutorService SPEECH_DECODER = Executors.newSingleThreadExecutor();
     private SpeechRecognizer speechRecognizer;
     private TextToSpeech tts;
     private MediaPlayer mediaPlayer;
@@ -90,11 +93,12 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                     // Ưu tiên nạp Llama Server trước để port 8080 mở sớm nhất
                     LlamaEngineManager.initAndStart(MainActivity.this);
                     // Nạp ASR tiếng Mông
-                    ZipformerEngineManager.init(MainActivity.this);
+                    ZipformerEngineManager.init(getApplicationContext());
                     // Nạp ASR tiếng Việt
-                    ZipformerViEngineManager.init(MainActivity.this);
+                    ZipformerViEngineManager.init(getApplicationContext());
                     // Nạp TTS giọng đọc
                     VitsPiperEngineManager.init(MainActivity.this);
+                    SpeechEndpointDetector.init(getAssets());
                 } catch (Exception ex) {
                     Log.e(TAG, "[!] Lỗi nạp AI Engine: " + ex.getMessage());
                 }
@@ -113,8 +117,8 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String utteranceId) {}
                 @Override public void onDone(String utteranceId) { completeNativeSpeech(utteranceId); }
-                @Override public void onError(String utteranceId) { completeNativeSpeech(utteranceId); }
-                @Override public void onStop(String utteranceId, boolean interrupted) { completeNativeSpeech(utteranceId); }
+                @Override public void onError(String utteranceId) { completeNativeSpeech(utteranceId, "failed"); }
+                @Override public void onStop(String utteranceId, boolean interrupted) { completeNativeSpeech(utteranceId, "cancelled"); }
             });
             Log.i(TAG, "[âœ“] Native TextToSpeech Ä‘Ã£ sáºµn sÃ ng!");
         } else {
@@ -130,7 +134,6 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
     @Override
     public void onDestroy() {
         super.onDestroy();
-        ZipformerEngineManager.stop();
         LlamaEngineManager.stop();
         VitsPiperEngineManager.stop();
         if (speechRecognizer != null) {
@@ -290,6 +293,21 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         }
 
         @JavascriptInterface
+        public boolean hasRoleAdapter() {
+            return LlamaEngineManager.roleAdapterReady;
+        }
+
+        @JavascriptInterface
+        public boolean hasDialogueAdapter() {
+            return LlamaEngineManager.dialogueAdapterReady;
+        }
+
+        @JavascriptInterface
+        public boolean hasForwardAdapter() {
+            return LlamaEngineManager.forwardAdapterReady;
+        }
+
+        @JavascriptInterface
         public void rescan() {
             LlamaEngineManager.initAndStart(MainActivity.this);
         }
@@ -314,15 +332,78 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         }
 
         @JavascriptInterface
+        public boolean beginSpeechEndpointDetection() {
+            return SpeechEndpointDetector.begin();
+        }
+
+        @JavascriptInterface
+        public int detectSpeechEndpoint(String base64Pcm) {
+            return SpeechEndpointDetector.acceptPcm(base64Pcm);
+        }
+
+        @JavascriptInterface
+        public String getSpeechRecognizerState(String direction) {
+            boolean hmong = "hmong_to_vi".equals(direction);
+            boolean ready = hmong ? ZipformerEngineManager.isReady() : ZipformerViEngineManager.isReady();
+            boolean failed = hmong ? ZipformerEngineManager.hasError : ZipformerViEngineManager.hasError;
+            return ready ? "ready" : failed ? "unavailable" : "loading";
+        }
+
+        @JavascriptInterface
         public String transcribeHmongWav(String base64Wav) {
             // Streaming Zipformer ASR Chá»¯ MÃ´ng Viá»‡t Nam (Sherpa-ONNX, RTF 0.015, ~0.05s)
             if (ZipformerEngineManager.isReady()) {
-                String text = ZipformerEngineManager.transcribeWavBase64(MainActivity.this, base64Wav);
-                if (text != null && !text.isEmpty()) {
-                    return text;
-                }
+                return ZipformerEngineManager.transcribeWavBase64(MainActivity.this, base64Wav).text();
             }
             return "";
+        }
+
+        @JavascriptInterface
+        public String transcribeHmongWavResult(String base64Wav) {
+            if (!ZipformerEngineManager.isReady()) return "{}";
+            ZipformerEngineManager.Transcription result =
+                    ZipformerEngineManager.transcribeWavBase64(MainActivity.this, base64Wav);
+            String suggestion = result.suggestion() == null ? "null" : JSONObject.quote(result.suggestion());
+            return "{\"text\":" + JSONObject.quote(result.text()) + ",\"needsReview\":" + result.needsReview()
+                    + ",\"suggestion\":" + suggestion + ",\"nameNeedsReview\":" + result.nameNeedsReview()
+                    + ",\"quantityNeedsReview\":" + result.quantityNeedsReview()
+                    + ",\"uncertainWords\":" + (result.uncertainWords() == null ? "null" : JSONObject.quote(result.uncertainWords())) + "}";
+        }
+
+        @JavascriptInterface
+        public void transcribeWavAsync(String id, String base64Wav, String direction) {
+            dispatchAsr(id, base64Wav, direction, "");
+        }
+
+        @JavascriptInterface
+        public void retranscribeViWavAsync(String id, String base64Wav, String pass) {
+            dispatchAsr(id, base64Wav, "vi_to_hmong", pass);
+        }
+
+        private void dispatchAsr(String id, String base64Wav, String direction, String pass) {
+            SPEECH_DECODER.execute(() -> {
+                String result = "{}";
+                try {
+                    if ("hmong_to_vi".equals(direction)) {
+                        result = transcribeHmongWavResult(base64Wav);
+                    } else if ("vi_to_hmong".equals(direction)) {
+                        String text = switch (pass) {
+                            case "" -> transcribeViWav(base64Wav);
+                            case "transcribeViWavAtPause" -> transcribeViWavAtPause(base64Wav);
+                            case "transcribeViAppointmentWav" -> transcribeViAppointmentWav(base64Wav);
+                            case "transcribeViMarketWav" -> transcribeViMarketWav(base64Wav);
+                            default -> "";
+                        };
+                        result = "{\"text\":" + JSONObject.quote(text) + "}";
+                    }
+                } catch (RuntimeException error) {
+                    Log.w(TAG, "Offline speech decoding failed", error);
+                }
+                if (!isDestroyed()) {
+                    sendToWeb("window.dispatchEvent(new CustomEvent('nativeAsrFinished', { detail: { id: "
+                            + JSONObject.quote(id) + ", result: " + result + " } }));");
+                }
+            });
         }
 
         @JavascriptInterface
@@ -338,25 +419,45 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         }
 
         @JavascriptInterface
+        public String transcribeViWavAtPause(String base64Wav) {
+            return ZipformerViEngineManager.isReady()
+                    ? ZipformerViEngineManager.transcribeWavBase64(MainActivity.this, base64Wav, true)
+                    : "";
+        }
+
+        @JavascriptInterface
+        public String transcribeViAppointmentWav(String base64Wav) {
+            return ZipformerViEngineManager.transcribeAppointmentWav(MainActivity.this, base64Wav);
+        }
+
+        @JavascriptInterface
+        public String transcribeViMarketWav(String base64Wav) {
+            return ZipformerViEngineManager.transcribeMarketWav(MainActivity.this, base64Wav);
+        }
+
+        @JavascriptInterface
         public boolean speakNative(String text, String lang, float rate, float pitch, String playbackId) {
             stopSpeaking();
             activeSpeechId = playbackId;
             boolean isVietnamese = "vi".equalsIgnoreCase(lang) || "vi-VN".equalsIgnoreCase(lang);
             float effectiveRate = (rate > 0) ? rate : 1.0f;
 
-            // 1. Æ¯U TIÃŠN Sá» 1: VITS Piper ONNX Engine (Giá»ng Nam Äiá»m Äáº¡m - Model #4)
-            // - Vá»›i Tiáº¿ng Viá»‡t: Äá»c vÄƒn báº£n thuáº§n tÃºy chuáº©n xÃ¡c 100%, tráº§m áº¥m, Ä‘iá»m Ä‘áº¡m
-            // - Vá»›i Tiáº¿ng MÃ´ng: Äá»c vÄƒn báº£n Ä‘Ã£ chuyá»ƒn Ã¢m chuáº©n tiáº¿ng bá»“i 1.15x
-            boolean vitsSuccess = VitsPiperEngineManager.speakPhonetic(
-                    MainActivity.this, text, effectiveRate, () -> completeNativeSpeech(playbackId));
-            if (vitsSuccess) {
-                Log.i(TAG, "[âœ“] ÄÃ£ phÃ¡t báº±ng VITS Piper Nam Äiá»m Äáº¡m (" + (isVietnamese ? "Tiáº¿ng Viá»‡t" : "Tiáº¿ng MÃ´ng") + ") thÃ nh cÃ´ng: " + text);
-                return true;
+            // 1. Tiếng Mông MVN: Ưu tiên phát bằng giọng bản địa Piper VITS Hmong Voice-1 (NFD + verbalizer)
+            if (!isVietnamese) {
+                boolean vitsSuccess = VitsPiperEngineManager.speakPhonetic(
+                        MainActivity.this, text, effectiveRate, () -> completeNativeSpeech(playbackId));
+                if (vitsSuccess) {
+                    Log.i(TAG, "[✓] Phát giọng Mông bản địa Piper VITS Voice-1 thành công: " + text);
+                    return true;
+                }
+                Log.w(TAG, "[!] Piper VITS Voice-1 chưa sẵn sàng cho tiếng Mông, trả failed để JS fallback.");
+                completeNativeSpeech(playbackId, "failed");
+                return false;
             }
 
-            // 2. FALLBACK: DÃ¹ng Android Native TextToSpeech náº¿u VITS chÆ°a sáºµn sÃ ng hoáº·c báº­n
+            // 2. Tiếng Việt (hoặc fallback đọc phiên âm): Dùng Android Native TextToSpeech (vi-VN)
             if (tts == null || !ttsReady) {
-                completeNativeSpeech(playbackId);
+                completeNativeSpeech(playbackId, "failed");
                 return false;
             }
             runOnUiThread(() -> {
@@ -365,15 +466,15 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                         tts.setSpeechRate(effectiveRate);
                         tts.setPitch(pitch > 0 ? pitch : 1.0f);
                         int speakResult = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, playbackId);
-                        if (speakResult == TextToSpeech.ERROR) completeNativeSpeech(playbackId);
-                        Log.i(TAG, "[*] Fallback Native TextToSpeech (" + (isVietnamese ? "Tiáº¿ng Viá»‡t" : "Tiáº¿ng MÃ´ng") + "): " + text);
+                        if (speakResult == TextToSpeech.ERROR) completeNativeSpeech(playbackId, "failed");
+                        Log.i(TAG, "[✓] Phát Native TextToSpeech (vi-VN): " + text);
                     } catch (Exception e) {
-                        Log.e(TAG, "[!] Lá»—i speakNative Native TTS: " + e.getMessage());
-                        completeNativeSpeech(playbackId);
+                        Log.e(TAG, "[!] Lỗi speakNative Native TTS: " + e.getMessage());
+                        completeNativeSpeech(playbackId, "failed");
                     }
                 } else {
-                    Log.w(TAG, "[!] Cáº£ VITS vÃ  Native TTS Ä‘á»u chÆ°a sáºµn sÃ ng!");
-                    completeNativeSpeech(playbackId);
+                    Log.w(TAG, "[!] Native TTS chưa sẵn sàng!");
+                    completeNativeSpeech(playbackId, "failed");
                 }
             });
             return true;
@@ -392,7 +493,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                     mediaPlayer.stop();
                 }
             });
-            if (stoppedId != null) dispatchNativeSpeechFinished(stoppedId);
+            if (stoppedId != null) dispatchNativeSpeechFinished(stoppedId, "cancelled");
         }
 
         @JavascriptInterface
@@ -404,11 +505,10 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                 runOnUiThread(() -> {
                     if (tts != null) tts.stop();
                 });
-                if (stoppedId != null) dispatchNativeSpeechFinished(stoppedId);
+                if (stoppedId != null) dispatchNativeSpeechFinished(stoppedId, "cancelled");
                 activeSpeechId = playbackId;
                 String cleanPath = relativePath.startsWith("/") ? relativePath.substring(1) : relativePath;
                 String assetPath = cleanPath.startsWith("public/") ? cleanPath : "public/" + cleanPath;
-                AssetFileDescriptor afd = getAssets().openFd(assetPath);
                 if (mediaPlayer != null) {
                     try {
                         mediaPlayer.reset();
@@ -420,16 +520,13 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                         .setUsage(AudioAttributes.USAGE_MEDIA)
                         .build());
-                mediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                try (AssetFileDescriptor afd = getAssets().openFd(assetPath)) {
+                    mediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                }
                 mediaPlayer.setVolume(1.0f, 1.0f);
-                final AssetFileDescriptor finalAfd = afd;
-                mediaPlayer.setOnCompletionListener(player -> {
-                    try { finalAfd.close(); } catch (Exception ignored) {}
-                    completeNativeSpeech(playbackId);
-                });
+                mediaPlayer.setOnCompletionListener(player -> completeNativeSpeech(playbackId));
                 mediaPlayer.setOnErrorListener((player, what, extra) -> {
-                    try { finalAfd.close(); } catch (Exception ignored) {}
-                    completeNativeSpeech(playbackId);
+                    completeNativeSpeech(playbackId, "failed");
                     return true;
                 });
                 mediaPlayer.prepare();
@@ -445,13 +542,19 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
     }
 
     private void completeNativeSpeech(String playbackId) {
-        if (playbackId == null || !playbackId.equals(activeSpeechId)) return;
-        activeSpeechId = null;
-        dispatchNativeSpeechFinished(playbackId);
+        completeNativeSpeech(playbackId, "played");
     }
 
-    private void dispatchNativeSpeechFinished(String playbackId) {
+    private void completeNativeSpeech(String playbackId, String status) {
+        if (playbackId == null || !playbackId.equals(activeSpeechId)) return;
+        activeSpeechId = null;
+        dispatchNativeSpeechFinished(playbackId, status);
+    }
+
+    private void dispatchNativeSpeechFinished(String playbackId, String status) {
         String encodedId = JSONObject.quote(playbackId);
-        sendToWeb("window.dispatchEvent(new CustomEvent('nativeSpeechFinished', { detail: { id: " + encodedId + " } }));");
+        String encodedStatus = JSONObject.quote(status);
+        sendToWeb("window.dispatchEvent(new CustomEvent('nativeSpeechFinished', { detail: { id: "
+                + encodedId + ", status: " + encodedStatus + " } }));");
     }
 }

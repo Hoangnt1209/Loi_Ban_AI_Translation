@@ -19,7 +19,6 @@ export class BroadcastService {
     this.repeatCount = 3; // 1 | 3 | 5 | 10 | -1 (infinite)
     this.gapSeconds = 5;
     this.speechRate = 0.85; // 2 | 5 | 10 | 30
-    this.broadcastLang = 'hmn'; // 'hmn' (Tiếng Mông) | 'vi' (Tiếng Việt)
     this.currentIteration = 0;
     this.countdown = 0;
     this.isSpeaking = false;
@@ -41,7 +40,7 @@ export class BroadcastService {
     try {
       const saved = localStorage.getItem(BROADCAST_LOG_KEY);
       if (saved) return JSON.parse(saved);
-    } catch (e) {}
+    } catch (e) { }
     return [];
   }
 
@@ -50,14 +49,14 @@ export class BroadcastService {
     if (this.history.length > 10) this.history.pop();
     try {
       localStorage.setItem(BROADCAST_LOG_KEY, JSON.stringify(this.history));
-    } catch (e) {}
+    } catch (e) { }
   }
 
   clearHistory() {
     this.history = [];
     try {
       localStorage.removeItem(BROADCAST_LOG_KEY);
-    } catch (e) {}
+    } catch (e) { }
     this.notify();
   }
 
@@ -69,7 +68,7 @@ export class BroadcastService {
   notify() {
     const state = this.getState();
     for (const fn of this.listeners) {
-      try { fn(state); } catch (e) {}
+      try { fn(state); } catch (e) { }
     }
   }
 
@@ -81,16 +80,10 @@ export class BroadcastService {
       repeatCount: this.repeatCount,
       gapSeconds: this.gapSeconds,
       speechRate: this.speechRate,
-      broadcastLang: this.broadcastLang,
       currentIteration: this.currentIteration,
       countdown: this.countdown,
       history: this.history,
     };
-  }
-
-  setBroadcastLang(lang) {
-    this.broadcastLang = lang;
-    this.notify();
   }
 
   setSentence(sentence) {
@@ -147,7 +140,7 @@ export class BroadcastService {
       try {
         await this.wakeLock.release();
         this.wakeLock = null;
-      } catch (e) {}
+      } catch (e) { }
     }
   }
 
@@ -186,19 +179,20 @@ export class BroadcastService {
 
     // Play speech
     try {
-      if (this.broadcastLang === 'vi') {
-        await translatorService.speak(this.currentSentence.vi, 'vi-VN', this.currentSentence.vi, this.speechRate);
+      const { audioFile, hmong, vi } = this.currentSentence;
+      if (audioFile) {
+        await translatorService.playLocalAudio(`./audio/${audioFile}`, this.speechRate);
       } else {
-        await translatorService.speak(this.currentSentence.hmong, 'hmn', this.currentSentence.vi, this.speechRate);
+        await translatorService.speak(hmong, 'hmn', vi, this.speechRate);
       }
     } catch (e) {
       console.warn('TTS broadcast error:', e);
     }
 
+    if (!this.isPlaying || session !== this.playSession) return;
+
     this.isSpeaking = false;
     this.notify();
-
-    if (!this.isPlaying || session !== this.playSession) return;
 
     // Check if reached max count
     if (this.repeatCount !== -1 && this.currentIteration >= this.repeatCount) {

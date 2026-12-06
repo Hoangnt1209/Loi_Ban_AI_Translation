@@ -12,6 +12,7 @@ const CATEGORY_LABELS = {
   giao_nop_vu_khi: 'Vận động giao nộp vũ khí',
   cu_tru_vneid: 'Cư trú & VNeID',
   canh_giac_toi_pham: 'Phòng chống tội phạm',
+  phong_chay: 'Phòng cháy',
   hoi_thoai: 'Hội thoại',
   tu_dien: 'Từ điển',
   phap_luat: 'Pháp luật',
@@ -165,8 +166,8 @@ export class BottomSheet {
       this.items = store.getState().messages.filter((message) => !message.isError).map((message) => ({
         id: message.id,
         category: 'hoi_thoai',
-        vi: message.original,
-        hmong: message.translation,
+        vi: message.isHmongTranslation === false ? message.translation : message.original,
+        hmong: message.isHmongTranslation === false ? message.original : message.translation,
         verified: !message.isError && message.translation !== '[Hmoob – cần bổ sung]',
         badge: message.source === 'corpus' ? 'Từ cẩm nang' : 'Hội thoại',
       }));

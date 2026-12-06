@@ -1,6 +1,6 @@
 /**
  * js/strings.js
- * Vietnamese UI strings for the entire Lời Bản application.
+ * Vietnamese UI strings for the entire MôngLink application.
  * All user-facing texts are centralized here for easy review and future localization.
  */
 
@@ -296,7 +296,7 @@ export const STRINGS = {
   dictionary: {
     bannerDesc: 'Tra cứu nhanh thuật ngữ nghiệp vụ và mẫu câu giao tiếp Việt – Mông.',
     tabVocab: 'Tra cứu nghiệp vụ',
-    tabTones: 'Bảng thanh điệu RPA',
+    tabTones: 'Bảng thanh điệu Chữ Mông Việt Nam',
     searchPlaceholder: 'Tìm kiếm tiếng Việt hoặc tiếng Mông...',
     voiceSearchTitle: 'Tìm kiếm bằng giọng nói',
     allCategories: 'Tất cả',

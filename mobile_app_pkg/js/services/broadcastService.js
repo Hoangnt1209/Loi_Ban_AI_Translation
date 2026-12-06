@@ -179,15 +179,20 @@ export class BroadcastService {
 
     // Play speech
     try {
-      await translatorService.speak(this.currentSentence.hmong, 'hmn', this.currentSentence.vi, this.speechRate);
+      const { audioFile, hmong, vi } = this.currentSentence;
+      if (audioFile) {
+        await translatorService.playLocalAudio(`./audio/${audioFile}`, this.speechRate);
+      } else {
+        await translatorService.speak(hmong, 'hmn', vi, this.speechRate);
+      }
     } catch (e) {
       console.warn('TTS broadcast error:', e);
     }
 
+    if (!this.isPlaying || session !== this.playSession) return;
+
     this.isSpeaking = false;
     this.notify();
-
-    if (!this.isPlaying || session !== this.playSession) return;
 
     // Check if reached max count
     if (this.repeatCount !== -1 && this.currentIteration >= this.repeatCount) {

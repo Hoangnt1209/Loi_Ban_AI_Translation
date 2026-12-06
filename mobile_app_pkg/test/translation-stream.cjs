@@ -1,0 +1,260 @@
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const test = require('node:test');
+const { createContext, SourceTextModule, SyntheticModule } = require('node:vm');
+
+async function loadTranslatorModule(fetch, adapters = {}, timers = { setTimeout, clearTimeout }, speech = {}) {
+  const context = createContext({
+    window: {
+      AndroidLlama: {
+        isAiReady: () => true,
+        isRunning: () => true,
+        getModelPath: () => 'hmong-sailor2-1b-v4.1-q8_0.gguf',
+        ...adapters,
+      },
+      ...speech.window,
+    },
+    console: { log() {}, warn() {} },
+    TextDecoder,
+    AbortController,
+    ...timers,
+    fetch: (url, options) => url === './audio/manifest.json'
+      ? (speech.loadManifest ? speech.loadManifest() : Response.json(speech.manifest || []))
+      : fetch(url, options),
+  });
+  const source = readFileSync(join(__dirname, '../js/services/translatorService.js'), 'utf8');
+  const module = new SourceTextModule(source, { context });
+  const settings = new SyntheticModule(['settingsService'], function () {
+    this.setExport('settingsService', { getSettings: () => ({ speechRate: 0.85 }) });
+  }, { context });
+  await module.link(() => settings);
+  await module.evaluate();
+  return module.namespace;
+}
+
+function sseStream(chunks, complete = true) {
+  const body = chunks
+    .map(content => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`)
+    .join('') + (complete ? 'data: [DONE]\n\n' : '');
+  return new Response(body, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+}
+
+test('buildQwenMessages emits pure ChatML prompts without hardcoded glossary hints', async () => {
+  const { buildQwenMessages, MVN_SYSTEM_PROMPT } = await loadTranslatorModule(async () => assert.fail('no fetch'));
+  const v2m = buildQwenMessages('Tôi muốn mua hai con lợn.', 'vi_to_hmong');
+  assert.equal(v2m[0].role, 'system');
+  assert.equal(v2m[0].content, MVN_SYSTEM_PROMPT);
+  assert.equal(v2m[1].content, 'Dịch từ tiếng Việt sang tiếng Mông (Chữ Mông Việt Nam):\nTôi muốn mua hai con lợn.');
+  assert.doesNotMatch(v2m[1].content, /Thuật ngữ tham khảo/u);
+
+  const m2v = buildQwenMessages('Cur xar zuôr oz tuk buô.', 'hmong_to_vi');
+  assert.equal(m2v[1].content, 'Dịch từ tiếng Mông (Chữ Mông Việt Nam) sang tiếng Việt:\nCur xar zuôr oz tuk buô.');
+
+  const strict = buildQwenMessages('Cur xar zuôr oz tuk buô.', 'hmong_to_vi', true);
+  assert.match(strict[1].content, /Chỉ trả lời bằng tiếng Việt có dấu/u);
+});
+
+test('everyday officer and citizen sentences route directly to neural LLM (no hardcoded bypass)', async () => {
+  const requests = [];
+  const { translatorService } = await loadTranslatorModule(async (url, opts) => {
+    requests.push({ url, body: JSON.parse(opts.body) });
+    return sseStream(['Cur xar ', 'zuôr oz tuk buô.'], true);
+  });
+  const tokens = [];
+  const result = await translatorService.translateStream('Tôi muốn mua hai con lợn.', 'vi_to_hmong', {
+    onToken: (tok, full) => tokens.push([tok, full]),
+  });
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].url, 'http://127.0.0.1:8080/v1/chat/completions');
+  assert.equal(requests[0].body.stream, true);
+  assert.equal(requests[0].body.temperature, 0.0);
+  assert.equal(result.source, 'native_on_device_ai');
+  assert.equal(result.translation, 'Cur xar zuôr oz tuk buô.');
+  assert.ok(tokens.some(([, full]) => full === 'Cur xar zuôr oz tuk buô.'));
+});
+
+test('normalizeInputCase and normalizeSpokenVietnameseNumbers handle ASR text cleanly', async () => {
+  const { normalizeInputCase, normalizeSpokenVietnameseNumbers } = await loadTranslatorModule(async () => assert.fail('no fetch'));
+  assert.equal(normalizeInputCase('BÁC MANG CCCD VÀ MÃ OTP RA UBND XÃ'), 'Bác mang CCCD và mã OTP ra UBND xã');
+  assert.equal(normalizeSpokenVietnameseNumbers('Sốt ba mươi chín độ rưỡi ngày mười lăm tháng tư'), 'Sốt 39,5 độ ngày 15 tháng 4');
+  assert.equal(normalizeSpokenVietnameseNumbers('Bán được hai triệu năm đồng'), 'Bán được 2.500.000 đồng');
+});
+
+test('splitIntoTranslationChunks preserves natural 42-word sentences and splits long paragraphs cleanly', async () => {
+  const { splitIntoTranslationChunks } = await loadTranslatorModule(async () => assert.fail('no fetch'));
+  const medium = 'Sáng mai đúng bảy giờ ba mươi mời đại diện các hộ gia đình trong xóm ra nhà văn hóa họp bàn về công tác phòng cháy chữa cháy rừng mùa khô.';
+  assert.deepEqual([...splitIntoTranslationChunks(medium, 42)], [medium]);
+
+  const multi = `${medium} ${medium}`;
+  const chunks = [...splitIntoTranslationChunks(multi, 42)];
+  assert.equal(chunks.length, 2);
+  assert.equal(chunks[0], medium);
+  assert.equal(chunks[1], medium);
+});
+
+test('cleanLlamaTranslationOutput strips prefixes, CJK/Thai noise, and repetition loops', async () => {
+  const { cleanLlamaTranslationOutput, isLikelyEnglishLeak } = await loadTranslatorModule(async () => assert.fail('no fetch'));
+  assert.equal(cleanLlamaTranslationOutput('<think>abc</think>Bản dịch: Tôi đi chợ 市场 mua rau.'), 'Tôi đi chợ mua rau.');
+  assert.equal(
+    cleanLlamaTranslationOutput('Tôi đi chợ Tôi đi chợ Tôi đi chợ mua rau'),
+    'Tôi đi chợ mua rau',
+  );
+  assert.equal(isLikelyEnglishLeak('Hello please go to the village with your family'), true);
+  assert.equal(isLikelyEnglishLeak('Xin chào bà con trong bản hôm nay'), false);
+});
+
+test('translateStream retries once with strict Vietnamese prompt if English leaks on hmong_to_vi', async () => {
+  let calls = 0;
+  const { translatorService } = await loadTranslatorModule(async (_url, opts) => {
+    calls++;
+    const body = JSON.parse(opts.body);
+    if (body.stream) {
+      return sseStream(['Hello please go to the village with your family'], true);
+    }
+    assert.match(body.messages[1].content, /không dùng tiếng Anh/u);
+    return Response.json({ choices: [{ message: { content: 'Xin chào bà con trong bản.' } }] });
+  });
+  const res = await translatorService.translateStream('Nhoz jông pêx xênhv.', 'hmong_to_vi');
+  assert.equal(calls, 2);
+  assert.equal(res.translation, 'Xin chào bà con trong bản.');
+  assert.equal(res.source, 'native_on_device_ai');
+});
+
+test('translateStream respects AbortController cancellation without completing', async () => {
+  const controller = new AbortController();
+  const { translatorService } = await loadTranslatorModule(async () => sseStream(['Cur ', 'muk ', 'ciêz.'], true));
+  const res = await translatorService.translateStream('Tôi đi chợ.', 'vi_to_hmong', {
+    signal: controller.signal,
+    onToken: () => controller.abort(),
+    onComplete: () => assert.fail('aborted stream must not complete'),
+  });
+  assert.equal(res, undefined);
+});
+
+test('transcribe waits for cold-start recognizer and routes async native ASR results cleanly', async () => {
+  const listeners = new Set();
+  const requests = [];
+  const states = ['loading', 'ready'];
+  const { translatorService } = await loadTranslatorModule(
+    async () => assert.fail('offline ASR'),
+    {
+      getSpeechRecognizerState: () => states.shift() ?? 'ready',
+      transcribeWavAsync(id, wav, direction) {
+        requests.push({ id, wav, direction });
+      },
+    },
+    { setTimeout: (fn, ms) => (ms <= 1000 ? fn() : setTimeout(fn, ms)), clearTimeout },
+    {
+      window: {
+        addEventListener: (_, listener) => listeners.add(listener),
+        removeEventListener: (_, listener) => listeners.delete(listener),
+      },
+    },
+  );
+  translatorService.blobToBase64 = async audio => audio.base64;
+  let waited = false;
+  const pending = translatorService.transcribe({ size: 1024, base64: 'wav-mvn' }, 'hmong_to_vi', {
+    onWaiting: () => { waited = true; },
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(waited, true);
+  assert.equal(requests.length, 1);
+  for (const listener of listeners) {
+    listener({
+      detail: {
+        id: requests[0].id,
+        result: { text: 'alpha beta gamma', needsReview: true, uncertainWords: 'beta' },
+      },
+    });
+  }
+  const out = await pending;
+  assert.equal(out.text, 'alpha beta gamma');
+  assert.equal(out.needsReview, true);
+  assert.match(out.errorMessage, /“beta”/u);
+});
+
+test('speak uses bundled native Hmong audio when matched and stops cleanly', async () => {
+  const played = [];
+  const listeners = new Set();
+  const { translatorService } = await loadTranslatorModule(
+    async () => assert.fail('unexpected fetch'),
+    {
+      playNativeAudioFile(path, id) {
+        played.push(path);
+        setImmediate(() => {
+          for (const l of listeners) l({ detail: { id, status: 'played' } });
+        });
+        return true;
+      },
+      stopSpeaking() { played.push('stopped'); },
+    },
+    undefined,
+    {
+      manifest: [{ id: '1', vi: 'Xin chào', hmong: 'Nhoz jông', filename: 'hello.wav', duration: 1.0 }],
+      window: {
+        addEventListener: (_, l) => listeners.add(l),
+        removeEventListener: (_, l) => listeners.delete(l),
+      },
+    },
+  );
+  await translatorService.speak('Nhoz jông', 'hmn', 'Xin chào');
+  assert.deepEqual(played, ['audio/hello.wav']);
+  translatorService.stopSpeaking();
+  assert.equal(played.at(-1), 'stopped');
+});
+
+test('PAT-001 multi-turn context formats speaker-tagged bursts, enforces 4-turn/250-token cap, and keeps empty history standalone', async () => {
+  const { buildQwenMessages, formatContextBlock } = await loadTranslatorModule(async () => assert.fail('no fetch'));
+  assert.equal(formatContextBlock([]), '');
+  const standalone = buildQwenMessages('Bác đi đâu?', 'vi_to_hmong', false, []);
+  assert.equal(standalone[1].content, 'Dịch từ tiếng Việt sang tiếng Mông (Chữ Mông Việt Nam):\nBác đi đâu?');
+
+  const fiveTurns = [
+    { direction: 'vi_to_hmong', role: 'officer', src: 'Chào bác.', tgt: 'Nhoz jông.' },
+    { direction: 'vi_to_hmong', role: 'officer', src: 'Bác mất mấy con trâu?', tgt: 'Côx plox pêz tsơưx tuk tur?' },
+    { direction: 'hmong_to_vi', role: 'citizen', src: 'Plox oz tuk.', tgt: 'Mất hai con trâu.' },
+    { direction: 'vi_to_hmong', role: 'officer', src: 'Mất lúc mấy giờ?', tgt: 'Plox thâuv pêz tsơưx xour?' },
+    { direction: 'hmong_to_vi', role: 'citizen', src: 'Thâuv chiêz xour.', tgt: 'Lúc năm giờ.' },
+  ];
+  const block = formatContextBlock(fiveTurns);
+  assert.match(block, /^Ngữ cảnh hội thoại gần nhất:/u);
+  assert.doesNotMatch(block, /Chào bác\./u); // oldest 5th turn trimmed
+  assert.match(block, /- Cán bộ \(VI\): Bác mất mấy con trâu\? \| MVN: Côx plox pêz tsơưx tuk tur\?/u);
+  assert.match(block, /- Bà con \(MVN\): Plox oz tuk\. \| VI: Mất hai con trâu\./u);
+
+  const msgs = buildQwenMessages('Nưk đeiv xơưx đêr?', 'hmong_to_vi', false, fiveTurns);
+  assert.ok(msgs[1].content.startsWith('Ngữ cảnh hội thoại gần nhất:\n'));
+  assert.ok(msgs[1].content.endsWith('Dịch từ tiếng Mông (Chữ Mông Việt Nam) sang tiếng Việt:\nNưk đeiv xơưx đêr?'));
+
+  // 250-token budget cap drops oldest long turns cleanly (each longTurn ~273 est tokens > 250)
+  const longTurn = {
+    direction: 'vi_to_hmong',
+    role: 'officer',
+    src: 'Từ '.repeat(90).trim(),
+    tgt: 'Lơưr '.repeat(90).trim(),
+  };
+  const capped = formatContextBlock([longTurn, longTurn, fiveTurns[2]]);
+  assert.doesNotMatch(capped, /Từ Từ/u);
+  assert.match(capped, /Plox oz tuk\./u);
+});
+
+test('translateStream attaches contextHistory only to chunk 0 and translate honors explicit empty contextHistory', async () => {
+  const bodies = [];
+  const { translatorService } = await loadTranslatorModule(async (_url, opts) => {
+    const body = JSON.parse(opts.body);
+    bodies.push(body);
+    if (body.stream) return sseStream(['Bản dịch.'], true);
+    return Response.json({ choices: [{ message: { content: 'Dịch ngược độc lập.' } }] });
+  });
+  const hist = [{ direction: 'vi_to_hmong', role: 'officer', src: 'Chào bác.', tgt: 'Nhoz jông.' }];
+  const medium = 'Sáng mai đúng bảy giờ ba mươi mời đại diện các hộ gia đình trong xóm ra nhà văn hóa họp bàn về công tác phòng cháy chữa cháy rừng mùa khô.';
+  await translatorService.translateStream(`${medium} ${medium}`, 'vi_to_hmong', { contextHistory: hist });
+  assert.equal(bodies.length, 2);
+  assert.match(bodies[0].messages[1].content, /Ngữ cảnh hội thoại gần nhất:/u);
+  assert.doesNotMatch(bodies[1].messages[1].content, /Ngữ cảnh hội thoại gần nhất:/u);
+
+  // Back-translation audit explicitly passes empty contextHistory
+  await translatorService.translate('Nhoz jông.', 'hmong_to_vi', { contextHistory: [] });
+  assert.doesNotMatch(bodies[2].messages[1].content, /Ngữ cảnh hội thoại gần nhất:/u);
+});
