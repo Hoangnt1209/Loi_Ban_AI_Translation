@@ -120,3 +120,5 @@ evaluation/daily_qa_round/
 mobile_app_pkg/android/app/src/main/assets/zipformer*/*hotwords*
 mobile_app_pkg/android/app/src/main/assets/zipformer*/*.vocab
 
+# design inspection screenshots (taste skill)
+.taste-skill/

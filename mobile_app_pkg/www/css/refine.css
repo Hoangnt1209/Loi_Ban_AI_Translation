@@ -1,0 +1,241 @@
+/* refine.css — visual refinement layer, loaded last. CSS only: no behaviour changes.
+ *
+ * Idea: the app's real data is two languages, so the language is the colour.
+ * Tiếng Mông is always the logo's gold/ochre; tiếng Việt is always ink. Everything
+ * else (chrome, cards, controls) stays neutral so that one hue carries meaning.
+ *
+ * Also: readable outdoors and for older officers — no text under 12px, no tiny
+ * tracked capitals, flat surfaces separated by a 1px line instead of shadows.
+ * Safari 16 safe (no nesting, no :has-dependent layout).
+ */
+
+/* Brand, taken from the logo: deep brown for actions, gold for tiếng Mông. Always defined. */
+:root {
+  --brand: #5a2a14;          /* logo brown, 11:1 with white */
+  --brand-hover: #44200f;
+  --brand-tint: #f3ece8;
+  --hmong-ink: #8a5200;      /* tiếng Mông on light surfaces, 6.4:1 */
+  --hmong-ink-dark: #f2c27a; /* tiếng Mông on dark surfaces, 6.6:1 on #403a36 */
+}
+[data-theme="contrast"] { --hmong-ink: #6b3f00; --hmong-ink-dark: #ffd27b; }
+
+:root:not([data-theme="contrast"]) {
+  /* High-contrast mode (data-theme=contrast on <html>) keeps its own values. */
+  /* ground: low-chroma stone instead of yellow cream */
+  --bg: #f4f3f1;
+  --surface: #ffffff;
+  --border: #e4e1dc;
+  --border-strong: #cfcac3;
+  --text: #24292c;
+  --muted: #5b6266;          /* 5.4:1 on --bg */
+  --text-secondary: #5b6266;
+
+  /* existing token names re-pointed so current components follow */
+  --teal: var(--brand);
+  --teal-hover: var(--brand-hover);
+  --teal-light: var(--brand-tint);
+  --teal-bubble: var(--hmong-ink-dark);
+  --terracotta: var(--brand);
+  --brand-red: var(--brand);
+  --brand-red-light: var(--brand-tint);
+
+  /* surfaces are flat */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-mic: none;
+  --radius-card: 16px;
+}
+
+/* ---------- 1. Flat surfaces: a line, not a shadow ---------- */
+.bubble,
+.dict-card,
+.search-input-box,
+.broadcast-sentence-card,
+.broadcast-controls-card,
+.broadcast-history-details,
+.settings-card,
+.tones-intro-banner,
+.tone-executive-card,
+.btn-open-fullscreen,
+.chip-quick-phrase,
+.sheet-sentence-card {
+  box-shadow: none !important;
+  border: 1px solid var(--border);
+}
+.app-header,
+.bottom-nav,
+.conversation-dock,
+.dir-btn.active,
+.segmented-pill.active,
+.seg-btn.active,
+.font-btn.active,
+.sheet-tab-btn.active,
+.tones-return-pill,
+.tone-letter-capsule,
+.chip-category-btn.active,
+.sheet-category-chip.active,
+.btn-dock-mic,
+.btn-huge-broadcast {
+  box-shadow: none !important;
+}
+.bottom-nav { border-top: 1px solid var(--border); }
+#app-root { box-shadow: none; }
+@media (min-width: 431px) {
+  body { background: #e9e7e3; }
+  #app-root { border-color: #d9d5cf; }
+}
+
+/* ---------- 2. Labels: sentence case, readable size ---------- */
+.bubble-role-tag,
+.quick-chips-title,
+.dict-tag-category,
+.picker-badge,
+.control-label,
+.preview-box-label,
+.mini-player-title,
+.tone-ex-field-tag {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 13px !important;
+  font-weight: 600;
+}
+.quick-chips-title,
+.picker-badge,
+.control-label,
+.preview-box-label { color: var(--muted); }
+
+/* ---------- 3. Type floor: nothing a field officer has to squint at ---------- */
+.bubble-footer-meta,
+.setting-val-badge,
+.btn-clear-bc-log,
+.setting-desc,
+.about-version,
+.about-offline-note,
+.sheet-result-count,
+.sheet-category-chip,
+.sheet-badge,
+.sheet-select-hint,
+.dict-scenario-tag,
+.tone-contour-name,
+.tone-meaning-text { font-size: 13px !important; }
+.chip-category-btn,
+.chip-quick-phrase,
+.tones-banner-text,
+.tones-banner-text b,
+.tone-description-box,
+.tone-sentence-hmong,
+.tone-sentence-vi,
+.tone-rpa-word,
+.tone-phonetic-badge { font-size: 14px !important; }
+.tone-pitch-number-tag { font-size: 12px !important; }
+.nav-item { font-size: 12px; }
+.setting-desc,
+.about-version,
+.about-offline-note,
+.tones-banner-text,
+.tone-description-box { line-height: 1.5; }
+
+/* decorative emoji glyphs that sit in their own span */
+.phonetic-icon,
+.tone-contour-icon { display: none; }
+
+/* ---------- 4. The language is the colour ---------- */
+/* Light surfaces */
+.dict-term-hmong,
+.picker-hmong-text,
+.sheet-hmong-text,
+.tone-sentence-hmong,
+.example-hmong { color: var(--hmong-ink) !important; }
+/* Dark surfaces: chat bubbles, fullscreen broadcast */
+.chat-row .bubble-translation.is-hmong,
+.fs-hmong-text { color: var(--hmong-ink-dark) !important; }
+
+/* Officer bubble (dark): role label and time at readable contrast */
+.chat-row.officer .bubble-role-tag,
+.chat-row.officer .bubble-footer-meta { color: #d6cfc8; }
+
+/* ---------- 5. Controls ---------- */
+/* Primary action (mic, broadcast): logo brown, flat */
+.btn-dock-mic,
+.btn-huge-broadcast { background: var(--brand) !important; }
+.btn-dock-mic:active,
+.btn-huge-broadcast:active { background: var(--brand-hover) !important; }
+
+/* Selected chips: ink, not a second accent */
+.chip-category-btn.active,
+.sheet-category-chip.active {
+  background: var(--text) !important;
+  border-color: var(--text) !important;
+  color: #fff !important;
+}
+
+/* Selected segments: white on a stone track, outlined instead of lifted */
+.segmented-pill.active,
+.seg-btn.active,
+.sheet-tab-btn.active {
+  outline: 1px solid var(--border-strong);
+  outline-offset: -1px;
+}
+
+/* Status pills: pale tint with dark text of the same hue */
+.sheet-badge.badge-verified { background: #e3f2e8; color: #1d4d33; }
+
+/* Touch targets: at least 44px on the controls used with gloves outdoors */
+.chip-category-btn,
+.sheet-category-chip { min-height: 40px; }
+
+/* Secondary actions: outlined in ink, not a pink fill */
+.btn-change-sentence,
+.btn-test-speech {
+  background: var(--surface) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text) !important;
+}
+.btn-change-sentence:active,
+.btn-test-speech:active { background: var(--bg) !important; }
+.setting-val-badge { background: var(--bg) !important; color: var(--text) !important; }
+.segmented-pill.active svg { color: var(--brand) !important; }
+
+/* Brand line under the header: the logo's gold */
+.app-header,
+.dict-ref-banner { border-bottom-color: #c98a2c !important; }
+
+/* ---------- 6. Thanh điệu (tones) ---------- */
+.tones-return-pill { color: var(--brand) !important; border-color: var(--border-strong) !important; }
+.tones-return-pill:hover,
+.tones-return-pill:active,
+.tone-play-pill:hover { background: var(--brand) !important; color: #fff !important; }
+.tone-description-box { border-left-color: var(--border-strong) !important; }
+/* The tone letter is tiếng Mông: gold on the header's dark brown, one colour for all eight */
+.tone-letter-capsule {
+  background: var(--navy) !important;
+  color: var(--hmong-ink-dark) !important;
+}
+.tone-rpa-word { color: var(--hmong-ink) !important; }
+.tone-phonetic-badge { background: var(--bg) !important; color: var(--text) !important; }
+.tone-meaning-text { color: var(--muted) !important; }
+
+/* "TỪ MẪU:" / "CÂU MẪU:" arrive in capitals from the data: show them in sentence case */
+.tone-ex-field-tag {
+  text-transform: lowercase !important;
+  display: inline-block;
+  background: var(--bg) !important;
+  border-color: var(--border) !important;
+  color: var(--muted) !important;
+  font-weight: 600 !important;
+}
+.tone-ex-field-tag::first-letter { text-transform: uppercase; }
+.tones-banner-title { color: var(--text) !important; }
+
+/* Phiên âm đọc bồi: a Vietnamese reading aid, so it reads in ink, not a third accent */
+.dict-phonetic-badge { background: var(--bg) !important; color: var(--muted) !important; font-size: 13px !important; }
+.dict-phonetic-badge b { color: var(--text) !important; }
+
+@media (prefers-contrast: more) {
+  :root:not([data-theme="contrast"]) { --muted: #3f4548; --border: #b9b3ab; }
+}
+/* Fix: on 375px phones (iPhone SE 2/3, 13 mini) the text field refused to shrink
+   below its placeholder and pushed the "Nói" button off screen. Let it shrink
+   and ellipsize instead. */
+.dock-input-trigger { min-width: 0; }
+.dock-input-trigger > span:last-child { min-width: 0; }

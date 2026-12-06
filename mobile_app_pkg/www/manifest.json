@@ -1,19 +1,19 @@
 {
+  "id": "./",
   "name": "Lời Bản — Trợ Lý Phiên Dịch Tiếng Mông",
   "short_name": "Lời Bản",
-  "description": "Trợ lý AI phiên dịch tiếng Mông 2 chiều ngoại tuyến cho Cán bộ Công an xã.",
-  "start_url": "./index.html",
+  "description": "Trợ lý AI phiên dịch tiếng Mông 2 chiều cho Cán bộ Công an xã.",
+  "lang": "vi",
+  "start_url": "./index.html?source=pwa",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F6F4EF",
   "theme_color": "#403A36",
   "orientation": "portrait",
   "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mã QR Lời Bản</title>
+  <meta name="theme-color" content="#403A36">
+  <link rel="icon" type="image/png" sizes="192x192" href="../mobile_app_pkg/www/icons/icon-192.png">
+  <link rel="stylesheet" href="../mobile_app_pkg/www/css/tokens.css">
+  <link rel="stylesheet" href="../mobile_app_pkg/www/css/pwa.css">
+  <link rel="stylesheet" href="../mobile_app_pkg/www/css/refine.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-system);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: #403A36;
+      border-bottom: 3px solid #c98a2c;
+      color: #fff;
+      padding: calc(20px + env(safe-area-inset-top)) 16px 20px;
+      text-align: center;
+    }
+    header img { width: 88px; height: 88px; border-radius: 20px; background: #F6F4EF; }
+    header h1 { margin: 10px 0 4px; font-size: 24px; line-height: 1.25; }
+    header p { margin: 0; color: #F4EEE8; font-size: 14px; }
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+    .cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 720px) { .cards { grid-template-columns: 1fr 1fr; } }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .card.is-current { border: 2px solid var(--brand); }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .card h2 { margin: 0 0 4px; font-size: 20px; }
+    .card .sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    .qr {
+      width: 220px;
+      height: 220px;
+      max-width: 100%;
+      padding: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .qr svg { width: 100%; height: 100%; display: block; }
+    .card .pwa-btn { width: 100%; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+    .card ol { text-align: left; margin: 16px 0 0; padding-left: 20px; font-size: 14px; }
+    .card ol li { margin-bottom: 6px; }
+    .foot { margin-top: 20px; font-size: 13px; color: var(--muted); text-align: center; }
+    @media print {
+      header { background: #fff; color: #000; border: 0; }
+      header p { color: #000; }
+      .pwa-btn, .foot { display: none !important; }
+      .card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../mobile_app_pkg/www/icons/icon-192.png" alt="">
+    <h1>Cài đặt Lời Bản</h1>
+    <p>Trợ lý phiên dịch tiếng Mông — quét mã đúng loại điện thoại của bạn</p>
+  </header>
+
+  <main>
+    <div class="cards">
+      <section class="card" id="card-ios" aria-labelledby="ios-title">
+        <span class="badge">iPhone · iPad · iOS 16+</span>
+        <h2 id="ios-title">Dành cho iPhone</h2>
+        <p class="sub">Mở bằng Camera, sau đó dùng Safari</p>
+        <div class="qr" id="qr-ios" role="img" aria-label="Mã QR cài Lời Bản cho iPhone"></div>
+        <a class="pwa-btn" id="btn-ios-guide" href="#">Mở Lời Bản trên web</a>
+        <ol>
+          <li>Mở <b>Camera</b>, hướng vào mã QR, chạm vào liên kết hiện ra.</li>
+          <li>Trong <b>Safari</b>, bấm nút <b>Chia sẻ</b> rồi chọn <b>Thêm vào MH chính</b>.</li>
+          <li>Bấm <b>Thêm</b>. Mở Lời Bản từ màn hình chính.</li>
+        </ol>
+      </section>
+
+      <section class="card" id="card-android" aria-labelledby="android-title">
+        <span class="badge">Android 9+</span>
+        <h2 id="android-title">Dành cho Android</h2>
+        <p class="sub">Tải file APK — chạy AI hoàn toàn không cần mạng</p>
+        <div class="qr" id="qr-android" role="img" aria-label="Mã QR tải Lời Bản cho Android"></div>
+        <a class="pwa-btn secondary" id="btn-android" href="#">Tải APK (~1,5 GB)</a>
+        <ol>
+          <li>Quét mã, tải file <b>loiban_v2.apk</b> (nên dùng Wi-Fi).</li>
+          <li>Mở file, cho phép <b>cài ứng dụng không rõ nguồn</b> nếu được hỏi.</li>
+          <li>Mở Lời Bản và cấp quyền <b>Micro</b>.</li>
+        </ol>
+      </section>
+    </div>
+
+    <p class="foot">Không quét được? Mở trực tiếp: <a id="link-app" href="#">trang ứng dụng</a> · <a href="#" onclick="window.print();return false;">In mã QR</a></p>
+  </main>
+
+  <script src="../mobile_app_pkg/www/js/vendor/qrcode.js"></script>
+  <script>
+    (function () {
+      // Printable QR sheet for promotion. Not part of the deployed web app.
+      // Open this file locally in a browser; override with ?app=<url> and ?apk=<url>.
+      var params = new URLSearchParams(location.search);
+      var APP_URL = params.get('app') || 'https://leviathan3311--loiban.us-east.modal.run/';
+      var APK_URL = params.get('apk') ||
+        'https://drive.google.com/file/d/1xTL5x8gZM9RzECCfI_5npfaf4Us_ZH6Y/view';
+      var IOS_URL = APP_URL.replace(/\/?$/, '/') + 'index.html?install=ios';
+
+      function renderQR(el, text) {
+        try {
+          var qr = qrcode(0, 'M');
+          qr.addData(text);
+          qr.make();
+          el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+        } catch (e) {
+          el.textContent = text;
+        }
+      }
+
+      renderQR(document.getElementById('qr-ios'), IOS_URL);
+      renderQR(document.getElementById('qr-android'), APK_URL);
+      document.getElementById('btn-android').href = APK_URL;
+      document.getElementById('btn-ios-guide').href = IOS_URL;
+      document.getElementById('link-app').href = APP_URL;
+    })();
+  </script>
+</body>
+</html>
