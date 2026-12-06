@@ -11,25 +11,24 @@
 
 /* Brand, taken from the logo: deep brown for actions, gold for tiếng Mông. Always defined. */
 :root {
-  --brand: #3f2512;          /* slide warm cultural brown */
-  --brand-hover: #2d1a0c;
-  --brand-tint: #f4ece4;
-  --hmong-ink: #9a5d1a;      /* slide ochre for Hmong on light surfaces */
-  --hmong-ink-dark: #f2c27a; /* warm gold for Hmong on dark surfaces */
-  --accent-teal: #31988f;    /* slide champion teal */
+  --brand: #5a2a14;          /* logo brown, 11:1 with white */
+  --brand-hover: #44200f;
+  --brand-tint: #f3ece8;
+  --hmong-ink: #8a5200;      /* tiếng Mông on light surfaces, 6.4:1 */
+  --hmong-ink-dark: #f2c27a; /* tiếng Mông on dark surfaces, 6.6:1 on #403a36 */
 }
 [data-theme="contrast"] { --hmong-ink: #6b3f00; --hmong-ink-dark: #ffd27b; }
 
 :root:not([data-theme="dark"]):not([data-theme="contrast"]) {
-  /* Official Lời Bản Slide Palette (Rồng rắn lên mây pptx.pdf) */
-  --bg: #faf7f1;
+  /* Original warm stone + charcoal-brown palette */
+  --bg: #f4f3f1;
   --surface: #ffffff;
-  --border: #e5e0d8;
-  --border-strong: #d4ccc0;
-  --text: #122137;
-  --muted: #596472;
-  --text-secondary: #596472;
-  --navy: #122137;
+  --border: #e4e1dc;
+  --border-strong: #cfcac3;
+  --text: #24292c;
+  --muted: #5b6266;
+  --text-secondary: #5b6266;
+  --navy: #403a36;
 
   /* existing token names re-pointed so current components follow */
   --teal: var(--brand);
@@ -561,53 +560,22 @@
   padding-right: 0 !important;
 }
 
-/* ---------- 5. Slide-Synced Header (Full-Bleed Warm Sandstone + Popping Logo) ---------- */
+/* ---------- 5. Classic Charcoal-Brown Header (#403a36) ---------- */
 :root:not([data-theme="dark"]):not([data-theme="contrast"]) .app-header {
-  background: linear-gradient(180deg, #f3e9db 0%, #e9dac6 100%) !important;
-  color: #3f2512 !important;
-  border-bottom: 2px solid #cd8b41 !important;
+  background: #403a36 !important;
+  color: #ffffff !important;
+  border-bottom: 3px solid #c77858 !important;
 }
-[data-theme="contrast"] .app-header {
-  background: linear-gradient(180deg, #f3e9db 0%, #e9dac6 100%) !important;
-  color: #000000 !important;
-  border-bottom: 2.5px solid #cd8b41 !important;
+:root:not([data-theme="dark"]):not([data-theme="contrast"]) .app-header .header-title {
+  color: #ffffff !important;
 }
-[data-theme="contrast"] .app-header .header-title {
-  color: #000000 !important;
-  font-weight: 800;
+:root:not([data-theme="dark"]):not([data-theme="contrast"]) .btn-dock-mic {
+  background: #a3573b !important;
+  border-color: #a3573b !important;
 }
-[data-theme="contrast"] .app-header .sponsor-brand-logo {
-  background-color: #000000 !important;
-  border-radius: 999px;
-  width: 86px;
-  height: 32px;
-  background-size: 70px auto !important;
-  background-position: center !important;
-}
-:root:not([data-theme="dark"]) .app-header .header-app-logo {
-  width: 36px;
-  height: 36px;
-  filter: none !important;
-}
-:root:not([data-theme="dark"]) .app-header .header-title {
-  color: #3f2512 !important;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-:root:not([data-theme="dark"]) .app-header .sponsor-brand-logo {
-  background-color: #122137 !important;
-  border-radius: 999px;
-  width: 86px;
-  height: 32px;
-  background-size: 70px auto !important;
-  background-position: center !important;
-}
-/* Officer bubble in Light Mode: calm slide navy #122137 */
-:root:not([data-theme="dark"]) .bubble.officer,
-:root:not([data-theme="dark"]) .bubble-officer {
-  background: #122137 !important;
-  border-color: #122137 !important;
-  color: #faf7f1 !important;
+:root:not([data-theme="dark"]):not([data-theme="contrast"]) .btn-dock-mic:hover,
+:root:not([data-theme="dark"]):not([data-theme="contrast"]) .btn-dock-mic:active {
+  background: #8c482f !important;
 }
 
 /* Theme Segmented Switcher in Settings */
