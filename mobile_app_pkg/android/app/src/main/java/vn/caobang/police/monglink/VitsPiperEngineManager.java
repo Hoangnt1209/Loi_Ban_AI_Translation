@@ -72,7 +72,18 @@ public class VitsPiperEngineManager {
             {"\\bQR\\b", "quy, rờ"},
             {"\\bZalo\\b", "da lô"},
             {"\\bWifi\\b", "oai phai"},
+            {"\\bWiFi\\b", "oai phai"},
             {"\\bFacebook\\b", "phây búc"},
+            {"\\bWeChat\\b", "uy chát"},
+            {"\\bTelegram\\b", "tê lê gram"},
+            {"\\bBluetooth\\b", "bờ lu tút"},
+            {"\\bDataforlife\\b", "đa ta pho lai"},
+            {"\\bAI\\b", "ây ai"},
+            {"\\bAK\\b", "a ca"},
+            {"\\bCKC\\b", "xê ca xê"},
+            {"\\bGPS\\b", "gờ pê ét"},
+            {"\\bPDF\\b", "pê đê ép"},
+            {"\\bkm/h\\b", "cây số mỗi giờ"},
             {"\\b4G\\b", "plâuz, gờ"},
             {"\\b5G\\b", "tsiz, gờ"},
             {"\\bA1\\b", "a, iz"},
@@ -360,8 +371,8 @@ public class VitsPiperEngineManager {
                 vitsConfig.setModel(modelFile.getAbsolutePath());
                 vitsConfig.setTokens(tokensFile.getAbsolutePath());
                 vitsConfig.setDataDir("");
-                vitsConfig.setNoiseScale(0.667f);
-                vitsConfig.setNoiseScaleW(0.8f);
+                vitsConfig.setNoiseScale(0.50f);
+                vitsConfig.setNoiseScaleW(0.65f);
                 vitsConfig.setLengthScale(1.15f);
 
                 OfflineTtsModelConfig modelConfig = new OfflineTtsModelConfig();
