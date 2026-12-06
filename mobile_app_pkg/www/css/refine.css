@@ -560,7 +560,16 @@
   padding-right: 0 !important;
 }
 
-/* ---------- 5. Classic Charcoal-Brown Header (#403a36) ---------- */
+/* ---------- 5. Classic Charcoal-Brown Header (#403a36) + Unified Circular Logo Badge ---------- */
+.app-header .header-app-logo {
+  width: 40px !important;
+  height: 40px !important;
+  background: #faf7f1 !important;
+  border-radius: 999px !important;
+  padding: 3px !important;
+  box-sizing: border-box !important;
+  filter: none !important;
+}
 :root:not([data-theme="dark"]):not([data-theme="contrast"]) .app-header {
   background: #403a36 !important;
   color: #ffffff !important;

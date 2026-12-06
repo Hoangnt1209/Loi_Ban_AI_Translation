@@ -143,7 +143,7 @@ android {
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
-            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*llama_engine.zip'
             // Do NOT compress these large binary assets — needed for mmap/direct extraction
             noCompress 'gguf', 'onnx', 'wav', 'csv', 'zip', 'bin'
         }
@@ -157,11 +157,20 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
-            if (staticArm64Server) {
-                excludes += ['lib/arm64-v8a/libllama-*-impl.so', 'lib/arm64-v8a/libllama-common.so',
-                    'lib/arm64-v8a/libllama.so', 'lib/arm64-v8a/libggml*.so',
-                    'lib/arm64-v8a/libmtmd.so', 'lib/arm64-v8a/libwhisper*.so',
-                    'lib/x86/**', 'lib/armeabi-v7a/**']
+            // libllama-server.so (arm64-v8a) is a standalone static binary (DT_NEEDED: libm, libdl, libc only).
+            // Strip unused dynamic llama/ggml/whisper/mtmd libs and non-arm64 ABIs (~448 MB saved, 0% quality loss).
+            excludes += [
+                'lib/arm64-v8a/libllama-*-impl.so',
+                'lib/arm64-v8a/libllama-common.so',
+                'lib/arm64-v8a/libllama.so',
+                'lib/arm64-v8a/libggml*.so',
+                'lib/arm64-v8a/libmtmd.so',
+                'lib/arm64-v8a/libwhisper*.so',
+                'lib/x86/**',
+                'lib/armeabi-v7a/**'
+            ]
+            if (emulatorJniDir == null) {
+                excludes += ['lib/x86_64/**']
             }
         }
     }

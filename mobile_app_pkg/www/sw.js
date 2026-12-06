@@ -4,7 +4,7 @@
  * - AI endpoints (/api/*, /v1/*) are never cached: always network.
  * Bump VERSION whenever shipped files change.
  */
-const VERSION = 'loiban-v65';
+const VERSION = 'loiban-v66';
 const SHELL = [
   './',
   './index.html',
