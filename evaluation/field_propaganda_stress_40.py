@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 40-Sentence Brand-New UNSEEN Real-World Reliability Stress Test:
 Tests EVERY high-priority domain requested by the user (100% disjoint from V10 training!):
@@ -112,7 +112,7 @@ def run_gguf(gguf: Path):
         log = Path(tmp) / "srv.log"
         with log.open("w", encoding="utf-8") as lf:
             cmd = (ec.server_argv(gguf, port) if _DET else
-                   [str(exe), "-m", str(gguf), "--host", "127.0.0.1", "--port", str(port), "-c", "1536", "-np", "1", "-ngl", "0"])
+                   [str(exe), "-m", str(gguf), "--host", "127.0.0.1", "--port", str(port), "-c", "1536", "-np", "1", "-ngl", "99"])
             proc = subprocess.Popen(
                 cmd,
                 stdout=lf,

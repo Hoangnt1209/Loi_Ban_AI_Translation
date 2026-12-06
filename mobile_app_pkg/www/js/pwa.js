@@ -1,4 +1,4 @@
-/**
+﻿/**
  * js/pwa.js — Progressive Web App layer (plain script, no build step).
  *
  * - Registers the service worker only when supported (feature detection).

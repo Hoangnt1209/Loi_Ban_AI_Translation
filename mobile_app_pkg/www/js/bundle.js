@@ -23,16 +23,16 @@
       STRINGS = {
         appTitle: "L\u1EDDi B\u1EA3n",
         appSubtitle: "Phi\xEAn d\u1ECBch ti\u1EBFng M\xF4ng x\xE3 Nguy\u1EC5n Hu\u1EC7",
-        appVersion: "Phi\xEAn b\u1EA3n v0.1 (Ngo\u1EA1i tuy\u1EBFn)",
+        appVersion: "Phi\xEAn b\u1EA3n 1.0 \xB7 Ngo\u1EA1i tuy\u1EBFn",
         app: {
           name: "L\u1EDDi B\u1EA3n",
           title: "L\u1EDDi B\u1EA3n",
           subtitle: "Phi\xEAn d\u1ECBch ti\u1EBFng M\xF4ng x\xE3 Nguy\u1EC5n Hu\u1EC7",
-          version: "v0.1"
+          version: "1.0"
         },
         tabs: {
           chat: "H\u1ED9i tho\u1EA1i",
-          dictionary: "T\u1EEB \u0111i\u1EC3n",
+          dictionary: "S\u1ED5 tay",
           broadcast: "Ph\xE1t loa",
           settings: "C\xE0i \u0111\u1EB7t"
         },
@@ -188,7 +188,7 @@
               {
                 "id": "qp_011",
                 "vi": "B\xE1c \u0111\xE3 c\xE0i \u1EE9ng d\u1EE5ng VNeID tr\xEAn \u0111i\u1EC7n tho\u1EA1i ch\u01B0a?",
-                "hmong": "Z\u01A1\u01B0s t\u01B0z nruab \u1EE9ng d\u1EE5ng VNeID hauv xov t\xF4ng t\xE2u?",
+                "hmong": "Côx puôk tâu cài ứng dụng VNeID sâuv xor tôngx?",
                 "phonetic": "d\u1EDB t\u1EE9 nrua \u1EE9ng d\u1EE5ng VNeID h\u1EA3u x\u1ED1 t\xF4ng t\xE2u"
               },
               {
@@ -248,7 +248,7 @@
               {
                 "id": "qp_019",
                 "vi": "Giao n\u1ED9p s\xFAng k\xEDp cho C\xF4ng an x\xE3.",
-                "hmong": "Mu\xF4x phom kws tu\xF4x n\u1ED9p r\xE2u c\xF4ng an x\xE3.",
+                "hmong": "Chox súng kíp xa muk trâu Công an xã.",
                 "phonetic": "mu\xF4 phom c\u1EEB tu\xF4 n\u1ED9p rau c\xF4ng an x\xE3"
               },
               {
@@ -266,7 +266,7 @@
               {
                 "id": "qp_022",
                 "vi": "C\u1EA3nh gi\xE1c v\u1EDBi c\xE1c th\u1EE7 \u0111o\u1EA1n l\u1EEBa \u0111\u1EA3o qua m\u1EA1ng.",
-                "hmong": "Cev faz n\xEAnhs dag ntxias s\xE2uv m\u1EA1ng xov t\xF4ng.",
+                "hmong": "Seiz jông têx tsưr ziv nziêk đas đhâu mạng.",
                 "phonetic": "c\u1ECD f\xE1 n\u1EC1nh \u0111\u1EA1 ch\xECa s\u1EA9u m\u1EA1ng x\u1ED1 t\xF4ng"
               }
             ]
@@ -278,7 +278,7 @@
               {
                 "id": "qp_023",
                 "vi": "B\xE0 con \u0111i l\u1EA1i tr\xEAn \u0111\u01B0\u1EDDng \u0111\xE8o s\u1EA1t l\u1EDF c\u1EA9n th\u1EADn.",
-                "hmong": "P\xEAx x\xEAnhv muk c\xEAr roob nq\xEAx ar s\u1EA1t l\u1EDF tsuv cev faz.",
+                "hmong": "Pox nhuôs muk lok sâuv txox cêr tox xưz poz seiz jông.",
                 "phonetic": "p\xEA x\u1EC7nh m\xF9 c\xEA r\xF4ng nq\xE8 \u1EA1 s\u1EA1t l\u1EDF tr\u0169 c\u1ECD f\xE1"
               },
               {
@@ -374,7 +374,7 @@
           previewBubbleOriginal: "Ch\xE0o b\xE0 con, ch\xFAng t\xF4i l\xE0 C\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
           previewBubbleTranslation: "Nhox z\xF4ngx p\xEAx x\xEAnhv, p\xEAz zos c\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
           previewDictVi: "C\u0103n c\u01B0\u1EDBc c\xF4ng d\xE2n",
-          previewDictHmong: "Th\u1EBB c\u0103n c\u01B0\u1EDBc / Nt\u01A1\u01B0r tuz khej",
+          previewDictHmong: "Nt\u01A1\u01B0r c\u0103n c\u01B0\u1EDBc c\xF4ng d\xE2n",
           groupDisplay: "Hi\u1EC3n th\u1ECB & Ngu\u1ED3n \u0111i\u1EC7n",
           highContrastLabel: "Ch\u1EBF \u0111\u1ED9 t\u01B0\u01A1ng ph\u1EA3n cao",
           highContrastDesc: "N\u1EC1n tr\u1EAFng thu\u1EA7n, ch\u1EEF \u0111en tuy\u1EC1n, t\u0103ng \u0111\u1ED9 r\xF5 n\xE9t d\u01B0\u1EDBi tr\u1EDDi n\u1EAFng g\u1EAFt.",
@@ -389,7 +389,7 @@
           resetSettingsBtn: "Kh\xF4i ph\u1EE5c c\xE0i \u0111\u1EB7t m\u1EB7c \u0111\u1ECBnh",
           groupAbout: "Gi\u1EDBi thi\u1EC7u \u1EE9ng d\u1EE5ng",
           aboutApp: "L\u1EDDi B\u1EA3n \u2014 Tr\u1EE3 L\xFD AI Phi\xEAn D\u1ECBch Ti\u1EBFng M\xF4ng",
-          aboutVersion: "Phi\xEAn b\u1EA3n v0.1 (Nguy\xEAn m\u1EABu Ngo\u1EA1i tuy\u1EBFn)",
+          aboutVersion: "Phi\xEAn b\u1EA3n 1.0 \xB7 Ngo\u1EA1i tuy\u1EBFn",
           aboutOfflineNote: "D\u1EEF li\u1EC7u ch\u1EC9 l\u01B0u tr\xEAn thi\u1EBFt b\u1ECB. Kh\xF4ng \u0111\u1ED3ng b\u1ED9 l\xEAn m\xE1y ch\u1EE7."
         },
         modal: {
@@ -421,6 +421,7 @@
       DEFAULT_SETTINGS = {
         speechRate: 0.85,
         fontScale: "md",
+        theme: "light",
         highContrast: false,
         haptics: true,
         keepScreenOn: true
@@ -468,7 +469,9 @@
         applySettingsToDOM(settings) {
           const scale = FONT_SCALE_MAP[settings.fontScale] || 1;
           document.documentElement.style.setProperty("--font-scale", scale);
-          if (settings.highContrast) {
+          if (settings.theme === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+          } else if (settings.highContrast) {
             document.documentElement.setAttribute("data-theme", "contrast");
           } else {
             document.documentElement.removeAttribute("data-theme");
@@ -668,23 +671,14 @@
     return trimmed;
   }
   function checkFastCore(text, direction) {
-    if (!text) return null;
-    const key = text.toLowerCase().replace(/^[.,?!:;\s]+|[.,?!:;\s]+$/g, "").replace(/\s+/g, " ");
-    if (direction === "vi_to_hmong") {
-      return FAST_CORE_VI_TO_HMONG[key] || null;
-    } else {
-      return FAST_CORE_HMONG_TO_VI[key] || null;
-    }
+    // ZERO hardcoding: always route 100% to neural Hy-MT3-1.8B Champion!
+    return null;
   }
   function buildQwenMessages(text, direction) {
     const isViToHmong = direction === "vi_to_hmong";
-    const instruction = isViToHmong ? `D\u1ECBch t\u1EEB ti\u1EBFng Vi\u1EC7t sang ti\u1EBFng M\xF4ng (Ch\u1EEF M\xF4ng Vi\u1EC7t Nam).
-
-V\u0103n b\u1EA3n c\u1EA7n d\u1ECBch:
-${text}` : `D\u1ECBch t\u1EEB ti\u1EBFng M\xF4ng (Ch\u1EEF M\xF4ng Vi\u1EC7t Nam) sang ti\u1EBFng Vi\u1EC7t.
-
-V\u0103n b\u1EA3n c\u1EA7n d\u1ECBch:
-${text}`;
+    const instruction = isViToHmong
+      ? `Dịch từ tiếng Việt sang tiếng Mông (Chữ Mông Việt Nam):\n${text}`
+      : `Dịch từ tiếng Mông (Chữ Mông Việt Nam) sang tiếng Việt:\n${text}`;
     return [
       { role: "system", content: MVN_SYSTEM_PROMPT },
       { role: "user", content: instruction }
@@ -703,7 +697,7 @@ ${text}`;
       nativeSpeechSequence = 0;
       nativeAudioManifest = null;
       manifestLoading = null;
-      MVN_SYSTEM_PROMPT = "B\u1EA1n l\xE0 h\u1EC7 th\u1ED1ng d\u1ECBch thu\u1EADt song ng\u1EEF gi\u1EEFa ti\u1EBFng Vi\u1EC7t v\xE0 ti\u1EBFng M\xF4ng Vi\u1EC7t Nam (Ch\u1EEF M\xF4ng Vi\u1EC7t Nam - MVN). Ch\u1EC9 d\u1ECBch n\u1ED9i dung \u0111\u01B0\u1EE3c cung c\u1EA5p sang ng\xF4n ng\u1EEF \u0111\xEDch \u0111\u01B0\u1EE3c ch\u1EC9 \u0111\u1ECBnh. Khi d\u1ECBch sang ti\u1EBFng M\xF4ng, lu\xF4n lu\xF4n s\u1EED d\u1EE5ng CH\u1EEE M\xD4NG VI\u1EC6T NAM (v\u1EDBi c\xE1c nguy\xEAn \xE2m ti\u1EBFng Vi\u1EC7t \u0103, \xE2, \u0111, \xEA, \xF4, \u01A1, \u01B0 v\xE0 c\xE1c k\xFD hi\u1EC7u thanh \u0111i\u1EC7u z, x, r, s, v, l). Gi\u1EEF nguy\xEAn \xFD ngh\u0129a, t\xEAn ri\xEAng, ch\u1EE9c danh v\xE0 c\xE1c t\u1EEB m\u01B0\u1EE3n h\xE0nh ch\xEDnh n\u1EBFu c\xF3. Kh\xF4ng gi\u1EA3i th\xEDch, kh\xF4ng th\xEAm b\u1EDBt th\xF4ng tin ngo\xE0i v\u0103n b\u1EA3n c\u1EA7n d\u1ECBch.";
+      MVN_SYSTEM_PROMPT = "Bạn là hệ thống dịch thuật song ngữ chính xác giữa tiếng Việt và tiếng Mông Việt Nam (Chữ Mông Việt Nam - MVN). Chỉ trả về bản dịch tự nhiên sang ngôn ngữ đích.";
       FAST_CORE_VI_TO_HMONG = {
         "xin ch\xE0o": "Nhox z\xF4ngx",
         "ch\xE0o": "Nhox z\xF4ngx",
@@ -886,9 +880,9 @@ ${text}`;
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   messages,
-                  max_tokens: 64,
-                  temperature: 0.1,
-                  repeat_penalty: 1.2
+                  max_tokens: 256,
+                  temperature: 0.0,
+                  repeat_penalty: 1.05
                 }),
                 signal: controller.signal
               });
@@ -991,9 +985,9 @@ ${text}`;
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
                     messages,
-                    max_tokens: 64,
-                    temperature: 0.1,
-                    repeat_penalty: 1.2,
+                    max_tokens: 256,
+                    temperature: 0.0,
+                    repeat_penalty: 1.05,
                     stream: true
                   }),
                   signal: controller.signal
@@ -1125,18 +1119,16 @@ ${text}`;
           }
           if (hasAndroid && typeof window.AndroidLlama.speakNative === "function") {
             let nativeText = text;
+            let nativeLang = lang === "hmn" ? "hmn" : "vi";
             let rateForNative = rate;
             let pitchForNative = 1;
             if (lang === "hmn") {
-              nativeText = this.hmongRpaToPhonetic(text);
-              rateForNative = 0.9 * rate;
-              pitchForNative = 0.92;
-              console.log(`[TTS] Android Native TTS ph\xE1t \xE2m ti\u1EBFng M\xF4ng qua \xE2m v\u1ECB: "${nativeText}"`);
+              console.log(`[TTS] Piper VITS V4 phát âm tiếng Mông MVN gốc: "${nativeText}" (rate=${rateForNative})`);
             } else {
-              console.log(`[TTS] Android Native TTS ph\xE1t \xE2m ti\u1EBFng Vi\u1EC7t: "${text}"`);
+              console.log(`[TTS] Android Native TTS phát âm tiếng Việt: "${text}"`);
             }
             const played = await playNativeAndWait(
-              (id) => window.AndroidLlama.speakNative(nativeText, "vi", rateForNative, pitchForNative, id)
+              (id) => window.AndroidLlama.speakNative(nativeText, nativeLang, rateForNative, pitchForNative, id)
             );
             if (played) return;
           }
@@ -1738,76 +1730,160 @@ ${text}`;
       STORAGE_KEY = "monglink.history.v2";
       Store = class {
         constructor() {
+          const initialSessions = this.loadAndMigrateSessions();
           this.state = {
             currentTab: "chat",
             // 'chat' | 'dictionary' | 'broadcast' | 'settings'
             direction: "vi_to_hmong",
             // 'vi_to_hmong' | 'hmong_to_vi'
-            messages: this.loadPersistedMessages(),
+            activeSessionId: this.createSessionId(),
+            messages: [],
             recordingState: "idle",
             // 'idle' | 'recording' | 'processing' | 'error'
             dictionaryFilter: "all",
             query: "",
             settings: settingsService.getSettings(),
-            broadcast: broadcastService.getState()
+            broadcast: broadcastService.getState(),
+            sessions: initialSessions
           };
           this.listeners = /* @__PURE__ */ new Set();
           broadcastService.subscribe((bState) => {
             this.setState({ broadcast: bState });
           });
         }
-        loadPersistedMessages() {
-          try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-              return JSON.parse(saved);
-            }
-          } catch (e) {
-            console.warn("Could not read from localStorage:", e);
-          }
-          return [
-            {
-              id: "msg_init",
-              timestamp: "08:30",
-              role: "officer",
-              original: "Ch\xE0o b\xE0 con, ch\xFAng t\xF4i l\xE0 C\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
-              translation: "Nhox z\xF4ngx p\xEAx x\xEAnhv, p\xEAz zos c\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
-              isHmongTranslation: true,
-              source: "corpus"
-            }
-          ];
+        createSessionId() {
+          return "sess_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
         }
-        persistMessages() {
+        buildSessionRecord(sessionId, msgs, existingCreatedAt) {
+          const clean = (msgs || []).filter((m) => m && m.id !== "msg_init");
+          if (clean.length === 0) return null;
+          const first = clean[0];
+          const last = clean[clean.length - 1];
+          const previewVi = first.isHmongTranslation ? first.original : first.translation || first.original;
+          const previewHmong = first.isHmongTranslation ? first.translation : first.original;
+          const now = Date.now();
+          const d = new Date(now);
+          const dateLabel = `${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} \xB7 ${d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" })}`;
+          return {
+            id: sessionId,
+            createdAt: existingCreatedAt || now,
+            updatedAt: now,
+            dateLabel,
+            messageCount: clean.length,
+            previewVi: String(previewVi || "").slice(0, 110),
+            previewHmong: String(previewHmong || "").slice(0, 110),
+            lastTime: last.timestamp || "",
+            messages: clean
+          };
+        }
+        loadAndMigrateSessions() {
+          const sessions = this.loadSessions();
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state.messages));
+            const legacyRaw = localStorage.getItem(STORAGE_KEY);
+            if (legacyRaw) {
+              const legacyMsgs = JSON.parse(legacyRaw);
+              if (Array.isArray(legacyMsgs)) {
+                const clean = legacyMsgs.filter((m) => m && m.id !== "msg_init");
+                if (clean.length > 0) {
+                  const firstId = clean[0].id || "";
+                  const alreadySaved = sessions.some((s) => Array.isArray(s.messages) && s.messages[0]?.id === firstId);
+                  if (!alreadySaved) {
+                    const rec = this.buildSessionRecord(this.createSessionId(), clean, Date.now() - 1000);
+                    if (rec) {
+                      sessions.unshift(rec);
+                      this.persistSessions(sessions.slice(0, 30));
+                    }
+                  }
+                }
+              }
+              localStorage.removeItem(STORAGE_KEY);
+            }
           } catch (e) {
-            console.warn("Could not save to localStorage:", e);
           }
+          return sessions.slice(0, 30);
+        }
+        syncActiveSession(messages) {
+          const clean = (messages || []).filter((m) => m && m.id !== "msg_init");
+          if (clean.length === 0) return this.state.sessions || [];
+          const existing = (this.state.sessions || []).find((s) => s.id === this.state.activeSessionId);
+          const rec = this.buildSessionRecord(this.state.activeSessionId, clean, existing?.createdAt);
+          if (!rec) return this.state.sessions || [];
+          const next = [rec, ...(this.state.sessions || []).filter((s) => s.id !== this.state.activeSessionId)].slice(0, 30);
+          this.persistSessions(next);
+          return next;
         }
         getState() {
           return this.state;
         }
         setState(updates) {
           this.state = { ...this.state, ...updates };
-          if ("messages" in updates) {
-            this.persistMessages();
-          }
           this.notify();
         }
         addMessage(msg) {
           const newMessages = [...this.state.messages, {
             id: "msg_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
             timestamp: (/* @__PURE__ */ new Date()).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+            createdAt: Date.now(),
             ...msg
           }];
-          this.setState({ messages: newMessages });
+          const nextSessions = this.syncActiveSession(newMessages);
+          this.setState({ messages: newMessages, sessions: nextSessions });
         }
-        clearMessages() {
-          this.setState({ messages: [] });
+        loadSessions() {
+          try {
+            const saved = localStorage.getItem("loiban_chat_sessions_v1");
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (Array.isArray(parsed)) return parsed;
+            }
+          } catch (e) {
+          }
+          return [];
+        }
+        persistSessions(sessions) {
+          try {
+            localStorage.setItem("loiban_chat_sessions_v1", JSON.stringify(sessions));
+          } catch (e) {
+          }
+        }
+        startNewSession() {
+          this.setState({ activeSessionId: this.createSessionId(), messages: [] });
+        }
+        restoreSession(sessionId) {
+          const target = (this.state.sessions || []).find((s) => s.id === sessionId);
+          if (!target) return;
+          this.setState({
+            activeSessionId: target.id,
+            messages: Array.isArray(target.messages) ? [...target.messages] : []
+          });
+        }
+        deleteSession(sessionId) {
+          const remaining = (this.state.sessions || []).filter((s) => s.id !== sessionId);
+          this.persistSessions(remaining);
+          if (this.state.activeSessionId === sessionId) {
+            this.setState({
+              activeSessionId: this.createSessionId(),
+              messages: [],
+              sessions: remaining
+            });
+          } else {
+            this.setState({ sessions: remaining });
+          }
+        }
+        clearAllSessions() {
+          this.persistSessions([]);
           try {
             localStorage.removeItem(STORAGE_KEY);
           } catch (e) {
           }
+          this.setState({
+            activeSessionId: this.createSessionId(),
+            messages: [],
+            sessions: []
+          });
+        }
+        clearMessages() {
+          this.clearAllSessions();
         }
         subscribe(listener) {
           this.listeners.add(listener);
@@ -2451,8 +2527,16 @@ ${text}`;
         }
         renderShell() {
           this.container.innerHTML = `
-      <!-- a) Direction Switch Bar -->
+      <!-- a) Symmetrical Direction Switch Bar (History left, Switcher center, New Chat right) -->
       <section class="direction-bar" aria-label="B\u1ED9 ch\u1ECDn chi\u1EC1u phi\xEAn d\u1ECBch">
+        <button class="btn-chat-history touch-target" id="btn-chat-history" type="button" title="L\u1ECBch s\u1EED h\u1ED9i tho\u1EA1i" aria-label="L\u1ECBch s\u1EED h\u1ED9i tho\u1EA1i">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+          <span class="chat-history-badge" id="chat-history-badge"></span>
+        </button>
         <div class="direction-control" role="group" aria-label="Chi\u1EC1u ng\xF4n ng\u1EEF">
           <button class="dir-btn active" id="btn-dir-vi" type="button" aria-pressed="true">
             ${STRINGS.direction.viToHmong}
@@ -2461,7 +2545,33 @@ ${text}`;
             ${STRINGS.direction.hmongToVi}
           </button>
         </div>
+        <button class="btn-chat-history touch-target" id="btn-chat-new" type="button" title="Cu\u1ED9c h\u1ED9i tho\u1EA1i m\u1EDBi" aria-label="Cu\u1ED9c h\u1ED9i tho\u1EA1i m\u1EDBi">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"></path>
+            <path d="M5 12h14"></path>
+          </svg>
+        </button>
       </section>
+
+      <!-- Chat Session History Sheet -->
+      <div class="chat-history-overlay" id="chat-history-overlay" role="dialog" aria-modal="true" aria-label="L\u1ECBch s\u1EED h\u1ED9i tho\u1EA1i">
+        <div class="chat-history-sheet">
+          <div class="chat-history-sheet-head">
+            <h2 class="chat-history-sheet-title">L\u1ECBch s\u1EED h\u1ED9i tho\u1EA1i</h2>
+            <div class="chat-history-head-actions">
+              <button type="button" class="btn-history-clear-all" id="btn-clear-all-sessions">X\xF3a t\u1EA5t c\u1EA3</button>
+              <button type="button" class="btn-history-close" id="btn-close-chat-history" aria-label="\u0110\xF3ng">\u2715</button>
+            </div>
+          </div>
+          <div class="chat-history-sheet-bar">
+            <button type="button" class="btn-new-chat-session" id="btn-new-chat-session">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Cu\u1ED9c h\u1ED9i tho\u1EA1i m\u1EDBi</span>
+            </button>
+          </div>
+          <div class="chat-history-list" id="chat-history-list"></div>
+        </div>
+      </div>
 
       <!-- b) Scrollable Chat Messages Area -->
       <main class="chat-scroll-area" id="chat-scroll-area" role="log" aria-live="polite">
@@ -2509,7 +2619,7 @@ ${text}`;
             </svg>
           </button>
           
-          <input type="text" id="chat-text-input" class="chat-text-field" placeholder="Nh\u1EADp c\xE2u ti\u1EBFng Vi\u1EC7t ho\u1EB7c Hmoob \u0111\u1EC3 d\u1ECBch..." autocomplete="off">
+          <input type="text" id="chat-text-input" class="chat-text-field" placeholder="Nh\u1EADp c\xE2u ti\u1EBFng Vi\u1EC7t ho\u1EB7c ti\u1EBFng M\xF4ng \u0111\u1EC3 d\u1ECBch..." autocomplete="off">
           
           <button type="submit" id="btn-chat-send" class="btn-send-chat" aria-label="G\u1EEDi v\xE0 D\u1ECBch">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
@@ -2607,6 +2717,36 @@ ${text}`;
             btnChips.classList.toggle("active", this.isChipsOpen);
           }
         }
+        renderChatSessions(sessions) {
+          const listEl = this.container.querySelector("#chat-history-list");
+          const clearBtn = this.container.querySelector("#btn-clear-all-sessions");
+          if (!listEl) return;
+          const activeId = store.getState().activeSessionId;
+          const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+          if (!sessions || sessions.length === 0) {
+            if (clearBtn) clearBtn.style.display = "none";
+            listEl.innerHTML = `<div class="chat-session-empty">Ch\u01B0a c\xF3 l\u1ECBch s\u1EED h\u1ED9i tho\u1EA1i n\xE0o.<br>M\u1ECDi l\u01B0\u1EE3t d\u1ECBch s\u1EBD \u0111\u01B0\u1EE3c t\u1EF1 \u0111\u1ED9ng l\u01B0u l\u1EA1i t\u1EA1i \u0111\xE2y.</div>`;
+            return;
+          }
+          if (clearBtn) clearBtn.style.display = "";
+          listEl.innerHTML = sessions.map((s) => {
+            const isCurrent = s.id === activeId;
+            return `
+            <div class="chat-session-card${isCurrent ? " is-active" : ""}">
+              <button type="button" class="chat-session-main" data-open-session="${esc(s.id)}">
+                <div class="chat-session-meta">
+                  <span>${esc(s.dateLabel)}</span>
+                  <span class="chat-session-count">${s.messageCount} l\u01B0\u1EE3t</span>
+                  ${isCurrent ? `<span class="chat-session-active-pill">\u0110ang m\u1EDF</span>` : ""}
+                </div>
+                <div class="chat-session-vi">${esc(s.previewVi)}</div>
+                ${s.previewHmong ? `<div class="chat-session-hmong">${esc(s.previewHmong)}</div>` : ""}
+              </button>
+              <button type="button" class="btn-delete-session" data-del-session="${esc(s.id)}" title="X\xF3a phi\xEAn n\xE0y" aria-label="X\xF3a phi\xEAn">\u2715</button>
+            </div>
+          `;
+          }).join("");
+        }
         bindEvents() {
           const btnVi = this.container.querySelector("#btn-dir-vi");
           const btnHmong = this.container.querySelector("#btn-dir-hmong");
@@ -2617,6 +2757,102 @@ ${text}`;
           const btnDockMic = this.container.querySelector("#btn-dock-mic");
           const btnMainMic = this.container.querySelector("#btn-main-mic");
           const btnCancelRecording = this.container.querySelector("#btn-cancel-recording");
+          const btnHistory = this.container.querySelector("#btn-chat-history");
+          const btnChatNew = this.container.querySelector("#btn-chat-new");
+          const historyOverlay = this.container.querySelector("#chat-history-overlay");
+          const btnCloseHistory = this.container.querySelector("#btn-close-chat-history");
+          const btnNewSession = this.container.querySelector("#btn-new-chat-session");
+          const btnClearAllSessions = this.container.querySelector("#btn-clear-all-sessions");
+          const historyListEl = this.container.querySelector("#chat-history-list");
+          const openHistory = () => {
+            this.renderChatSessions(store.getState().sessions || []);
+            if (historyOverlay) historyOverlay.classList.add("open");
+          };
+          const closeHistory = () => {
+            if (historyOverlay) historyOverlay.classList.remove("open");
+          };
+          if (btnHistory) btnHistory.addEventListener("click", openHistory);
+          if (btnChatNew) btnChatNew.addEventListener("click", () => store.startNewSession());
+          if (btnCloseHistory) btnCloseHistory.addEventListener("click", closeHistory);
+          if (historyOverlay) {
+            historyOverlay.addEventListener("click", (e) => {
+              if (e.target === historyOverlay) closeHistory();
+            });
+            let drawerTouchStartX = 0;
+            let drawerTouchStartY = 0;
+            historyOverlay.addEventListener("touchstart", (e) => {
+              if (!e.touches || e.touches.length !== 1) return;
+              drawerTouchStartX = e.touches[0].clientX;
+              drawerTouchStartY = e.touches[0].clientY;
+            }, { passive: true });
+            historyOverlay.addEventListener("touchend", (e) => {
+              if (!historyOverlay.classList.contains("open") || !e.changedTouches || e.changedTouches.length !== 1) return;
+              const dx = e.changedTouches[0].clientX - drawerTouchStartX;
+              const dy = Math.abs(e.changedTouches[0].clientY - drawerTouchStartY);
+              if (dx < -55 && Math.abs(dx) > dy * 1.2) {
+                closeHistory();
+              }
+            }, { passive: true });
+          }
+          let edgeStartX = -1;
+          let edgeStartY = 0;
+          this.container.addEventListener("touchstart", (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            const x = e.touches[0].clientX;
+            if (x <= 36 && historyOverlay && !historyOverlay.classList.contains("open")) {
+              edgeStartX = x;
+              edgeStartY = e.touches[0].clientY;
+            } else {
+              edgeStartX = -1;
+            }
+          }, { passive: true });
+          this.container.addEventListener("touchend", (e) => {
+            if (edgeStartX < 0 || !e.changedTouches || e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - edgeStartX;
+            const dy = Math.abs(e.changedTouches[0].clientY - edgeStartY);
+            edgeStartX = -1;
+            if (dx > 55 && dx > dy * 1.2) {
+              openHistory();
+            }
+          }, { passive: true });
+          if (btnNewSession) {
+            btnNewSession.addEventListener("click", () => {
+              store.startNewSession();
+              closeHistory();
+            });
+          }
+          if (btnClearAllSessions) {
+            btnClearAllSessions.addEventListener("click", () => {
+              store.clearAllSessions();
+            });
+          }
+          if (historyListEl) {
+            historyListEl.addEventListener("click", (e) => {
+              const delBtn = e.target.closest("[data-del-session]");
+              if (delBtn) {
+                e.stopPropagation();
+                store.deleteSession(delBtn.getAttribute("data-del-session"));
+                return;
+              }
+              const openBtn = e.target.closest("[data-open-session]");
+              if (openBtn) {
+                store.restoreSession(openBtn.getAttribute("data-open-session"));
+                closeHistory();
+              }
+            });
+          }
+          store.subscribe((st) => {
+            const badge = this.container.querySelector("#chat-history-badge");
+            const count = (st.sessions || []).length;
+            if (badge) badge.textContent = count > 0 ? String(count) : "";
+            if (historyOverlay && historyOverlay.classList.contains("open")) {
+              this.renderChatSessions(st.sessions || []);
+            }
+          });
+          this.renderChatSessions(store.getState().sessions || []);
+          const initBadge = this.container.querySelector("#chat-history-badge");
+          const initCount = (store.getState().sessions || []).length;
+          if (initBadge) initBadge.textContent = initCount > 0 ? String(initCount) : "";
           btnVi.addEventListener("click", () => {
             store.setState({ direction: "vi_to_hmong" });
           });
@@ -3232,7 +3468,7 @@ ${text}`;
           sampleWord: "C\xEAr / Ts\xEAr",
           samplePhonetic: "C\xEA (th\u1EDF s\xE2u)",
           meaning: "\u0110\u01B0\u1EDDng \u0111i / Nh\xE0 \u1EDF",
-          exampleSentence: "Muk c\xEAr roob nq\xEAx tsuv cev faz.",
+          exampleSentence: "Muk cêr tox tsuv chênhr fax.",
           exampleMeaning: "\u0110i \u0111\u01B0\u1EDDng \u0111\xE8o d\u1ED1c ph\u1EA3i c\u1EA9n th\u1EADn.",
           audioId: "vits_dict_c_06"
         },
@@ -3266,7 +3502,7 @@ ${text}`;
           sampleWord: "P\xEAx / N\xEAnhs",
           samplePhonetic: "P\xEA (ng\xE2n l\u1EEDng)",
           meaning: "B\xE0 con b\u1EA3n l\xE0ng",
-          exampleSentence: "P\xEAx x\xEAnhv hauv j\xEAx jok.",
+          exampleSentence: "Pox nhuôs hâur jok.",
           exampleMeaning: "B\xE0 con trong b\u1EA3n l\xE0ng.",
           audioId: "vits_ex_001"
         },
@@ -3302,7 +3538,7 @@ ${text}`;
           "id": "c_02",
           "category": "giay_to",
           "vi": "B\xE1c c\xE0i \u1EE9ng d\u1EE5ng VNeID tr\xEAn \u0111i\u1EC7n tho\u1EA1i \u0111\u1EC3 l\xE0m th\u1EE7 t\u1EE5c gi\u1EA5y t\u1EDD.",
-          "hmong": "Z\u01A1\u01B0s nruab \u1EE9ng d\u1EE5ng VNeID tr\xE2u xov t\xF4ng chi\xEA u\xF4 h\xE2ux l\u01B0v.",
+          "hmong": "Côx cài ứng dụng VNeID sâuv xor tôngx chiê uô ntâuz ntơưr.",
           "phonetic": "d\u1EDB nrua \u1EE9ng d\u1EE5ng VNeID rau x\u1ED1 t\xF4ng tria u\xF4 h\u1EA9u l\u1EEB",
           "scenario": "H\u01B0\u1EDBng d\u1EABn b\xE0 con c\xE0i \u0111\u1EB7t \u0111\u1ECBnh danh \u0111i\u1EC7n t\u1EED VNeID.",
           "audioId": "vits_dict_c_02"
@@ -3374,7 +3610,7 @@ ${text}`;
           "id": "c_10",
           "category": "cu_tru",
           "vi": "Ai l\xE0 ch\u1EE7 h\u1ED9 \u0111\u1EE9ng t\xEAn trong gia \u0111\xECnh c\u1EE7a b\xE1c?",
-          "hmong": "Tus tswv ts\xEAr hauv cox ts\xEAr zos l\xEAnhx t\u01B0s?",
+          "hmong": "Lênhx tưs zos tuk tsưr tsêr nhoz hâur cox tsêr nênhs luz bê?",
           "phonetic": "t\xFA tr\u1EEB tr\xEA h\u1EA3u c\u1ECD tr\xEA d\xF2 l\u1EC1nh t\u01B0",
           "scenario": "X\xE1c \u0111\u1ECBnh ch\u1EE7 h\u1ED9 ph\u1EE5c v\u1EE5 c\u1EADp nh\u1EADt d\u1EEF li\u1EC7u d\xE2n c\u01B0.",
           "audioId": "vits_dict_c_10"
@@ -3383,7 +3619,7 @@ ${text}`;
           "id": "c_11",
           "category": "phap_luat",
           "vi": "Nh\xE0 n\u01B0\u1EDBc c\u1EA5m d\xF9ng s\xFAng k\xEDp, b\xE1c \u0111em n\u1ED9p cho C\xF4ng an x\xE3 nh\xE9.",
-          "hmong": "Nh\xE0 n\u01B0\u1EDBc c\u1EA5m phom kws, z\u01A1\u01B0s chox tu\xF4x n\u1ED9p r\xE2u c\xF4ng an x\xE3 o.",
+          "hmong": "Têz qơưk tsi puz zôngv súng kíp, côx chox tuôx trâu Công an xã nar.",
           "phonetic": "nh\xE0 n\u01B0\u1EDBc c\u1EA5m phom c\u1EEB, d\u1EDB tr\xF3 tu\xF4 n\u1ED9p rau c\xF4ng an x\xE3 o",
           "scenario": "Tuy\xEAn truy\u1EC1n v\u1EADn \u0111\u1ED9ng thu h\u1ED3i s\xFAng k\xEDp t\u1EF1 ch\u1EBF s\u0103n b\u1EAFn.",
           "audioId": "vits_dict_c_11"
@@ -3392,7 +3628,7 @@ ${text}`;
           "id": "c_12",
           "category": "phap_luat",
           "vi": "T\u1EF1 gi\xE1c giao n\u1ED9p s\xFAng s\u0103n v\xE0 ph\xE1o n\u1ED5 s\u1EBD kh\xF4ng b\u1ECB x\u1EED ph\u1EA1t.",
-          "hmong": "Txaus si\xEAz mu\xF4x phom thi\xEAz ph\xE1o n\u1ED9p ces tsik tr\xE2us ph\u1EA1t.",
+          "hmong": "Chiv chir xa fov lox thiêz pháo nổ zuôr tsik trâus xưv bluô.",
           "phonetic": "tr\xE2u si\xEA mu\xF4 phom thi\xEA ph\xE1o n\u1ED9p ch\xE8 tr\xEC tr\u1EA7u ph\u1EA1t",
           "scenario": "Ch\xEDnh s\xE1ch khoan h\u1ED3ng c\u1EE7a Nh\xE0 n\u01B0\u1EDBc \u0111\u1ED1i v\u1EDBi ng\u01B0\u1EDDi t\u1EF1 gi\xE1c giao n\u1ED9p v\u0169 kh\xED.",
           "audioId": "vits_dict_c_12"
@@ -3401,7 +3637,7 @@ ${text}`;
           "id": "c_13",
           "category": "phap_luat",
           "vi": "Gia \u0111\xECnh b\u1ECB k\u1EBB gian tr\u1ED9m c\u1EAFp tr\xE2u b\xF2 h\xE3y b\xE1o ngay cho C\xF4ng an.",
-          "hmong": "Tr\xE2us n\xEAnhs nyiaz nyuj l\u01A1\u01B0v, qhia tr\xE2u c\xF4ng an x\xE3 tsik l\u01A1\u01B0v.",
+          "hmong": "Chuôz zis trâus nênhs fêv nziêk đas tưx nhux mak kriê tav sim trâu Công an.",
           "phonetic": "tr\u1EA7u n\u1EC1nh nh\u0129 nyu l\u1EDD, khi\u1EA3 rau c\xF4ng an x\xE3 tr\xEC l\u1EDD",
           "scenario": "Ti\u1EBFp nh\u1EADn tin b\xE1o t\u1ED9i ph\u1EA1m tr\u1ED9m c\u1EAFp t\xE0i s\u1EA3n c\u1EE7a b\xE0 con.",
           "audioId": "vits_dict_c_13"
@@ -3419,7 +3655,7 @@ ${text}`;
           "id": "c_15",
           "category": "phap_luat",
           "vi": "B\xE0 con c\u1EA3nh gi\xE1c, kh\xF4ng nghe l\u1EDDi k\u1EBB x\u1EA5u l\u1EEBa \u0111\u1EA3o tr\xEAn m\u1EA1ng.",
-          "hmong": "Cev faz n\xEAnhs dag ntxias s\xE2uv m\u1EA1ng xov t\xF4ng, tsik tr\xE2us mloog.",
+          "hmong": "Pox nhuôs sơưr đơưk seiz jông, tsi mnôngs nênhs fêv hêik nziêk đas sâuv mạng.",
           "phonetic": "c\u1ECD f\xE1 n\u1EC1nh \u0111\u1EA1 ch\xECa s\u1EA9u m\u1EA1ng x\u1ED1 t\xF4ng, tr\xEC tr\u1EA7u mloong",
           "scenario": "Tuy\xEAn truy\u1EC1n ph\xF2ng ch\u1ED1ng l\u1EEBa \u0111\u1EA3o chi\u1EBFm \u0111o\u1EA1t t\xE0i s\u1EA3n qua m\u1EA1ng vi\u1EC5n th\xF4ng.",
           "audioId": "vits_dict_c_15"
@@ -3428,7 +3664,7 @@ ${text}`;
           "id": "c_16",
           "category": "ma_tuy",
           "vi": "Thu\u1ED1c phi\u1EC7n v\xE0 ma t\xFAy l\xE0m tan n\xE1t gia \u0111\xECnh, h\u1EA1i s\u1EE9c kh\u1ECFe.",
-          "hmong": "Tshuaj y\xEAx u\xF4 h\u1EA1i ts\xEAr n\xEAnhs thi\xEAz luz cev, tsik tr\xE2us \u0111ros.",
+          "hmong": "Yuôx zêx thiêz zax zênhz uô ruôr hiêv chuôz zis, uô ruôr hiêv đas jos.",
           "phonetic": "tru\u1EA3 y\u1EC1ng u\xF4 h\u1EA1i tr\xEA n\u1EC1nh thi\xEA l\xF9 c\u1ECD, tr\xEC tr\u1EA7u \u0111ros",
           "scenario": "Tuy\xEAn truy\u1EC1n ph\xF2ng ch\u1ED1ng hi\u1EC3m h\u1ECDa ma t\xFAy v\xE0 thu\u1ED1c phi\u1EC7n.",
           "audioId": "vits_dict_c_16"
@@ -3437,7 +3673,7 @@ ${text}`;
           "id": "c_17",
           "category": "ma_tuy",
           "vi": "Ng\u01B0\u1EDDi nghi\u1EC7n ma t\xFAy h\xE3y \u0111\u1EBFn C\xF4ng an x\xE3 \u0111\u1EC3 \u0111\u01B0\u1EE3c gi\xFAp \u0111\u1EE1 cai nghi\u1EC7n.",
-          "hmong": "N\xEAnhs h\xE2u tshuaj y\xEAx tu\xF4x c\xF4ng an x\xE3 chi\xEA t\xE2u paz.",
+          "hmong": "Nênhs zôngv zax zênhz thov muk Công an xã chiê tâu paz txiêr zax zênhz.",
           "phonetic": "n\u1EC1nh h\xE2u tru\u1EA3 y\u1EC1ng tu\xF4 c\xF4ng an x\xE3 tria t\xE2u p\xE1",
           "scenario": "V\u1EADn \u0111\u1ED9ng ng\u01B0\u1EDDi nghi\u1EC7n tham gia c\xE1c ch\u01B0\u01A1ng tr\xECnh cai nghi\u1EC7n c\u1ED9ng \u0111\u1ED3ng.",
           "audioId": "vits_dict_c_17"
@@ -3446,7 +3682,7 @@ ${text}`;
           "id": "c_18",
           "category": "xuat_nhap_canh",
           "vi": "V\u01B0\u1EE3t bi\xEAn tr\xE1i ph\xE9p l\xE0 vi ph\u1EA1m ph\xE1p lu\u1EADt v\xE0 r\u1EA5t nguy hi\u1EC3m.",
-          "hmong": "Hla ciam t\xEAz zais zos txhaum cai thi\xEAz tr\xE2us nguy hi\u1EC3m.",
+          "hmong": "Hla đriv têz tsi trơưk chei zos uô cxâuv pháp luật thiêz riêz nênhs hênhr.",
           "phonetic": "hla triam t\u1EBF d\xE0i d\xF2 th\u1EA7m cai thi\xEA tr\u1EA7u nguy hi\u1EC3m",
           "scenario": "Tuy\xEAn truy\u1EC1n ph\xF2ng ch\u1ED1ng xu\u1EA5t nh\u1EADp c\u1EA3nh tr\xE1i ph\xE9p qua \u0111\u01B0\u1EDDng m\xF2n bi\xEAn gi\u1EDBi.",
           "audioId": "vits_dict_c_18"
@@ -3455,7 +3691,7 @@ ${text}`;
           "id": "c_19",
           "category": "xuat_nhap_canh",
           "vi": "Qua l\u1EA1i bi\xEAn gi\u1EDBi ph\u1EA3i l\xE0m th\u1EE7 t\u1EE5c gi\u1EA5y t\u1EDD \u0111\xFAng quy \u0111\u1ECBnh.",
-          "hmong": "Hla ciam t\xEAz r\u01A1\u01B0s cai tsuv u\xF4 l\u01A1\u01B0r quy \u0111\u1ECBnh ph\xE1p lu\u1EADt.",
+          "hmong": "Muk lok đhâu ntus đriv tsuv uô ntâuz ntơưr trơưk cui tinhv.",
           "phonetic": "hla triam t\u1EBF r\u1EDB cai tr\u0169 u\xF4 l\u01A1\u01B0 quy \u0111\u1ECBnh ph\xE1p lu\u1EADt",
           "scenario": "H\u01B0\u1EDBng d\u1EABn quy ch\u1EBF bi\xEAn gi\u1EDBi v\xE0 xu\u1EA5t nh\u1EADp c\u1EA3nh h\u1EE3p ph\xE1p.",
           "audioId": "vits_dict_c_19"
@@ -3491,7 +3727,7 @@ ${text}`;
           "id": "c_23",
           "category": "phap_luat",
           "vi": "M\xF9a m\u01B0a \u0111i \u0111\u01B0\u1EDDng \u0111\xE8o d\u1ED1c s\u1EA1t l\u1EDF b\xE0 con ph\u1EA3i c\u1EA9n th\u1EADn.",
-          "hmong": "Muk c\xEAr roob nq\xEAx ar s\u1EA1t l\u1EDF p\xEAx x\xEAnhv tsuv cev faz.",
+          "hmong": "Cheix ntux nas muk cêr tox siêz ar poz tsôngv box tsuv chênhr fax.",
           "phonetic": "m\xF9 c\xEA r\xF4ng nq\xE8 \u1EA1 s\u1EA1t l\u1EDF p\xEA x\u1EC7nh tr\u0169 c\u1ECD f\xE1",
           "scenario": "Nh\u1EAFc nh\u1EDF an to\xE0n giao th\xF4ng m\xF9a m\u01B0a l\u0169 tr\xEAn \u0111\u1ECBa b\xE0n x\xE3 Nguy\u1EC5n Hu\u1EC7.",
           "audioId": "vits_dict_c_23"
@@ -3691,7 +3927,9 @@ ${text}`;
         }
         playItem(item, rate = 1, btn = null) {
           if (btn) btn.classList.add("playing");
-          return translatorService.speak(item.hmong, "hmn", item.vi, rate === 1 ? null : rate).catch(() => {
+          const wc = (item.hmong || "").trim().split(/\s+/).filter(Boolean).length;
+          const learnRate = rate === 1 ? (wc === 1 ? 0.50 : wc === 2 ? 0.68 : 0.78) : rate;
+          return translatorService.speak(item.hmong, "hmn", item.vi, learnRate).catch(() => {
           }).finally(() => {
             if (btn) btn.classList.remove("playing");
           });
@@ -4234,51 +4472,72 @@ ${text}`;
       BROADCAST_PRESETS = [
         {
           id: "bc_01",
-          category: "an_toan",
-          vi: "B\xE0 con \u0111i l\u1EA1i tr\xEAn \u0111\u01B0\u1EDDng \u0111\xE8o d\u1ED1c s\u1EA1t l\u1EDF ph\u1EA3i c\u1EA9n th\u1EADn.",
-          hmong: "P\xEAx x\xEAnhv muk c\xEAr roob nq\xEAx ar s\u1EA1t l\u1EDF tsuv cev faz.",
+          category: "cu_tru_vneid",
+          vi: "Thông báo, thông báo! 19 giờ tối nay, mời bà con có mặt tại nhà văn hóa bản để Công an xã họp triển khai công việc và phổ biến pháp luật.",
+          hmong: "Kriê pâuz, kriê pâuz! 19 tênhr tsâuk ntux no, chơư pox nhuôs tuôx tsêr vênhx huôv jok chiê Công an xã siz thav uô hâux lưv thiêz kriê cêr chei.",
           verified: true
         },
         {
           id: "bc_02",
-          category: "chao_hoi",
-          vi: "Xin ch\xE0o b\xE0 con nh\xE2n d\xE2n trong x\xF3m b\u1EA3n.",
-          hmong: "Nhox z\xF4ngx cov p\xEAx x\xEAnhv hauv j\xEAx jok.",
+          category: "cu_tru_vneid",
+          vi: "Đề nghị các hộ gia đình mang căn cước công dân đến trụ sở Công an xã làm thủ tục VNeID và khai báo cư trú theo lịch đã thông báo.",
+          hmong: "Hêik chor ziv chuôz zis chox căn cước công dân muk trâu Công an xã uô ntơưr VNeID thiêz kriê qơư nhoz trơưk li six hơưv tưz tso tơưv.",
           verified: true
         },
         {
           id: "bc_03",
-          category: "cam_on",
-          vi: "C\u1EA3m \u01A1n b\xE0 con \u0111\xE3 t\xEDch c\u1EF1c h\u1ED7 tr\u1EE3 C\xF4ng an x\xE3 gi\u1EEF g\xECn an ninh tr\u1EADt t\u1EF1.",
-          hmong: "U\xF4 ts\xE2uk cov p\xEAx x\xEAnhv t\u01B0z \u0111ros c\xF4ng an x\xE3 u\xF4 c\xEA.",
+          category: "an_toan",
+          vi: "Bà con lưu ý thời gian tiêm chủng, khám sức khỏe định kỳ cho trẻ em và người cao tuổi tại trạm y tế xã.",
+          hmong: "Pox nhuôs njo six hơưv cxax yuôx phax moz, seiz njuôk shuôs đas jos trâu mê nhuôv thiêz nênhs lâuk ntơưv trạm y tế xã.",
           verified: true
         },
         {
           id: "bc_04",
-          category: "phong_chong_ma_tuy",
-          vi: "To\xE0n d\xE2n t\xEDch c\u1EF1c tham gia ph\xF2ng ch\u1ED1ng ma t\xFAy, b\u1EA3o v\u1EC7 b\u1EA3n l\xE0ng.",
-          hmong: "Tangs j\xEAx jok c\xEA u\xF4 c\xEA tiv thaiv tshuaj y\xEAx hauv jok.",
+          category: "canh_giac_toi_pham",
+          vi: "Thông báo cảnh báo: Công an xã không bao giờ gọi điện yêu cầu bà con chuyển tiền hoặc đọc mã OTP ngân hàng. Tuyệt đối không chuyển tiền cho người lạ!",
+          hmong: "Canhv pov: Công an xã tsi so hu xor tôngx thor pox nhuôs xa nhiêx lok sik shor mã OTP zênhx hangx. Tsi cxoz xa nhiêx trâu nênhs txơưr!",
           verified: true
         },
         {
           id: "bc_05",
-          category: "giao_nop_vu_khi",
-          vi: "V\u1EADn \u0111\u1ED9ng b\xE0 con t\u1EF1 gi\xE1c giao n\u1ED9p s\xFAng k\xEDp, v\u0169 kh\xED t\u1EF1 ch\u1EBF \u0111\u1EC3 b\u1EA3o \u0111\u1EA3m an to\xE0n.",
-          hmong: "C\u1EA5m tu\xF4 thi\xEAz khaws phom kws, mu\xF4x tu\xF4x r\xE2u c\xF4ng an x\xE3.",
+          category: "phong_chong_ma_tuy",
+          vi: "Giữ gìn an ninh trật tự thôn bản: không nghe theo lời xúi giục xấu, không vượt biên trái phép, không tàng trữ hay vận chuyển chất cấm.",
+          hmong: "Tuôr truôx ngaz tuk jêx jok: tsi mnôngs luk hêik zax zênhz, tsi muk đhâu ntus đriv tsi trơưk chei, tsi khưr lok sik thâux gra zax zênhz.",
           verified: true
         },
         {
           id: "bc_06",
-          category: "cu_tru_vneid",
-          vi: "B\xE0 con c\xE0i \u1EE9ng d\u1EE5ng VNeID v\xE0 mang c\u0103n c\u01B0\u1EDBc \u0111\u1EBFn nh\xE0 v\u0103n h\xF3a \u0111\u1EC3 l\xE0m th\u1EE7 t\u1EE5c.",
-          hmong: "Cox nruab VNeID tr\xE2u xov t\xF4ng thi\xEAz chox th\u1EBB c\u0103n c\u01B0\u1EDBc tu\xF4x u\xF4 h\xE2ux l\u01B0v.",
+          category: "giao_nop_vu_khi",
+          vi: "Vận động bà con tự giác mang súng tự chế, vũ khí, pháo nổ đến đồn Công an xã Nguyễn Huệ giao nộp để bảo đảm an toàn cho bản làng.",
+          hmong: "Vênhv tôngv pox nhuôs chiv chir chox súng tự chế, vũ khí, pháo nổ muk đồn Công an xã Nguyễn Huệ giao nộp chiê por hưv truôx tuk trâu jêx jok.",
           verified: true
         },
         {
           id: "bc_07",
-          category: "canh_giac_toi_pham",
-          vi: "B\xE0 con n\xE2ng cao c\u1EA3nh gi\xE1c ph\xF2ng ch\u1ED1ng tr\u1ED9m c\u1EAFp v\xE0 kh\xF4ng v\u01B0\u1EE3t bi\xEAn tr\xE1i ph\xE9p.",
-          hmong: "Cev faz n\xEAnhs nyiaz khangz thi\xEAz tsik tr\xE2us hla ciam t\xEAz zais.",
+          category: "an_toan",
+          vi: "Chấp hành nghiêm Luật Giao thông đường bộ: đi đúng phần đường, đội mũ bảo hiểm, không uống rượu bia khi điều khiển xe.",
+          hmong: "Uô trơưk chei zoz thôngz cêr ar: muk hâur phênhv cêr, ntông câuk mov por hưv tâuz hâu, tsi hâuk chơưr bia thâuv tsar yêz.",
+          verified: true
+        },
+        {
+          id: "bc_08",
+          category: "phap_luat",
+          vi: "Không tảo hôn, không hôn nhân cận huyết thống để bảo vệ sức khỏe và tương lai con em chúng ta.",
+          hmong: "Tsi siz zuôr nzor, tsi siz zuôr cxênhz jê chiê por hưv đas jos thiêz cêr uô nox uô hâuk trâu pêz chor mê nhuôv tov kaz.",
+          verified: true
+        },
+        {
+          id: "bc_09",
+          category: "an_toan",
+          vi: "Thời tiết chuyển rét đậm, rét hại, bà con che chắn chuồng trại, khóa cổng phòng trộm trâu bò và giữ ấm cho gia súc.",
+          hmong: "Qiv hơưv hlôngr trâu ntux no njiv, pox nhuôs xor thêir qơư tu zus, xâur trôngx vas phax tar tơưs nhux thiêz tu cov cuz trâu tsiêx cxu.",
+          verified: true
+        },
+        {
+          id: "bc_10",
+          category: "an_toan",
+          vi: "Bà con chủ động kiểm tra mái nhà, khu vực dốc cao, sẵn sàng di dời khi có mưa lớn, lũ quét, sạt lở đất.",
+          hmong: "Pox nhuôs tsuv qênhz shuôk tsêr, thax tsav tox siêz, bax txar qơư nhoz thâuv muôx ntux nas lox, đêx cuôr yôngz, ar poz.",
           verified: true
         }
       ];
@@ -4770,6 +5029,24 @@ ${text}`;
             e.stopPropagation();
             broadcastService.clearHistory();
           });
+          const bcHistoryList = this.container.querySelector("#bc-history-list");
+          if (bcHistoryList) {
+            bcHistoryList.addEventListener("click", (e) => {
+              const btn = e.target.closest(".bc-history-item-btn");
+              if (!btn) return;
+              const idx = parseInt(btn.getAttribute("data-hist-idx"), 10);
+              const item = (broadcastService.getState().history || [])[idx];
+              if (!item) return;
+              broadcastService.setSentence({
+                id: item.id || "bc_replay_" + Date.now(),
+                vi: item.sentenceVi || "",
+                hmong: item.sentenceHmong || "",
+                verified: true
+              });
+              const card = this.container.querySelector(".broadcast-sentence-card");
+              if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            });
+          }
         }
         openFullScreen() {
           const modal = this.container.querySelector("#bc-fullscreen-modal");
@@ -4843,14 +5120,16 @@ ${text}`;
             if (state.history.length === 0) {
               historyList.innerHTML = `<div style="color: var(--muted); padding: 8px 0; font-size: 13px;">${STRINGS.broadcast.emptyHistory}</div>`;
             } else {
-              historyList.innerHTML = state.history.map((item) => `
-          <div class="bc-history-item">
+              historyList.innerHTML = state.history.map((item, idx) => `
+          <button type="button" class="bc-history-item-btn" data-hist-idx="${idx}" title="Ch\u1EA1m \u0111\u1EC3 n\u1EA1p l\u1EA1i c\xE2u n\xE0y l\xEAn loa">
             <div class="bc-hist-head">
-              <span class="bc-hist-time">${item.time}</span>
+              <span class="bc-hist-time">${item.time || ""}</span>
               <span class="bc-hist-count">\u0110\xE3 ph\xE1t ${item.playedTimes} l\u1EA7n</span>
+              <span class="bc-hist-replay-pill">Ph\xE1t l\u1EA1i</span>
             </div>
-            <div class="bc-hist-text">${item.sentenceHmong}</div>
-          </div>
+            ${item.sentenceVi ? `<div class="bc-hist-vi">${String(item.sentenceVi).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</div>` : ""}
+            <div class="bc-hist-hmong">${String(item.sentenceHmong || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")}</div>
+          </button>
         `).join("");
             }
           }
@@ -5003,12 +5282,24 @@ ${text}`;
         <section class="settings-card" aria-labelledby="head-display">
           <h2 class="settings-group-title" id="head-display">${STRINGS.settings.groupDisplay}</h2>
 
-          <label class="toggle-setting-row" for="chk-contrast">
-            <div class="toggle-text-col">
-              <span class="setting-label">${STRINGS.settings.highContrastLabel}</span>
-              <span class="setting-desc">${STRINGS.settings.highContrastDesc}</span>
+          <div class="setting-item-col" style="margin-bottom: 12px;">
+            <span class="setting-label" style="margin-bottom: 6px; display: block;">Ch\u1EBF \u0111\u1ED9 giao di\u1EC7n</span>
+            <div class="theme-scale-control" role="group" aria-label="Ch\u1EBF \u0111\u1ED9 giao di\u1EC7n">
+              <button class="theme-btn ${s.theme !== "dark" ? "active" : ""}" data-theme-val="light" type="button">
+                \u2600\uFE0F S\xE1ng
+              </button>
+              <button class="theme-btn ${s.theme === "dark" ? "active" : ""}" data-theme-val="dark" type="button">
+                \u{1F319} T\u1ED1i
+              </button>
             </div>
-            <input type="checkbox" class="toggle-switch-input" id="chk-contrast" ${s.highContrast ? "checked" : ""}>
+          </div>
+
+          <label class="toggle-setting-row" for="chk-contrast" id="row-contrast-setting" style="${s.theme === "dark" ? "opacity: 0.45;" : ""}">
+            <div class="toggle-text-col">
+              <span class="setting-label">T\u0103ng \u0111\u1ED9 t\u01B0\u01A1ng ph\u1EA3n</span>
+              <span class="setting-desc">\xC1p d\u1EE5ng cho ch\u1EBF \u0111\u1ED9 S\xE1ng, r\xF5 n\xE9t h\u01A1n d\u01B0\u1EDBi tr\u1EDDi n\u1EAFng g\u1EAFt.</span>
+            </div>
+            <input type="checkbox" class="toggle-switch-input" id="chk-contrast" ${s.highContrast ? "checked" : ""} ${s.theme === "dark" ? "disabled" : ""}>
             <span class="toggle-switch-slider"></span>
           </label>
 
@@ -5085,7 +5376,6 @@ ${text}`;
           const rateDisplay = this.container.querySelector("#speech-rate-display");
           const testSpeechBtn = this.container.querySelector("#btn-test-speech");
           const fontBtns = this.container.querySelectorAll("[data-scale]");
-          const contrastChk = this.container.querySelector("#chk-contrast");
           const wakeChk = this.container.querySelector("#chk-wakelock");
           const hapticsChk = this.container.querySelector("#chk-haptics");
           const clearChatBtn = this.container.querySelector("#btn-clear-chat-settings");
@@ -5120,9 +5410,24 @@ ${text}`;
               settingsService.saveSettings({ fontScale: scale });
             });
           });
-          contrastChk.addEventListener("change", (e) => {
-            settingsService.saveSettings({ highContrast: e.target.checked });
+          const themeBtns = this.container.querySelectorAll(".theme-btn");
+          const contrastChk = this.container.querySelector("#chk-contrast");
+          const contrastRow = this.container.querySelector("#row-contrast-setting");
+          themeBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const t = btn.dataset.themeVal || "light";
+              themeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+              const isDark = t === "dark";
+              if (contrastChk) contrastChk.disabled = isDark;
+              if (contrastRow) contrastRow.style.opacity = isDark ? "0.45" : "";
+              settingsService.saveSettings({ theme: t });
+            });
           });
+          if (contrastChk) {
+            contrastChk.addEventListener("change", (e) => {
+              settingsService.saveSettings({ highContrast: e.target.checked });
+            });
+          }
           wakeChk.addEventListener("change", (e) => {
             settingsService.saveSettings({ keepScreenOn: e.target.checked });
             if (broadcastService.getState().isPlaying) {

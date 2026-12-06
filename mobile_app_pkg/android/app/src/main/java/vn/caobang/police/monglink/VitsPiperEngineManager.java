@@ -67,9 +67,9 @@ public class VitsPiperEngineManager {
             {"\\bCSGT\\b", "cảnh sát giao thông"},
             {"\\bCAX\\b", "công an xã"},
             {"\\bSĐT\\b", "số điện thoại"},
-            {"\\bVNeID\\b", "vê nê, i đê"},
-            {"\\bOTP\\b", "ô, tê, pê"},
-            {"\\bQR\\b", "quy, rờ"},
+            {"\\bVNeID\\b", "vi en e ai đi"},
+            {"\\bOTP\\b", "ô ti pi"},
+            {"\\bQR\\b", "kiu a"},
             {"\\bZalo\\b", "da lô"},
             {"\\bWifi\\b", "oai phai"},
             {"\\bWiFi\\b", "oai phai"},
@@ -324,7 +324,7 @@ public class VitsPiperEngineManager {
 
         new Thread(() -> {
             try {
-                Log.i(TAG, "[*] Đang khởi tạo VITS Piper Voice-1 ONNX Engine (NFD text-phoneme, lengthScale=1.15)...");
+                Log.i(TAG, "[*] Đang khởi tạo VITS Piper Voice-1 ONNX Engine (NFD text-phoneme, lengthScale=0.98)...");
 
                 File vitsDir = new File(context.getFilesDir(), "vits");
                 if (!vitsDir.exists()) {
@@ -371,9 +371,9 @@ public class VitsPiperEngineManager {
                 vitsConfig.setModel(modelFile.getAbsolutePath());
                 vitsConfig.setTokens(tokensFile.getAbsolutePath());
                 vitsConfig.setDataDir("");
-                vitsConfig.setNoiseScale(0.50f);
-                vitsConfig.setNoiseScaleW(0.65f);
-                vitsConfig.setLengthScale(1.15f);
+                vitsConfig.setNoiseScale(0.45f);
+                vitsConfig.setNoiseScaleW(0.55f);
+                vitsConfig.setLengthScale(0.98f);
 
                 OfflineTtsModelConfig modelConfig = new OfflineTtsModelConfig();
                 modelConfig.setVits(vitsConfig);

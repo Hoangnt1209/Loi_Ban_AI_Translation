@@ -238,16 +238,4 @@ python -u evaluation\eval_v23_multiturn_100.py --gguf <model.gguf> --out evaluat
 
 ## Presentation & Chart Design Rules (MANDATORY)
 
-1. **Model Name vs. Version Rule**:
-   - **Different architectures are NEVER called `Version 1 / 2 / 3 / 4`** — name them directly by architecture: **`Qwen2.5-3B`**, **`Sailor2-1B`**, **`HY-MT1.5-1.8B`**, **`Hy-MT3-1.8B`**.
-   - **Use `V1, V2, V3...` ONLY for upgrades within the SAME model architecture** (e.g., `Hy-MT3-1.8B V1 → V2`, `Zipformer V1 → V2`, `Piper VITS V1 → V2`). Never expose messy internal experiment tags (`V10.1`, `V14.3`, `V26`, `V28`) on external slides.
-2. **Unified Model & Pillar Color Palette (NEVER deviate)**:
-   - `Qwen2.5-3B`: Slate `#64748B`
-   - `Sailor2-1B`: Sky Blue `#0284C7`
-   - `HY-MT1.5-1.8B`: Royal Indigo `#4F46E5`
-   - `Hy-MT3-1.8B` (Champion): Deep Teal `#0F766E`
-   - 3 Core Pillars: **ASR** `#0D9488`, **LLM** `#4F46E5`, **TTS** `#D97706`
-   - Typography & Canvas: Title/Label `#0F172A`, Subtitle/Muted `#475569`, Grid `#E2E8F0`, Canvas `#FFFFFF`.
-3. **Zero Parentheses Clutter Rule**:
-   - Do NOT wrap units, tags, or metadata in parentheses `(...)` across chart titles, axis labels, bar labels, or captions.
-   - Use clean line breaks, middle dots `·`, or concise subtitles instead (e.g., `1,21 GB · Q5_K_M`, `MacroAvg12 chrF++`, `Tổng 187.731 mẫu · 0% rò rỉ kiểm thử`).
+- Xem đầy đủ quy tắc đặt tên Model vs. Version, bảng màu chuẩn đồng bộ slide `Rồng rắn lên mây pptx.pdf`, và quy tắc không lạm dụng ngoặc đơn tại **`GEMINI.md`** (tự động nạp song song với `AGENTS.md`).

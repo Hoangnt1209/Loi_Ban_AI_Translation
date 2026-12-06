@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Base64;
 import android.util.Log;
 
+import com.k2fsa.sherpa.onnx.OnlineLMConfig;
 import com.k2fsa.sherpa.onnx.OnlineModelConfig;
 import com.k2fsa.sherpa.onnx.OnlineRecognizer;
 import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig;
@@ -57,29 +58,37 @@ public class ZipformerEngineManager {
                 File decoderFile = new File(zipformerDir, "decoder.int8.onnx");
                 File joinerFile = new File(zipformerDir, "joiner.int8.onnx");
                 File tokensFile = new File(zipformerDir, "tokens.txt");
+                File lmFile = new File(zipformerDir, "mvn_rnn_lm_v2.int8.onnx");
                 File bpeVocabFile = new File(zipformerDir, "bpe.vocab");
                 File hotwordsFile = new File(zipformerDir, "hotwords.txt");
-                File versionStamp = new File(zipformerDir, "zipformer_v4.stamp");
+                File versionStamp = new File(zipformerDir, "zipformer_v7_soup50.stamp");
 
                 if (!versionStamp.exists()) {
                     copyValidatedAsset(context, modelAssets + "/encoder.int8.onnx", encoderFile, 40000000L);
                     copyValidatedAsset(context, modelAssets + "/decoder.int8.onnx", decoderFile, 150000L);
                     copyValidatedAsset(context, modelAssets + "/joiner.int8.onnx", joinerFile, 80000L);
                     copyValidatedAsset(context, modelAssets + "/tokens.txt", tokensFile, 1000L);
+                    if (assetExists(context, modelAssets + "/mvn_rnn_lm_v2.int8.onnx")) {
+                        copyValidatedAsset(context, modelAssets + "/mvn_rnn_lm_v2.int8.onnx", lmFile, 1000000L);
+                    }
                     if (hotwordsFile.exists()) hotwordsFile.delete();
                     if (bpeVocabFile.exists()) bpeVocabFile.delete();
                     try (FileOutputStream out = new FileOutputStream(versionStamp)) {
-                        out.write("v4".getBytes());
+                        out.write("v7_soup50_rnnlm_v2".getBytes());
                     }
                 } else {
                     copyAssetIfNeeded(context, modelAssets + "/encoder.int8.onnx", encoderFile, 40000000L);
                     copyAssetIfNeeded(context, modelAssets + "/decoder.int8.onnx", decoderFile, 150000L);
                     copyAssetIfNeeded(context, modelAssets + "/joiner.int8.onnx", joinerFile, 80000L);
                     copyAssetIfNeeded(context, modelAssets + "/tokens.txt", tokensFile, 1000L);
+                    if (assetExists(context, modelAssets + "/mvn_rnn_lm_v2.int8.onnx")) {
+                        copyAssetIfNeeded(context, modelAssets + "/mvn_rnn_lm_v2.int8.onnx", lmFile, 1000000L);
+                    }
                 }
 
-                // ASR V4 (5.81% WER, 352.7h effective): pure neural decoding, ZERO hotwords!
+                // ASR V7 Soup50 + RNN-LM v2 (blank_penalty=0.40): pure neural decoding, ZERO hotwords!
                 boolean hasHotwords = false;
+                boolean hasRnnLm = lmFile.exists() && lmFile.length() > 1000000L;
 
                 OnlineTransducerModelConfig transducerConfig = new OnlineTransducerModelConfig();
                 transducerConfig.setEncoder(encoderFile.getAbsolutePath());
@@ -93,16 +102,15 @@ public class ZipformerEngineManager {
                 modelConfig.setProvider("cpu");
 
                 OnlineRecognizerConfig config = new OnlineRecognizerConfig();
-                if (hasHotwords) {
-                    modelConfig.setModelingUnit("bpe");
-                    modelConfig.setBpeVocab(bpeVocabFile.getAbsolutePath());
-                    config.setDecodingMethod("modified_beam_search");
-                    config.setMaxActivePaths(4);
-                    config.setHotwordsFile(hotwordsFile.getAbsolutePath());
-                    config.setHotwordsScore(1.5f);
-                } else {
-                    config.setDecodingMethod("modified_beam_search");
-                    config.setMaxActivePaths(4);
+                config.setDecodingMethod("modified_beam_search");
+                config.setMaxActivePaths(4);
+                config.setBlankPenalty(0.40f);
+                if (hasRnnLm) {
+                    OnlineLMConfig lmConfig = new OnlineLMConfig();
+                    lmConfig.setModel(lmFile.getAbsolutePath());
+                    lmConfig.setScale(0.15f);
+                    config.setLmConfig(lmConfig);
+                    Log.i(TAG, "[*] Đã gắn RNN-LM v2 (scale=0.15, blankPenalty=0.40)");
                 }
                 config.setModelConfig(modelConfig);
 
@@ -667,6 +675,14 @@ public class ZipformerEngineManager {
         while (left > 0 && !Character.isWhitespace(joined.charAt(left - 1))) left--;
         while (right < joined.length() && !Character.isWhitespace(joined.charAt(right))) right++;
         return joined.substring(left, right);
+    }
+
+    private static boolean assetExists(Context context, String assetPath) {
+        try (InputStream input = context.getAssets().open(assetPath)) {
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     private static void copyAssetIfNeeded(Context context, String assetPath, File destFile, long minSize) throws Exception {

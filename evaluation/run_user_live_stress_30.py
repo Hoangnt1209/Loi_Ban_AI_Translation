@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 30-Sentence Real-World User Stress Test (Everyday slang, market math, proper names, police, dialect, ASR-style input).
 Runs both HY-MT1.5-1.8B V9.1-Soup Q5_K_M (1.21 GiB) and Sailor2-1B V8.1a-Soup Q8_0 (1.06 GB)
@@ -99,7 +99,7 @@ def run_model(gguf_path: Path, prompt_style: str):
         log = Path(tmp) / "srv.log"
         with log.open("w", encoding="utf-8") as lf:
             cmd = (ec.server_argv(gguf_path, port) if _DET else
-                   [str(exe), "-m", str(gguf_path), "--host", "127.0.0.1", "--port", str(port), "-c", "1024", "-np", "1", "-ngl", "0"])
+                   [str(exe), "-m", str(gguf_path), "--host", "127.0.0.1", "--port", str(port), "-c", "1024", "-np", "1", "-ngl", "99"])
             proc = subprocess.Popen(
                 cmd,
                 stdout=lf,

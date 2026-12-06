@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 80-Sentence Comprehensive Red-Team Stress Test for HY-MT1.5-1.8B V9.1-Soup Q5_K_M (1.21 GiB).
 Systematically probes 8 real-world edge-case categories BEFORE V10 overnight training:
@@ -186,7 +186,7 @@ def main():
         log = Path(tmp) / "srv.log"
         with log.open("w", encoding="utf-8") as lf:
             cmd = (ec.server_argv(gguf, port) if _DET else
-                   [str(exe), "-m", str(gguf), "--host", "127.0.0.1", "--port", str(port), "-c", "1536", "-np", "1", "-ngl", "0"])
+                   [str(exe), "-m", str(gguf), "--host", "127.0.0.1", "--port", str(port), "-c", "1536", "-np", "1", "-ngl", "99"])
             proc = subprocess.Popen(
                 cmd,
                 stdout=lf,

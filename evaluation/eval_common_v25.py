@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 V25 canonical, deterministic llama-server evaluation settings shared by ALL suite scripts.
 
@@ -66,7 +66,7 @@ SERVER_FLAGS = [
     "-ub", "512",
     "-t", "8",
     "-tb", "8",
-    "-ngl", "0",
+    "-ngl", "99",
     "-fa", "off",
     "--cache-ram", "0",
     "--seed", "42",

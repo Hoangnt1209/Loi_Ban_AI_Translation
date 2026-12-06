@@ -11,24 +11,25 @@
 
 /* Brand, taken from the logo: deep brown for actions, gold for tiếng Mông. Always defined. */
 :root {
-  --brand: #5a2a14;          /* logo brown, 11:1 with white */
-  --brand-hover: #44200f;
-  --brand-tint: #f3ece8;
-  --hmong-ink: #8a5200;      /* tiếng Mông on light surfaces, 6.4:1 */
-  --hmong-ink-dark: #f2c27a; /* tiếng Mông on dark surfaces, 6.6:1 on #403a36 */
+  --brand: #3f2512;          /* slide warm cultural brown */
+  --brand-hover: #2d1a0c;
+  --brand-tint: #f4ece4;
+  --hmong-ink: #9a5d1a;      /* slide ochre for Hmong on light surfaces */
+  --hmong-ink-dark: #f2c27a; /* warm gold for Hmong on dark surfaces */
+  --accent-teal: #31988f;    /* slide champion teal */
 }
 [data-theme="contrast"] { --hmong-ink: #6b3f00; --hmong-ink-dark: #ffd27b; }
 
-:root:not([data-theme="contrast"]) {
-  /* High-contrast mode (data-theme=contrast on <html>) keeps its own values. */
-  /* ground: low-chroma stone instead of yellow cream */
-  --bg: #f4f3f1;
+:root:not([data-theme="dark"]):not([data-theme="contrast"]) {
+  /* Official Lời Bản Slide Palette (Rồng rắn lên mây pptx.pdf) */
+  --bg: #faf7f1;
   --surface: #ffffff;
-  --border: #e4e1dc;
-  --border-strong: #cfcac3;
-  --text: #24292c;
-  --muted: #5b6266;          /* 5.4:1 on --bg */
-  --text-secondary: #5b6266;
+  --border: #e5e0d8;
+  --border-strong: #d4ccc0;
+  --text: #122137;
+  --muted: #596472;
+  --text-secondary: #596472;
+  --navy: #122137;
 
   /* existing token names re-pointed so current components follow */
   --teal: var(--brand);
@@ -239,3 +240,570 @@
    and ellipsize instead. */
 .dock-input-trigger { min-width: 0; }
 .dock-input-trigger > span:last-child { min-width: 0; }
+
+/* ---------- 4. Chat Session History (Phiên gần đây) & Replayable Broadcast History ---------- */
+.direction-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-inline: 10px !important;
+}
+.direction-bar .direction-control {
+  flex: 1;
+  min-width: 0;
+  max-width: 268px;
+  margin: 0 auto;
+}
+.direction-bar .dir-btn {
+  padding-inline: 10px !important;
+  font-size: 13.5px !important;
+  white-space: nowrap;
+}
+.btn-chat-history {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.btn-chat-history:hover,
+.btn-chat-history:active {
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+.chat-history-badge {
+  display: none !important;
+}
+
+.chat-history-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(36, 41, 44, 0.42);
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+.chat-history-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.chat-history-sheet {
+  width: 82vw;
+  max-width: 336px;
+  height: 100%;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  border-radius: 0 18px 18px 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(-100%);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.chat-history-overlay.open .chat-history-sheet {
+  transform: translateX(0);
+}
+@media (min-width: 431px) {
+  .chat-history-overlay {
+    justify-content: center;
+  }
+  .chat-history-overlay::after {
+    content: "";
+    flex: 0 0 auto;
+  }
+  .chat-history-sheet {
+    position: fixed;
+    left: max(0px, calc(50% - 215px));
+    top: 0;
+    bottom: 0;
+    width: 344px;
+    max-width: 82vw;
+  }
+}
+.chat-history-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.chat-history-sheet-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+.chat-history-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-history-clear-all {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.btn-history-clear-all:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+  background: var(--brand-tint);
+}
+.btn-history-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.chat-history-sheet-bar {
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.btn-new-chat-session {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--brand);
+  background: var(--brand);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-new-chat-session:hover { background: var(--brand-hover); }
+.chat-history-list {
+  padding: 12px 16px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chat-session-empty {
+  padding: 28px 14px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.chat-session-card {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.chat-session-card:hover {
+  border-color: var(--brand);
+  background: #fdfbf9;
+}
+.chat-session-card.is-active {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+}
+.chat-session-active-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 11.5px;
+}
+.chat-session-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.chat-session-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.chat-session-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-weight: 600;
+  font-size: 12px;
+}
+.chat-session-vi {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.38;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.chat-session-hmong {
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--hmong-ink);
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+.btn-delete-session {
+  align-self: flex-start;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.btn-delete-session:hover {
+  color: var(--brand);
+  background: var(--brand-tint);
+  border-color: var(--border);
+}
+
+/* Interactive Broadcast History Items */
+.bc-history-item-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  display: block;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.bc-history-item-btn:hover,
+.bc-history-item-btn:active {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+}
+.bc-hist-replay-pill {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand);
+  background: var(--brand-tint);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.bc-hist-vi {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 4px;
+  line-height: 1.38;
+}
+.bc-hist-hmong {
+  font-size: 13.5px;
+  color: var(--hmong-ink);
+  margin-top: 2px;
+  line-height: 1.38;
+}
+
+/* Full edge-to-edge mobile layout (remove #app-root side gutter gaps) */
+#app-root {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* ---------- 5. Slide-Synced Header (Full-Bleed Warm Sandstone + Popping Logo) ---------- */
+:root:not([data-theme="dark"]):not([data-theme="contrast"]) .app-header {
+  background: linear-gradient(180deg, #f3e9db 0%, #e9dac6 100%) !important;
+  color: #3f2512 !important;
+  border-bottom: 2px solid #cd8b41 !important;
+}
+[data-theme="contrast"] .app-header {
+  background: linear-gradient(180deg, #f3e9db 0%, #e9dac6 100%) !important;
+  color: #000000 !important;
+  border-bottom: 2.5px solid #cd8b41 !important;
+}
+[data-theme="contrast"] .app-header .header-title {
+  color: #000000 !important;
+  font-weight: 800;
+}
+[data-theme="contrast"] .app-header .sponsor-brand-logo {
+  background-color: #000000 !important;
+  border-radius: 999px;
+  width: 86px;
+  height: 32px;
+  background-size: 70px auto !important;
+  background-position: center !important;
+}
+:root:not([data-theme="dark"]) .app-header .header-app-logo {
+  width: 36px;
+  height: 36px;
+  filter: none !important;
+}
+:root:not([data-theme="dark"]) .app-header .header-title {
+  color: #3f2512 !important;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+:root:not([data-theme="dark"]) .app-header .sponsor-brand-logo {
+  background-color: #122137 !important;
+  border-radius: 999px;
+  width: 86px;
+  height: 32px;
+  background-size: 70px auto !important;
+  background-position: center !important;
+}
+/* Officer bubble in Light Mode: calm slide navy #122137 */
+:root:not([data-theme="dark"]) .bubble.officer,
+:root:not([data-theme="dark"]) .bubble-officer {
+  background: #122137 !important;
+  border-color: #122137 !important;
+  color: #faf7f1 !important;
+}
+
+/* Theme Segmented Switcher in Settings */
+.theme-scale-control {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.theme-btn {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.theme-btn.active {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+/* ---------- 6. Calm Night-Navy Dark Theme ([data-theme="dark"]) ---------- */
+[data-theme="dark"] {
+  --bg: #101824;
+  --surface: #182334;
+  --border: #26354b;
+  --border-strong: #364a68;
+  --text: #f4f1ea;
+  --muted: #9ba8b8;
+  --text-secondary: #9ba8b8;
+  --navy: #0d1522;
+  --brand: #cd8b41;
+  --brand-hover: #df9e52;
+  --brand-tint: rgba(205, 139, 65, 0.16);
+  --hmong-ink: #f2c27a;
+  --hmong-ink-dark: #f2c27a;
+  --teal: #cd8b41;
+  --teal-hover: #df9e52;
+  --teal-light: rgba(205, 139, 65, 0.16);
+  --teal-bubble: #f2c27a;
+  --terracotta: #cd8b41;
+  --brand-red: #cd8b41;
+  --brand-red-light: rgba(205, 139, 65, 0.16);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-mic: none;
+}
+[data-theme="dark"] body {
+  background: #0a1019 !important;
+  color: var(--text) !important;
+}
+[data-theme="dark"] #app-root,
+[data-theme="dark"] .main-viewport,
+[data-theme="dark"] .tab-content {
+  background-color: var(--bg) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+[data-theme="dark"] .chat-scroll-area {
+  background: transparent !important;
+  color: var(--text) !important;
+}
+[data-theme="dark"] #tab-chat-content::before {
+  filter: invert(1) sepia(0.45) saturate(1.6) hue-rotate(355deg);
+  opacity: 0.085;
+}
+[data-theme="dark"] .app-header {
+  background: linear-gradient(180deg, #131f31 0%, #0c1421 100%) !important;
+  color: #faf7f1 !important;
+  border-bottom: 2px solid #cd8b41 !important;
+}
+[data-theme="dark"] .app-header .header-title {
+  color: #faf7f1 !important;
+}
+[data-theme="dark"] .app-header .header-app-logo {
+  width: 42px;
+  height: 42px;
+  background: #faf7f1 !important;
+  border-radius: 999px;
+  padding: 3px;
+  box-sizing: border-box;
+}
+[data-theme="dark"] .app-header .sponsor-brand-logo {
+  background-color: transparent !important;
+}
+[data-theme="dark"] .direction-bar,
+[data-theme="dark"] .bottom-nav,
+[data-theme="dark"] .conversation-dock,
+[data-theme="dark"] .dict-segmented-header,
+[data-theme="dark"] .dict-search-header {
+  background: #141e2d !important;
+  border-color: var(--border) !important;
+}
+[data-theme="dark"] .direction-control,
+[data-theme="dark"] .segmented-pill-container,
+[data-theme="dark"] .font-scale-control {
+  background: var(--bg) !important;
+  border-color: var(--border) !important;
+}
+[data-theme="dark"] .dir-btn,
+[data-theme="dark"] .segmented-pill,
+[data-theme="dark"] .font-btn,
+[data-theme="dark"] .nav-item {
+  color: var(--muted) !important;
+}
+[data-theme="dark"] .dir-btn.active,
+[data-theme="dark"] .segmented-pill.active,
+[data-theme="dark"] .font-btn.active,
+[data-theme="dark"] .theme-btn.active {
+  background: #cd8b41 !important;
+  color: #101824 !important;
+}
+[data-theme="dark"] .nav-item.active {
+  color: #f2c27a !important;
+}
+[data-theme="dark"] .nav-item.active::before {
+  background: #cd8b41 !important;
+}
+[data-theme="dark"] .btn-dock-quick,
+[data-theme="dark"] .dock-input-trigger,
+[data-theme="dark"] .chat-text-field,
+[data-theme="dark"] .search-input-box,
+[data-theme="dark"] .category-chip,
+[data-theme="dark"] .btn-data-action,
+[data-theme="dark"] .btn-test-speech,
+[data-theme="dark"] .btn-open-fullscreen {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+[data-theme="dark"] .category-chip.active {
+  background: #cd8b41 !important;
+  border-color: #cd8b41 !important;
+  color: #101824 !important;
+}
+[data-theme="dark"] .btn-dock-mic,
+[data-theme="dark"] .btn-huge-broadcast,
+[data-theme="dark"] .btn-new-chat-session {
+  background: #cd8b41 !important;
+  border-color: #cd8b41 !important;
+  color: #101824 !important;
+}
+[data-theme="dark"] .bubble.officer,
+[data-theme="dark"] .bubble-officer {
+  background: #2b2017 !important;
+  border: 1px solid #4f3a2a !important;
+  color: #faf7f1 !important;
+}
+[data-theme="dark"] .bubble.citizen,
+[data-theme="dark"] .bubble-citizen,
+[data-theme="dark"] .dict-card,
+[data-theme="dark"] .broadcast-sentence-card,
+[data-theme="dark"] .broadcast-controls-card,
+[data-theme="dark"] .broadcast-history-details,
+[data-theme="dark"] .settings-card,
+[data-theme="dark"] .chat-history-sheet,
+[data-theme="dark"] .chat-history-sheet-head,
+[data-theme="dark"] .chat-history-sheet-bar,
+[data-theme="dark"] .chat-session-card,
+[data-theme="dark"] .chat-session-empty,
+[data-theme="dark"] .bc-history-item-btn,
+[data-theme="dark"] .modal-dialog,
+[data-theme="dark"] .font-live-preview-box {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+[data-theme="dark"] .dict-input-field,
+[data-theme="dark"] .chat-text-field {
+  color: var(--text) !important;
+}
+[data-theme="dark"] .dict-term-vi,
+[data-theme="dark"] .settings-group-title,
+[data-theme="dark"] .setting-label,
+[data-theme="dark"] .about-app-name,
+[data-theme="dark"] .bc-vi-text {
+  color: var(--text) !important;
+}
+[data-theme="dark"] .dict-term-hmong,
+[data-theme="dark"] .bc-hmong-text,
+[data-theme="dark"] .chat-session-hmong,
+[data-theme="dark"] .bc-hist-hmong {
+  color: #f2c27a !important;
+}
+[data-theme="dark"] .chat-session-card.is-active {
+  background: rgba(205, 139, 65, 0.14) !important;
+  border-color: #cd8b41 !important;
+}
+[data-theme="dark"] .chat-session-active-pill {
+  background: #cd8b41 !important;
+  color: #101824 !important;
+}
