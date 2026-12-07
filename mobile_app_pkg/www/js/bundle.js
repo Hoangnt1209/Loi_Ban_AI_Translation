@@ -206,7 +206,7 @@
               {
                 "id": "qp_014",
                 "vi": "Cho ki\u1EC3m tra gi\u1EA5y t\u1EDD t\xF9y th\xE2n.",
-                "hmong": "Thov ki\u1EC3m tra th\u1EBB c\u0103n c\u01B0\u1EDBc thi\xEAz gi\u1EA5y t\u1EDD.",
+                "hmong": "Thov q\xEAnhz yu\xF4x th\u1EBB c\u0103n c\u01B0\u1EDBc thi\xEAz nt\xE2uz nt\u01A1\u01B0r.",
                 "phonetic": "th\xF2 ki\u1EC3m tra th\u1EBB c\u0103n c\u01B0\u1EDBc thi\xEA gi\u1EA5y t\u1EDD"
               }
             ]
