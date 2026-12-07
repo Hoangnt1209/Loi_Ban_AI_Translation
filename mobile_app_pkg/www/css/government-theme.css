@@ -888,6 +888,11 @@ body {
   gap: 6px;
   position: relative;
   z-index: 2;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 .quick-chips-header {
   display: flex;
@@ -908,6 +913,10 @@ body {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   padding-bottom: 2px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 .quick-category-scroll::-webkit-scrollbar {
   display: none;
@@ -938,6 +947,10 @@ body {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   padding: 2px 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 .quick-phrases-scroll::-webkit-scrollbar {
   display: none;

@@ -143,8 +143,10 @@ export class BroadcastTab {
         <details class="broadcast-history-details">
           <summary class="history-summary-head">
             <span>${STRINGS.broadcast.historyTitle}</span>
-            <button class="btn-clear-bc-log" id="btn-clear-bc-log" type="button">${STRINGS.broadcast.clearHistoryBtn}</button>
           </summary>
+          <div class="history-log-actions" style="display:flex;justify-content:flex-end;padding:6px 12px 0;">
+            <button class="btn-clear-bc-log" id="btn-clear-bc-log" type="button">${STRINGS.broadcast.clearHistoryBtn}</button>
+          </div>
           <div class="history-log-items" id="bc-history-list">
             <!-- Log injected -->
           </div>

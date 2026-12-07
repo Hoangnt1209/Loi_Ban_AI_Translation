@@ -115,15 +115,10 @@ function findNativeAudio(text, manifest, language) {
   return (manifest || []).find(entry => normalizeForAudioMatch(entry[field]) === expected) || null;
 }
 
-// Exact system prompt matched by Sailor2-1B V4 / V4.1 training & evaluation/run_daily_qa_q8.py
+// Exact system prompt matched by HY-MT1.5-1.8B Hmong MVN training & evaluation
 const MVN_SYSTEM_PROMPT =
   "Bạn là hệ thống dịch thuật song ngữ chính xác giữa tiếng Việt và tiếng Mông Việt Nam (Chữ Mông Việt Nam - MVN). " +
-  "Chỉ trả về bản dịch tự nhiên sang ngôn ngữ đích. " +
-  "Khi dịch sang tiếng Mông, dùng chuẩn Chữ Mông Việt Nam (VTV5 / VOV4 / Nghị định 206-CP): " +
-  "giữ nguyên tên riêng, số liệu, đơn vị tiền đồng/độ C, thuật ngữ công nghệ và các từ " +
-  "hành chính/y tế hiện đại mà tiếng Mông không có (công an, UBND, cán bộ, căn cước công dân, " +
-  "bảo hiểm y tế, trạm y tế, vắc xin, chính sách, tài khoản, mật khẩu, hồ sơ, tạm trú, " +
-  "chuyển đổi số, VNeID, CCCD, QR, wifi, Zalo, OTP, camera). Không giải thích, không thêm thắt nội dung.";
+  "Chỉ trả về bản dịch tự nhiên sang ngôn ngữ đích.";
 
 /**
  * Normalize ALL-CAPS ASR text into natural sentence case while preserving common acronyms.
@@ -421,13 +416,56 @@ function cleanLlamaTranslationOutput(raw) {
 }
 
 /**
- * Build pure standalone ChatML messages matching Sailor2-1B V4 / V4.1 training (zero glossary hints).
+ * Format PAT-001 speaker-tagged sliding-window conversation context (exact match with hygiene_v23.py).
+ * Hard-capped at 4 turns and ~250 estimated tokens to protect Android -c 2048 budget.
  */
-function buildQwenMessages(text, direction, strictViRetry = false) {
+function formatContextBlock(contextHistory = []) {
+  if (!Array.isArray(contextHistory) || contextHistory.length === 0) return '';
+  const clean = [];
+  for (const item of contextHistory) {
+    if (!item) continue;
+    const dir = item.direction === 'vi_to_hmong' || item.direction === 'vi_to_mvn' ? 'vi_to_hmong' : 'hmong_to_vi';
+    const src = String(item.src || '').trim();
+    const tgt = String(item.tgt || '').trim();
+    if (!src || !tgt) continue;
+    const role = item.role || (dir === 'vi_to_hmong' ? 'officer' : 'citizen');
+    clean.push({ dir, role, src, tgt });
+  }
+  const win = clean.slice(-4);
+  while (win.length > 0) {
+    const approxToks = win.reduce(
+      (sum, t) => sum + Math.ceil((t.src.split(/\s+/).length + t.tgt.split(/\s+/).length) * 1.45) + 12,
+      0,
+    );
+    if (approxToks <= 250) break;
+    win.shift();
+  }
+  if (win.length === 0) return '';
+  const lines = ['Ngữ cảnh hội thoại gần nhất:'];
+  for (const t of win) {
+    const sp = t.role === 'officer' ? 'Cán bộ' : 'Bà con';
+    if (t.dir === 'vi_to_hmong') {
+      lines.push(`- ${sp} (VI): ${t.src} | MVN: ${t.tgt}`);
+    } else {
+      lines.push(`- ${sp} (MVN): ${t.src} | VI: ${t.tgt}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+/**
+ * Build pure ChatML messages matching Hy-MT / V23 training (zero glossary hints).
+ * When contextHistory is empty, emits the exact legacy standalone single-turn prompt.
+ */
+function buildQwenMessages(text, direction, strictViRetry = false, contextHistory = []) {
   const isViToHmong = direction === 'vi_to_hmong';
   let instruction = isViToHmong
     ? `Dịch từ tiếng Việt sang tiếng Mông (Chữ Mông Việt Nam):\n${text}`
     : `Dịch từ tiếng Mông (Chữ Mông Việt Nam) sang tiếng Việt:\n${text}`;
+  const ctxBlock = formatContextBlock(contextHistory);
+  if (ctxBlock) {
+    instruction = `${ctxBlock}\n${instruction}`;
+  }
   if (!isViToHmong && strictViRetry) {
     instruction += '\n(Chỉ trả lời bằng tiếng Việt có dấu, không dùng tiếng Anh.)';
   }
@@ -625,7 +663,7 @@ export class TranslatorService {
     }
   }
 
-  async _requestChunkTranslation(chunkText, direction, strictViRetry = false, timeoutMs = 15000, signal) {
+  async _requestChunkTranslation(chunkText, direction, strictViRetry = false, timeoutMs = 15000, signal, contextHistory = []) {
     if (signal?.aborted) return null;
     if (typeof window === 'undefined' || typeof window.AndroidLlama === 'undefined') {
       return null;
@@ -634,7 +672,7 @@ export class TranslatorService {
     const lUrl = 'http://127.0.0.1:8080/v1/chat/completions';
     const wordCount = chunkText.trim().split(/\s+/).length;
     const maxTokens = Math.min(256, Math.max(96, wordCount * 4));
-    const messages = buildQwenMessages(chunkText, direction, strictViRetry);
+    const messages = buildQwenMessages(chunkText, direction, strictViRetry, contextHistory);
 
     const controller = new AbortController();
     const unlink = linkAbortSignal(signal, controller);
@@ -663,9 +701,9 @@ export class TranslatorService {
   }
 
   /**
-   * Translate text directly via on-device Sailor2-1B V4.1 Q8_0 (zero hardcoded rules).
+   * Translate text directly via on-device Hy-MT neural engine (zero hardcoded rules).
    */
-  async translate(text, direction = 'vi_to_hmong') {
+  async translate(text, direction = 'vi_to_hmong', { contextHistory = [] } = {}) {
     const cleanInput = (text || '').trim();
     if (!cleanInput) {
       return { original: '', translation: '', isHmongTranslation: direction === 'vi_to_hmong', source: 'empty' };
@@ -682,10 +720,12 @@ export class TranslatorService {
     if (typeof window !== 'undefined' && typeof window.AndroidLlama !== 'undefined') {
       try {
         const translatedParts = [];
-        for (const chunk of chunks) {
-          let chunkRes = await this._requestChunkTranslation(chunk, direction, false);
+        for (let ci = 0; ci < chunks.length; ci++) {
+          const chunk = chunks[ci];
+          const chunkCtx = ci === 0 ? contextHistory : [];
+          let chunkRes = await this._requestChunkTranslation(chunk, direction, false, 15000, undefined, chunkCtx);
           if (chunkRes && direction === 'hmong_to_vi' && isLikelyEnglishLeak(chunkRes.text)) {
-            const retryRes = await this._requestChunkTranslation(chunk, direction, true);
+            const retryRes = await this._requestChunkTranslation(chunk, direction, true, 15000, undefined, chunkCtx);
             if (retryRes?.text) chunkRes = retryRes;
           }
           if (!chunkRes?.text) {
@@ -736,10 +776,10 @@ export class TranslatorService {
   }
 
   /**
-   * Translate text with real-time SSE token streaming directly from Sailor2-1B V4.1 Q8_0.
+   * Translate text with real-time SSE token streaming directly from on-device Hy-MT engine.
    */
   async translateStream(text, direction = 'vi_to_hmong', {
-    onToken = () => {}, onComplete = () => {}, onError = () => {}, fromVoice = false, signal,
+    onToken = () => {}, onComplete = () => {}, onError = () => {}, fromVoice = false, signal, contextHistory = [],
   } = {}) {
     if (signal?.aborted) return;
     const cleanInput = (text || '').trim();
@@ -775,12 +815,14 @@ export class TranslatorService {
       let allChunksFailed = false;
       const completedChunks = [];
 
-      for (const chunk of chunks) {
+      for (let ci = 0; ci < chunks.length; ci++) {
+        const chunk = chunks[ci];
         if (signal?.aborted) return;
         const prefix = completedChunks.length > 0 ? `${completedChunks.join(' ')} ` : '';
         const wordCount = chunk.trim().split(/\s+/).length;
         const maxTokens = Math.min(256, Math.max(96, wordCount * 4));
-        const messages = buildQwenMessages(chunk, direction, false);
+        const chunkCtx = ci === 0 ? contextHistory : [];
+        const messages = buildQwenMessages(chunk, direction, false, chunkCtx);
 
         let chunkResult = '';
         let streamBudgetExpired = false;
@@ -904,7 +946,7 @@ export class TranslatorService {
         if (!chunkResult && isRealAndroid) {
           onToken('', prefix.trim());
           try {
-            const fallback = await this._requestChunkTranslation(chunk, direction, false, 15000, signal);
+            const fallback = await this._requestChunkTranslation(chunk, direction, false, 15000, signal, chunkCtx);
             if (signal?.aborted) return;
             chunkResult = fallback?.text || '';
           } catch (e) {
@@ -919,7 +961,7 @@ export class TranslatorService {
 
         if (direction === 'hmong_to_vi' && isLikelyEnglishLeak(chunkResult)) {
           try {
-            const retryRes = await this._requestChunkTranslation(chunk, direction, true, 15000, signal);
+            const retryRes = await this._requestChunkTranslation(chunk, direction, true, 15000, signal, chunkCtx);
             if (retryRes?.text) chunkResult = retryRes.text;
           } catch (e) {}
         }
@@ -946,7 +988,7 @@ export class TranslatorService {
 
     if (!isRealAndroid) {
       try {
-        const standardRes = await this.translate(cleanInput, direction);
+        const standardRes = await this.translate(cleanInput, direction, { contextHistory });
         if (signal?.aborted) return;
         if (!standardRes.isError && standardRes.translation) {
           onToken(standardRes.translation, standardRes.translation);
@@ -1016,6 +1058,13 @@ export class TranslatorService {
     }
 
     if (hasAndroid && typeof window.AndroidLlama.speakNative === 'function') {
+      if (lang === 'hmn') {
+        const hmnStatus = await playNativeAndWait(
+          (id) => window.AndroidLlama.speakNative(text, 'hmn', rate, 1.0, id),
+          signal,
+        );
+        if (hmnStatus !== 'failed' || signal.aborted) return;
+      }
       const nativeText = lang === 'hmn' ? this.approximateMvnSpeech(text) : text;
       const rateForNative = lang === 'hmn' ? 0.90 * rate : rate;
       const pitchForNative = lang === 'hmn' ? 0.92 : 1.0;
@@ -1111,6 +1160,7 @@ export {
   isLikelyEnglishLeak,
   trimRepetitionLoop,
   cleanLlamaTranslationOutput,
+  formatContextBlock,
   buildQwenMessages,
 };
 export const translatorService = new TranslatorService();

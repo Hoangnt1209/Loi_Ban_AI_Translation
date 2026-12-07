@@ -207,7 +207,8 @@ public class ZipformerViEngineManager {
             stream.acceptWaveform(samples, sampleRate);
             decoder.decode(stream);
             OfflineRecognizerResult result = decoder.getResult(stream);
-            return result != null && result.getText() != null ? result.getText().trim() : "";
+            String out = result != null && result.getText() != null ? result.getText().trim() : "";
+            return out.replaceAll("[\\p{P}\\p{S}\\s]+", "").isEmpty() ? "" : out;
         } finally {
             stream.release();
         }
