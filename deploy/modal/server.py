@@ -8,7 +8,7 @@ Endpoints match what www/js/web_bridge.js and translatorService.js call:
 Everything else is the static PWA from WEB_DIR.
 
 Model layout under MODELS_DIR mirrors android/app/src/main/assets:
-  llm/hmong-hy-mt3-*.gguf          (newest by name wins; LOIBAN_LLM picks one explicitly)
+  llm/hmong-hy-mt3-*.gguf          (LOIBAN_LLM, else the name in llm/CURRENT, else newest by name)
   zipformer/{encoder,decoder,joiner}.int8.onnx, tokens.txt, mvn_rnn_lm_v2.int8.onnx (ASR V7 + RNN-LM v2)
   zipformer_vi/{encoder.int8.onnx,decoder.onnx,joiner.int8.onnx,tokens.txt}
   vits/{model.onnx,tokens.txt}     (Piper VITS, NFD character frontend, no espeak)
@@ -20,6 +20,7 @@ Run locally:  MODELS_DIR=... WEB_DIR=mobile_app_pkg/www uvicorn server:app --por
 import base64
 import io
 import json
+import re
 import logging
 import os
 import threading
@@ -42,7 +43,7 @@ NUM_THREADS = int(os.environ.get("NUM_THREADS", "4"))
 
 MAX_AUDIO_SECONDS = 30
 MAX_TTS_CHARS = 500
-MAX_PROMPT_CHARS = 2000
+MAX_PROMPT_CHARS = 4000  # the app now sends up to 4 turns of conversation context
 MAX_NEW_TOKENS = 256  # llama-server --n-predict 256 in the APK
 
 
@@ -128,6 +129,9 @@ class Engines:
         from llama_cpp import Llama
 
         name = os.environ.get("LOIBAN_LLM")
+        current = MODELS_DIR / "llm" / "CURRENT"  # written by deploy/ci/sync_apk.py: the GGUF shipped in the APK
+        if not name and current.exists():
+            name = current.read_text().strip() or None
         found = sorted((MODELS_DIR / "llm").glob("hmong-hy-mt3-*.gguf"))
         path = self._need(MODELS_DIR / "llm" / name) if name else (str(found[-1]) if found else self._need(MODELS_DIR / "llm" / "hmong-hy-mt3.gguf"))
         log.info("LLM: %s", Path(path).name)
@@ -223,7 +227,10 @@ def transcribe(body: TranscribeIn):
             s = rec.create_stream()
             s.accept_waveform(sr, samples)
             rec.decode_stream(s)
-            text = s.result.text
+            text = (s.result.text or "").strip()
+            # As ZipformerViEngineManager: a result that is only punctuation or symbols counts as silence.
+            if not re.sub(r"[\W_]+", "", text):
+                text = ""
     return {"text": (text or "").strip()}
 
 
