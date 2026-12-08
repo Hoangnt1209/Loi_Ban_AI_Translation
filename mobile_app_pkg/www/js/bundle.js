@@ -69,17 +69,17 @@
         quickPhrases: [
           {
             "vi": "Xin ch\xE0o, t\xF4i c\xF3 th\u1EC3 gi\xFAp g\xEC cho b\u1EA1n?",
-            "hmong": "Nhox z\xF4ngx, cur pu\xF4z paz t\xE2u \u0111az tsi r\xE2u cox?",
+            "hmong": "Nhoz j\xF4ng, cur pu\xF4z paz t\xE2u \u0111az tsi r\xE2u cox?",
             "audioId": "vits_qp_001"
           },
           {
             "vi": "Ch\xE0o b\xE0 con, ch\xFAng t\xF4i l\xE0 C\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
-            "hmong": "Nhox z\xF4ngx p\xEAx x\xEAnhv, p\xEAz zos C\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
+            "hmong": "Nhoz j\xF4ng p\xEAx x\xEAnhv, p\xEAz zos C\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
             "audioId": "vits_qp_002"
           },
           {
             "vi": "Ch\xE0o anh/ch\u1ECB, m\u1EDDi ng\u1ED3i u\u1ED1ng n\u01B0\u1EDBc.",
-            "hmong": "Nhox z\xF4ngx, thov cawz zaum h\xE2uk \u0111\xEAx.",
+            "hmong": "Nhoz j\xF4ng, ch\u01A1\u01B0 nhoz h\xE2uk \u0111\xEAx.",
             "audioId": "vits_qp_003"
           },
           {
@@ -116,19 +116,19 @@
               {
                 "id": "qp_001",
                 "vi": "Xin ch\xE0o, t\xF4i c\xF3 th\u1EC3 gi\xFAp g\xEC cho b\u1EA1n?",
-                "hmong": "Nhox z\xF4ngx, cur pu\xF4z paz t\xE2u \u0111az tsi r\xE2u cox?",
+                "hmong": "Nhoz j\xF4ng, cur pu\xF4z paz t\xE2u \u0111az tsi r\xE2u cox?",
                 "phonetic": "nh\xF2 d\xF4\xF4ng, c\u01B0 pu\xF4 p\xE1 t\xE2u \u0111\xE0 ch\xEC rau c\u1ECD"
               },
               {
                 "id": "qp_002",
                 "vi": "Ch\xE0o b\xE0 con, ch\xFAng t\xF4i l\xE0 C\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
-                "hmong": "Nhox z\xF4ngx p\xEAx x\xEAnhv, p\xEAz zos C\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
+                "hmong": "Nhoz j\xF4ng p\xEAx x\xEAnhv, p\xEAz zos C\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
                 "phonetic": "nh\xF2 d\xF4\xF4ng p\xEA x\u1EC7nh, p\u1EBF d\xF2 C\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7"
               },
               {
                 "id": "qp_003",
                 "vi": "Ch\xE0o anh/ch\u1ECB, m\u1EDDi ng\u1ED3i u\u1ED1ng n\u01B0\u1EDBc.",
-                "hmong": "Nhox z\xF4ngx, thov cawz zaum h\xE2uk \u0111\xEAx.",
+                "hmong": "Nhoz j\xF4ng, ch\u01A1\u01B0 nhoz h\xE2uk \u0111\xEAx.",
                 "phonetic": "nh\xF2 d\xF4\xF4ng, th\xF2 c\xE0u d\xE2um h\xE2u \u0111\u1EBF"
               },
               {
@@ -206,7 +206,7 @@
               {
                 "id": "qp_014",
                 "vi": "Cho ki\u1EC3m tra gi\u1EA5y t\u1EDD t\xF9y th\xE2n.",
-                "hmong": "Thov ki\u1EC3m tra th\u1EBB c\u0103n c\u01B0\u1EDBc thi\xEAz gi\u1EA5y t\u1EDD.",
+                "hmong": "Thov q\xEAnhz yu\xF4x th\u1EBB c\u0103n c\u01B0\u1EDBc thi\xEAz nt\xE2uz nt\u01A1\u01B0r.",
                 "phonetic": "th\xF2 ki\u1EC3m tra th\u1EBB c\u0103n c\u01B0\u1EDBc thi\xEA gi\u1EA5y t\u1EDD"
               }
             ]
@@ -372,7 +372,7 @@
           fontXl: "R\u1EA5t l\u1EDBn",
           previewTitle: "Xem tr\u01B0\u1EDBc c\u1EE1 ch\u1EEF",
           previewBubbleOriginal: "Ch\xE0o b\xE0 con, ch\xFAng t\xF4i l\xE0 C\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
-          previewBubbleTranslation: "Nhox z\xF4ngx p\xEAx x\xEAnhv, p\xEAz zos c\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
+          previewBubbleTranslation: "Nhoz j\xF4ng p\xEAx x\xEAnhv, p\xEAz zos c\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7.",
           previewDictVi: "C\u0103n c\u01B0\u1EDBc c\xF4ng d\xE2n",
           previewDictHmong: "Nt\u01A1\u01B0r c\u0103n c\u01B0\u1EDBc c\xF4ng d\xE2n",
           groupDisplay: "Hi\u1EC3n th\u1ECB & Ngu\u1ED3n \u0111i\u1EC7n",
@@ -698,83 +698,8 @@
       nativeAudioManifest = null;
       manifestLoading = null;
       MVN_SYSTEM_PROMPT = "Bạn là hệ thống dịch thuật song ngữ chính xác giữa tiếng Việt và tiếng Mông Việt Nam (Chữ Mông Việt Nam - MVN). Chỉ trả về bản dịch tự nhiên sang ngôn ngữ đích.";
-      FAST_CORE_VI_TO_HMONG = {
-        "xin ch\xE0o": "Nhox z\xF4ngx",
-        "ch\xE0o": "Nhox z\xF4ngx",
-        "ch\xE0o b\u1EA1n": "Nhox z\xF4ngx",
-        "ch\xE0o anh": "Nhox z\xF4ngx",
-        "ch\xE0o ch\u1ECB": "Nhox z\xF4ngx",
-        "ch\xE0o b\xE1c": "Nhox z\xF4ngx",
-        "ch\xE0o b\xE0 con": "Nhox z\xF4ngx p\xEAx x\xEAnhv",
-        "xin ch\xE0o m\u1ED9t hai ba b\u1ED1n": "Nhox z\xF4ngx, iz oz p\xEAz plauv",
-        "xin ch\xE0o m\u1ED9t hai ba b\u1ED1n m\u1ED9t hai ba b\u1ED1n": "Nhox z\xF4ngx, iz oz p\xEAz plauv, iz oz p\xEAz plauv",
-        "m\u1ED9t hai ba b\u1ED1n": "Iz oz p\xEAz plauv",
-        "m\u1ED9t hai ba b\u1ED1n m\u1ED9t hai ba b\u1ED1n": "Iz oz p\xEAz plauv, iz oz p\xEAz plauv",
-        "m\u1ED9t": "Iz",
-        "hai": "Oz",
-        "ba": "P\xEAz",
-        "b\u1ED1n": "Plauv",
-        "n\xC4\u0192m": "Pux",
-        "s\xE1u": "Ch\u01A1\u01B0v",
-        "b\u1EA3y": "Xang\u0303",
-        "t\xE1m": "Yi\xEAz",
-        "ch\xEDn": "Cu\xF4x",
-        "m\u01B0\u1EDDi": "G\xE2u",
-        "b\u1EA1n t\xEAn l\xE0 g\xEC": "Cox npe hu li cas?",
-        "b\xE1c t\xEAn l\xE0 g\xEC": "Cox npe hu li cas?",
-        "anh t\xEAn l\xE0 g\xEC": "Cox npe hu li cas?",
-        "ch\u1ECB t\xEAn l\xE0 g\xEC": "Cox npe hu li cas?",
-        "t\xEAn b\u1EA1n l\xE0 g\xEC": "Cox npe hu li cas?",
-        "t\xEAn b\xE1c l\xE0 g\xEC": "Cox npe hu li cas?",
-        "b\u1EA1n h\u1ECD t\xEAn l\xE0 g\xEC": "Cox npe hu li cas?",
-        "b\u1EA1n bao nhi\xEAu tu\u1ED5i": "Cox muaj pes tsawg xyoo?",
-        "b\xE1c bao nhi\xEAu tu\u1ED5i": "Cox muaj pes tsawg xyoo?",
-        "b\u1EA1n \u0111i \u0111\xE2u \u0111\u1EA5y": "Cox mus qhov twg?",
-        "b\xE1c \u0111i \u0111\xE2u \u0111\u1EA5y": "Cox mus qhov twg?",
-        "m\u1EDDi ng\u1ED3i": "Thov cawz zaum",
-        "m\u1EDDi b\xE1c ng\u1ED3i": "Thov cawz zaum",
-        "m\u1EDDi anh ng\u1ED3i": "Thov cawz zaum",
-        "u\u1ED1ng n\u01B0\u1EDBc \u0111i": "Thov cawz h\xE2uk \u0111\xEAx",
-        "m\u1EDDi u\u1ED1ng n\u01B0\u1EDBc": "Thov cawz h\xE2uk \u0111\xEAx",
-        "\u0111\xFAng r\u1ED3i": "Yog lawm",
-        "kh\xF4ng ph\u1EA3i": "Tsis yog",
-        "t\xF4i kh\xF4ng bi\u1EBFt": "Kuv tsis paub",
-        "t\xF4i hi\u1EC3u r\u1ED3i": "Kuv to taub lawm",
-        "c\u1EA3m \u01A1n": "Ua tsangz",
-        "c\u1EA3m \u01A1n b\xE0 con": "Ua tsangz p\xEAx x\xEAnhv",
-        "t\u1EA1m bi\u1EC7t": "Sib ntsib dua",
-        "c\xF4ng an x\xE3": "C\xF4ng an x\xE3",
-        "ch\xFAng t\xF4i l\xE0 c\xF4ng an x\xE3": "P\xEAz zos c\xF4ng an x\xE3",
-        "ch\xFAng t\xF4i l\xE0 c\xF4ng an x\xE3 nguy\u1EC5n hu\u1EC7": "P\xEAz zos c\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7",
-        "ch\xE0o b\xE0 con ch\xFAng t\xF4i l\xE0 c\xF4ng an x\xE3 nguy\u1EC5n hu\u1EC7": "Nhox z\xF4ngx p\xEAx x\xEAnhv, p\xEAz zos c\xF4ng an x\xE3 Nguy\u1EC5n Hu\u1EC7",
-        "c\u0103n c\u01B0\u1EDBc": "Th\u1EBB c\u0103n c\u01B0\u1EDBc",
-        "c\u0103n c\u01B0\u1EDBc c\xF4ng d\xE2n": "Th\u1EBB c\u0103n c\u01B0\u1EDBc c\xF4ng d\xE2n",
-        "l\xE0m c\u0103n c\u01B0\u1EDBc": "Ua th\u1EBB c\u0103n c\u01B0\u1EDBc"
-      };
-      FAST_CORE_HMONG_TO_VI = {
-        "nhox z\xF4ngx": "Xin ch\xE0o",
-        "nhox zongx": "Xin ch\xE0o",
-        "nhoz j\xF4ng": "Xin ch\xE0o",
-        "nhoz jong": "Xin ch\xE0o",
-        "nhox z\xF4ngx p\xEAx x\xEAnhv": "Ch\xE0o b\xE0 con",
-        "nhox zongx pex xenhv": "Ch\xE0o b\xE0 con",
-        "cox npe hu li cas": "B\u1EA1n t\xEAn l\xE0 g\xEC?",
-        "cox npe hu li cas?": "B\u1EA1n t\xEAn l\xE0 g\xEC?",
-        "cox muaj pes tsawg xyoo": "B\u1EA1n bao nhi\xEAu tu\u1ED5i?",
-        "cox muaj pes tsawg xyoo?": "B\u1EA1n bao nhi\xEAu tu\u1ED5i?",
-        "cox mus qhov twg": "B\u1EA1n \u0111i \u0111\xE2u \u0111\u1EA5y?",
-        "thov cawz zaum": "M\u1EDDi ng\u1ED3i",
-        "thov cawz hauk dex": "M\u1EDDi u\u1ED1ng n\u01B0\u1EDBc",
-        "thov cawz h\xE2uk \u0111\xEAx": "M\u1EDDi u\u1ED1ng n\u01B0\u1EDBc",
-        "yog lawm": "\u0110\xFAng r\u1ED3i",
-        "tsis yog": "Kh\xF4ng ph\u1EA3i",
-        "kuv tsis paub": "T\xF4i kh\xF4ng bi\u1EBFt",
-        "kuv to taub lawm": "T\xF4i hi\u1EC3u r\u1ED3i",
-        "ua tsangz": "C\u1EA3m \u01A1n",
-        "sib ntsib dua": "T\u1EA1m bi\u1EC7t",
-        "iz oz p\xEAz plauv": "M\u1ED9t hai ba b\u1ED1n",
-        "p\xEAz zos c\xF4ng an x\xE3": "Ch\xFAng t\xF4i l\xE0 C\xF4ng an x\xE3"
-      };
+      FAST_CORE_VI_TO_HMONG = {};
+      FAST_CORE_HMONG_TO_VI = {};
       TranslatorService = class {
         constructor() {
           loadNativeAudioManifest();
@@ -3331,11 +3256,12 @@
               </div>
             </div>
 
-            <!-- Original sentence (small, muted) -->
+            <!-- Original sentence (small, muted; plus RPA subtitle ONLY when villager spoke/typed MVN, never when already RPA) -->
             <div class="bubble-original">${this.escapeHtml(m.original)}</div>
+            ${!m.isHmongTranslation && typeof window.mvnToRpa === "function" && !(typeof window.isAlreadyRpa === "function" && window.isAlreadyRpa(m.original)) ? (() => { const rpaOrig = window.mvnToRpa(m.original, m.translation); return rpaOrig && rpaOrig.toLowerCase() !== (m.original || "").toLowerCase() ? `<div class="rpa-subtitle rpa-subtitle-orig"><span class="rpa-badge">RPA</span> ${this.escapeHtml(rpaOrig)}</div>` : ""; })() : ""}
 
             <!-- Translation (large, bold; Hmong in teal) -->
-            ${m.isError ? `<div class="bubble-error-note" role="status">${this.escapeHtml(m.errorMessage || "Ch\u01B0a k\u1EBFt n\u1ED1i \u0111\u01B0\u1EE3c b\u1ED9 m\xE1y d\u1ECBch. H\xE3y ki\u1EC3m tra tr\u1EA1ng th\xE1i AI trong C\xE0i \u0111\u1EB7t.")}</div>` : `<div class="bubble-translation ${transColorClass}">${this.escapeHtml(m.translation)}</div>`}
+            ${m.isError ? `<div class="bubble-error-note" role="status">${this.escapeHtml(m.errorMessage || "Ch\u01B0a k\u1EBFt n\u1ED1i \u0111\u01B0\u1EE3c b\u1ED9 m\xE1y d\u1ECBch. H\xE3y ki\u1EC3m tra tr\u1EA1ng th\xE1i AI trong C\xE0i \u0111\u1EB7t.")}</div>` : `<div class="bubble-translation ${transColorClass}">${this.escapeHtml(m.translation)}</div>${m.isHmongTranslation && typeof window.mvnToRpa === "function" ? `<div class="rpa-subtitle"><span class="rpa-badge">RPA</span> ${this.escapeHtml(window.mvnToRpa(m.translation, m.original))}</div>` : ""}`}
 
             <!-- Bubble footer meta -->
             <div class="bubble-actions-row">
@@ -3417,7 +3343,7 @@
           sampleWord: "Nhox",
           samplePhonetic: "Nh\xF2 (huy\u1EC1n tr\u1EA7m)",
           meaning: "\u1EDE / Sinh s\u1ED1ng / Ch\xE0o",
-          exampleSentence: "Nhox z\xF4ngx p\xEAx x\xEAnhv!",
+          exampleSentence: "Nhoz j\xF4ng p\xEAx x\xEAnhv!",
           exampleMeaning: "Xin ch\xE0o b\xE0 con nh\xE2n d\xE2n!",
           audioId: "vits_dict_c_01"
         },
@@ -3700,7 +3626,7 @@
           "id": "c_20",
           "category": "phap_luat",
           "vi": "Ch\xE0o b\xE0 con, h\xF4m nay gia \u0111\xECnh m\xECnh c\xF3 kh\u1ECFe kh\xF4ng?",
-          "hmong": "Nhox z\xF4ngx p\xEAx x\xEAnhv, hnuz no ts\xEAr n\xEAnhs nhox z\xF4ngx t\xE2u?",
+          "hmong": "Nhoz j\xF4ng p\xEAx x\xEAnhv, hnuz no ts\xEAr n\xEAnhs nhoz j\xF4ng t\xE2u?",
           "phonetic": "nh\xF2 d\xF4\xF4ng p\xEA x\u1EC7nh, n\xFA no tr\xEA n\u1EC1nh nh\xF2 d\xF4\xF4ng t\xE2u",
           "scenario": "C\xE2u ch\xE0o h\u1ECFi x\xE3 giao th\xE2n t\xECnh khi c\xE1n b\u1ED9 \u0111\u1EBFn th\u0103m h\u1ECFi b\u1EA3n l\xE0ng.",
           "audioId": "vits_dict_c_20"
@@ -4802,6 +4728,7 @@
 
           <div class="picker-vi-text" id="bc-view-vi">...</div>
           <div class="picker-hmong-text" id="bc-view-hmong">...</div>
+          <div class="rpa-subtitle bc-rpa-subtitle" id="bc-view-rpa"></div>
 
           <div class="picker-unverified-alert" id="bc-unverified-warning" style="display: none;">
             \u26A0\uFE0F ${STRINGS.broadcast.unverifiedWarning}
@@ -4884,8 +4811,10 @@
         <details class="broadcast-history-details">
           <summary class="history-summary-head">
             <span>${STRINGS.broadcast.historyTitle}</span>
-            <button class="btn-clear-bc-log" id="btn-clear-bc-log" type="button">${STRINGS.broadcast.clearHistoryBtn}</button>
           </summary>
+          <div class="history-log-actions" style="display:flex;justify-content:flex-end;padding:6px 12px 0;">
+            <button class="btn-clear-bc-log" id="btn-clear-bc-log" type="button">${STRINGS.broadcast.clearHistoryBtn}</button>
+          </div>
           <div class="history-log-items" id="bc-history-list">
             <!-- Log injected -->
           </div>
@@ -5083,6 +5012,11 @@
           if (state.currentSentence) {
             viEl.textContent = state.currentSentence.vi;
             hmongEl.textContent = state.currentSentence.hmong;
+            const bcRpaEl = this.container.querySelector("#bc-view-rpa");
+            if (bcRpaEl && typeof window.mvnToRpa === "function") {
+              const rpaStr = window.mvnToRpa(state.currentSentence.hmong || "", state.currentSentence.vi || "");
+              bcRpaEl.innerHTML = rpaStr ? `<span class="rpa-badge">RPA</span> ${rpaStr.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}` : "";
+            }
             const isUnverified = state.currentSentence.verified === false;
             unverifiedWarn.style.display = isUnverified ? "block" : "none";
             if (isUnverified) {
@@ -5303,6 +5237,15 @@
             <span class="toggle-switch-slider"></span>
           </label>
 
+          <label class="toggle-setting-row" for="chk-show-rpa">
+            <div class="toggle-text-col">
+              <span class="setting-label">Hi\u1EC7n k\xE8m ch\u1EEF RPA</span>
+              <span class="setting-desc">Hi\u1EC3n th\u1ECB d\xF2ng ph\u1EE5 ch\u1EEF RPA b\xEAn d\u01B0\u1EDBi Ch\u1EEF M\xF4ng Vi\u1EC7t Nam cho b\xE0 con quen \u0111\u1ECDc RPA.</span>
+            </div>
+            <input type="checkbox" class="toggle-switch-input" id="chk-show-rpa" ${(typeof window.isRpaVisible === "function" ? window.isRpaVisible() : true) ? "checked" : ""}>
+            <span class="toggle-switch-slider"></span>
+          </label>
+
           <label class="toggle-setting-row" for="chk-wakelock">
             <div class="toggle-text-col">
               <span class="setting-label">${STRINGS.settings.wakeLockLabel}</span>
@@ -5377,6 +5320,12 @@
           const testSpeechBtn = this.container.querySelector("#btn-test-speech");
           const fontBtns = this.container.querySelectorAll("[data-scale]");
           const wakeChk = this.container.querySelector("#chk-wakelock");
+          const showRpaChk = this.container.querySelector("#chk-show-rpa");
+          if (showRpaChk && typeof window.setRpaVisible === "function") {
+            showRpaChk.addEventListener("change", () => {
+              window.setRpaVisible(showRpaChk.checked);
+            });
+          }
           const hapticsChk = this.container.querySelector("#chk-haptics");
           const clearChatBtn = this.container.querySelector("#btn-clear-chat-settings");
           const clearBcBtn = this.container.querySelector("#btn-clear-bc-settings");

@@ -25,7 +25,7 @@ INST_V2M = "Dịch từ tiếng Việt sang tiếng Mông (Chữ Mông Việt Na
 INST_M2V = "Dịch từ tiếng Mông (Chữ Mông Việt Nam) sang tiếng Việt:"
 
 BANNED_RPA_RE = re.compile(
-    r"\b(nyob|zoo|koj|kuv|peb|lawv|tsis|lub|xyoo|sim|hlawv|ntxuav|ntxuôr|nplaum|nplơưz|raws|râur|yooj|yim|txias)\b",
+    r"\b(nyob|zoo|koj|kuv|peb|lawv|tsis|lub|xyoo|sim|hlawv|ntxuav|ntxuôr|nplaum|nplơưz|raws|râur|yooj|yim|txias|phem)\b",
     re.IGNORECASE,
 )
 FOREIGN_RE = re.compile(r"[\u4e00-\u9fff\u0e00-\u0e7f\u0400-\u04ff]")
@@ -56,9 +56,15 @@ V30_NEW_PAIRS = [
     ("Bác nhập số điện thoại chính chủ của mình vào ô này nhé.", "Côx sâu côx tuk số xor tôngx chính chủ trâu hâur ô no nar."),
     ("Hệ thống sẽ gửi tin nhắn mã OTP gồm 6 chữ số về điện thoại của bác.", "Hệ thống zuôr xa tin nhắn mã OTP muôx 6 tuk lêx lok trâu côx tuk xor tôngx."),
     ("Bác đọc mã OTP 6 số đó để tôi nhập vào ứng dụng.", "Côx nhênhv mã OTP 6 tuk lêx tor chiê cur sâu trâu hâur ứng dụng."),
-    ("Bác nhìn thẳng vào camera điện thoại để chụp ảnh khuôn mặt nhé.", "Côx sêiz ndax trâu camera xor tôngx chiê thêir đuôz muôs nar."),
-    ("Đưa điện thoại ngang tầm mặt để chụp ảnh khuôn mặt cho rõ nét.", "Muôz xor tôngx iz chêr đros muôs chiê thêir đuôz muôs cov mênhx."),
-    ("Bác tháo mũ và bỏ khẩu trang ra để chụp ảnh khuôn mặt xác thực.", "Côx hlêk kâuk thiêz hlêk khẩu trang chiê thêir đuôz muôs xác thực."),
+    ("Bác nhìn thẳng vào camera điện thoại để chụp ảnh khuôn mặt nhé.", "Côx sêiz ndax trâu camera xor tôngx chiê thêir đuôz luz ntsêx muôs nar."),
+    ("Anh nhìn thẳng vào điện thoại để chụp ảnh khuôn mặt xác thực nhé.", "Tix lâus sêiz ndax trâu xor tôngx chiê thêir đuôz luz ntsêx muôs xav jênhv nar."),
+    ("Đưa điện thoại ngang tầm mặt để chụp ảnh khuôn mặt cho rõ nét.", "Muôz xor tôngx iz chêr đros luz ntsêx muôs chiê thêir đuôz luz ntsêx muôs cov mênhx."),
+    ("Bác tháo mũ và bỏ khẩu trang ra để chụp ảnh khuôn mặt xác thực.", "Côx hlêk kâuk thiêz hlêk khẩu trang chiê thêir đuôz luz ntsêx muôs xav jênhv."),
+    ("Chụp ảnh khuôn mặt để xác thực tài khoản định danh điện tử VNeID.", "Thêir đuôz luz ntsêx muôs chiê xav jênhv tài khoản định danh điện tử VNeID."),
+    ("Bác đứng yên nhìn vào màn hình để tôi chụp ảnh khuôn mặt cho bác.", "Côx nhoz jông sêiz ndax trâu màn hình chiê cur thêir đuôz luz ntsêx muôs trâu côx."),
+    ("Anh nhìn thẳng vào điện thoại để tôi chụp ảnh xác thực nhé.", "Tix lâus sêiz ndax trâu xor tôngx chiê cur thêir đuôz xav jênhv nar."),
+    ("Nếu có người lạ gọi điện đe dọa, bà con tắt máy ngay và báo cho Công an xã.", "Zos muôx nênhs txơưr hu xor tôngx uô hnhar, pox nhuôs tơưv tav sim thiêz kriê trâu Công an xã."),
+    ("Kẻ xấu thường gọi điện đe dọa để lừa bà con chuyển tiền.", "Nênhs fêv nzuôl hu xor tôngx uô hnhar chiê nziêk đas pox nhuôs xa nhiêx."),
     ("Bác đặt mật khẩu gồm 6 chữ số dễ nhớ cho tài khoản VNeID.", "Côx tso mật khẩu muôx 6 tuk lêx zôngx ziv njo trâu tài khoản VNeID."),
     ("Bác nhập lại mật khẩu 6 số một lần nữa để xác nhận.", "Côx sâu đuô mật khẩu 6 tuk lêx iz jâus đuô chiê xác nhận."),
     ("Tài khoản định danh điện tử VNeID mức 2 của bác đã kích hoạt thành công.", "Côx tuk tài khoản định danh điện tử VNeID mức 2 tưz kích hoạt tâu yênhx côngz."),
@@ -134,8 +140,8 @@ def main():
             digit_err += 1
             continue
 
-        # 5x both directions for V29 pairs, 6x both directions for new V30 pairs
-        rep = 5 if idx < len(V29_POLISH_PAIRS) else 6
+        # 5x both directions for V29 pairs, 8x both directions for new V30 pairs
+        rep = 5 if idx < len(V29_POLISH_PAIRS) else 8
         shard = "v29_polish" if idx < len(V29_POLISH_PAIRS) else "v30_vneid_field"
         for _ in range(rep):
             clean_rows.append(format_row(vi, mvn, "vi_to_mvn", shard))
