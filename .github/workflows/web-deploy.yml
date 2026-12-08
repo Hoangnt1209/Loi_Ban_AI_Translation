@@ -93,9 +93,19 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Modal
+      - name: Install Modal and check the token
         if: github.event_name == 'push' || steps.apk.outputs.changed == 'true'
-        run: pip install modal gguf
+        run: |
+          pip install modal gguf
+          # Pasted secrets often carry a trailing space or newline; Modal rejects them.
+          id=$(printf '%s' "$MODAL_TOKEN_ID" | tr -d '[:space:]')
+          secret=$(printf '%s' "$MODAL_TOKEN_SECRET" | tr -d '[:space:]')
+          echo "::add-mask::$secret"
+          { echo "MODAL_TOKEN_ID=$id"; echo "MODAL_TOKEN_SECRET=$secret"; } >> "$GITHUB_ENV"
+          MODAL_TOKEN_ID=$id MODAL_TOKEN_SECRET=$secret modal app list >/dev/null || {
+            echo "::error::Modal rejected MODAL_TOKEN_ID / MODAL_TOKEN_SECRET. Both must come from the same token (ak-... and as-...) at modal.com/settings/tokens."
+            exit 1
+          }
 
       - name: Check the APK and copy its models to Modal
         if: steps.apk.outputs.changed == 'true'
