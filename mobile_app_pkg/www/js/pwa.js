@@ -18,7 +18,7 @@
   var DISMISS_KEY = 'loiban.installGuide.dismissedAt';
   var DISMISS_DAYS = 7;
   var APK_URL = window.LOIBAN_APK_URL ||
-    'https://drive.google.com/file/d/1xTL5x8gZM9RzECCfI_5npfaf4Us_ZH6Y/view';
+    'https://drive.google.com/file/d/1rW3PitTFxbizM0nezKtd1hki19vtpX6Z/view';
 
   // ---------- storage (may throw in private mode) ----------
   function store(key, value) {

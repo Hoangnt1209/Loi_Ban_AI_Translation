@@ -130,3 +130,14 @@ tab Safari trên nhiều iPhone, và iOS có thể xoá cache của web app.
 
 **Chưa làm:** deploy lên Modal (cần `modal setup` bằng tài khoản của bạn) và thử trên iPhone thật
 (quyền micro, giọng đọc qua loa ngoài, độ trễ mạng 4G).
+
+## Tự động deploy (GitHub Actions)
+
+`.github/workflows/web-deploy.yml` deploy bản web từ nhánh `main`:
+
+- **Push lên `main`** có đổi `mobile_app_pkg/www/**` hoặc `deploy/modal/**`: chạy test, kiểm tra đã tăng `VERSION` trong `sw.js`, deploy, thử nhanh (`deploy/ci/smoke_test.py`).
+- **00:00 giờ Việt Nam mỗi đêm**: tải APK trên Drive (`deploy/ci/apk.json` → `drive_file_id`). Nếu APK khác lần deploy trước: kiểm tra GGUF, so giao diện trong APK với `www`, đưa model đã đổi lên Volume và trỏ `llm/CURRENT` tới GGUF của APK (`deploy/ci/sync_apk.py`), rồi deploy và thử nhanh.
+- **Chạy tay**: tab Actions → *Web deploy* → *Run workflow* (chọn *force* để deploy dù APK không đổi).
+
+Cần hai secret của repo: `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` (`modal token new`).
+Để link và QR không đổi, cập nhật APK bằng **Quản lý phiên bản → Tải phiên bản mới lên** trên chính file Drive đó, không tải file mới.

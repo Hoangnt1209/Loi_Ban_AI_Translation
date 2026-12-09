@@ -1,0 +1,147 @@
+# Deploys the web app (Modal) from main.
+#  - push to main that touches the web UI or backend  -> test, deploy, smoke test
+#  - every night at 00:00 Vietnam time                -> download the APK on Drive; if it changed,
+#                                                        check it, copy its models to Modal, deploy
+#  - manual run (Actions tab)                          -> same as nightly; "force" redeploys anyway
+# Needs repository secrets MODAL_TOKEN_ID and MODAL_TOKEN_SECRET (modal token new).
+# The APK to watch is deploy/ci/apk.json -> drive_file_id (the file must be shared "anyone with the link").
+name: Web deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - mobile_app_pkg/www/**
+      - deploy/modal/**
+      - deploy/ci/*.py
+      - .github/workflows/web-deploy.yml
+  schedule:
+    - cron: "0 17 * * *" # 17:00 UTC = 00:00 Asia/Ho_Chi_Minh
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Deploy even if the APK did not change
+        type: boolean
+        default: false
+
+concurrency:
+  group: web-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: write # to record the deployed APK checksum in deploy/ci/apk.json
+
+env:
+  APP_URL: https://leviathan3311--loiban.us-east.modal.run
+  MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+  MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unit tests
+        working-directory: mobile_app_pkg
+        run: node --experimental-vm-modules --test test/audio-resampling.cjs test/chat-voice-turn.cjs test/translation-stream.cjs
+
+      - name: Service worker version bumped when the UI changed
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        run: |
+          changed=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" -- mobile_app_pkg/www | grep -v '^mobile_app_pkg/www/sw.js$' || true)
+          old=$(git show "${{ github.event.before }}:mobile_app_pkg/www/sw.js" | grep -o "VERSION = '[^']*'" || true)
+          new=$(grep -o "VERSION = '[^']*'" mobile_app_pkg/www/sw.js)
+          if [ -n "$changed" ] && [ "$old" = "$new" ]; then
+            echo "::error file=mobile_app_pkg/www/sw.js::The web UI changed but sw.js VERSION is still $new. Bump it, or phones keep the old cached UI."
+            exit 1
+          fi
+
+      - name: Web install link points to the watched APK
+        run: |
+          id=$(python3 -c "import json;print(json.load(open('deploy/ci/apk.json'))['drive_file_id'])")
+          grep -q "$id" mobile_app_pkg/www/js/pwa.js || { echo "::error file=mobile_app_pkg/www/js/pwa.js::APK link is not drive file $id (deploy/ci/apk.json)"; exit 1; }
+
+      - name: Download the APK and compare with the last deployed one
+        id: apk
+        if: github.event_name != 'push'
+        run: |
+          id=$(python3 -c "import json;print(json.load(open('deploy/ci/apk.json'))['drive_file_id'])")
+          last=$(python3 -c "import json;print(json.load(open('deploy/ci/apk.json'))['sha256'])")
+          curl -fsSL --retry 5 --retry-delay 10 -o "$RUNNER_TEMP/LoiBan.apk" \
+            "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"
+          unzip -tq "$RUNNER_TEMP/LoiBan.apk" >/dev/null || { echo "::error::Drive did not return a valid APK (is the file shared with anyone with the link?)"; exit 1; }
+          sha=$(sha256sum "$RUNNER_TEMP/LoiBan.apk" | cut -d' ' -f1)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ "$sha" != "$last" ] || [ "${{ inputs.force }}" = "true" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "APK $sha (last deployed: ${last:-none}) -> deploy" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "APK unchanged ($sha) -> nothing to do" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: github.event_name == 'push' || steps.apk.outputs.changed == 'true'
+        with:
+          python-version: "3.11"
+
+      - name: Install Modal and check the token
+        if: github.event_name == 'push' || steps.apk.outputs.changed == 'true'
+        run: |
+          pip install modal gguf
+          # Pasted secrets often carry a trailing space or newline; Modal rejects them.
+          id=$(printf '%s' "$MODAL_TOKEN_ID" | tr -d '[:space:]')
+          secret=$(printf '%s' "$MODAL_TOKEN_SECRET" | tr -d '[:space:]')
+          echo "::add-mask::$secret"
+          { echo "MODAL_TOKEN_ID=$id"; echo "MODAL_TOKEN_SECRET=$secret"; } >> "$GITHUB_ENV"
+          MODAL_TOKEN_ID=$id MODAL_TOKEN_SECRET=$secret modal app list >/dev/null || {
+            echo "::error::Modal rejected MODAL_TOKEN_ID / MODAL_TOKEN_SECRET. Both must come from the same token (ak-... and as-...) at modal.com/settings/tokens."
+            exit 1
+          }
+
+      - name: Check the APK and copy its models to Modal
+        if: steps.apk.outputs.changed == 'true'
+        run: |
+          python deploy/ci/sync_apk.py "$RUNNER_TEMP/LoiBan.apk"
+          rm -f "$RUNNER_TEMP/LoiBan.apk"
+
+      - name: Deploy to Modal
+        if: github.event_name == 'push' || steps.apk.outputs.changed == 'true'
+        env:
+          PYTHONPATH: deploy/modal
+        run: |
+          modal deploy deploy/modal/app.py
+          # Running containers keep the old image and models until they scale down: stop them.
+          for id in $(modal container list --json | python3 -c "import json,sys;print(' '.join(c['container_id'] for c in json.load(sys.stdin) if c.get('app_name')=='loiban'))"); do
+            modal container stop -y "$id" || true
+          done
+
+      - name: Smoke test
+        if: github.event_name == 'push' || steps.apk.outputs.changed == 'true'
+        run: python deploy/ci/smoke_test.py "$APP_URL"
+
+      - name: Record the deployed APK
+        if: steps.apk.outputs.changed == 'true'
+        run: |
+          python3 - "${{ steps.apk.outputs.sha }}" <<'EOF'
+          import json, sys
+          p = "deploy/ci/apk.json"
+          d = json.load(open(p))
+          d["sha256"] = sys.argv[1]
+          open(p, "w").write(json.dumps(d, indent=2) + "\n")
+          EOF
+          if ! git diff --quiet deploy/ci/apk.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+            git commit -m "ci: record deployed APK ${{ steps.apk.outputs.sha }}" deploy/ci/apk.json
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
