@@ -140,6 +140,9 @@ function normalizeInputCase(str) {
     for (const [lowAc, properAc] of acronyms) {
       s = s.replace(new RegExp(`\\b${lowAc}\\b`, 'gi'), properAc);
     }
+    s = s
+      .replace(/(?<!\p{L})rồng rắn lên mây(?!\p{L})/giu, 'Rồng Rắn Lên Mây')
+      .replace(/(?<!\p{L})lời bản(?!\p{L})/giu, 'Lời Bản');
     s = s.replace(/(\d)\s*độ\s+c(?=$|[\s,.;:!?])/gi, '$1 độ C');
     return s;
   }

@@ -660,13 +660,17 @@
         "cong",
         "nguy\u1EC5n"
       ]);
-      return words.map((w, idx) => {
+      let normalized = words.map((w, idx) => {
         const low = w.toLowerCase();
         if (idx === 0 || nameTokens.has(low)) {
           return low.charAt(0).toUpperCase() + low.slice(1);
         }
         return low;
       }).join(" ");
+      normalized = normalized
+        .replace(/(?<!\p{L})rồng rắn lên mây(?!\p{L})/giu, "Rồng Rắn Lên Mây")
+        .replace(/(?<!\p{L})lời bản(?!\p{L})/giu, "Lời Bản");
+      return normalized;
     }
     return trimmed;
   }
