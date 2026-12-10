@@ -1,0 +1,6 @@
+vendor/
+models/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
