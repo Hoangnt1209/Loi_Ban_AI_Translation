@@ -99,6 +99,15 @@ class Engines:
         import sherpa_onnx
 
         d = MODELS_DIR / "zipformer_vi"
+        if (d / "encoder.onnx").exists() and (d / "joiner.onnx").exists():
+            return sherpa_onnx.OnlineRecognizer.from_transducer(
+                encoder=self._need(d / "encoder.onnx"),
+                decoder=self._need(d / "decoder.onnx"),
+                joiner=self._need(d / "joiner.onnx"),
+                tokens=self._need(d / "tokens.txt"),
+                num_threads=NUM_THREADS,
+                decoding_method="greedy_search",
+            )
         return sherpa_onnx.OfflineRecognizer.from_transducer(
             encoder=self._need(d / "encoder.int8.onnx"),
             decoder=self._need(d / "decoder.onnx"),
@@ -225,9 +234,19 @@ def transcribe(body: TranscribeIn):
         rec = require("asr_vi")
         with engines.locks["asr_vi"]:
             s = rec.create_stream()
-            s.accept_waveform(sr, samples)
-            rec.decode_stream(s)
-            text = (s.result.text or "").strip()
+            if hasattr(rec, "is_ready"):
+                s.accept_waveform(sr, np.zeros(max(1600, sr // 5), dtype=np.float32))
+                s.accept_waveform(sr, samples)
+                s.accept_waveform(sr, np.zeros(max(1600, sr // 2), dtype=np.float32))
+                s.input_finished()
+                while rec.is_ready(s):
+                    rec.decode_stream(s)
+                res = rec.get_result(s)
+                text = (res if isinstance(res, str) else getattr(res, "text", "")).strip()
+            else:
+                s.accept_waveform(sr, samples)
+                rec.decode_stream(s)
+                text = (s.result.text or "").strip()
             # As ZipformerViEngineManager: a result that is only punctuation or symbols counts as silence.
             if not re.sub(r"[\W_]+", "", text):
                 text = ""

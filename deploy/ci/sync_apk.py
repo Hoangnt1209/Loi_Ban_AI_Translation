@@ -29,7 +29,7 @@ EOS = 120020
 # APK asset -> Volume folder. Only these files are model files the server uses.
 MODEL_FILES = {
     "assets/zipformer/": ("/models/zipformer", {"encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt", "mvn_rnn_lm_v2.int8.onnx"}),
-    "assets/zipformer_vi/": ("/models/zipformer_vi", {"encoder.int8.onnx", "decoder.onnx", "joiner.int8.onnx", "tokens.txt"}),
+    "assets/zipformer_vi/": ("/models/zipformer_vi", {"encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"}),
     "assets/vits/": ("/models/vits", {"model.onnx", "tokens.txt"}),
 }
 # Files Capacitor adds to assets/public that are not in www.
