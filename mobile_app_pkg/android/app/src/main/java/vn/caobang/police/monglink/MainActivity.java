@@ -342,6 +342,36 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         }
 
         @JavascriptInterface
+        public boolean beginLiveAsr(String direction) {
+            return "hmong_to_vi".equals(direction)
+                    ? ZipformerEngineManager.startLiveStream()
+                    : ZipformerViEngineManager.startLiveStream();
+        }
+
+        @JavascriptInterface
+        public String feedLiveAsrPcm(String base64Pcm, String direction) {
+            return "hmong_to_vi".equals(direction)
+                    ? ZipformerEngineManager.feedLivePcmBase64(base64Pcm)
+                    : ZipformerViEngineManager.feedLivePcmBase64(base64Pcm);
+        }
+
+        @JavascriptInterface
+        public String finishLiveAsr(String direction) {
+            return "hmong_to_vi".equals(direction)
+                    ? ZipformerEngineManager.finishLiveStream()
+                    : ZipformerViEngineManager.finishLiveStream();
+        }
+
+        @JavascriptInterface
+        public void cancelLiveAsr(String direction) {
+            if ("hmong_to_vi".equals(direction)) {
+                ZipformerEngineManager.cancelLiveStream();
+            } else {
+                ZipformerViEngineManager.cancelLiveStream();
+            }
+        }
+
+        @JavascriptInterface
         public String getSpeechRecognizerState(String direction) {
             boolean hmong = "hmong_to_vi".equals(direction);
             boolean ready = hmong ? ZipformerEngineManager.isReady() : ZipformerViEngineManager.isReady();

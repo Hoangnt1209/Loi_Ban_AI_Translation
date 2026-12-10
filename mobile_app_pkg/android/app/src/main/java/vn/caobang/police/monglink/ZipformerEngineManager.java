@@ -31,6 +31,7 @@ public class ZipformerEngineManager {
     private static final String V2_ASSETS = "zipformer-v2";
     private record LeadRetry(String expected, int milliseconds) {}
     private static volatile OnlineRecognizer recognizer = null;
+    private static OnlineStream liveStream = null;
     private static boolean supportsInlineHotwords;
     public static volatile boolean isInitialized = false;
     private static volatile boolean isInitializing = false;
@@ -146,6 +147,71 @@ public class ZipformerEngineManager {
 
     public static boolean isReady() {
         return isInitialized && recognizer != null;
+    }
+
+    public static synchronized boolean startLiveStream() {
+        if (!isReady()) return false;
+        if (liveStream != null) {
+            try { liveStream.release(); } catch (Throwable ignored) {}
+            liveStream = null;
+        }
+        try {
+            liveStream = recognizer.createStream("");
+            return liveStream != null;
+        } catch (Throwable e) {
+            Log.e(TAG, "[!] Hmong startLiveStream failed: " + e.getMessage(), e);
+            return false;
+        }
+    }
+
+    public static synchronized String feedLivePcmBase64(String base64Pcm) {
+        if (!isReady() || liveStream == null || base64Pcm == null || base64Pcm.isEmpty()) return "";
+        try {
+            byte[] bytes = Base64.decode(base64Pcm, Base64.DEFAULT);
+            int n = bytes.length / 2;
+            if (n == 0) return "";
+            float[] samples = new float[n];
+            java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            for (int i = 0; i < n; i++) samples[i] = bb.getShort() / 32768.0f;
+            liveStream.acceptWaveform(samples, 16000);
+            while (recognizer.isReady(liveStream)) {
+                recognizer.decode(liveStream);
+            }
+            OnlineRecognizerResult res = recognizer.getResult(liveStream);
+            String txt = res != null && res.getText() != null ? res.getText().trim() : "";
+            return txt.replaceAll("\\s+", " ");
+        } catch (Throwable e) {
+            Log.w(TAG, "[!] Hmong feedLivePcmBase64 error: " + e.getMessage());
+            return "";
+        }
+    }
+
+    public static synchronized String finishLiveStream() {
+        if (!isReady() || liveStream == null) return "";
+        try {
+            float[] tail = new float[8000];
+            liveStream.acceptWaveform(tail, 16000);
+            liveStream.inputFinished();
+            while (recognizer.isReady(liveStream)) {
+                recognizer.decode(liveStream);
+            }
+            OnlineRecognizerResult res = recognizer.getResult(liveStream);
+            String txt = res != null && res.getText() != null ? res.getText().trim() : "";
+            return txt.replaceAll("\\s+", " ");
+        } catch (Throwable e) {
+            Log.w(TAG, "[!] Hmong finishLiveStream error: " + e.getMessage());
+            return "";
+        } finally {
+            try { liveStream.release(); } catch (Throwable ignored) {}
+            liveStream = null;
+        }
+    }
+
+    public static synchronized void cancelLiveStream() {
+        if (liveStream != null) {
+            try { liveStream.release(); } catch (Throwable ignored) {}
+            liveStream = null;
+        }
     }
 
     record Transcription(String text, boolean needsReview, String suggestion, boolean nameNeedsReview,

@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 
 public class VitsPiperEngineManager {
     private static final String TAG = "VitsPiperEngineManager";
-    private static final String ASSET_VERSION_STAMP = "vits_voice1_ft9h_e924_v3.stamp";
+    private static final String ASSET_VERSION_STAMP = "vits_voice1_ft9h_e924_v4_lf.stamp";
     private static volatile OfflineTts vitsTts = null;
     private static volatile boolean isInitialized = false;
     private static volatile boolean isInitializing = false;
@@ -545,8 +545,15 @@ public class VitsPiperEngineManager {
         FileOutputStream fos = new FileOutputStream(destFile);
         byte[] buffer = new byte[65536];
         int read;
+        boolean stripCr = assetPath.endsWith(".txt");
         while ((read = is.read(buffer)) != -1) {
-            fos.write(buffer, 0, read);
+            if (stripCr) {
+                for (int i = 0; i < read; i++) {
+                    if (buffer[i] != '\r') fos.write(buffer[i]);
+                }
+            } else {
+                fos.write(buffer, 0, read);
+            }
         }
         fos.flush();
         fos.close();

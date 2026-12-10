@@ -335,6 +335,8 @@ public class LlamaEngineManager {
                                 isRunning = true;
                             }
                             Log.i(TAG, "Sailor2 /health confirmed ready");
+                            // Background KV-cache warm-up so the very first user sentence is fast (~2s instead of 7s)
+                            new Thread(() -> warmUpSystemPrompt(SERVER_PORT), "MongLink-LlamaWarmup").start();
                             int exitCode = process.waitFor();
                             if (Thread.currentThread() == serverThread) {
                                 statusMessage = "Bộ máy dịch đã dừng (mã " + exitCode + ")";
@@ -623,6 +625,31 @@ public class LlamaEngineManager {
         }
         zis.close();
         is.close();
+    }
+
+    private static void warmUpSystemPrompt(int port) {
+        try {
+            URL url = new URL("http://127.0.0.1:" + port + "/v1/chat/completions");
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(3000);
+            conn.setReadTimeout(20000);
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+            String body = "{\"model\":\"local\",\"max_tokens\":1,\"temperature\":0.0,\"cache_prompt\":true,\"messages\":["
+                    + "{\"role\":\"system\",\"content\":\"Bạn là hệ thống dịch thuật song ngữ chính xác giữa tiếng Việt và tiếng Mông Việt Nam (Chữ Mông Việt Nam - MVN). Chỉ trả về bản dịch tự nhiên sang ngôn ngữ đích.\"},"
+                    + "{\"role\":\"user\",\"content\":\"Dịch từ tiếng Việt sang tiếng Mông (Chữ Mông Việt Nam):\\nXin chào\"}"
+                    + "]}";
+            try (java.io.OutputStream os = conn.getOutputStream()) {
+                os.write(body.getBytes(StandardCharsets.UTF_8));
+                os.flush();
+            }
+            int code = conn.getResponseCode();
+            conn.disconnect();
+            Log.i(TAG, "[✓] LLM KV-cache warm-up hoàn tất (HTTP " + code + ")");
+        } catch (Exception e) {
+            Log.w(TAG, "[!] LLM warm-up skipped: " + e.getMessage());
+        }
     }
 
     private static void makeExecutable(File dir) {

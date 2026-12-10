@@ -822,7 +822,7 @@
                 const cleanTranslation = cleanLlamaTranslationOutput(rawOutput);
                 if (cleanTranslation) {
                   return {
-                    original: cleanInput,
+                    original: normalized,
                     translation: cleanTranslation,
                     isHmongTranslation: direction === "vi_to_hmong",
                     source: "native_on_device_ai"
@@ -953,7 +953,7 @@
                   let finalClean = cleanLlamaTranslationOutput(fullOutput);
                   if (finalClean) {
                     const result = {
-                      original: cleanInput,
+                      original: normalized,
                       translation: finalClean,
                       isHmongTranslation: direction === "vi_to_hmong",
                       source: "native_on_device_ai"
@@ -1945,7 +1945,7 @@
             this.analyser = null;
           }
         }
-        async start(onDataCallback, onAutoStop = null) {
+        async start(onDataCallback, onAutoStop = null, onPcmChunk = null) {
           if (this.isRecording) return this.startPromise;
           this.isRecording = true;
           this.pcmChunks = [];
@@ -1953,6 +1953,9 @@
           this.hasSpoken = false;
           this.lastSpeechTime = Date.now();
           this.onAutoStopCallback = onAutoStop;
+          this.onPcmChunkCallback = onPcmChunk;
+          this._livePcmBuf = [];
+          this._livePcmCount = 0;
           this.triggerHaptic();
           this.startPromise = (async () => {
             try {
@@ -1986,6 +1989,34 @@
                 if (!this.isRecording) return;
                 const input = e.inputBuffer.getChannelData(0);
                 this.pcmChunks.push(new Float32Array(input));
+                if (this.onPcmChunkCallback && this.audioContext) {
+                  const sr = this.audioContext.sampleRate || 16000;
+                  const ratio = sr / 16000;
+                  const outLen = Math.floor(input.length / ratio);
+                  if (outLen > 0) {
+                    const int16 = new Int16Array(outLen);
+                    for (let j = 0; j < outLen; j++) {
+                      const s = Math.max(-1, Math.min(1, input[Math.floor(j * ratio)]));
+                      int16[j] = s < 0 ? s * 32768 : s * 32767;
+                    }
+                    this._livePcmBuf.push(int16);
+                    this._livePcmCount += outLen;
+                    if (this._livePcmCount >= 4800) {
+                      const merged = new Int16Array(this._livePcmCount);
+                      let off = 0;
+                      for (const c of this._livePcmBuf) {
+                        merged.set(c, off);
+                        off += c.length;
+                      }
+                      this._livePcmBuf = [];
+                      this._livePcmCount = 0;
+                      const u8 = new Uint8Array(merged.buffer);
+                      let bin = "";
+                      for (let b = 0; b < u8.length; b++) bin += String.fromCharCode(u8[b]);
+                      try { this.onPcmChunkCallback(btoa(bin)); } catch (_e) {}
+                    }
+                  }
+                }
                 let sum = 0;
                 for (let i = 0; i < input.length; i++) {
                   sum += input[i] * input[i];
@@ -3089,6 +3120,15 @@
               }
             );
           }
+          this._liveAsrActive = false;
+          this._liveAsrDirection = direction;
+          if (isRealAndroid && typeof window.AndroidLlama.beginLiveAsr === "function") {
+            try {
+              this._liveAsrActive = !!window.AndroidLlama.beginLiveAsr(direction);
+            } catch (_e) {
+              this._liveAsrActive = false;
+            }
+          }
           const started = await audioRecorder.start(
             (freqData) => {
               if (this.waveformCanvas) {
@@ -3097,7 +3137,18 @@
             },
             () => {
               this.stopRecordingProcess();
-            }
+            },
+            this._liveAsrActive ? (b64Pcm) => {
+              try {
+                const rawLive = window.AndroidLlama.feedLiveAsrPcm(b64Pcm, direction);
+                if (rawLive && rawLive.trim()) {
+                  const displayLive = direction === "vi_to_hmong" ? normalizeInputCase(rawLive) : rawLive.trim();
+                  const lbl = this.container.querySelector("#mic-status-label");
+                  if (lbl) lbl.textContent = `"${displayLive}"`;
+                  this.updateStreamingSpoken(displayLive, true);
+                }
+              } catch (_e) {}
+            } : null
           );
           if (started === false && !webSpeechService.isListening) {
             console.warn("[!] Kh\xF4ng th\u1EC3 k\xEDch ho\u1EA1t microphone");
@@ -3113,6 +3164,10 @@
         async cancelRecordingProcess() {
           this.removeStreamingBubble();
           await audioRecorder.cancel();
+          if (this._liveAsrActive && typeof window.AndroidLlama?.cancelLiveAsr === "function") {
+            try { window.AndroidLlama.cancelLiveAsr(this._liveAsrDirection || store.getState().direction); } catch (_e) {}
+            this._liveAsrActive = false;
+          }
           if (this.usingWebSpeech) {
             try {
               webSpeechService.stop();
@@ -3144,11 +3199,20 @@
           try {
             const direction = store.getState().direction;
             let recognizedText = "";
-            if (webSpeechPromise) {
+            if (this._liveAsrActive && typeof window.AndroidLlama?.finishLiveAsr === "function") {
+              try {
+                recognizedText = window.AndroidLlama.finishLiveAsr(direction) || "";
+              } catch (_e) {}
+              this._liveAsrActive = false;
+            }
+            if ((!recognizedText || recognizedText.trim().length === 0) && webSpeechPromise) {
               recognizedText = await webSpeechPromise;
             }
             if (!recognizedText || recognizedText.trim().length === 0) {
               recognizedText = await translatorService.transcribe(audioBlob, direction);
+            }
+            if (recognizedText && direction === "vi_to_hmong") {
+              recognizedText = normalizeInputCase(recognizedText);
             }
             if (!recognizedText || recognizedText.trim().length === 0) {
               console.warn("[!] Kh\xF4ng nh\u1EADn di\u1EC7n \u0111\u01B0\u1EE3c \xE2m thanh t\u1EEB microphone");
