@@ -96,8 +96,9 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                     ZipformerEngineManager.init(getApplicationContext());
                     // Nạp ASR tiếng Việt
                     ZipformerViEngineManager.init(getApplicationContext());
-                    // Nạp TTS giọng đọc
+                    // Nạp TTS giọng đọc Mông & giọng Nam Tiếng Việt (diemdam)
                     VitsPiperEngineManager.init(MainActivity.this);
+                    VitsPiperViEngineManager.init(MainActivity.this);
                     SpeechEndpointDetector.init(getAssets());
                 } catch (Exception ex) {
                     Log.e(TAG, "[!] Lỗi nạp AI Engine: " + ex.getMessage());
@@ -136,6 +137,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         super.onDestroy();
         LlamaEngineManager.stop();
         VitsPiperEngineManager.stop();
+        VitsPiperViEngineManager.stop();
         if (speechRecognizer != null) {
             speechRecognizer.destroy();
             speechRecognizer = null;
@@ -485,7 +487,17 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                 return false;
             }
 
-            // 2. Tiếng Việt (hoặc fallback đọc phiên âm): Dùng Android Native TextToSpeech (vi-VN)
+            // 2. Tiếng Việt: Ưu tiên phát bằng giọng Nam miền Bắc Piper VITS (diemdam) 100% offline
+            if (VitsPiperViEngineManager.isReady()) {
+                boolean viVitsOk = VitsPiperViEngineManager.speak(
+                        MainActivity.this, text, effectiveRate, () -> completeNativeSpeech(playbackId));
+                if (viVitsOk) {
+                    Log.i(TAG, "[✓] Phát giọng Nam Tiếng Việt Piper VITS (diemdam) thành công: " + text);
+                    return true;
+                }
+            }
+
+            // Fallback: Dùng Android Native TextToSpeech (vi-VN)
             if (tts == null || !ttsReady) {
                 completeNativeSpeech(playbackId, "failed");
                 return false;
@@ -515,6 +527,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             String stoppedId = activeSpeechId;
             activeSpeechId = null;
             VitsPiperEngineManager.stop();
+            VitsPiperViEngineManager.stop();
             runOnUiThread(() -> {
                 if (tts != null) {
                     tts.stop();
@@ -532,6 +545,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                 String stoppedId = activeSpeechId;
                 activeSpeechId = null;
                 VitsPiperEngineManager.stop();
+            VitsPiperViEngineManager.stop();
                 runOnUiThread(() -> {
                     if (tts != null) tts.stop();
                 });
