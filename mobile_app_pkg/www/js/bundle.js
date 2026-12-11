@@ -1435,13 +1435,13 @@
         "tsi cxoz", "tsi tâu", "tsik tâu", "cur chơư", "cur xar", "cur tsuv", "nhoz jông",
         "uô tsâus", "pox nhuôs", "canr bôv", "thov côx", "zos muôx", "zos tsi"
       ]);
-      const HMN_CLAUSE_STARTERS_1 = new Set(["mak", "thov", "zos"]);
+      const HMN_CLAUSE_STARTERS_1 = new Set(["thov"]);
       const VI_CLAUSE_STARTERS_2 = new Set([
         "hôm nay", "ngày mai", "sáng nay", "bạn đã", "bác đã", "anh đã", "chị đã",
         "bà con", "tôi mời", "chúng tôi", "vui lòng", "đề nghị", "nhưng mà",
         "tuy nhiên", "không được", "xin mời", "cảm ơn", "xin chào", "nếu chưa", "nếu có"
       ]);
-      const VI_CLAUSE_STARTERS_1 = new Set(["nhưng", "nếu"]);
+      const VI_CLAUSE_STARTERS_1 = new Set([]);
       function extractSpeakableChunks(fullText, consumedOffset = 0, lang = "hmn", isFinal = false) {
         const src = String(fullText || "");
         let offset = Math.max(0, Math.min(consumedOffset || 0, src.length));
@@ -1476,7 +1476,7 @@
               const after = rem.slice(endIdx).trim();
               const candWords = cand.split(/\s+/).filter(Boolean);
               const afterWords = after.split(/\s+/).filter(Boolean);
-              if (candWords.length >= 7 && afterWords.length >= 2) {
+              if (candWords.length >= 9 && afterWords.length >= 3) {
                 splitLen = endIdx;
                 break;
               }
@@ -1492,19 +1492,19 @@
               while ((wm = wRe.exec(completePart)) !== null) {
                 wordSpans.push({ word: wm[0].toLowerCase(), start: wm.index, end: wm.index + wm[0].length });
               }
-              if (wordSpans.length >= 10) {
+              if (wordSpans.length >= 15) {
                 const isHmn = lang === "hmn";
                 const s2 = isHmn ? HMN_CLAUSE_STARTERS_2 : VI_CLAUSE_STARTERS_2;
                 const s1 = isHmn ? HMN_CLAUSE_STARTERS_1 : VI_CLAUSE_STARTERS_1;
-                for (let i = 6; i <= wordSpans.length - 3; i++) {
+                for (let i = 8; i <= wordSpans.length - 4; i++) {
                   const pair = `${wordSpans[i].word} ${wordSpans[i + 1].word}`;
                   if (s2.has(pair) || s1.has(wordSpans[i].word)) {
                     splitLen = wordSpans[i - 1].end;
                     break;
                   }
                 }
-                if (splitLen < 0 && wordSpans.length >= 18) {
-                  splitLen = wordSpans[13].end;
+                if (splitLen < 0 && wordSpans.length >= 20) {
+                  splitLen = wordSpans[14].end;
                 }
               }
             }

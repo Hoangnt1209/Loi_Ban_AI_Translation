@@ -292,17 +292,25 @@ test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence 
     'Côx puôk tưz đăng cir lơưv?',
   ]);
 
-  // 3. Unpunctuated ASR run-on: splits cleanly on natural MVN clause starter ('mak' / 'côx puôk') without dropping words
+  // 3. Unpunctuated ASR run-on (>= 15 words): splits cleanly on natural 2-word MVN starter ('hnuz no') while keeping 13-word single sentences intact!
   const spoken3 = [];
   const q3 = new StreamingSpeechQueue(async (text) => { spoken3.push(text); }, () => {}, { lang: 'hmn' });
-  q3.feed('Nhoz jông cur zos công an tỉnh Cao Bằng mak hnuz no ');
+  q3.feed('Nhoz jông cur zos công an tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID ');
   assert.equal(spoken3.length, 1);
   assert.equal(spoken3[0], 'Nhoz jông cur zos công an tỉnh Cao Bằng');
-  await q3.finish('Nhoz jông cur zos công an tỉnh Cao Bằng mak hnuz no cur chơư côx đăng cir VNeID');
+  await q3.finish('Nhoz jông cur zos công an tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID côx puôk tưz');
   assert.deepEqual(spoken3, [
     'Nhoz jông cur zos công an tỉnh Cao Bằng',
-    'mak hnuz no cur chơư côx đăng cir VNeID',
+    'hnuz no cur chơư côx đăng cir VNeID côx puôk tưz',
   ]);
+
+  // 3b. Medium single sentence (13 words with 'mak') MUST stay 1 intact utterance!
+  const spoken3b = [];
+  const q3b = new StreamingSpeechQueue(async (text) => { spoken3b.push(text); }, () => {}, { lang: 'hmn' });
+  q3b.feed('Tsi tâu hâuk chơưr bia thâuv tsar yêz meir mak riêz nênhs hênhr.');
+  assert.equal(spoken3b.length, 0);
+  await q3b.finish('Tsi tâu hâuk chơưr bia thâuv tsar yêz meir mak riêz nênhs hênhr.');
+  assert.deepEqual(spoken3b, ['Tsi tâu hâuk chơưr bia thâuv tsar yêz meir mak riêz nênhs hênhr.']);
 
   // 4. Numbers with dots/commas never trigger premature split
   const spoken4 = [];
