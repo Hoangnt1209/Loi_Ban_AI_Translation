@@ -1212,9 +1212,10 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
     }
 
     if (splitLen < 0) {
-      // First-Chunk Early Flush: speak first clause at natural comma/semicolon once >= 4 words (+ >= 1 word after)
-      // so audio starts quickly while NMT continues; keep >= 9 words / >= 3 after for subsequent clauses.
-      const minBeforeComma = firstFlag ? 4 : 9;
+      // First-Chunk Early Flush: speak first clause at natural comma/semicolon once >= 2 words (+ >= 1 word after)
+      // (e.g., "Nhoz jông," starts playing within ~0.5s while the rest streams & pre-synthesizes in RAM);
+      // keep >= 9 words / >= 3 after for subsequent clauses so mid-utterance flow stays smooth.
+      const minBeforeComma = firstFlag ? 2 : 9;
       const minAfterComma = firstFlag ? 1 : 3;
       const clauseRe = /[,;:]+(?=\s+)/g;
       while ((m = clauseRe.exec(rem)) !== null) {
