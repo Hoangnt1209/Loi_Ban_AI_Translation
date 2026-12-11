@@ -8,7 +8,7 @@ on:
       - .github/workflows/build-android-vulkan.yml
 
 env:
-  LLAMA_TAG: b13132
+  LLAMA_TAG: b13171
 
 jobs:
   build-vulkan-arm64:
@@ -22,7 +22,7 @@ jobs:
 
       - name: Clone llama.cpp, Vulkan-Headers and SPIRV-Headers
         run: |
-          # Same llama.cpp release as the iOS app (mobile_app_pkg/ios/setup.sh LLAMA_TAG).
+          # Same llama.cpp release as the CPU libllama-server.so shipped in the APK.
           git clone --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp.git llama.cpp
           git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers.git Vulkan-Headers
           git clone --depth 1 https://github.com/KhronosGroup/SPIRV-Headers.git SPIRV-Headers

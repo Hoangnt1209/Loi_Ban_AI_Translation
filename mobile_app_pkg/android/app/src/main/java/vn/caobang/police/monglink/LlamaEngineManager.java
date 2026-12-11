@@ -290,6 +290,13 @@ public class LlamaEngineManager {
                             "--parallel", "1",
                             "--n-predict", "256"
                     );
+                    // Offload every layer to the GPU (Vulkan build of llama-server). A CPU-only binary
+                    // ignores this. If the GPU path crashes on this phone, start on the CPU and remember it.
+                    android.content.SharedPreferences prefs =
+                            context.getSharedPreferences("llm_backend", Context.MODE_PRIVATE);
+                    boolean useGpu = !prefs.getBoolean(GPU_FAILED_KEY, false);
+                    if (useGpu) pb.command().addAll(java.util.Arrays.asList("-ngl", "99"));
+                    Log.i(TAG, "[*] LLM backend: " + (useGpu ? "GPU (-ngl 99)" : "CPU (GPU failed before)"));
 
                     String cleanNativeDir = new File(nativeDir).getAbsolutePath().replace('\\', '/');
                     serverBin.setExecutable(true);
@@ -315,6 +322,17 @@ public class LlamaEngineManager {
                     for (int i = 0; i < STARTUP_POLLS; i++) {
                         try {
                             int exitCode = process.exitValue();
+                            if (useGpu) {
+                                Log.w(TAG, "GPU startup failed (exit " + exitCode + "), retrying on the CPU");
+                                useGpu = false;
+                                prefs.edit().putBoolean(GPU_FAILED_KEY, true).apply();
+                                removeGpuArguments(pb.command());
+                                baseArgCount -= 2;  // adapter arguments follow the base arguments
+                                process = startServerProcess(pb);
+                                if (process == null) return;
+                                i = -1;
+                                continue;
+                            }
                             if (roleAdapter != null) {
                                 pb.command().subList(baseArgCount, pb.command().size()).clear();
                                 if (forwardAdapter != null) {
@@ -348,6 +366,18 @@ public class LlamaEngineManager {
                             Log.i(TAG, "Sailor2 /health confirmed ready — running KV-cache warm-up before READY...");
                             // Run KV-cache warm-up BEFORE marking READY so the user's first turn never queues behind warm-up
                             warmUpSystemPrompt(SERVER_PORT);
+                            if (useGpu && hasExited(process)) {
+                                // The first real decode crashed on the GPU: fall back to the CPU.
+                                Log.w(TAG, "GPU decode failed during warm-up, retrying on the CPU");
+                                useGpu = false;
+                                prefs.edit().putBoolean(GPU_FAILED_KEY, true).apply();
+                                removeGpuArguments(pb.command());
+                                baseArgCount -= 2;  // adapter arguments follow the base arguments
+                                process = startServerProcess(pb);
+                                if (process == null) return;
+                                i = -1;
+                                continue;
+                            }
                             synchronized (LlamaEngineManager.class) {
                                 if (Thread.currentThread() != serverThread) return;
                                 dialogueAdapterReady = dialogueAdapter != null;
@@ -415,6 +445,22 @@ public class LlamaEngineManager {
             } catch (Exception e) {
                 Log.e(TAG, "Lỗi khi dừng server:", e);
             }
+        }
+    }
+
+    private static final String GPU_FAILED_KEY = "gpu_failed";
+
+    private static void removeGpuArguments(java.util.List<String> command) {
+        int at = command.indexOf("-ngl");
+        if (at >= 0) command.subList(at, at + 2).clear();
+    }
+
+    private static boolean hasExited(Process process) {
+        try {
+            process.exitValue();
+            return true;
+        } catch (IllegalThreadStateException running) {
+            return false;
         }
     }
 
