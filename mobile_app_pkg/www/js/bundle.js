@@ -1479,8 +1479,8 @@
             }
           }
           if (splitLen < 0) {
-            const minBeforeComma = firstFlag ? 2 : 9;
-            const minAfterComma = firstFlag ? 1 : 3;
+            const minBeforeComma = firstFlag ? 5 : 6;
+            const minAfterComma = 2;
             const clauseRe = /[,;:]+(?=\s+)/g;
             while ((m = clauseRe.exec(rem)) !== null) {
               const endIdx = m.index + m[0].length;

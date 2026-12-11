@@ -77,8 +77,10 @@ public class LlamaEngineManager {
     private static final long MIN_MODEL_SIZE = 500000000L; // ~500 MB minimum valid size (Sailor2-1B Q4_K_M ~704 MB)
     private static final int SERVER_PORT = 8080;
     private static final int STARTUP_POLLS = 160;
-    private static final String GPU_FAILED_KEY = "gpu_failed_b13171";
-    private static final String GPU_FA_OFF_KEY = "gpu_fa_off_b13171";
+    private static final String GPU_FAILED_KEY = "gpu_failed_b13171_v2";
+    private static final String GPU_FA_OFF_KEY = "gpu_fa_off_b13171_v2";
+    private static final double MIN_GPU_DECODE_TPS = 14.0;
+    private static final double MIN_GPU_PROMPT_TPS = 18.0;
 
     private static final class CpuTopology {
         final int totalCpus;
@@ -333,17 +335,20 @@ public class LlamaEngineManager {
                     } else {
                         cpuFallbackBin = serverBin;
                     }
-                    // Offload every layer to the GPU (Vulkan b13171 build of libllama-server.so).
-                    // If Vulkan fails startup or warm-up decode (even after trying --flash-attn off),
-                    // switch cleanly to fast ARMv9 Big-Core CPU (libllama-server-cpu.so + --cpu-mask + --poll 100).
+                    // Offload to Vulkan GPU only on fast GPUs (e.g. Snapdragon Adreno) that pass our live tok/s gate.
+                    // Mali / Immortalis GPUs (e.g. Dimensity 9400+ measured at 8.5 tok/s Vulkan vs 25+ tok/s ARMv9 CPU)
+                    // skip Vulkan immediately and run fast ARMv9 Big-Core CPU (libllama-server-cpu.so + 0xF0 + --poll 100).
                     android.content.SharedPreferences prefs =
                             context.getSharedPreferences("llm_backend", Context.MODE_PRIVATE);
-                    boolean useGpu = !prefs.getBoolean(GPU_FAILED_KEY, false);
+                    boolean slowMaliGpu = isKnownSlowVulkanGpu();
+                    boolean useGpu = !slowMaliGpu && !prefs.getBoolean(GPU_FAILED_KEY, false);
                     String gpuFlashAttn = prefs.getBoolean(GPU_FA_OFF_KEY, false) ? "off" : "auto";
                     Log.i(TAG, "[*] Adaptive CPU: total=" + topo.totalCpus
                             + " -> decode=-t " + topo.decodeThreads + " mask=" + topo.decodeMaskHex
                             + ", batch=-tb " + topo.batchThreads + " mask=" + topo.batchMaskHex
-                            + " | LLM mode=" + (useGpu ? ("Vulkan GPU (-ngl 99, FA=" + gpuFlashAttn + ")") : "ARMv9 Big-Core CPU"));
+                            + " | LLM mode=" + (useGpu
+                                    ? ("Vulkan GPU (-ngl 99, FA=" + gpuFlashAttn + ")")
+                                    : (slowMaliGpu ? "ARMv9 Big-Core CPU (auto-skipped slow Mali Vulkan)" : "ARMv9 Big-Core CPU")));
 
                     File activeBin = useGpu ? serverBin : cpuFallbackBin;
                     ProcessBuilder pb = new ProcessBuilder(
@@ -424,8 +429,8 @@ public class LlamaEngineManager {
                             loadProgress = 90;
                             statusMessage = "Đang làm nóng bộ nhớ đệm AI...";
                             Log.i(TAG, "LLM /health confirmed ready — running KV-cache warm-up & output validation before READY...");
-                            // Run KV-cache warm-up BEFORE marking READY so the user's first turn never queues behind warm-up
-                            boolean warmOk = warmUpSystemPrompt(SERVER_PORT);
+                            // Run KV-cache warm-up + speed gate BEFORE marking READY so the user never gets stuck on slow GPU
+                            boolean warmOk = warmUpSystemPrompt(SERVER_PORT, useGpu);
                             if (useGpu && (!warmOk || hasExited(process))) {
                                 // The first real decode crashed or produced invalid output on GPU: try FA=off, else fall back to fast ARMv9 CPU.
                                 try { process.destroy(); } catch (Exception ignored) {}
@@ -814,7 +819,28 @@ public class LlamaEngineManager {
         is.close();
     }
 
-    private static boolean warmUpSystemPrompt(int port) {
+    private static boolean isKnownSlowVulkanGpu() {
+        try {
+            String hw = (android.os.Build.HARDWARE != null ? android.os.Build.HARDWARE : "").toLowerCase(java.util.Locale.ROOT);
+            String board = (android.os.Build.BOARD != null ? android.os.Build.BOARD : "").toLowerCase(java.util.Locale.ROOT);
+            String soc = "";
+            if (android.os.Build.VERSION.SDK_INT >= 31 && android.os.Build.SOC_MODEL != null) {
+                soc = android.os.Build.SOC_MODEL.toLowerCase(java.util.Locale.ROOT);
+            }
+            // MediaTek Dimensity / Helio (Mali / Immortalis) & Exynos Mali/Xclipse: ARMv9 CPU_REPACK beats Vulkan 3x
+            if (hw.startsWith("mt") || board.startsWith("mt") || soc.startsWith("mt")
+                    || hw.contains("mediatek") || soc.contains("dimensity")) {
+                return true;
+            }
+            File maliDriver = new File("/vendor/lib64/hw/vulkan.mali.so");
+            if (maliDriver.exists()) {
+                return true;
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private static boolean warmUpSystemPrompt(int port, boolean enforceGpuSpeedGate) {
         HttpURLConnection conn = null;
         try {
             URL url = new URL("http://127.0.0.1:" + port + "/v1/chat/completions");
@@ -824,9 +850,10 @@ public class LlamaEngineManager {
             conn.setReadTimeout(25000);
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-            String body = "{\"model\":\"local\",\"max_tokens\":4,\"temperature\":0.0,\"cache_prompt\":true,\"messages\":["
+            int maxTok = enforceGpuSpeedGate ? 10 : 4;
+            String body = "{\"model\":\"local\",\"max_tokens\":" + maxTok + ",\"temperature\":0.0,\"cache_prompt\":true,\"messages\":["
                     + "{\"role\":\"system\",\"content\":\"Bạn là hệ thống dịch thuật song ngữ chính xác giữa tiếng Việt và tiếng Mông Việt Nam (Chữ Mông Việt Nam - MVN). Chỉ trả về bản dịch tự nhiên sang ngôn ngữ đích.\"},"
-                    + "{\"role\":\"user\",\"content\":\"Dịch từ tiếng Việt sang tiếng Mông (Chữ Mông Việt Nam):\\nXin chào\"}"
+                    + "{\"role\":\"user\",\"content\":\"Dịch từ tiếng Việt sang tiếng Mông (Chữ Mông Việt Nam):\\nXin chào bạn tôi tên là Hoàng\"}"
                     + "]}";
             try (java.io.OutputStream os = conn.getOutputStream()) {
                 os.write(body.getBytes(StandardCharsets.UTF_8));
@@ -844,20 +871,37 @@ public class LlamaEngineManager {
                 while ((line = br.readLine()) != null) sb.append(line);
             }
             String resp = sb.toString();
-            // Parse actual content cleanly with JSONObject (catches empty/null/NaN/garbled Mali Vulkan outputs)
+            // Parse actual content & speed timings cleanly with JSONObject
             String content = "";
+            double decodeTps = 0.0;
+            double promptTps = 0.0;
             try {
                 org.json.JSONObject json = new org.json.JSONObject(resp);
                 content = json.getJSONArray("choices").getJSONObject(0)
                         .getJSONObject("message").optString("content", "").trim();
+                org.json.JSONObject timings = json.optJSONObject("timings");
+                if (timings != null) {
+                    decodeTps = timings.optDouble("predicted_per_second", 0.0);
+                    promptTps = timings.optDouble("prompt_per_second", 0.0);
+                }
             } catch (Exception parseEx) {
                 Log.w(TAG, "[!] LLM warm-up JSON parse failed: " + parseEx.getMessage());
                 return false;
             }
             boolean hasContent = !content.isEmpty() && !content.contains("\uFFFD")
                     && content.matches(".*[\\p{L}\\p{N}].*");
-            Log.i(TAG, "[✓] LLM KV-cache warm-up hoàn tất (HTTP 200, valid=" + hasContent + ", sample=\"" + content + "\")");
-            return hasContent;
+            Log.i(TAG, String.format(java.util.Locale.US,
+                    "[✓] LLM warm-up HTTP 200 | valid=%b | prompt=%.1f t/s | decode=%.1f t/s | sample=\"%s\"",
+                    hasContent, promptTps, decodeTps, content));
+            if (!hasContent) return false;
+            if (enforceGpuSpeedGate && ((decodeTps > 0 && decodeTps < MIN_GPU_DECODE_TPS)
+                    || (promptTps > 0 && promptTps < MIN_GPU_PROMPT_TPS))) {
+                Log.w(TAG, String.format(java.util.Locale.US,
+                        "[!] Vulkan GPU too slow (prompt=%.1f t/s, decode=%.1f t/s) — falling back to fast ARMv9 CPU!",
+                        promptTps, decodeTps));
+                return false;
+            }
+            return true;
         } catch (Exception e) {
             Log.w(TAG, "[!] LLM warm-up failed: " + e.getMessage());
             return false;

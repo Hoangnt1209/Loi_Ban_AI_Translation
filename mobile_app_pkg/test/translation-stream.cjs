@@ -340,7 +340,8 @@ test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence 
   assert.equal(stopCalled, 1);
   assert.equal(spoken5.length, 1);
 
-  // 6. First-Chunk Early Flush (>= 2 words at comma, e.g. "Nhoz jông,") + background pre-synthesis of chunk 2 while chunk 1 plays!
+  // 6. Zero-Rebuffering Early Flush: skip tiny 2-3 word greeting stub (prevents mid-sentence stall),
+  //    flush once >= 5 words reach a comma (+ >= 2 words after), and pre-synthesize chunk 2 in RAM while chunk 1 plays!
   const spoken6 = [];
   const preSynthed = [];
   let releaseChunk1;
@@ -357,24 +358,24 @@ test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence 
       preSynthFn: (text, _l, opts) => { preSynthed.push({ text, shortTail: Boolean(opts?.shortTail) }); },
     },
   );
-  // 1-word before comma must NOT early-flush
-  q6.feed('Côx, cur');
+  // Short 2-3 word greeting before comma must NOT prematurely flush (avoids rebuffering stall!)
+  q6.feed('Nhoz jông côx, cur');
   assert.equal(spoken6.length, 0);
-  // 2-word greeting before comma + 1 word after MUST early-flush chunk 1 immediately!
-  q6.feed('Nhoz jông, cur');
+  // Once >= 5 words reach a comma (+ >= 2 words after), chunk 1 flushes with rich ~2s audio cushion!
+  q6.feed('Nhoz jông côx, cur zos công an xã, hnuz no ');
   assert.equal(spoken6.length, 1);
-  assert.equal(spoken6[0].text, 'Nhoz jông,');
+  assert.equal(spoken6[0].text, 'Nhoz jông côx, cur zos công an xã,');
   assert.equal(spoken6[0].shortTail, true);
   // While chunk 1 is STILL playing, sentence 2 arrives -> must trigger preSynthesize in background!
-  q6.feed('Nhoz jông, cur zos công an xã Nguyễn Huệ. H');
+  q6.feed('Nhoz jông côx, cur zos công an xã, hnuz no cur chơư côx. H');
   assert.equal(preSynthed.length, 1);
-  assert.equal(preSynthed[0].text, 'cur zos công an xã Nguyễn Huệ.');
+  assert.equal(preSynthed[0].text, 'hnuz no cur chơư côx.');
   releaseChunk1();
-  await q6.finish('Nhoz jông, cur zos công an xã Nguyễn Huệ. Hnuz no cur chơư côx.');
+  await q6.finish('Nhoz jông côx, cur zos công an xã, hnuz no cur chơư côx. Côx puôk tưz?');
   assert.deepEqual(spoken6.map(s => s.text), [
-    'Nhoz jông,',
-    'cur zos công an xã Nguyễn Huệ.',
-    'Hnuz no cur chơư côx.',
+    'Nhoz jông côx, cur zos công an xã,',
+    'hnuz no cur chơư côx.',
+    'Côx puôk tưz?',
   ]);
   assert.equal(spoken6[2].shortTail, false); // final chunk keeps full tail!
 });
