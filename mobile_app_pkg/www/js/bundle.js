@@ -1447,6 +1447,10 @@
       const VI_CLAUSE_STARTERS_1 = new Set([]);
       const FIRST_CHUNK_WORDS = 6;
       const FIRST_CHUNK_WORDS_READY = 8;
+      const NATURAL_FIRST_SPLIT_STARTERS = new Set([
+        "cur", "côx", "pêz", "lơưr", "nưk", "mak", "thiêz", "chiê", "txos", "ntơưv", "thâuv", "hnuz", "cux", "lok",
+        "tôi", "bạn", "anh", "chị", "bà", "ông", "hôm", "thì", "để", "và", "nhưng", "khi", "nếu", "về", "nên"
+      ]);
       function extractSpeakableChunks(fullText, consumedOffset = 0, lang = "hmn", isFinal = false, isFirstChunk = false) {
         const src = String(fullText || "");
         let offset = Math.max(0, Math.min(consumedOffset || 0, src.length));
@@ -1491,12 +1495,18 @@
             }
           }
           if (splitLen < 0 && firstFlag) {
-            // First piece without punctuation (voice run-ons): the first 6 words once 8 are complete,
-            // so speech starts early and no 1-word tail is left alone.
+            // First piece without punctuation (voice run-ons): prefer natural clause starter (words 4..7) before 6-word fallback.
             const lastSpace = rem.lastIndexOf(" ");
             const words = lastSpace > 0 ? [...rem.slice(0, lastSpace).matchAll(/\S+/g)] : [];
             if (words.length >= FIRST_CHUNK_WORDS_READY) {
-              const w = words[FIRST_CHUNK_WORDS - 1];
+              let cutIdx = FIRST_CHUNK_WORDS - 1;
+              for (let i = 4; i <= Math.min(7, words.length - 2); i++) {
+                if (NATURAL_FIRST_SPLIT_STARTERS.has(words[i][0].toLowerCase())) {
+                  cutIdx = i - 1;
+                  break;
+                }
+              }
+              const w = words[cutIdx];
               splitLen = w.index + w[0].length;
             }
           }
@@ -2338,11 +2348,15 @@
           this.cleanupNodes();
           this.flushLivePcm();
           const currentSampleRate = this.audioContext ? this.audioContext.sampleRate : 44100;
-          if (this.audioContext && this.audioContext.state !== "closed") {
-            this.audioContext.close().catch(() => {});  // closing takes a while; nothing below needs it
-            this.audioContext = null;
-          }
           this.cleanupStream();
+          if (this.audioContext && this.audioContext.state !== "closed") {
+            const ctxToClose = this.audioContext;
+            this.audioContext = null;
+            await Promise.race([
+              ctxToClose.close().catch(() => {}),
+              new Promise((r) => setTimeout(r, 120))
+            ]);
+          }
           if (this.pcmChunks.length === 0) {
             console.warn("[!] AudioRecorder: Kh\xF4ng thu nh\u1EADn \u0111\u01B0\u1EE3c m\u1EABu \xE2m thanh n\xE0o");
             return null;

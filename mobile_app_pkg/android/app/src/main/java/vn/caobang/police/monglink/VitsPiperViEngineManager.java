@@ -187,8 +187,8 @@ public class VitsPiperViEngineManager {
                 clip = synthesizeToPcm(text, speedRate, shortTail);
             }
             if (clip == null) return false;
-            Log.i(TAG, "[✓] AudioTrack VI phát trực tiếp RAM (wait=" + (System.currentTimeMillis() - t0) + "ms, cacheHit=" + cacheHit + ")");
-            return playPcmClip(clip, onComplete);
+            Log.i(TAG, "[✓] AudioTrack VI phát trực tiếp RAM (wait=" + (System.currentTimeMillis() - t0) + "ms, cacheHit=" + cacheHit + ", shortTail=" + shortTail + ")");
+            return playPcmClip(clip, shortTail, onComplete);
         } catch (Throwable e) {
             Log.e(TAG, "[!] Lỗi phát giọng Nam Tiếng Việt: " + e.getMessage(), e);
             return false;
@@ -196,14 +196,36 @@ public class VitsPiperViEngineManager {
     }
 
     private static short[] buildPaddedPcm16(float[] rawSamples, int sr, boolean shortTail) {
-        int lead = Math.max(0, (int) (sr * (shortTail ? 0.015f : 0.030f)));
-        int trail = Math.max(0, (int) (sr * (shortTail ? 0.050f : 0.095f)));
-        int fade = Math.min(rawSamples.length, (int) (sr * 0.015f));
-        short[] pcm = new short[lead + rawSamples.length + trail];
-        for (int i = 0; i < rawSamples.length; i++) {
-            float v = rawSamples[i];
-            if (fade > 0 && i >= rawSamples.length - fade) {
-                float gain = (float) (rawSamples.length - 1 - i) / (float) fade;
+        int rate = (sr > 0) ? sr : 22050;
+        int start = 0;
+        int end = rawSamples.length;
+        final float thresh = 0.006f;
+        while (start < end && Math.abs(rawSamples[start]) < thresh) start++;
+        while (end > start && Math.abs(rawSamples[end - 1]) < thresh) end--;
+        if (start >= end) {
+            start = 0;
+            end = rawSamples.length;
+        } else {
+            int keepPre = (int) (rate * (shortTail ? 0.015f : 0.025f));
+            int keepPost = (int) (rate * (shortTail ? 0.030f : 0.055f));
+            start = Math.max(0, start - keepPre);
+            end = Math.min(rawSamples.length, end + keepPost);
+        }
+        int speechLen = end - start;
+        int lead = Math.max(0, (int) (rate * (shortTail ? 0.010f : 0.020f)));
+        int trail = Math.max(0, (int) (rate * (shortTail ? 0.025f : 0.085f)));
+        int fadeIn = Math.min(speechLen / 4, (int) (rate * 0.010f));
+        int fadeOut = Math.min(speechLen / 3, (int) (rate * 0.014f));
+        short[] pcm = new short[lead + speechLen + trail];
+        for (int i = 0; i < speechLen; i++) {
+            float v = rawSamples[start + i];
+            if (fadeIn > 0 && i < fadeIn) {
+                float gain = 0.5f * (1.0f - (float) Math.cos(Math.PI * i / (float) fadeIn));
+                v *= gain;
+            }
+            if (fadeOut > 0 && i >= speechLen - fadeOut) {
+                int rem = speechLen - 1 - i;
+                float gain = 0.5f * (1.0f - (float) Math.cos(Math.PI * rem / (float) fadeOut));
                 v *= gain;
             }
             if (v > 1.0f) v = 1.0f;
@@ -223,7 +245,7 @@ public class VitsPiperViEngineManager {
             sharedTrack = null;
         }
         int minBuf = AudioTrack.getMinBufferSize(sr, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
-        int bufBytes = Math.max(minBuf * 2, 16384);
+        int bufBytes = Math.max(minBuf * 3, 24576);
         sharedTrack = new AudioTrack.Builder()
                 .setAudioAttributes(new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -242,7 +264,7 @@ public class VitsPiperViEngineManager {
         return sharedTrack;
     }
 
-    private static boolean playPcmClip(PcmClip clip, Runnable onComplete) {
+    private static boolean playPcmClip(PcmClip clip, boolean shortTail, Runnable onComplete) {
         final int myGen = PLAYBACK_GEN.incrementAndGet();
         PLAY_EXECUTOR.execute(() -> {
             if (myGen != PLAYBACK_GEN.get()) return;
@@ -271,12 +293,14 @@ public class VitsPiperViEngineManager {
                 offset += written;
             }
             if (myGen != PLAYBACK_GEN.get()) return;
+            long lookaheadFrames = shortTail ? (long) (clip.sampleRate * 0.095f) : 0L;
+            long waitTarget = Math.max(0L, targetHead - lookaheadFrames);
             long maxWaitMs = (long) ((totalFrames * 1000L) / Math.max(8000, clip.sampleRate)) + 600L;
             long deadline = System.currentTimeMillis() + maxWaitMs;
             while (myGen == PLAYBACK_GEN.get() && System.currentTimeMillis() < deadline) {
                 long curHead = track.getPlaybackHeadPosition() & 0xFFFFFFFFL;
-                if (curHead >= targetHead) break;
-                try { Thread.sleep(15); } catch (InterruptedException ignored) { break; }
+                if (curHead >= waitTarget) break;
+                try { Thread.sleep(10); } catch (InterruptedException ignored) { break; }
             }
             if (myGen == PLAYBACK_GEN.get() && onComplete != null) {
                 onComplete.run();
