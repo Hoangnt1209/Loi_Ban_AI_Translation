@@ -258,6 +258,20 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         }
 
         @JavascriptInterface
+        public int getAiLoadProgress() {
+            int pct = 0;
+            if (ZipformerViEngineManager.isReady() || ZipformerViEngineManager.hasError) pct += 15;
+            if (ZipformerEngineManager.isReady() || ZipformerEngineManager.hasError) pct += 15;
+            if (VitsPiperEngineManager.isReady() || VitsPiperEngineManager.hasError) pct += 10;
+            if (VitsPiperViEngineManager.isReady() || VitsPiperViEngineManager.hasError) pct += 10;
+            int llmPart = LlamaEngineManager.isRunning
+                    ? 50
+                    : Math.max(0, Math.min(48, (LlamaEngineManager.loadProgress * 50) / 100));
+            pct += llmPart;
+            return isAiReady() ? 100 : Math.min(99, pct);
+        }
+
+        @JavascriptInterface
         public String getAiOverallStatus() {
             if (!ZipformerViEngineManager.isReady() && !ZipformerViEngineManager.hasError) {
                 return ZipformerViEngineManager.statusMessage;

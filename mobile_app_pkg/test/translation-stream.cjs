@@ -258,3 +258,85 @@ test('translateStream attaches contextHistory only to chunk 0 and translate hono
   await translatorService.translate('Nhoz jông.', 'hmong_to_vi', { contextHistory: [] });
   assert.doesNotMatch(bodies[2].messages[1].content, /Ngữ cảnh hội thoại gần nhất:/u);
 });
+
+test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence early playback, unpunctuated ASR run-ons, and cancellation', async () => {
+  const { StreamingSpeechQueue } = await loadTranslatorModule(async () => assert.fail('no fetch'));
+
+  // 1. Single short sentence: never chopped mid-stream, speaks once at finish() with skipManifest=false
+  const spoken1 = [];
+  const q1 = new StreamingSpeechQueue(async (text, lang, orig, _r, opts) => {
+    spoken1.push({ text, lang, orig, skipManifest: Boolean(opts?.skipManifest) });
+  }, () => {}, { lang: 'hmn', originalText: 'Xin chào, tôi là công an xã.' });
+  q1.feed('Nhoz jông, ');
+  q1.feed('Nhoz jông, cur zos công an xã Nguyễn Huệ.');
+  assert.equal(spoken1.length, 0);
+  await q1.finish('Nhoz jông, cur zos công an xã Nguyễn Huệ.');
+  assert.deepEqual(spoken1, [
+    { text: 'Nhoz jông, cur zos công an xã Nguyễn Huệ.', lang: 'hmn', orig: 'Xin chào, tôi là công an xã.', skipManifest: false },
+  ]);
+
+  // 2. Multi-sentence punctuated: sentence 1 speaks IMMEDIATELY before sentence 2 completes
+  const spoken2 = [];
+  const q2 = new StreamingSpeechQueue(async (text, _l, _o, _r, opts) => {
+    spoken2.push({ text, skipManifest: Boolean(opts?.skipManifest) });
+  }, () => {}, { lang: 'hmn', originalText: 'multi' });
+  q2.feed('Nhoz jông, cur zos công an tỉnh Cao Bằng. H');
+  assert.equal(spoken2.length, 1);
+  assert.equal(spoken2[0].text, 'Nhoz jông, cur zos công an tỉnh Cao Bằng.');
+  assert.equal(spoken2[0].skipManifest, true);
+  q2.feed('Nhoz jông, cur zos công an tỉnh Cao Bằng. Hnuz no cur chơư côx đăng cir VNeID. C');
+  await q2.finish('Nhoz jông, cur zos công an tỉnh Cao Bằng. Hnuz no cur chơư côx đăng cir VNeID. Côx puôk tưz đăng cir lơưv?');
+  assert.deepEqual(spoken2.map(s => s.text), [
+    'Nhoz jông, cur zos công an tỉnh Cao Bằng.',
+    'Hnuz no cur chơư côx đăng cir VNeID.',
+    'Côx puôk tưz đăng cir lơưv?',
+  ]);
+
+  // 3. Unpunctuated ASR run-on: splits cleanly on natural MVN clause starter ('mak' / 'côx puôk') without dropping words
+  const spoken3 = [];
+  const q3 = new StreamingSpeechQueue(async (text) => { spoken3.push(text); }, () => {}, { lang: 'hmn' });
+  q3.feed('Nhoz jông cur zos công an tỉnh Cao Bằng mak hnuz no ');
+  assert.equal(spoken3.length, 1);
+  assert.equal(spoken3[0], 'Nhoz jông cur zos công an tỉnh Cao Bằng');
+  await q3.finish('Nhoz jông cur zos công an tỉnh Cao Bằng mak hnuz no cur chơư côx đăng cir VNeID');
+  assert.deepEqual(spoken3, [
+    'Nhoz jông cur zos công an tỉnh Cao Bằng',
+    'mak hnuz no cur chơư côx đăng cir VNeID',
+  ]);
+
+  // 4. Numbers with dots/commas never trigger premature split
+  const spoken4 = [];
+  const q4 = new StreamingSpeechQueue(async (text) => { spoken4.push(text); }, () => {}, { lang: 'vi-VN' });
+  q4.feed('Giá là 100.000 đồng và sốt 39,5 độ');
+  assert.equal(spoken4.length, 0);
+  await q4.finish('Giá là 100.000 đồng và sốt 39,5 độ');
+  assert.deepEqual(spoken4, ['Giá là 100.000 đồng và sốt 39,5 độ']);
+
+  // 5. Cancellation stops queued chunks immediately
+  let stopCalled = 0;
+  const spoken5 = [];
+  let releaseFirst;
+  const q5 = new StreamingSpeechQueue(async (text) => {
+    spoken5.push(text);
+    await new Promise(r => { releaseFirst = r; });
+  }, () => { stopCalled++; }, { lang: 'hmn' });
+  q5.feed('Nhoz jông cur zos công an. Hnuz no cur chơư côx. Côx puôk tưz?');
+  assert.equal(spoken5.length, 1);
+  q5.cancel();
+  releaseFirst();
+  await q5.finish('Nhoz jông cur zos công an. Hnuz no cur chơư côx. Côx puôk tưz?');
+  assert.equal(stopCalled, 1);
+  assert.equal(spoken5.length, 1);
+});
+
+test('mvnToRpa converts MVN-spelled Vietnamese loans cleanly without turning đăng cir into đăng kiv', () => {
+  const { mvnToRpa } = require('../www/js/mvnToRpa.js');
+  const rpa = mvnToRpa(
+    'Nhoz jông, cur zos công an tỉnh Cao Bằng. Hnuz no cur chơư côx đăng cir VNeID. Côx puôk tưz đăng cir lơưv?',
+    'Xin chào, tôi là công an tỉnh Cao Bằng. Hôm nay tôi mời bạn đăng ký VNeID. Bạn đã đăng ký chưa?',
+  );
+  assert.match(rpa, /đăng ký VNeID/u);
+  assert.doesNotMatch(rpa, /đăng kiv/iu);
+  assert.match(mvnToRpa('Cur muk công an xar, zuôr 5 cir pox cưk.'), /công an xã/u);
+  assert.match(mvnToRpa('Cur muk công an xar, zuôr 5 cir pox cưk.'), /5 kilo/u);
+});

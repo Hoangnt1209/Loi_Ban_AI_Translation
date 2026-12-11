@@ -26,6 +26,7 @@ public class LlamaEngineManager {
     private static final String ROLE_MODEL = "hmong-sailor2-1b-attention-merge-q8_0.gguf";
     private static final String ROLE_ADAPTER = "hmong-sailor2-1b-family-lora-126-f16.gguf";
     private static final String[] BUNDLED_MODEL_CANDIDATES = new String[]{
+            "models/hmong-hy-mt3-1.8b-v36_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v35_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v34_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v33_wise55-imatrix-q5_k_m.gguf",
@@ -78,6 +79,7 @@ public class LlamaEngineManager {
     private static Process serverProcess = null;
     private static volatile Thread serverThread;
     public static volatile String statusMessage = "Chưa khởi động";
+    public static volatile int loadProgress = 0;
     public static volatile String detectedModelPath = "";
     public static volatile boolean isRunning = false;
     public static volatile boolean hasError = false;
@@ -90,6 +92,7 @@ public class LlamaEngineManager {
             return;
         }
         hasError = false;
+        loadProgress = 5;
         roleAdapterReady = false;
         dialogueAdapterReady = false;
         forwardAdapterReady = false;
@@ -217,6 +220,9 @@ public class LlamaEngineManager {
                                     totalCopied += bytesRead;
                                     if (totalCopied % (32 * 1024 * 1024) < 1048576) {
                                         long mb = totalCopied / (1024 * 1024);
+                                        if (expectedModelLength > 0) {
+                                            loadProgress = 10 + (int) Math.min(45, (totalCopied * 45L) / expectedModelLength);
+                                        }
                                         statusMessage = "Đang giải nén model AI (" + mb + " MB)...";
                                     }
                                 }
@@ -261,13 +267,14 @@ public class LlamaEngineManager {
                     }
 
                     detectedModelPath = modelFile.getAbsolutePath();
+                    loadProgress = 60;
                     statusMessage = "Đang nạp mô hình vào bộ nhớ RAM...";
                     Log.i(TAG, "[*] " + statusMessage + " (" + modelFile.getName() + ")");
 
                     int cpus = Runtime.getRuntime().availableProcessors();
                     int perfCores = detectPerformanceCoreCount(cpus);
                     int inferenceThreads = Math.max(4, Math.min(6, perfCores));
-                    int batchThreads = Math.max(inferenceThreads, Math.min(8, cpus));
+                    int batchThreads = Math.max(inferenceThreads, Math.min(6, cpus));
                     Log.i(TAG, "[*] Adaptive CPU: total=" + cpus + ", perfCores=" + perfCores
                             + " -> -t " + inferenceThreads + " -tb " + batchThreads);
                     ProcessBuilder pb = new ProcessBuilder(
@@ -278,10 +285,7 @@ public class LlamaEngineManager {
                             "-c", "1024",
                             "-t", Integer.toString(inferenceThreads),
                             "-tb", Integer.toString(batchThreads),
-                            "--poll", "100",
                             "--flash-attn", "on",
-                            "--cache-type-k", "q8_0",
-                            "--cache-type-v", "q8_0",
                             "--parallel", "1",
                             "--n-predict", "256"
                     );
@@ -338,17 +342,20 @@ public class LlamaEngineManager {
 
                         Thread.sleep(500);
                         if (isServerHealthy(SERVER_PORT)) {
+                            loadProgress = 90;
+                            statusMessage = "Đang làm nóng bộ nhớ đệm AI...";
+                            Log.i(TAG, "Sailor2 /health confirmed ready — running KV-cache warm-up before READY...");
+                            // Run KV-cache warm-up BEFORE marking READY so the user's first turn never queues behind warm-up
+                            warmUpSystemPrompt(SERVER_PORT);
                             synchronized (LlamaEngineManager.class) {
                                 if (Thread.currentThread() != serverThread) return;
                                 dialogueAdapterReady = dialogueAdapter != null;
                                 forwardAdapterReady = forwardAdapter != null;
                                 roleAdapterReady = roleAdapter != null;
+                                loadProgress = 100;
                                 statusMessage = "READY";
                                 isRunning = true;
                             }
-                            Log.i(TAG, "Sailor2 /health confirmed ready");
-                            // Background KV-cache warm-up so the very first user sentence is fast (~2s instead of 7s)
-                            new Thread(() -> warmUpSystemPrompt(SERVER_PORT), "MongLink-LlamaWarmup").start();
                             int exitCode = process.waitFor();
                             if (Thread.currentThread() == serverThread) {
                                 statusMessage = "Bộ máy dịch đã dừng (mã " + exitCode + ")";
@@ -356,6 +363,7 @@ public class LlamaEngineManager {
                             }
                             return;
                         } else if (i % 2 == 0) {
+                            loadProgress = Math.max(loadProgress, Math.min(86, 62 + i * 2));
                             statusMessage = "Đang nạp AI vào RAM (" + (i / 2 + 1) + "s)...";
                         }
                     }
