@@ -538,15 +538,28 @@ export class ChatTab {
       ? store.getActiveContextWindow(4, 250, 15 * 60 * 1000, revision?.id || null)
       : [];
 
+    if (this._activeSpeechQueue) {
+      this._activeSpeechQueue.cancel();
+      this._activeSpeechQueue = null;
+    }
+    const speechLang = direction === 'vi_to_hmong' ? 'hmn' : 'vi-VN';
+    const speechQueue = typeof translatorService.createStreamingSpeechQueue === 'function'
+      ? translatorService.createStreamingSpeechQueue({ lang: speechLang, originalText: cleanText })
+      : null;
+    this._activeSpeechQueue = speechQueue;
+
     try {
       await translatorService.translateStream(cleanText, direction, {
         fromVoice: revision?.fromVoice === true,
         contextHistory,
-        onToken: (_token, currentFull) => {
+        onToken: (token, currentFull) => {
           if (transEl) {
             const contentEl = transEl.querySelector('.stream-trans-content');
             if (contentEl) contentEl.textContent = currentFull;
             if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+          }
+          if (speechQueue && token && currentFull) {
+            speechQueue.feed(currentFull);
           }
         },
         onComplete: (res) => {
@@ -565,7 +578,12 @@ export class ChatTab {
           } else {
             store.addMessage(message);
           }
-          if (saved) translatorService.speak(res.translation, res.isHmongTranslation ? 'hmn' : 'vi-VN', cleanText);
+          if (saved) {
+            if (speechQueue) speechQueue.finish(res.translation);
+            else translatorService.speak(res.translation, res.isHmongTranslation ? 'hmn' : 'vi-VN', cleanText);
+          } else if (speechQueue) {
+            speechQueue.cancel();
+          }
           finish();
           if (revision && saved) {
             requestAnimationFrame(() => {
@@ -575,9 +593,13 @@ export class ChatTab {
             });
           }
         },
-        onError: showError,
+        onError: (errRes) => {
+          if (speechQueue) speechQueue.cancel();
+          showError(errRes);
+        },
       });
     } catch (err) {
+      if (speechQueue) speechQueue.cancel();
       console.error('Translation stream error:', err);
       if (revision) {
         showError({});
@@ -678,17 +700,29 @@ export class ChatTab {
     const contextHistory = typeof store.getActiveContextWindow === 'function'
       ? store.getActiveContextWindow(4, 250)
       : [];
+    if (this._activeSpeechQueue) {
+      this._activeSpeechQueue.cancel();
+      this._activeSpeechQueue = null;
+    }
+    const speechLang = direction === 'vi_to_hmong' ? 'hmn' : 'vi-VN';
+    const speechQueue = typeof translatorService.createStreamingSpeechQueue === 'function'
+      ? translatorService.createStreamingSpeechQueue({ lang: speechLang, originalText: cleanInput })
+      : null;
+    this._activeSpeechQueue = speechQueue;
     try {
       await Promise.race([timeout, translatorService.translateStream(cleanInput, direction, {
         fromVoice: true,
         contextHistory,
         signal: controller.signal,
-        onToken: (_token, currentFull) => {
+        onToken: (token, currentFull) => {
           if (settled) return;
           if (transEl) {
             const contentEl = transEl.querySelector('.stream-trans-content');
             if (contentEl) contentEl.textContent = currentFull;
             if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+          }
+          if (speechQueue && token && currentFull) {
+            speechQueue.feed(currentFull);
           }
         },
         onComplete: (res) => {
@@ -704,13 +738,18 @@ export class ChatTab {
             isHmongTranslation: res.isHmongTranslation,
             source: res.source,
           });
-          translatorService.speak(res.translation, res.isHmongTranslation ? 'hmn' : 'vi-VN', cleanInput);
+          if (speechQueue) speechQueue.finish(res.translation);
+          else translatorService.speak(res.translation, res.isHmongTranslation ? 'hmn' : 'vi-VN', cleanInput);
           store.setState({ recordingState: 'idle' });
           this.setDockMode('collapsed');
         },
-        onError: showVoiceError,
+        onError: (errRes) => {
+          if (speechQueue) speechQueue.cancel();
+          showVoiceError(errRes);
+        },
       })]);
     } catch (err) {
+      if (speechQueue) speechQueue.cancel();
       console.error('Translation stream error:', err);
       this.removeStreamingBubble();
       store.setState({ recordingState: 'error' });
@@ -1140,6 +1179,10 @@ export class ChatTab {
     // Attach TTS audio listeners to speaker buttons
     chatScroll.querySelectorAll('.btn-bubble-play').forEach((btn) => {
       btn.addEventListener('click', async () => {
+        if (this._activeSpeechQueue) {
+          this._activeSpeechQueue.cancel();
+          this._activeSpeechQueue = null;
+        }
         const text = btn.dataset.text;
         const original = btn.dataset.original;
         const lang = btn.dataset.lang;

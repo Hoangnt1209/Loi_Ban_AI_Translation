@@ -1339,3 +1339,8 @@ export {
   buildQwenMessages,
 };
 export const translatorService = new TranslatorService();
+translatorService.createStreamingSpeechQueue = (opts) => new StreamingSpeechQueue(
+  (text, lang, orig, rate, options) => translatorService.speak(text, lang, orig, rate, options),
+  () => translatorService.stopSpeaking(),
+  opts,
+);
