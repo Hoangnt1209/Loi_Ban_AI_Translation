@@ -1605,12 +1605,14 @@
         }
         _schedulePreSynth() {
           if (this.cancelled || !this.draining || !this.preSynthFn || this.queue.length === 0) return;
-          const nextItem = this.queue[0];
-          if (!nextItem || !nextItem.text || this._preSynthed === nextItem) return;
-          this._preSynthed = nextItem;
-          try {
-            this.preSynthFn(nextItem.text, this.lang, { shortTail: Boolean(nextItem.shortTail) });
-          } catch (_e) {}
+          if (!this._preSynthedSet) this._preSynthedSet = new WeakSet();
+          for (const item of this.queue) {
+            if (!item || !item.text || this._preSynthedSet.has(item)) continue;
+            this._preSynthedSet.add(item);
+            try {
+              this.preSynthFn(item.text, this.lang, { shortTail: Boolean(item.shortTail) });
+            } catch (_e) {}
+          }
         }
         _kick() {
           if (this.draining || this.cancelled) return;
