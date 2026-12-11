@@ -26,6 +26,8 @@ public class LlamaEngineManager {
     private static final String ROLE_MODEL = "hmong-sailor2-1b-attention-merge-q8_0.gguf";
     private static final String ROLE_ADAPTER = "hmong-sailor2-1b-family-lora-126-f16.gguf";
     private static final String[] BUNDLED_MODEL_CANDIDATES = new String[]{
+            "models/hmong-hy-mt3-1.8b-v36_wise55-imatrix-q5_k_m.gguf",
+            "models/hmong-hy-mt3-1.8b-v35_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v34_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v33_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v32_wise55-imatrix-q5_k_m.gguf",
@@ -77,6 +79,7 @@ public class LlamaEngineManager {
     private static Process serverProcess = null;
     private static volatile Thread serverThread;
     public static volatile String statusMessage = "Chưa khởi động";
+    public static volatile int loadProgress = 0;
     public static volatile String detectedModelPath = "";
     public static volatile boolean isRunning = false;
     public static volatile boolean hasError = false;
@@ -89,6 +92,7 @@ public class LlamaEngineManager {
             return;
         }
         hasError = false;
+        loadProgress = 5;
         roleAdapterReady = false;
         dialogueAdapterReady = false;
         forwardAdapterReady = false;
@@ -216,6 +220,9 @@ public class LlamaEngineManager {
                                     totalCopied += bytesRead;
                                     if (totalCopied % (32 * 1024 * 1024) < 1048576) {
                                         long mb = totalCopied / (1024 * 1024);
+                                        if (expectedModelLength > 0) {
+                                            loadProgress = 10 + (int) Math.min(45, (totalCopied * 45L) / expectedModelLength);
+                                        }
                                         statusMessage = "Đang giải nén model AI (" + mb + " MB)...";
                                     }
                                 }
@@ -260,17 +267,25 @@ public class LlamaEngineManager {
                     }
 
                     detectedModelPath = modelFile.getAbsolutePath();
+                    loadProgress = 60;
                     statusMessage = "Đang nạp mô hình vào bộ nhớ RAM...";
                     Log.i(TAG, "[*] " + statusMessage + " (" + modelFile.getName() + ")");
 
-                    int inferenceThreads = Math.min(4, Runtime.getRuntime().availableProcessors());
+                    int cpus = Runtime.getRuntime().availableProcessors();
+                    int perfCores = detectPerformanceCoreCount(cpus);
+                    int inferenceThreads = Math.max(4, Math.min(6, perfCores));
+                    int batchThreads = Math.max(inferenceThreads, Math.min(6, cpus));
+                    Log.i(TAG, "[*] Adaptive CPU: total=" + cpus + ", perfCores=" + perfCores
+                            + " -> -t " + inferenceThreads + " -tb " + batchThreads);
                     ProcessBuilder pb = new ProcessBuilder(
                             serverBin.getAbsolutePath(),
                             "-m", modelFile.getAbsolutePath(),
                             "--host", "127.0.0.1",
                             "--port", Integer.toString(SERVER_PORT),
-                            "-c", "2048",
+                            "-c", "1024",
                             "-t", Integer.toString(inferenceThreads),
+                            "-tb", Integer.toString(batchThreads),
+                            "--flash-attn", "on",
                             "--parallel", "1",
                             "--n-predict", "256"
                     );
@@ -279,6 +294,7 @@ public class LlamaEngineManager {
                     serverBin.setExecutable(true);
                     pb.directory(context.getFilesDir());
                     Map<String, String> env = pb.environment();
+                    env.put("GGML_BACKEND_SEARCH_PATH", cleanNativeDir);
                     String existingLd = env.get("LD_LIBRARY_PATH");
                     if (existingLd != null && !existingLd.isEmpty()) {
                         env.put("LD_LIBRARY_PATH", cleanNativeDir + ":" + existingLd);
@@ -326,17 +342,20 @@ public class LlamaEngineManager {
 
                         Thread.sleep(500);
                         if (isServerHealthy(SERVER_PORT)) {
+                            loadProgress = 90;
+                            statusMessage = "Đang làm nóng bộ nhớ đệm AI...";
+                            Log.i(TAG, "Sailor2 /health confirmed ready — running KV-cache warm-up before READY...");
+                            // Run KV-cache warm-up BEFORE marking READY so the user's first turn never queues behind warm-up
+                            warmUpSystemPrompt(SERVER_PORT);
                             synchronized (LlamaEngineManager.class) {
                                 if (Thread.currentThread() != serverThread) return;
                                 dialogueAdapterReady = dialogueAdapter != null;
                                 forwardAdapterReady = forwardAdapter != null;
                                 roleAdapterReady = roleAdapter != null;
+                                loadProgress = 100;
                                 statusMessage = "READY";
                                 isRunning = true;
                             }
-                            Log.i(TAG, "Sailor2 /health confirmed ready");
-                            // Background KV-cache warm-up so the very first user sentence is fast (~2s instead of 7s)
-                            new Thread(() -> warmUpSystemPrompt(SERVER_PORT), "MongLink-LlamaWarmup").start();
                             int exitCode = process.waitFor();
                             if (Thread.currentThread() == serverThread) {
                                 statusMessage = "Bộ máy dịch đã dừng (mã " + exitCode + ")";
@@ -344,6 +363,7 @@ public class LlamaEngineManager {
                             }
                             return;
                         } else if (i % 2 == 0) {
+                            loadProgress = Math.max(loadProgress, Math.min(86, 62 + i * 2));
                             statusMessage = "Đang nạp AI vào RAM (" + (i / 2 + 1) + "s)...";
                         }
                     }
@@ -650,6 +670,34 @@ public class LlamaEngineManager {
         } catch (Exception e) {
             Log.w(TAG, "[!] LLM warm-up skipped: " + e.getMessage());
         }
+    }
+
+    private static int detectPerformanceCoreCount(int totalCpus) {
+        int perf = 0;
+        long[] freqs = new long[totalCpus];
+        long maxFreq = 0;
+        for (int i = 0; i < totalCpus; i++) {
+            File f = new File("/sys/devices/system/cpu/cpu" + i + "/cpufreq/cpuinfo_max_freq");
+            if (!f.exists()) continue;
+            try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(f))) {
+                String line = br.readLine();
+                if (line != null) {
+                    long khz = Long.parseLong(line.trim());
+                    freqs[i] = khz;
+                    if (khz > maxFreq) maxFreq = khz;
+                }
+            } catch (Exception ignored) {}
+        }
+        if (maxFreq == 0) {
+            return Math.min(4, totalCpus);
+        }
+        // Count big/mid performance cores (>= 2.2 GHz: catches all 8 big cores on Dimensity 9400+ [2.4-3.73GHz]
+        // while excluding 2.0GHz A510 little cores on Snapdragon 8 Gen 2 / Note 23)
+        long threshold = 2200000L;
+        for (int i = 0; i < totalCpus; i++) {
+            if (freqs[i] >= threshold) perf++;
+        }
+        return perf > 0 ? perf : Math.min(4, totalCpus);
     }
 
     private static void makeExecutable(File dir) {

@@ -93,8 +93,8 @@
   background: #d2a04c;
 }
 .bootstrap-progress {
-  width: min(176px, 56vw);
-  height: 4px;
+  width: min(228px, 68vw);
+  height: 6px;
   overflow: hidden;
   border-radius: 99px;
   background: #e5dfd6;
@@ -107,6 +107,21 @@
   background: #a84739;
   animation: bootstrap-progress 1.35s ease-in-out infinite;
   transition: width 240ms ease-out, background-color 240ms ease-out;
+}
+.bootstrap-progress.is-determinate span {
+  animation: none;
+  width: 6%;
+  background: linear-gradient(90deg, #a84739 0%, #d2a04c 100%);
+  transition: width 260ms ease-out;
+}
+.bootstrap-pct {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #8e3c32;
+  font-variant-numeric: tabular-nums;
+  min-height: 18px;
 }
 @keyframes bootstrap-progress {
   from { transform: translateX(-110%); }

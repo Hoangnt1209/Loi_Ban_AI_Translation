@@ -68,30 +68,34 @@
     [/\bloksik\b/gi, 'lok sik'],
   ];
 
-  // Multi-word MVN-spelled Vietnamese loanwords & verified idioms protected before syllable pass
+  // Multi-word MVN-spelled Vietnamese loanwords & verified idioms protected before syllable pass.
+  // Use Unicode-safe boundaries (?<![\p{L}\d]) ... (?![\p{L}\d]) because JS \b is ASCII-only
+  // and fails before Vietnamese letters like 'đ' in 'đăng cir'.
   const PRE_PHRASE_MAP = [
-    [/\btraz\s+fov\b/gi, 'raj phom'],
-    [/\bfov\s+hmôngz\b/gi, 'phom Hmoob'],
-    [/\byuôx\s+fov\b/gi, 'tshuaj phom'],
-    [/\bcông\s+an\b/gi, 'công an'],
-    [/\bcanr\s+bôv\b/gi, 'cán bộ'],
-    [/\bđăngk?\s+cir\b/gi, 'đăng ký'],
-    [/\bđăng\s+kir\b/gi, 'đăng ký'],
-    [/\bxar\s+hôiv\b/gi, 'xã hội'],
-    [/\bcôx\s+hôiv\b/gi, 'Quốc hội'],
-    [/\bkinh\s+têr\b/gi, 'kinh tế'],
-    [/\bvênhx\s+huôv\b/gi, 'văn hóa'],
-    [/\bbôv\s+đôiv\b/gi, 'bộ đội'],
-    [/\bcui\s+t[iê]nhv\b/gi, 'quy định'],
-    [/\bxav\s+tinhv\b/gi, 'xác định'],
-    [/\bxav\s+jênhv\b/gi, 'xác thực'],
-    [/\by\s+têr\b/gi, 'y tế'],
-    [/\ban\s+ninhz\b/gi, 'an ninh'],
-    [/\bshux\s+xênhz\b/gi, 'học sinh'],
-    [/\bzoz\s+thôngz\b/gi, 'giao thông'],
-    [/\bcâuk\s+mov\b/gi, 'kaus mom'],
-    [/\bzuôv\s+six\b/gi, 'yuam sij'],
-    [/\bxar(?=\s+[A-ZÀ-Ỹ])/g, 'xã'],
+    [/(?<![\p{L}\d])traz\s+fov(?![\p{L}\d])/giu, 'raj phom'],
+    [/(?<![\p{L}\d])fov\s+hmôngz(?![\p{L}\d])/giu, 'phom Hmoob'],
+    [/(?<![\p{L}\d])yuôx\s+fov(?![\p{L}\d])/giu, 'tshuaj phom'],
+    [/(?<![\p{L}\d])công\s+an\s+xar(?![\p{L}\d])/giu, 'công an xã'],
+    [/(?<![\p{L}\d])công\s+an(?![\p{L}\d])/giu, 'công an'],
+    [/(?<![\p{L}\d])canr\s+bôv(?![\p{L}\d])/giu, 'cán bộ'],
+    [/(?<![\p{L}\d])đăngk?\s+cir(?![\p{L}\d])/giu, 'đăng ký'],
+    [/(?<![\p{L}\d])đăng\s+kir(?![\p{L}\d])/giu, 'đăng ký'],
+    [/(?<![\p{L}\d])xar\s+hôiv(?![\p{L}\d])/giu, 'xã hội'],
+    [/(?<![\p{L}\d])côx\s+hôiv(?![\p{L}\d])/giu, 'Quốc hội'],
+    [/(?<![\p{L}\d])kinh\s+têr(?![\p{L}\d])/giu, 'kinh tế'],
+    [/(?<![\p{L}\d])vênhx\s+huôv(?![\p{L}\d])/giu, 'văn hóa'],
+    [/(?<![\p{L}\d])bôv\s+đôiv(?![\p{L}\d])/giu, 'bộ đội'],
+    [/(?<![\p{L}\d])cui\s+t[iê]nhv(?![\p{L}\d])/giu, 'quy định'],
+    [/(?<![\p{L}\d])xav\s+tinhv(?![\p{L}\d])/giu, 'xác định'],
+    [/(?<![\p{L}\d])xav\s+jênhv(?![\p{L}\d])/giu, 'xác thực'],
+    [/(?<![\p{L}\d])y\s+têr(?![\p{L}\d])/giu, 'y tế'],
+    [/(?<![\p{L}\d])an\s+ninhz(?![\p{L}\d])/giu, 'an ninh'],
+    [/(?<![\p{L}\d])shux\s+xênhz(?![\p{L}\d])/giu, 'học sinh'],
+    [/(?<![\p{L}\d])zoz\s+thôngz(?![\p{L}\d])/giu, 'giao thông'],
+    [/(?<![\p{L}\d])câuk\s+mov(?![\p{L}\d])/giu, 'kaus mom'],
+    [/(?<![\p{L}\d])zuôv\s+six(?![\p{L}\d])/giu, 'yuam sij'],
+    [/(?<![\p{L}\d])xar(?=\s+[\p{Lu}])/gu, 'xã'],
+    [/(?<=\d\s+)cir(?![\p{L}\d])/giu, 'kilo'],
   ];
 
   // Verified lexical overrides (7-tone RPA, no fake -d except ntawd)

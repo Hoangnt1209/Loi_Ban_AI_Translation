@@ -1022,23 +1022,23 @@ export class TranslatorService {
     return errRes;
   }
 
-  async speak(text, lang = 'vi-VN', originalText = '', customRate = null) {
+  async speak(text, lang = 'vi-VN', originalText = '', customRate = null, options = {}) {
     if (this.speechPlayback) this.stopSpeaking();
     const playback = new AbortController();
     this.speechPlayback = playback;
     try {
-      await this.playSpeech(text, lang, originalText, customRate, playback.signal);
+      await this.playSpeech(text, lang, originalText, customRate, playback.signal, options);
     } finally {
       if (this.speechPlayback === playback) this.speechPlayback = null;
     }
   }
 
-  async playSpeech(text, lang, originalText, customRate, signal) {
+  async playSpeech(text, lang, originalText, customRate, signal, options = {}) {
     const settings = settingsService.getSettings();
     const rate = customRate !== null ? customRate : (settings.speechRate || 0.85);
     const hasAndroid = typeof window.AndroidLlama !== 'undefined';
 
-    if (lang === 'hmn') {
+    if (lang === 'hmn' && !options?.skipManifest) {
       const manifest = await loadNativeAudioManifest();
       if (signal.aborted) return;
       const whole = findNativeAudio(text, manifest, lang);
@@ -1155,11 +1155,183 @@ export class TranslatorService {
   }
 }
 
+const SPEAK_ABBREV_RE = /\b(?:tp|mr|mrs|ms|dr|ths|ts|pgs|gs|số|st)\.$/iu;
+const HMN_CLAUSE_STARTERS_2 = new Set([
+  'hnuz no', 'tâuz cig', 'tas cik', 'côx puôk', 'côx tưz', 'côx njo', 'taz sik',
+  'tsi cxoz', 'tsi tâu', 'tsik tâu', 'cur chơư', 'cur xar', 'cur tsuv', 'nhoz jông',
+  'uô tsâus', 'pox nhuôs', 'canr bôv', 'thov côx', 'zos muôx', 'zos tsi',
+]);
+const HMN_CLAUSE_STARTERS_1 = new Set(['thov']);
+const VI_CLAUSE_STARTERS_2 = new Set([
+  'hôm nay', 'ngày mai', 'sáng nay', 'bạn đã', 'bác đã', 'anh đã', 'chị đã',
+  'bà con', 'tôi mời', 'chúng tôi', 'vui lòng', 'đề nghị', 'nhưng mà',
+  'tuy nhiên', 'không được', 'xin mời', 'cảm ơn', 'xin chào', 'nếu chưa', 'nếu có',
+]);
+const VI_CLAUSE_STARTERS_1 = new Set([]);
+
+/**
+ * Incrementally extract speakable sentence/clause chunks from streaming translation text.
+ * Handles BOTH 1-sentence turns (emitted intact on isFinal=true) and multi-sentence outputs
+ * (with explicit punctuation OR unpunctuated ASR run-ons).
+ */
+function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFinal = false) {
+  const src = String(fullText || '');
+  let offset = Math.max(0, Math.min(consumedOffset || 0, src.length));
+  const chunks = [];
+
+  while (offset < src.length) {
+    while (offset < src.length && /\s/.test(src[offset])) offset++;
+    if (offset >= src.length) break;
+
+    const rem = src.slice(offset);
+    if (isFinal) {
+      const tail = rem.trim();
+      if (tail) chunks.push(tail);
+      offset = src.length;
+      break;
+    }
+
+    let splitLen = -1;
+    const sentRe = /[.?!]+(?=\s+)/g;
+    let m;
+    while ((m = sentRe.exec(rem)) !== null) {
+      const endIdx = m.index + m[0].length;
+      const cand = rem.slice(0, endIdx).trim();
+      const candWords = cand.split(/\s+/).filter(Boolean);
+      if (candWords.length >= 2 && !SPEAK_ABBREV_RE.test(cand)) {
+        splitLen = endIdx;
+        break;
+      }
+    }
+
+    if (splitLen < 0) {
+      const clauseRe = /[,;:]+(?=\s+)/g;
+      while ((m = clauseRe.exec(rem)) !== null) {
+        const endIdx = m.index + m[0].length;
+        const cand = rem.slice(0, endIdx).trim();
+        const after = rem.slice(endIdx).trim();
+        const candWords = cand.split(/\s+/).filter(Boolean);
+        const afterWords = after.split(/\s+/).filter(Boolean);
+        if (candWords.length >= 9 && afterWords.length >= 3) {
+          splitLen = endIdx;
+          break;
+        }
+      }
+    }
+
+    if (splitLen < 0) {
+      const lastSpace = rem.lastIndexOf(' ');
+      if (lastSpace > 0) {
+        const completePart = rem.slice(0, lastSpace);
+        const wordSpans = [];
+        const wRe = /\S+/g;
+        let wm;
+        while ((wm = wRe.exec(completePart)) !== null) {
+          wordSpans.push({ word: wm[0].toLowerCase(), start: wm.index, end: wm.index + wm[0].length });
+        }
+        if (wordSpans.length >= 15) {
+          const isHmn = lang === 'hmn';
+          const s2 = isHmn ? HMN_CLAUSE_STARTERS_2 : VI_CLAUSE_STARTERS_2;
+          const s1 = isHmn ? HMN_CLAUSE_STARTERS_1 : VI_CLAUSE_STARTERS_1;
+          for (let i = 8; i <= wordSpans.length - 4; i++) {
+            const pair = `${wordSpans[i].word} ${wordSpans[i + 1].word}`;
+            if (s2.has(pair) || s1.has(wordSpans[i].word)) {
+              splitLen = wordSpans[i - 1].end;
+              break;
+            }
+          }
+          if (splitLen < 0 && wordSpans.length >= 20) {
+            splitLen = wordSpans[14].end;
+          }
+        }
+      }
+    }
+
+    if (splitLen > 0) {
+      const piece = rem.slice(0, splitLen).trim();
+      if (piece) chunks.push(piece);
+      offset += splitLen;
+    } else {
+      break;
+    }
+  }
+
+  return { chunks, nextOffset: offset };
+}
+
+class StreamingSpeechQueue {
+  constructor(speakFn, stopFn, { lang = 'hmn', originalText = '' } = {}) {
+    this.speakFn = speakFn;
+    this.stopFn = stopFn;
+    this.lang = lang;
+    this.originalText = originalText;
+    this.consumedOffset = 0;
+    this.emittedCount = 0;
+    this.queue = [];
+    this.draining = false;
+    this.cancelled = false;
+    this._donePromise = null;
+  }
+
+  feed(currentFull) {
+    if (this.cancelled || !currentFull || String(currentFull).startsWith('⚡')) return;
+    const { chunks, nextOffset } = extractSpeakableChunks(currentFull, this.consumedOffset, this.lang, false);
+    this.consumedOffset = nextOffset;
+    if (chunks.length > 0) {
+      for (const ch of chunks) {
+        this.emittedCount++;
+        this.queue.push({ text: ch, isSingleFull: false });
+      }
+      this._kick();
+    }
+  }
+
+  finish(finalText) {
+    if (this.cancelled) return Promise.resolve();
+    const { chunks, nextOffset } = extractSpeakableChunks(finalText, this.consumedOffset, this.lang, true);
+    this.consumedOffset = nextOffset;
+    if (chunks.length > 0) {
+      const isSingleFull = this.emittedCount === 0 && chunks.length === 1;
+      for (const ch of chunks) {
+        this.emittedCount++;
+        this.queue.push({ text: ch, isSingleFull });
+      }
+      this._kick();
+    }
+    return this._donePromise || Promise.resolve();
+  }
+
+  cancel() {
+    this.cancelled = true;
+    this.queue.length = 0;
+    try { this.stopFn?.(); } catch (_e) {}
+  }
+
+  _kick() {
+    if (this.draining || this.cancelled) return;
+    this.draining = true;
+    this._donePromise = (async () => {
+      try {
+        while (!this.cancelled && this.queue.length > 0) {
+          const item = this.queue.shift();
+          if (!item || !item.text) continue;
+          const origForManifest = item.isSingleFull ? this.originalText : '';
+          await this.speakFn(item.text, this.lang, origForManifest, null, { skipManifest: !item.isSingleFull });
+        }
+      } finally {
+        this.draining = false;
+      }
+    })();
+  }
+}
+
 export {
   MVN_SYSTEM_PROMPT,
   normalizeInputCase,
   normalizeSpokenVietnameseNumbers,
   splitIntoTranslationChunks,
+  extractSpeakableChunks,
+  StreamingSpeechQueue,
   isLikelyEnglishLeak,
   trimRepetitionLoop,
   cleanLlamaTranslationOutput,
@@ -1167,3 +1339,8 @@ export {
   buildQwenMessages,
 };
 export const translatorService = new TranslatorService();
+translatorService.createStreamingSpeechQueue = (opts) => new StreamingSpeechQueue(
+  (text, lang, orig, rate, options) => translatorService.speak(text, lang, orig, rate, options),
+  () => translatorService.stopSpeaking(),
+  opts,
+);

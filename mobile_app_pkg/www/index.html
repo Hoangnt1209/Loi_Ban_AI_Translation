@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="css/tokens.css?v=9">
   <link rel="stylesheet" href="css/base.css?v=9">
   <link rel="stylesheet" href="css/components.css?v=9">
-  <link rel="stylesheet" href="css/government-theme.css?v=9">
+  <link rel="stylesheet" href="css/government-theme.css?v=10">
   <link rel="stylesheet" href="css/pwa.css?v=15">
   <link rel="stylesheet" href="css/refine.css?v=18">
   <link rel="stylesheet" href="css/learn.css?v=5">
@@ -62,6 +62,7 @@
     </div>
     <div class="bootstrap-divider" aria-hidden="true"></div>
     <div class="bootstrap-progress" aria-hidden="true"><span></span></div>
+    <div class="bootstrap-pct" aria-hidden="true"></div>
     <div class="bootstrap-status">Đang mở ứng dụng...</div>
     <p class="bootstrap-note">Các mô hình AI được tích hợp sẵn trên thiết bị.</p>
     <div class="bootstrap-footer">ĐỒNG HÀNH DATA FOR LIFE</div>
@@ -76,17 +77,61 @@
   </script>
 
   <script>
-    // Splash: stays until the page (scripts, styles, images) has loaded, and at least
-    // 0.8 s so it is seen rather than flashed; 8 s fail-safe so it is never stuck.
+    // Splash: on real Android, wait until ALL 5 offline AI engines are ready (with live status)
+    // so the user never enters the app before ASR/LLM/TTS are loaded. On Web/iOS, keep fast 0.8s splash.
     (function () {
-      var MIN_MS = 800, MAX_MS = 8000, t0 = Date.now(), done = false;
-      window.__loibanSplashUntil = t0 + MIN_MS; // read by the app's own dismiss
+      var isRealAndroid = !!(window.AndroidLlama && !window.AndroidLlama._isWebMock && typeof window.AndroidLlama.isAiReady === 'function');
+      var MIN_MS = 800, MAX_MS = isRealAndroid ? 45000 : 8000, t0 = Date.now(), done = false, pageLoaded = false;
+      window.__loibanSplashUntil = t0 + MIN_MS;
+      window.__loibanWaitForAiSplash = isRealAndroid;
       function hide() {
         if (done) return; done = true;
         var s = document.getElementById('app-bootstrap-screen');
-        if (s) { s.classList.add('is-hidden'); setTimeout(function() { s.remove(); }, 240); }
+        if (s) { s.classList.add('is-hidden'); s.setAttribute('aria-hidden', 'true'); setTimeout(function() { s.remove(); }, 240); }
       }
-      window.addEventListener('load', function () { setTimeout(hide, Math.max(0, MIN_MS - (Date.now() - t0))); });
+      var progWrap = document.querySelector('#app-bootstrap-screen .bootstrap-progress');
+      var progBar = document.querySelector('#app-bootstrap-screen .bootstrap-progress span');
+      var progPct = document.querySelector('#app-bootstrap-screen .bootstrap-pct');
+      var shownPct = 0;
+      if (isRealAndroid && progWrap && progBar) {
+        progWrap.classList.add('is-determinate');
+        progBar.style.width = '6%';
+        if (progPct) progPct.textContent = '6%';
+      }
+      function setBar(pct) {
+        if (!progBar) return;
+        shownPct = Math.max(shownPct, Math.min(100, Math.round(pct)));
+        progBar.style.width = shownPct + '%';
+        if (progPct) progPct.textContent = shownPct + '%';
+      }
+      function tickAndroid() {
+        if (done) return;
+        var st = document.querySelector('#app-bootstrap-screen .bootstrap-status');
+        try {
+          if (typeof window.AndroidLlama.getAiLoadProgress === 'function') {
+            setBar(window.AndroidLlama.getAiLoadProgress());
+          }
+          if (window.AndroidLlama.isAiReady()) {
+            setBar(100);
+            if (st) st.textContent = 'Hệ thống AI đã sẵn sàng!';
+            if (pageLoaded) {
+              setTimeout(hide, Math.max(180, MIN_MS - (Date.now() - t0)));
+              return;
+            }
+          } else if (st && typeof window.AndroidLlama.getAiOverallStatus === 'function') {
+            var msg = window.AndroidLlama.getAiOverallStatus();
+            if (msg && msg !== 'READY') st.textContent = msg;
+          }
+        } catch (_e) {}
+        setTimeout(tickAndroid, 180);
+      }
+      window.addEventListener('load', function () {
+        pageLoaded = true;
+        if (!isRealAndroid) {
+          setTimeout(hide, Math.max(0, MIN_MS - (Date.now() - t0)));
+        }
+      });
+      if (isRealAndroid) tickAndroid();
       setTimeout(hide, MAX_MS);
     })();
   </script>
@@ -126,8 +171,8 @@
   <!-- Web Bridge & Main ES6 Modules Entrypoint -->
   <script src="js/web_bridge.js?v=10"></script>
   <script src="js/data/lexicon.js?v=4"></script>
-  <script src="js/mvnToRpa.js?v=2"></script>
-  <script defer src="js/bundle.js?v=28"></script>
+  <script src="js/mvnToRpa.js?v=3"></script>
+  <script defer src="js/bundle.js?v=34"></script>
   <script defer src="js/pwa.js?v=20"></script>
 
 </body>

@@ -730,6 +730,12 @@
           }
           const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
           if (isRealAndroid) {
+            if (typeof window.AndroidLlama.getSpeechRecognizerState === "function") {
+              const waitStart = Date.now();
+              while (window.AndroidLlama.getSpeechRecognizerState(direction) === "loading" && Date.now() - waitStart < 15000) {
+                await new Promise((r) => setTimeout(r, 150));
+              }
+            }
             if (direction === "hmong_to_vi" && typeof window.AndroidLlama.transcribeHmongWav === "function") {
               try {
                 console.log("[*] \u0110ang g\u1ECDi Native Streaming Zipformer ASR Ch\u1EEF M\xF4ng VN offline tr\xEAn thi\u1EBFt b\u1ECB...");
@@ -917,6 +923,7 @@
                     max_tokens: 256,
                     temperature: 0.0,
                     repeat_penalty: 1.05,
+                    cache_prompt: true,
                     stream: true
                   }),
                   signal: controller.signal
@@ -1020,30 +1027,32 @@
          * 2. Android Native Bridge TextToSpeech (for Vietnamese and Hmong phonetic synthesis)
          * 3. Browser fallback (speechSynthesis & HTML5 Audio)
          */
-        async speak(text, lang = "vi-VN", originalText = "", customRate = null) {
+        async speak(text, lang = "vi-VN", originalText = "", customRate = null, options = {}) {
           const settings = settingsService.getSettings();
           const rate = customRate !== null ? customRate : settings.speechRate || 0.85;
           const hasAndroid = typeof window.AndroidLlama !== "undefined";
           console.log(`[TTS] speak() called: lang="${lang}", text="${text}", originalText="${originalText}"`);
-          const manifest = await loadNativeAudioManifest();
-          if (manifest && manifest.length > 0) {
-            let matchEntry = null;
-            if (originalText && originalText.trim()) {
-              matchEntry = findNativeAudio(originalText.trim(), manifest);
-            }
-            if (!matchEntry && text && text.trim()) {
-              matchEntry = findNativeAudio(text.trim(), manifest);
-            }
-            if (matchEntry) {
-              const audioFile = matchEntry.file || matchEntry.filename;
-              console.log(`[TTS] \u2713 Kh\u1EDBp audio b\u1EA3n \u0111\u1ECBa: ${audioFile} cho c\xE2u "${originalText || text}"`);
-              if (hasAndroid && typeof window.AndroidLlama.playNativeAudioFile === "function") {
-                const success = await playNativeAndWait(
-                  (id) => window.AndroidLlama.playNativeAudioFile(`audio/${audioFile}`, id)
-                );
-                if (success) return;
+          if (!options?.skipManifest) {
+            const manifest = await loadNativeAudioManifest();
+            if (manifest && manifest.length > 0) {
+              let matchEntry = null;
+              if (originalText && originalText.trim()) {
+                matchEntry = findNativeAudio(originalText.trim(), manifest);
               }
-              return this.playLocalAudio(`./audio/${audioFile}`, rate);
+              if (!matchEntry && text && text.trim()) {
+                matchEntry = findNativeAudio(text.trim(), manifest);
+              }
+              if (matchEntry) {
+                const audioFile = matchEntry.file || matchEntry.filename;
+                console.log(`[TTS] \u2713 Kh\u1EDBp audio b\u1EA3n \u0111\u1ECBa: ${audioFile} cho c\xE2u "${originalText || text}"`);
+                if (hasAndroid && typeof window.AndroidLlama.playNativeAudioFile === "function") {
+                  const success = await playNativeAndWait(
+                    (id) => window.AndroidLlama.playNativeAudioFile(`audio/${audioFile}`, id)
+                  );
+                  if (success) return;
+                }
+                return this.playLocalAudio(`./audio/${audioFile}`, rate);
+              }
             }
           }
           if (hasAndroid && typeof window.AndroidLlama.speakNative === "function") {
@@ -1060,6 +1069,7 @@
               (id) => window.AndroidLlama.speakNative(nativeText, nativeLang, rateForNative, pitchForNative, id)
             );
             if (played) return;
+            if (!window.AndroidLlama._isWebMock) return;
           }
           return new Promise((resolve) => {
             if ("speechSynthesis" in window) {
@@ -1419,7 +1429,163 @@
           });
         }
       };
+      const SPEAK_ABBREV_RE = /\b(?:tp|mr|mrs|ms|dr|ths|ts|pgs|gs|số|st)\.$/iu;
+      const HMN_CLAUSE_STARTERS_2 = new Set([
+        "hnuz no", "tâuz cig", "tas cik", "côx puôk", "côx tưz", "côx njo", "taz sik",
+        "tsi cxoz", "tsi tâu", "tsik tâu", "cur chơư", "cur xar", "cur tsuv", "nhoz jông",
+        "uô tsâus", "pox nhuôs", "canr bôv", "thov côx", "zos muôx", "zos tsi"
+      ]);
+      const HMN_CLAUSE_STARTERS_1 = new Set(["thov"]);
+      const VI_CLAUSE_STARTERS_2 = new Set([
+        "hôm nay", "ngày mai", "sáng nay", "bạn đã", "bác đã", "anh đã", "chị đã",
+        "bà con", "tôi mời", "chúng tôi", "vui lòng", "đề nghị", "nhưng mà",
+        "tuy nhiên", "không được", "xin mời", "cảm ơn", "xin chào", "nếu chưa", "nếu có"
+      ]);
+      const VI_CLAUSE_STARTERS_1 = new Set([]);
+      function extractSpeakableChunks(fullText, consumedOffset = 0, lang = "hmn", isFinal = false) {
+        const src = String(fullText || "");
+        let offset = Math.max(0, Math.min(consumedOffset || 0, src.length));
+        const chunks = [];
+        while (offset < src.length) {
+          while (offset < src.length && /\s/.test(src[offset])) offset++;
+          if (offset >= src.length) break;
+          const rem = src.slice(offset);
+          if (isFinal) {
+            const tail = rem.trim();
+            if (tail) chunks.push(tail);
+            offset = src.length;
+            break;
+          }
+          let splitLen = -1;
+          const sentRe = /[.?!]+(?=\s+)/g;
+          let m;
+          while ((m = sentRe.exec(rem)) !== null) {
+            const endIdx = m.index + m[0].length;
+            const cand = rem.slice(0, endIdx).trim();
+            const candWords = cand.split(/\s+/).filter(Boolean);
+            if (candWords.length >= 2 && !SPEAK_ABBREV_RE.test(cand)) {
+              splitLen = endIdx;
+              break;
+            }
+          }
+          if (splitLen < 0) {
+            const clauseRe = /[,;:]+(?=\s+)/g;
+            while ((m = clauseRe.exec(rem)) !== null) {
+              const endIdx = m.index + m[0].length;
+              const cand = rem.slice(0, endIdx).trim();
+              const after = rem.slice(endIdx).trim();
+              const candWords = cand.split(/\s+/).filter(Boolean);
+              const afterWords = after.split(/\s+/).filter(Boolean);
+              if (candWords.length >= 9 && afterWords.length >= 3) {
+                splitLen = endIdx;
+                break;
+              }
+            }
+          }
+          if (splitLen < 0) {
+            const lastSpace = rem.lastIndexOf(" ");
+            if (lastSpace > 0) {
+              const completePart = rem.slice(0, lastSpace);
+              const wordSpans = [];
+              const wRe = /\S+/g;
+              let wm;
+              while ((wm = wRe.exec(completePart)) !== null) {
+                wordSpans.push({ word: wm[0].toLowerCase(), start: wm.index, end: wm.index + wm[0].length });
+              }
+              if (wordSpans.length >= 15) {
+                const isHmn = lang === "hmn";
+                const s2 = isHmn ? HMN_CLAUSE_STARTERS_2 : VI_CLAUSE_STARTERS_2;
+                const s1 = isHmn ? HMN_CLAUSE_STARTERS_1 : VI_CLAUSE_STARTERS_1;
+                for (let i = 8; i <= wordSpans.length - 4; i++) {
+                  const pair = `${wordSpans[i].word} ${wordSpans[i + 1].word}`;
+                  if (s2.has(pair) || s1.has(wordSpans[i].word)) {
+                    splitLen = wordSpans[i - 1].end;
+                    break;
+                  }
+                }
+                if (splitLen < 0 && wordSpans.length >= 20) {
+                  splitLen = wordSpans[14].end;
+                }
+              }
+            }
+          }
+          if (splitLen > 0) {
+            const piece = rem.slice(0, splitLen).trim();
+            if (piece) chunks.push(piece);
+            offset += splitLen;
+          } else {
+            break;
+          }
+        }
+        return { chunks, nextOffset: offset };
+      }
+      class StreamingSpeechQueue {
+        constructor(speakFn, stopFn, { lang = "hmn", originalText = "" } = {}) {
+          this.speakFn = speakFn;
+          this.stopFn = stopFn;
+          this.lang = lang;
+          this.originalText = originalText;
+          this.consumedOffset = 0;
+          this.emittedCount = 0;
+          this.queue = [];
+          this.draining = false;
+          this.cancelled = false;
+          this._donePromise = null;
+        }
+        feed(currentFull) {
+          if (this.cancelled || !currentFull || String(currentFull).startsWith("\u26A1")) return;
+          const { chunks, nextOffset } = extractSpeakableChunks(currentFull, this.consumedOffset, this.lang, false);
+          this.consumedOffset = nextOffset;
+          if (chunks.length > 0) {
+            for (const ch of chunks) {
+              this.emittedCount++;
+              this.queue.push({ text: ch, isSingleFull: false });
+            }
+            this._kick();
+          }
+        }
+        finish(finalText) {
+          if (this.cancelled) return Promise.resolve();
+          const { chunks, nextOffset } = extractSpeakableChunks(finalText, this.consumedOffset, this.lang, true);
+          this.consumedOffset = nextOffset;
+          if (chunks.length > 0) {
+            const isSingleFull = this.emittedCount === 0 && chunks.length === 1;
+            for (const ch of chunks) {
+              this.emittedCount++;
+              this.queue.push({ text: ch, isSingleFull });
+            }
+            this._kick();
+          }
+          return this._donePromise || Promise.resolve();
+        }
+        cancel() {
+          this.cancelled = true;
+          this.queue.length = 0;
+          try { this.stopFn?.(); } catch (_e) {}
+        }
+        _kick() {
+          if (this.draining || this.cancelled) return;
+          this.draining = true;
+          this._donePromise = (async () => {
+            try {
+              while (!this.cancelled && this.queue.length > 0) {
+                const item = this.queue.shift();
+                if (!item || !item.text) continue;
+                const origForManifest = item.isSingleFull ? this.originalText : "";
+                await this.speakFn(item.text, this.lang, origForManifest, null, { skipManifest: !item.isSingleFull });
+              }
+            } finally {
+              this.draining = false;
+            }
+          })();
+        }
+      }
       translatorService = new TranslatorService();
+      translatorService.createStreamingSpeechQueue = (opts) => new StreamingSpeechQueue(
+        (text, lang, orig, rate, options) => translatorService.speak(text, lang, orig, rate, options),
+        () => translatorService.stopSpeaking(),
+        opts
+      );
     }
   });
 
@@ -2001,7 +2167,7 @@
                     }
                     this._livePcmBuf.push(int16);
                     this._livePcmCount += outLen;
-                    if (this._livePcmCount >= 4800) {
+                    if (this._livePcmCount >= 2560) {
                       const merged = new Int16Array(this._livePcmCount);
                       let off = 0;
                       for (const c of this._livePcmBuf) {
@@ -2026,9 +2192,9 @@
                 if (rms > 0.018) {
                   this.hasSpoken = true;
                   this.lastSpeechTime = now;
-                } else if (this.hasSpoken && now - this.lastSpeechTime > 1200) {
+                } else if (this.hasSpoken && now - this.lastSpeechTime > 750) {
                   if (this.onAutoStopCallback && this.isRecording) {
-                    console.log("[VAD] Ph\xE1t hi\u1EC7n ng\u01B0ng n\xF3i (1.2s im l\u1EB7ng), t\u1EF1 \u0111\u1ED9ng g\u1EEDi d\u1ECBch!");
+                    console.log("[VAD] Ph\xE1t hi\u1EC7n ng\u01B0ng n\xF3i (0.75s im l\u1EB7ng), t\u1EF1 \u0111\u1ED9ng g\u1EEDi d\u1ECBch!");
                     const cb = this.onAutoStopCallback;
                     this.onAutoStopCallback = null;
                     cb();
@@ -2965,9 +3131,16 @@
             }
           }
         }
+        cancelStreamingSpeech() {
+          if (this._activeSpeechQueue) {
+            this._activeSpeechQueue.cancel();
+            this._activeSpeechQueue = null;
+          }
+        }
         async processTextInput(text) {
           const cleanText = (text || "").trim();
           if (!cleanText) return;
+          this.cancelStreamingSpeech();
           store.setState({ recordingState: "processing" });
           const direction = store.getState().direction;
           const role = direction === "vi_to_hmong" ? "officer" : "villager";
@@ -2985,13 +3158,19 @@
           }
           const chatScroll = this.container.querySelector("#chat-scroll-area");
           if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+          const speechLang = direction === "vi_to_hmong" ? "hmn" : "vi-VN";
+          const speechQueue = translatorService.createStreamingSpeechQueue({ lang: speechLang, originalText: cleanText });
+          this._activeSpeechQueue = speechQueue;
           try {
             await translatorService.translateStream(cleanText, direction, {
-              onToken: (_token, currentFull) => {
+              onToken: (token, currentFull) => {
                 if (transEl) {
                   const contentEl = transEl.querySelector(".stream-trans-content");
                   if (contentEl) contentEl.textContent = currentFull;
                   if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+                }
+                if (token && currentFull) {
+                  speechQueue.feed(currentFull);
                 }
               },
               onComplete: (res) => {
@@ -3004,11 +3183,12 @@
                   isHmongTranslation: res.isHmongTranslation,
                   source: res.source
                 });
-                translatorService.speak(res.translation, res.isHmongTranslation ? "hmn" : "vi-VN", cleanText);
+                speechQueue.finish(res.translation);
                 store.setState({ recordingState: "idle" });
                 this.setDockMode("collapsed");
               },
               onError: (errRes) => {
+                speechQueue.cancel();
                 this.removeStreamingBubble();
                 store.addMessage(errRes);
                 store.setState({ recordingState: "idle" });
@@ -3016,6 +3196,7 @@
               }
             });
           } catch (err) {
+            speechQueue.cancel();
             console.error("Translation stream error:", err);
             this.removeStreamingBubble();
             store.setState({ recordingState: "error" });
@@ -3032,6 +3213,7 @@
             this.setDockMode("collapsed");
             return;
           }
+          this.cancelStreamingSpeech();
           const cleanInput = recognizedText.trim();
           const direction = store.getState().direction;
           const role = direction === "vi_to_hmong" ? "officer" : "villager";
@@ -3051,13 +3233,19 @@
           }
           const chatScroll = this.container.querySelector("#chat-scroll-area");
           if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+          const speechLang = direction === "vi_to_hmong" ? "hmn" : "vi-VN";
+          const speechQueue = translatorService.createStreamingSpeechQueue({ lang: speechLang, originalText: cleanInput });
+          this._activeSpeechQueue = speechQueue;
           try {
             await translatorService.translateStream(cleanInput, direction, {
-              onToken: (_token, currentFull) => {
+              onToken: (token, currentFull) => {
                 if (transEl) {
                   const contentEl = transEl.querySelector(".stream-trans-content");
                   if (contentEl) contentEl.textContent = currentFull;
                   if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+                }
+                if (token && currentFull) {
+                  speechQueue.feed(currentFull);
                 }
               },
               onComplete: (res) => {
@@ -3070,11 +3258,12 @@
                   isHmongTranslation: res.isHmongTranslation,
                   source: res.source
                 });
-                translatorService.speak(res.translation, res.isHmongTranslation ? "hmn" : "vi-VN", cleanInput);
+                speechQueue.finish(res.translation);
                 store.setState({ recordingState: "idle" });
                 this.setDockMode("collapsed");
               },
               onError: (errRes) => {
+                speechQueue.cancel();
                 this.removeStreamingBubble();
                 store.addMessage(errRes);
                 store.setState({ recordingState: "idle" });
@@ -3082,6 +3271,7 @@
               }
             });
           } catch (err) {
+            speechQueue.cancel();
             console.error("Translation stream error:", err);
             this.removeStreamingBubble();
             store.setState({ recordingState: "error" });
@@ -3093,6 +3283,7 @@
         }
         async startRecordingProcess() {
           if (store.getState().recordingState === "recording") return;
+          this.cancelStreamingSpeech();
           if (broadcastService.getState().isPlaying) {
             broadcastService.stop("MIC_RECORDING");
           }
@@ -3121,12 +3312,16 @@
             );
           }
           this._liveAsrActive = false;
+          this._liveAsrComplete = false;
           this._liveAsrDirection = direction;
-          if (isRealAndroid && typeof window.AndroidLlama.beginLiveAsr === "function") {
+          const canLiveAsr = isRealAndroid && typeof window.AndroidLlama.beginLiveAsr === "function";
+          if (canLiveAsr) {
             try {
               this._liveAsrActive = !!window.AndroidLlama.beginLiveAsr(direction);
+              this._liveAsrComplete = this._liveAsrActive;
             } catch (_e) {
               this._liveAsrActive = false;
+              this._liveAsrComplete = false;
             }
           }
           const started = await audioRecorder.start(
@@ -3138,8 +3333,12 @@
             () => {
               this.stopRecordingProcess();
             },
-            this._liveAsrActive ? (b64Pcm) => {
+            canLiveAsr ? (b64Pcm) => {
               try {
+                if (!this._liveAsrActive) {
+                  this._liveAsrActive = !!window.AndroidLlama.beginLiveAsr(direction);
+                }
+                if (!this._liveAsrActive) return;
                 const rawLive = window.AndroidLlama.feedLiveAsrPcm(b64Pcm, direction);
                 if (rawLive && rawLive.trim()) {
                   const displayLive = direction === "vi_to_hmong" ? normalizeInputCase(rawLive) : rawLive.trim();
@@ -3162,6 +3361,7 @@
           }
         }
         async cancelRecordingProcess() {
+          this.cancelStreamingSpeech();
           this.removeStreamingBubble();
           await audioRecorder.cancel();
           if (this._liveAsrActive && typeof window.AndroidLlama?.cancelLiveAsr === "function") {
@@ -3201,9 +3401,11 @@
             let recognizedText = "";
             if (this._liveAsrActive && typeof window.AndroidLlama?.finishLiveAsr === "function") {
               try {
-                recognizedText = window.AndroidLlama.finishLiveAsr(direction) || "";
+                const liveFinal = window.AndroidLlama.finishLiveAsr(direction) || "";
+                if (this._liveAsrComplete) recognizedText = liveFinal;
               } catch (_e) {}
               this._liveAsrActive = false;
+              this._liveAsrComplete = false;
             }
             if ((!recognizedText || recognizedText.trim().length === 0) && webSpeechPromise) {
               recognizedText = await webSpeechPromise;
@@ -3341,6 +3543,7 @@
           }).join("");
           chatScroll.querySelectorAll(".btn-bubble-play").forEach((btn) => {
             btn.addEventListener("click", async () => {
+              this.cancelStreamingSpeech();
               const text = btn.dataset.text;
               const original = btn.dataset.original;
               const lang = btn.dataset.lang;
@@ -5673,6 +5876,9 @@
           }
         }
         dismissBootstrapScreen() {
+          if (window.__loibanWaitForAiSplash && window.AndroidLlama && !window.AndroidLlama._isWebMock && typeof window.AndroidLlama.isAiReady === "function" && !window.AndroidLlama.isAiReady()) {
+            return;
+          }
           const screen = document.getElementById("app-bootstrap-screen");
           if (!screen) return;
           const wait = Math.max(0, (window.__loibanSplashUntil || 0) - Date.now());

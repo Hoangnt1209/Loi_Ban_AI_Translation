@@ -157,14 +157,18 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
-            // libllama-server.so (arm64-v8a) is a standalone static binary (DT_NEEDED: libm, libdl, libc only).
-            // Strip unused dynamic llama/ggml/whisper/mtmd libs and non-arm64 ABIs (~448 MB saved, 0% quality loss).
+            // Keep llama.cpp b13171 dynamic ARMv8.0..ARMv9.2 (i8mm/SVE) runtime libs for libllama-server.so,
+            // while stripping unused CLI/bench/whisper/x86 libs.
             excludes += [
-                'lib/arm64-v8a/libllama-*-impl.so',
-                'lib/arm64-v8a/libllama-common.so',
-                'lib/arm64-v8a/libllama.so',
-                'lib/arm64-v8a/libggml*.so',
-                'lib/arm64-v8a/libmtmd.so',
+                'lib/arm64-v8a/libllama-cli-impl.so',
+                'lib/arm64-v8a/libllama-bench-impl.so',
+                'lib/arm64-v8a/libllama-batched-bench-impl.so',
+                'lib/arm64-v8a/libllama-completion-impl.so',
+                'lib/arm64-v8a/libllama-fit-params-impl.so',
+                'lib/arm64-v8a/libllama-perplexity-impl.so',
+                'lib/arm64-v8a/libllama-quantize-impl.so',
+                'lib/arm64-v8a/libggml-rpc.so',
+                'lib/arm64-v8a/libggml*_w.so',
                 'lib/arm64-v8a/libwhisper*.so',
                 'lib/x86/**',
                 'lib/armeabi-v7a/**'

@@ -19,7 +19,7 @@ import java.nio.ByteOrder;
 
 public class ZipformerViEngineManager {
     private static final String TAG = "ZipformerViEngineManager";
-    private static final String STREAMING_STAMP = "zipformer_vi_streaming_6000h_v1.stamp";
+    private static final String STREAMING_STAMP = "zipformer_vi_streaming_6000h_c16_v4.stamp";
     private static volatile OnlineRecognizer recognizer = null;
     private static OnlineStream liveStream = null;
     public static volatile boolean isInitialized = false;
@@ -48,12 +48,18 @@ public class ZipformerViEngineManager {
                 File stampFile = new File(zipformerViDir, STREAMING_STAMP);
 
                 if (!stampFile.exists()) {
+                    File[] oldFiles = zipformerViDir.listFiles();
+                    if (oldFiles != null) {
+                        for (File f : oldFiles) {
+                            if (f.getName().endsWith(".stamp")) f.delete();
+                        }
+                    }
                     copyAssetAlways(context, "zipformer_vi/encoder.onnx", encoderFile);
                     copyAssetAlways(context, "zipformer_vi/decoder.onnx", decoderFile);
                     copyAssetAlways(context, "zipformer_vi/joiner.onnx", joinerFile);
                     copyAssetAlways(context, "zipformer_vi/tokens.txt", tokensFile);
                     try (FileOutputStream out = new FileOutputStream(stampFile)) {
-                        out.write("streaming_6000h_v1".getBytes());
+                        out.write(STREAMING_STAMP.getBytes());
                     }
                 } else {
                     copyAssetIfNeeded(context, "zipformer_vi/encoder.onnx", encoderFile, 30000000L);
@@ -70,7 +76,7 @@ public class ZipformerViEngineManager {
                 OnlineModelConfig modelConfig = new OnlineModelConfig();
                 modelConfig.setTransducer(transducerConfig);
                 modelConfig.setTokens(tokensFile.getAbsolutePath());
-                modelConfig.setNumThreads(2);
+                modelConfig.setNumThreads(4);
                 modelConfig.setProvider("cpu");
 
                 OnlineRecognizerConfig config = new OnlineRecognizerConfig();
@@ -162,7 +168,7 @@ public class ZipformerViEngineManager {
     static synchronized String transcribeWavBase64(Context context, String base64Wav, boolean splitAtPause) {
         if (!isReady() && !isInitialized) {
             long start = System.currentTimeMillis();
-            while (!isReady() && !isInitialized && (System.currentTimeMillis() - start < 5000)) {
+            while (!isReady() && !isInitialized && (System.currentTimeMillis() - start < 15000)) {
                 try { Thread.sleep(100); } catch (InterruptedException ignored) {}
             }
         }

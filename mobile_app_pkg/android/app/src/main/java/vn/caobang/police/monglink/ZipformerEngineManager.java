@@ -99,7 +99,7 @@ public class ZipformerEngineManager {
                 OnlineModelConfig modelConfig = new OnlineModelConfig();
                 modelConfig.setTransducer(transducerConfig);
                 modelConfig.setTokens(tokensFile.getAbsolutePath());
-                modelConfig.setNumThreads(2);
+                modelConfig.setNumThreads(4);
                 modelConfig.setProvider("cpu");
 
                 OnlineRecognizerConfig config = new OnlineRecognizerConfig();
