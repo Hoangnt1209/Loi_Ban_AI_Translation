@@ -273,7 +273,8 @@ public class LlamaEngineManager {
 
                     int cpus = Runtime.getRuntime().availableProcessors();
                     int perfCores = detectPerformanceCoreCount(cpus);
-                    int inferenceThreads = Math.max(4, Math.min(6, perfCores));
+                    // Cap decode at 5 threads so 3 cores remain uncontended for parallel Piper VITS streaming TTS
+                    int inferenceThreads = Math.max(4, Math.min(5, perfCores));
                     int batchThreads = Math.max(inferenceThreads, Math.min(6, cpus));
                     Log.i(TAG, "[*] Adaptive CPU: total=" + cpus + ", perfCores=" + perfCores
                             + " -> -t " + inferenceThreads + " -tb " + batchThreads);

@@ -2,7 +2,9 @@ package vn.caobang.police.monglink;
 
 import android.content.Context;
 import android.media.AudioAttributes;
-import android.media.MediaPlayer;
+import android.media.AudioFormat;
+import android.media.AudioTrack;
+import android.os.Process;
 import android.util.Log;
 
 import com.k2fsa.sherpa.onnx.GeneratedAudio;
@@ -14,6 +16,11 @@ import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -25,7 +32,38 @@ public class VitsPiperViEngineManager {
     private static volatile boolean isInitializing = false;
     public static volatile boolean hasError = false;
     public static volatile String statusMessage = "Chưa khởi tạo giọng Nam Tiếng Việt";
-    private static MediaPlayer mediaPlayer = null;
+    private static final Object SYNTH_LOCK = new Object();
+    private static final Object TRACK_LOCK = new Object();
+    private static AudioTrack sharedTrack = null;
+    private static int sharedTrackSampleRate = 0;
+    private static long sharedTrackWrittenFrames = 0L;
+    private static final AtomicInteger PLAYBACK_GEN = new AtomicInteger(0);
+    private static final ExecutorService PRE_SYNTH_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(() -> {
+            try { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO); } catch (Throwable ignored) {}
+            r.run();
+        }, "MongLink-VitsViPreSynth");
+        t.setDaemon(true);
+        return t;
+    });
+    private static final ExecutorService PLAY_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(() -> {
+            try { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO); } catch (Throwable ignored) {}
+            r.run();
+        }, "MongLink-VitsViPlay");
+        t.setDaemon(true);
+        return t;
+    });
+    private static final ConcurrentHashMap<String, Future<PcmClip>> PRE_SYNTH_CACHE = new ConcurrentHashMap<>();
+
+    private static final class PcmClip {
+        final short[] samples;
+        final int sampleRate;
+        PcmClip(short[] samples, int sampleRate) {
+            this.samples = samples;
+            this.sampleRate = sampleRate;
+        }
+    }
 
     public static synchronized void init(final Context context) {
         if (isInitialized || isInitializing) return;
@@ -63,7 +101,7 @@ public class VitsPiperViEngineManager {
 
                 OfflineTtsModelConfig modelCfg = new OfflineTtsModelConfig();
                 modelCfg.setVits(vitsCfg);
-                modelCfg.setNumThreads(2);
+                modelCfg.setNumThreads(4);
                 modelCfg.setProvider("cpu");
 
                 OfflineTtsConfig cfg = new OfflineTtsConfig();
@@ -88,109 +126,186 @@ public class VitsPiperViEngineManager {
         return isInitialized && vitsVi != null;
     }
 
-    public static boolean speak(Context context, String text, float speedRate, Runnable onComplete) {
-        if (!isReady() || text == null || text.trim().isEmpty()) return false;
-        try {
-            stop();
-            float speed = Math.max(0.65f, Math.min(1.4f, speedRate > 0 ? speedRate : 1.0f));
+    private static String buildCacheKey(String text, float speedRate, boolean shortTail) {
+        return (text == null ? "" : text.trim()) + "|" + Math.round(speedRate * 100f) + "|" + (shortTail ? "1" : "0");
+    }
+
+    private static PcmClip synthesizeToPcm(String text, float speedRate, boolean shortTail) {
+        long t0 = System.currentTimeMillis();
+        float speed = Math.max(0.65f, Math.min(1.4f, speedRate > 0 ? speedRate : 1.0f));
+        synchronized (SYNTH_LOCK) {
+            if (!isReady()) return null;
+            try { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO); } catch (Throwable ignored) {}
             GeneratedAudio audio = vitsVi.generate(text.trim(), 0, speed);
             if (audio == null || audio.getSamples() == null || audio.getSamples().length == 0) {
-                return false;
+                return null;
             }
-            File wavFile = new File(context.getCacheDir(), "vits_vi_tts_out.wav");
-            writeWav(wavFile, audio.getSamples(), audio.getSampleRate());
-            return playWavFile(wavFile, onComplete);
+            int sr = audio.getSampleRate() > 0 ? audio.getSampleRate() : 22050;
+            short[] pcm = buildPaddedPcm16(audio.getSamples(), sr, shortTail);
+            Log.i(TAG, "[*] VITS VI tổng hợp RAM (" + (System.currentTimeMillis() - t0) + "ms, shortTail=" + shortTail + "): \"" + text.trim() + "\"");
+            return new PcmClip(pcm, sr);
+        }
+    }
+
+    public static void preSynthesize(Context context, String text, float speedRate, boolean shortTail) {
+        if (!isReady() || text == null || text.trim().isEmpty()) return;
+        final String key = buildCacheKey(text, speedRate, shortTail);
+        if (PRE_SYNTH_CACHE.containsKey(key)) return;
+        if (PRE_SYNTH_CACHE.size() >= 6) {
+            PRE_SYNTH_CACHE.clear();
+        }
+        Future<PcmClip> fut = PRE_SYNTH_EXECUTOR.submit(() -> {
+            try {
+                return synthesizeToPcm(text, speedRate, shortTail);
+            } catch (Throwable e) {
+                Log.w(TAG, "[!] Lỗi preSynthesize VI: " + e.getMessage());
+                return null;
+            }
+        });
+        PRE_SYNTH_CACHE.put(key, fut);
+    }
+
+    public static boolean speak(Context context, String text, float speedRate, Runnable onComplete) {
+        return speak(context, text, speedRate, false, onComplete);
+    }
+
+    public static boolean speak(Context context, String text, float speedRate, boolean shortTail, Runnable onComplete) {
+        if (!isReady() || text == null || text.trim().isEmpty()) return false;
+        try {
+            long t0 = System.currentTimeMillis();
+            PcmClip clip = null;
+            boolean cacheHit = false;
+            String key = buildCacheKey(text, speedRate, shortTail);
+            Future<PcmClip> pending = PRE_SYNTH_CACHE.remove(key);
+            if (pending != null && !pending.isCancelled()) {
+                try {
+                    clip = pending.get();
+                    cacheHit = (clip != null);
+                } catch (Throwable ignored) {}
+            }
+            if (clip == null) {
+                clip = synthesizeToPcm(text, speedRate, shortTail);
+            }
+            if (clip == null) return false;
+            Log.i(TAG, "[✓] AudioTrack VI phát trực tiếp RAM (wait=" + (System.currentTimeMillis() - t0) + "ms, cacheHit=" + cacheHit + ")");
+            return playPcmClip(clip, onComplete);
         } catch (Throwable e) {
             Log.e(TAG, "[!] Lỗi phát giọng Nam Tiếng Việt: " + e.getMessage(), e);
             return false;
         }
     }
 
-    private static void writeWav(File outFile, float[] rawSamples, int sr) throws Exception {
-        int lead = Math.max(0, sr / 20);
-        int trail = Math.max(0, sr / 10);
-        int totalSamples = lead + rawSamples.length + trail;
-        int dataBytes = totalSamples * 2;
-        try (FileOutputStream fos = new FileOutputStream(outFile)) {
-            byte[] header = new byte[44];
-            header[0] = 'R'; header[1] = 'I'; header[2] = 'F'; header[3] = 'F';
-            writeLeInt(header, 4, 36 + dataBytes);
-            header[8] = 'W'; header[9] = 'A'; header[10] = 'V'; header[11] = 'E';
-            header[12] = 'f'; header[13] = 'm'; header[14] = 't'; header[15] = ' ';
-            writeLeInt(header, 16, 16);
-            writeLeShort(header, 20, 1);
-            writeLeShort(header, 22, 1);
-            writeLeInt(header, 24, sr);
-            writeLeInt(header, 28, sr * 2);
-            writeLeShort(header, 32, 2);
-            writeLeShort(header, 34, 16);
-            header[36] = 'd'; header[37] = 'a'; header[38] = 't'; header[39] = 'a';
-            writeLeInt(header, 40, dataBytes);
-            fos.write(header);
-
-            byte[] pcm = new byte[dataBytes];
-            int offset = lead * 2;
-            for (float v : rawSamples) {
-                if (v > 1.0f) v = 1.0f;
-                else if (v < -1.0f) v = -1.0f;
-                int s16 = Math.round(v * 32767.0f);
-                pcm[offset++] = (byte) (s16 & 0xFF);
-                pcm[offset++] = (byte) ((s16 >> 8) & 0xFF);
+    private static short[] buildPaddedPcm16(float[] rawSamples, int sr, boolean shortTail) {
+        int lead = Math.max(0, (int) (sr * (shortTail ? 0.015f : 0.030f)));
+        int trail = Math.max(0, (int) (sr * (shortTail ? 0.050f : 0.095f)));
+        int fade = Math.min(rawSamples.length, (int) (sr * 0.015f));
+        short[] pcm = new short[lead + rawSamples.length + trail];
+        for (int i = 0; i < rawSamples.length; i++) {
+            float v = rawSamples[i];
+            if (fade > 0 && i >= rawSamples.length - fade) {
+                float gain = (float) (rawSamples.length - 1 - i) / (float) fade;
+                v *= gain;
             }
-            fos.write(pcm);
-            fos.flush();
+            if (v > 1.0f) v = 1.0f;
+            else if (v < -1.0f) v = -1.0f;
+            pcm[lead + i] = (short) Math.round(v * 32767.0f);
         }
+        return pcm;
     }
 
-    private static void writeLeInt(byte[] b, int off, int v) {
-        b[off] = (byte) (v & 0xFF);
-        b[off + 1] = (byte) ((v >> 8) & 0xFF);
-        b[off + 2] = (byte) ((v >> 16) & 0xFF);
-        b[off + 3] = (byte) ((v >> 24) & 0xFF);
+    private static AudioTrack ensureTrackLocked(int sr) {
+        if (sharedTrack != null && sharedTrackSampleRate == sr
+                && sharedTrack.getState() == AudioTrack.STATE_INITIALIZED) {
+            return sharedTrack;
+        }
+        if (sharedTrack != null) {
+            try { sharedTrack.release(); } catch (Exception ignored) {}
+            sharedTrack = null;
+        }
+        int minBuf = AudioTrack.getMinBufferSize(sr, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+        int bufBytes = Math.max(minBuf * 2, 16384);
+        sharedTrack = new AudioTrack.Builder()
+                .setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build())
+                .setAudioFormat(new AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(sr)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                        .build())
+                .setBufferSizeInBytes(bufBytes)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build();
+        sharedTrackSampleRate = sr;
+        sharedTrackWrittenFrames = 0L;
+        return sharedTrack;
     }
 
-    private static void writeLeShort(byte[] b, int off, int v) {
-        b[off] = (byte) (v & 0xFF);
-        b[off + 1] = (byte) ((v >> 8) & 0xFF);
-    }
-
-    private static synchronized boolean playWavFile(File wavFile, Runnable onComplete) {
-        try {
-            if (mediaPlayer != null) {
-                try { mediaPlayer.reset(); } catch (Exception ignored) {}
-            } else {
-                mediaPlayer = new MediaPlayer();
+    private static boolean playPcmClip(PcmClip clip, Runnable onComplete) {
+        final int myGen = PLAYBACK_GEN.incrementAndGet();
+        PLAY_EXECUTOR.execute(() -> {
+            if (myGen != PLAYBACK_GEN.get()) return;
+            AudioTrack track;
+            final long targetHead;
+            synchronized (TRACK_LOCK) {
+                if (myGen != PLAYBACK_GEN.get()) return;
+                track = ensureTrackLocked(clip.sampleRate);
+                if (track.getPlayState() != AudioTrack.PLAYSTATE_PLAYING) {
+                    track.play();
+                }
+                long curHead = track.getPlaybackHeadPosition() & 0xFFFFFFFFL;
+                if (sharedTrackWrittenFrames < curHead) {
+                    sharedTrackWrittenFrames = curHead;
+                }
+                sharedTrackWrittenFrames += clip.samples.length;
+                targetHead = sharedTrackWrittenFrames;
             }
-            mediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .build());
-            mediaPlayer.setDataSource(wavFile.getAbsolutePath());
-            mediaPlayer.setVolume(1.0f, 1.0f);
-            mediaPlayer.setOnCompletionListener(p -> {
-                if (onComplete != null) onComplete.run();
-            });
-            mediaPlayer.setOnErrorListener((p, what, extra) -> {
-                if (onComplete != null) onComplete.run();
-                return true;
-            });
-            mediaPlayer.prepare();
-            mediaPlayer.start();
-            Log.i(TAG, "[✓] Đang phát giọng Nam Tiếng Việt (diemdam) qua loa ngoài!");
-            return true;
-        } catch (Exception e) {
-            Log.e(TAG, "[!] Lỗi phát audio VITS VI: " + e.getMessage(), e);
-            return false;
+            final int totalFrames = clip.samples.length;
+            int offset = 0;
+            final int chunk = 2048;
+            while (offset < totalFrames && myGen == PLAYBACK_GEN.get()) {
+                int toWrite = Math.min(chunk, totalFrames - offset);
+                int written = track.write(clip.samples, offset, toWrite, AudioTrack.WRITE_BLOCKING);
+                if (written <= 0) break;
+                offset += written;
+            }
+            if (myGen != PLAYBACK_GEN.get()) return;
+            long maxWaitMs = (long) ((totalFrames * 1000L) / Math.max(8000, clip.sampleRate)) + 600L;
+            long deadline = System.currentTimeMillis() + maxWaitMs;
+            while (myGen == PLAYBACK_GEN.get() && System.currentTimeMillis() < deadline) {
+                long curHead = track.getPlaybackHeadPosition() & 0xFFFFFFFFL;
+                if (curHead >= targetHead) break;
+                try { Thread.sleep(15); } catch (InterruptedException ignored) { break; }
+            }
+            if (myGen == PLAYBACK_GEN.get() && onComplete != null) {
+                onComplete.run();
+            }
+        });
+        return true;
+    }
+
+    public static void stopPlaybackOnly() {
+        PLAYBACK_GEN.incrementAndGet();
+        synchronized (TRACK_LOCK) {
+            if (sharedTrack != null) {
+                try {
+                    if (sharedTrack.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) {
+                        sharedTrack.pause();
+                    }
+                    sharedTrack.flush();
+                    sharedTrackWrittenFrames = sharedTrack.getPlaybackHeadPosition() & 0xFFFFFFFFL;
+                } catch (Exception ignored) {}
+            }
         }
     }
 
-    public static synchronized void stop() {
-        if (mediaPlayer != null) {
-            try {
-                if (mediaPlayer.isPlaying()) mediaPlayer.stop();
-                mediaPlayer.reset();
-            } catch (Exception ignored) {}
+    public static void stop() {
+        for (Future<PcmClip> f : PRE_SYNTH_CACHE.values()) {
+            try { f.cancel(false); } catch (Exception ignored) {}
         }
+        PRE_SYNTH_CACHE.clear();
+        stopPlaybackOnly();
     }
 
     private static void copyAssetAlways(Context context, String assetPath, File destFile, boolean stripCr) throws Exception {

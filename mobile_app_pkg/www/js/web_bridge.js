@@ -139,14 +139,19 @@ if (!isNativeAndroid) {
     getAiOverallStatus: () => health.status,
     rescan: refreshHealth,
 
+    // Asks the server to synthesize (and cache) the clause that plays next, while this one plays.
+    preSynthesizeNative: function (text, lang, rate) {
+      if (!health.ttsReady || !text || !text.trim()) return;
+      fetch(ttsUrl(text, lang, rate), { cache: "no-store" }).then((r) => r.arrayBuffer()).catch(() => {});
+    },
+
     speakNative: function (text, lang, rate, pitch, id) {
       if (!health.ttsReady) return false; // let caller fall back to speechSynthesis
       return playUrl(ttsUrl(text, lang, rate), id || "monglink-speech");
     },
 
-    // Asks the server to synthesize (and cache) a piece that will be spoken next.
-    prefetchSpeech: function (text, lang, rate) {
-      if (health.ttsReady) fetch(ttsUrl(text, lang, rate), { cache: "no-store" }).then((r) => r.arrayBuffer()).catch(() => {});
+    speakNativeStreaming: function (text, lang, rate, pitch, id) {
+      return this.speakNative(text, lang, rate, pitch, id);
     },
 
     playNativeAudioFile: (filePath, id) => playUrl("./" + filePath, id),
