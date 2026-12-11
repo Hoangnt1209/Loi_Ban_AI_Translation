@@ -36,12 +36,18 @@ if (!isNativeAndroid) {
       health.status = 'Chưa kết nối được máy chủ AI. Kiểm tra mạng.';
     }
   }
-  refreshHealth();
-  setInterval(refreshHealth, 15000);
+  // Poll fast until the engines are up (an on-device server is ready in a few seconds),
+  // then every 15 s; otherwise the first sentence waits up to 15 s for a stale "not ready".
+  (async function pollHealth() {
+    await refreshHealth();
+    setTimeout(pollHealth, health.ready ? 15000 : 500);
+  })();
   window.addEventListener('online', refreshHealth);
   window.addEventListener('offline', refreshHealth);
 
   let currentAudio = null;
+  const ttsUrl = (text, lang, rate) => api("/api/tts_stream?") + "text=" + encodeURIComponent(text) +
+    "&lang=" + encodeURIComponent(lang || "vi") + "&rate=" + encodeURIComponent(rate || 1);
   const finished = (id) =>
     window.dispatchEvent(new CustomEvent("nativeSpeechFinished", { detail: { id } }));
 
@@ -69,7 +75,60 @@ if (!isNativeAndroid) {
     return "";
   }
 
+  // Live recognition while the user speaks, on the iOS app's own server: the clip is decoded as it
+  // arrives, so only its last fraction of a second is left when recording stops. Same calls as the
+  // Android bridge (begin / feed 16 kHz Int16 PCM as base64 / finish / cancel); finish returns a Promise.
+  const live = { id: null, chain: null, partial: "" };
+  const liveAsr = !window.LOIBAN_IOS_APP ? {} : {
+    beginLiveAsr: function (direction) {
+      const id = Math.random().toString(36).slice(2);
+      const lang = direction === "hmong_to_vi" ? "hmong" : "vi";
+      Object.assign(live, { id, partial: "" });
+      live.chain = fetch(api("/api/asr_stream?op=start&id=" + id + "&lang=" + lang), { method: "POST" })
+        .then((r) => { if (!r.ok) throw new Error("asr_stream start " + r.status); });
+      live.chain.catch(() => {});
+      return true;
+    },
+    feedLiveAsrPcm: function (b64) {
+      const id = live.id;
+      if (!id) return "";
+      const bin = atob(b64);
+      const pcm = new Float32Array(bin.length >> 1);
+      for (let i = 0; i < pcm.length; i++) {
+        const v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+        pcm[i] = (v > 32767 ? v - 65536 : v) / 32768;
+      }
+      live.chain = live.chain.then(() => fetch(api("/api/asr_stream?op=feed&id=" + id + "&sr=16000"), {
+        method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: pcm.buffer,
+      })).then(async (r) => {
+        if (!r.ok) throw new Error("asr_stream feed " + r.status);
+        const text = (await r.json()).text || "";
+        if (live.id === id) live.partial = text;
+      });
+      live.chain.catch(() => {});
+      return live.partial;
+    },
+    finishLiveAsr: async function () {
+      const id = live.id;
+      live.id = null;
+      if (!id) return "";
+      try {
+        await live.chain;
+        const r = await fetch(api("/api/asr_stream?op=finish&id=" + id), { method: "POST" });
+        return r.ok ? (await r.json()).text || "" : "";
+      } catch (e) {
+        return "";  // the caller falls back to recognising the whole clip
+      }
+    },
+    cancelLiveAsr: function () {
+      const id = live.id;
+      live.id = null;
+      if (id) fetch(api("/api/asr_stream?op=cancel&id=" + id), { method: "POST" }).catch(() => {});
+    },
+  };
+
   window.AndroidLlama = {
+    ...liveAsr,
     _isWebMock: true,
     apiUrl: api,
     // Return Promises; translatorService awaits them.
@@ -80,19 +139,15 @@ if (!isNativeAndroid) {
     getAiOverallStatus: () => health.status,
     rescan: refreshHealth,
 
+    // Asks the server to synthesize (and cache) the clause that plays next, while this one plays.
     preSynthesizeNative: function (text, lang, rate) {
       if (!health.ttsReady || !text || !text.trim()) return;
-      const q = "text=" + encodeURIComponent(text) + "&lang=" + encodeURIComponent(lang || "vi") +
-        "&rate=" + encodeURIComponent(rate || 1);
-      // Warm HTTP cache in background while previous clause plays (server sets Cache-Control: max-age=86400)
-      fetch(api("/api/tts_stream?") + q).catch(() => {});
+      fetch(ttsUrl(text, lang, rate), { cache: "no-store" }).then((r) => r.arrayBuffer()).catch(() => {});
     },
 
     speakNative: function (text, lang, rate, pitch, id) {
       if (!health.ttsReady) return false; // let caller fall back to speechSynthesis
-      const q = "text=" + encodeURIComponent(text) + "&lang=" + encodeURIComponent(lang || "vi") +
-        "&rate=" + encodeURIComponent(rate || 1);
-      return playUrl(api("/api/tts_stream?") + q, id || "monglink-speech");
+      return playUrl(ttsUrl(text, lang, rate), id || "monglink-speech");
     },
 
     speakNativeStreaming: function (text, lang, rate, pitch, id) {

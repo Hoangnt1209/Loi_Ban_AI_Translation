@@ -1,0 +1,293 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+/* Begin PBXBuildFile section */
+		80B40DD461DC991525EB1139 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0104EEA69BD8EED54BBDA5AC /* App.swift */; };
+		CF95D57B650790FD0B992823 /* LocalServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 178A94851234A17689CF0924 /* LocalServer.swift */; };
+		418DFA4F8284C51393F96C11 /* Engines.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C3C52A209C3D2F3E42F171F /* Engines.swift */; };
+		93AFD1690ECF156543B35181 /* LlamaEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6FABD2FAB98DCAB1EB6BF3D /* LlamaEngine.swift */; };
+		4C8E57A74F882D8A2525DFC1 /* MvnText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36A4B511F5273E79DDEA0B20 /* MvnText.swift */; };
+		6183395F5B75421D93FDDB1A /* SherpaOnnx.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2383FC0419ABC98CB1938A9 /* SherpaOnnx.swift */; };
+		9689006849C6B5229C4F8FA8 /* llama.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 069DA5861BDED8103A4D0F46 /* llama.xcframework */; };
+		0EED1656A75EB435ADB17A28 /* llama.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 069DA5861BDED8103A4D0F46 /* llama.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		F11013C850594C70EBD6D78C /* sherpa-onnx.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6D180F4C6AD18FA85F0C9319 /* sherpa-onnx.xcframework */; };
+		ED2FC3B7F9E604F3F8494592 /* onnxruntime.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0CD8060C271AF3001D0DF95A /* onnxruntime.xcframework */; };
+		3AA25D485A250EBECF827225 /* www in Resources */ = {isa = PBXBuildFile; fileRef = A21CD3F3E2DFEB02E0C221BC /* www */; };
+		94EE78939F441F9D824229D7 /* models in Resources */ = {isa = PBXBuildFile; fileRef = CF8020F12CAC51134C34CD47 /* models */; };
+		121B2F4179DFD18DB91D6010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 42D35BC73752536E532BE199 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		425893CE4AEDF359C5F0F0D7 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				0EED1656A75EB435ADB17A28 /* llama.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0104EEA69BD8EED54BBDA5AC /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		178A94851234A17689CF0924 /* LocalServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalServer.swift; sourceTree = "<group>"; };
+		9C3C52A209C3D2F3E42F171F /* Engines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engines.swift; sourceTree = "<group>"; };
+		A6FABD2FAB98DCAB1EB6BF3D /* LlamaEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaEngine.swift; sourceTree = "<group>"; };
+		36A4B511F5273E79DDEA0B20 /* MvnText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MvnText.swift; sourceTree = "<group>"; };
+		D2383FC0419ABC98CB1938A9 /* SherpaOnnx.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SherpaOnnx.swift; sourceTree = "<group>"; };
+		99D288D75AE11A0DB2B6E1FB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		069DA5861BDED8103A4D0F46 /* llama.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = llama.xcframework; path = vendor/llama/llama.xcframework; sourceTree = "<group>"; };
+		6D180F4C6AD18FA85F0C9319 /* sherpa-onnx.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = sherpa-onnx.xcframework; path = vendor/sherpa/sherpa-onnx.xcframework; sourceTree = "<group>"; };
+		0CD8060C271AF3001D0DF95A /* onnxruntime.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = onnxruntime.xcframework; path = vendor/ort/onnxruntime.xcframework; sourceTree = "<group>"; };
+		A21CD3F3E2DFEB02E0C221BC /* www */ = {isa = PBXFileReference; lastKnownFileType = folder; name = www; path = ../www; sourceTree = "<group>"; };
+		CF8020F12CAC51134C34CD47 /* models */ = {isa = PBXFileReference; lastKnownFileType = folder; name = models; path = models; sourceTree = "<group>"; };
+		42D35BC73752536E532BE199 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Assets.xcassets; sourceTree = "<group>"; };
+		F5BF48AA40CAD7891EB709FC /* LoiBan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LoiBan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		DAF6AA633395B1B76148E35B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9689006849C6B5229C4F8FA8 /* llama.xcframework in Frameworks */,
+				F11013C850594C70EBD6D78C /* sherpa-onnx.xcframework in Frameworks */,
+				ED2FC3B7F9E604F3F8494592 /* onnxruntime.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2B731CEFC6751AAE0EC69B98 = {
+			isa = PBXGroup;
+			children = (
+				663C74993C543A6357C735A1 /* LoiBan */,
+				A21CD3F3E2DFEB02E0C221BC /* www */,
+				CF8020F12CAC51134C34CD47 /* models */,
+				465B69B4894EE7454C7D3A8F /* Frameworks */,
+				FD0525E3C6CC1D59E02B0B97 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		663C74993C543A6357C735A1 /* LoiBan */ = {
+			isa = PBXGroup;
+			children = (
+				0104EEA69BD8EED54BBDA5AC /* App.swift */,
+				178A94851234A17689CF0924 /* LocalServer.swift */,
+				9C3C52A209C3D2F3E42F171F /* Engines.swift */,
+				A6FABD2FAB98DCAB1EB6BF3D /* LlamaEngine.swift */,
+				36A4B511F5273E79DDEA0B20 /* MvnText.swift */,
+				D2383FC0419ABC98CB1938A9 /* SherpaOnnx.swift */,
+				99D288D75AE11A0DB2B6E1FB /* Info.plist */,
+				42D35BC73752536E532BE199 /* Assets.xcassets */,
+			);
+			path = LoiBan;
+			sourceTree = "<group>";
+		};
+		465B69B4894EE7454C7D3A8F /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				069DA5861BDED8103A4D0F46 /* llama.xcframework */,
+				6D180F4C6AD18FA85F0C9319 /* sherpa-onnx.xcframework */,
+				0CD8060C271AF3001D0DF95A /* onnxruntime.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		FD0525E3C6CC1D59E02B0B97 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F5BF48AA40CAD7891EB709FC /* LoiBan.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* LoiBan */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B02DB3ADAA7BA48B413726A8;
+			buildPhases = (
+				0F78FE532035D122ED352DBA /* Sources */,
+				DAF6AA633395B1B76148E35B /* Frameworks */,
+				943E4BBD9B51C81965501BA3 /* Resources */,
+				425893CE4AEDF359C5F0F0D7 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LoiBan;
+			productName = LoiBan;
+			productReference = F5BF48AA40CAD7891EB709FC /* LoiBan.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = C65C31100E411CC42337DAE2;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = vi;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				vi,
+				Base,
+			);
+			mainGroup = 2B731CEFC6751AAE0EC69B98;
+			productRefGroup = FD0525E3C6CC1D59E02B0B97 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* LoiBan */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		943E4BBD9B51C81965501BA3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3AA25D485A250EBECF827225 /* www in Resources */,
+				94EE78939F441F9D824229D7 /* models in Resources */,
+				121B2F4179DFD18DB91D6010 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0F78FE532035D122ED352DBA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				80B40DD461DC991525EB1139 /* App.swift in Sources */,
+				CF95D57B650790FD0B992823 /* LocalServer.swift in Sources */,
+				418DFA4F8284C51393F96C11 /* Engines.swift in Sources */,
+				93AFD1690ECF156543B35181 /* LlamaEngine.swift in Sources */,
+				4C8E57A74F882D8A2525DFC1 /* MvnText.swift in Sources */,
+				6183395F5B75421D93FDDB1A /* SherpaOnnx.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		F6143EE2941E474EB4BAD052 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				SDKROOT = iphoneos;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				GCC_OPTIMIZATION_LEVEL = 0;
+			};
+			name = Debug;
+		};
+		36CFC301A717EE35561E9C33 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				SDKROOT = iphoneos;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		EE8A104B7DBDD17159DD623F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LoiBan/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", );
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = ("$(inherited)", "-lc++", "-framework", CoreML, );
+				PRODUCT_BUNDLE_IDENTIFIER = vn.caobang.police.loiban.ios;
+				PRODUCT_NAME = LoiBan;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B7CC37230578BAFCDCB847BF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LoiBan/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", );
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = ("$(inherited)", "-lc++", "-framework", CoreML, );
+				PRODUCT_BUNDLE_IDENTIFIER = vn.caobang.police.loiban.ios;
+				PRODUCT_NAME = LoiBan;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C65C31100E411CC42337DAE2 /* Build configuration list for PBXProject "LoiBan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F6143EE2941E474EB4BAD052 /* Debug */,
+				36CFC301A717EE35561E9C33 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B02DB3ADAA7BA48B413726A8 /* Build configuration list for PBXNativeTarget "LoiBan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE8A104B7DBDD17159DD623F /* Debug */,
+				B7CC37230578BAFCDCB847BF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
