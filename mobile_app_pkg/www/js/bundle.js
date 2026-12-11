@@ -730,6 +730,12 @@
           }
           const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
           if (isRealAndroid) {
+            if (typeof window.AndroidLlama.getSpeechRecognizerState === "function") {
+              const waitStart = Date.now();
+              while (window.AndroidLlama.getSpeechRecognizerState(direction) === "loading" && Date.now() - waitStart < 15000) {
+                await new Promise((r) => setTimeout(r, 150));
+              }
+            }
             if (direction === "hmong_to_vi" && typeof window.AndroidLlama.transcribeHmongWav === "function") {
               try {
                 console.log("[*] \u0110ang g\u1ECDi Native Streaming Zipformer ASR Ch\u1EEF M\xF4ng VN offline tr\xEAn thi\u1EBFt b\u1ECB...");
@@ -1061,6 +1067,7 @@
               (id) => window.AndroidLlama.speakNative(nativeText, nativeLang, rateForNative, pitchForNative, id)
             );
             if (played) return;
+            if (!window.AndroidLlama._isWebMock) return;
           }
           return new Promise((resolve) => {
             if ("speechSynthesis" in window) {
@@ -3122,12 +3129,16 @@
             );
           }
           this._liveAsrActive = false;
+          this._liveAsrComplete = false;
           this._liveAsrDirection = direction;
-          if (isRealAndroid && typeof window.AndroidLlama.beginLiveAsr === "function") {
+          const canLiveAsr = isRealAndroid && typeof window.AndroidLlama.beginLiveAsr === "function";
+          if (canLiveAsr) {
             try {
               this._liveAsrActive = !!window.AndroidLlama.beginLiveAsr(direction);
+              this._liveAsrComplete = this._liveAsrActive;
             } catch (_e) {
               this._liveAsrActive = false;
+              this._liveAsrComplete = false;
             }
           }
           const started = await audioRecorder.start(
@@ -3139,8 +3150,12 @@
             () => {
               this.stopRecordingProcess();
             },
-            this._liveAsrActive ? (b64Pcm) => {
+            canLiveAsr ? (b64Pcm) => {
               try {
+                if (!this._liveAsrActive) {
+                  this._liveAsrActive = !!window.AndroidLlama.beginLiveAsr(direction);
+                }
+                if (!this._liveAsrActive) return;
                 const rawLive = window.AndroidLlama.feedLiveAsrPcm(b64Pcm, direction);
                 if (rawLive && rawLive.trim()) {
                   const displayLive = direction === "vi_to_hmong" ? normalizeInputCase(rawLive) : rawLive.trim();
@@ -3202,9 +3217,11 @@
             let recognizedText = "";
             if (this._liveAsrActive && typeof window.AndroidLlama?.finishLiveAsr === "function") {
               try {
-                recognizedText = window.AndroidLlama.finishLiveAsr(direction) || "";
+                const liveFinal = window.AndroidLlama.finishLiveAsr(direction) || "";
+                if (this._liveAsrComplete) recognizedText = liveFinal;
               } catch (_e) {}
               this._liveAsrActive = false;
+              this._liveAsrComplete = false;
             }
             if ((!recognizedText || recognizedText.trim().length === 0) && webSpeechPromise) {
               recognizedText = await webSpeechPromise;
@@ -5674,6 +5691,9 @@
           }
         }
         dismissBootstrapScreen() {
+          if (window.__loibanWaitForAiSplash && window.AndroidLlama && !window.AndroidLlama._isWebMock && typeof window.AndroidLlama.isAiReady === "function" && !window.AndroidLlama.isAiReady()) {
+            return;
+          }
           const screen = document.getElementById("app-bootstrap-screen");
           if (!screen) return;
           const wait = Math.max(0, (window.__loibanSplashUntil || 0) - Date.now());

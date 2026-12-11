@@ -75,12 +75,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             }
         });
 
-        // 3. Khá»Ÿi táº¡o Android Native TextToSpeech Engine
-        try {
-            tts = new TextToSpeech(this, this);
-        } catch (Exception e) {
-            Log.e(TAG, "[!] Lá»—i khá»Ÿi táº¡o TextToSpeech: " + e.getMessage());
-        }
+        // 3. Không khởi tạo Android Native TextToSpeech backup (dùng 100% Piper VITS offline Mông & Việt giọng Nam)
 
         // 4. Chá»‰ xin quyá»n ghi Ã¢m microphone (KHÃ”NG nháº£y activity xin ALL_FILES)
         checkAndRequestAudioPermission();
@@ -90,13 +85,11 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             new Thread(() -> {
                 Log.i(TAG, "[*] Bắt đầu khởi động các AI Engine ngoại tuyến...");
                 try {
-                    // Ưu tiên nạp Llama Server trước để port 8080 mở sớm nhất
-                    LlamaEngineManager.initAndStart(MainActivity.this);
-                    // Nạp ASR tiếng Mông
-                    ZipformerEngineManager.init(getApplicationContext());
-                    // Nạp ASR tiếng Việt
+                    // Ưu tiên nạp ASR tiếng Việt & Mông trước (~1s) để bấm Nói hoạt động ngay khi mở app
                     ZipformerViEngineManager.init(getApplicationContext());
-                    // Nạp TTS giọng đọc Mông & giọng Nam Tiếng Việt (diemdam)
+                    ZipformerEngineManager.init(getApplicationContext());
+                    // Nạp Llama Server & TTS song song phía sau
+                    LlamaEngineManager.initAndStart(MainActivity.this);
                     VitsPiperEngineManager.init(MainActivity.this);
                     VitsPiperViEngineManager.init(MainActivity.this);
                     SpeechEndpointDetector.init(getAssets());
@@ -257,21 +250,26 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         @JavascriptInterface
         public boolean isAiReady() {
             boolean llamaOk = LlamaEngineManager.isRunning;
-            boolean asrOk = ZipformerEngineManager.isReady() || ZipformerViEngineManager.isReady() || ZipformerEngineManager.hasError;
-            boolean ttsOk = VitsPiperEngineManager.isReady() || VitsPiperEngineManager.hasError;
-            return llamaOk && asrOk && ttsOk;
+            boolean asrHmongOk = ZipformerEngineManager.isReady() || ZipformerEngineManager.hasError;
+            boolean asrViOk = ZipformerViEngineManager.isReady() || ZipformerViEngineManager.hasError;
+            boolean ttsHmongOk = VitsPiperEngineManager.isReady() || VitsPiperEngineManager.hasError;
+            boolean ttsViOk = VitsPiperViEngineManager.isReady() || VitsPiperViEngineManager.hasError;
+            return llamaOk && asrHmongOk && asrViOk && ttsHmongOk && ttsViOk;
         }
 
         @JavascriptInterface
         public String getAiOverallStatus() {
-            if (!ZipformerEngineManager.isInitialized) {
-                return ZipformerEngineManager.statusMessage;
-            }
-            if (!ZipformerViEngineManager.isInitialized) {
+            if (!ZipformerViEngineManager.isReady() && !ZipformerViEngineManager.hasError) {
                 return ZipformerViEngineManager.statusMessage;
+            }
+            if (!ZipformerEngineManager.isReady() && !ZipformerEngineManager.hasError) {
+                return ZipformerEngineManager.statusMessage;
             }
             if (!VitsPiperEngineManager.isReady() && !VitsPiperEngineManager.hasError) {
                 return VitsPiperEngineManager.statusMessage;
+            }
+            if (!VitsPiperViEngineManager.isReady() && !VitsPiperViEngineManager.hasError) {
+                return VitsPiperViEngineManager.statusMessage;
             }
             if (!LlamaEngineManager.isRunning) {
                 return LlamaEngineManager.statusMessage;
@@ -383,7 +381,12 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
 
         @JavascriptInterface
         public String transcribeHmongWav(String base64Wav) {
-            // Streaming Zipformer ASR Chá»¯ MÃ´ng Viá»‡t Nam (Sherpa-ONNX, RTF 0.015, ~0.05s)
+            // Streaming Zipformer ASR Chữ Mông Việt Nam (Sherpa-ONNX) — chờ tối đa 12s nếu mới mở app
+            long waitStart = System.currentTimeMillis();
+            while (!ZipformerEngineManager.isReady() && !ZipformerEngineManager.hasError
+                    && (System.currentTimeMillis() - waitStart < 12000)) {
+                try { Thread.sleep(100); } catch (InterruptedException ignored) { break; }
+            }
             if (ZipformerEngineManager.isReady()) {
                 return ZipformerEngineManager.transcribeWavBase64(MainActivity.this, base64Wav).text();
             }
@@ -440,7 +443,12 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
 
         @JavascriptInterface
         public String transcribeViWav(String base64Wav) {
-            // Zipformer Tiáº¿ng Viá»‡t (Sherpa-ONNX 30M, siÃªu nháº¹ ~33MB, siÃªu nhanh ~0.05s)
+            // Streaming Zipformer Tiếng Việt — chờ tối đa 12s nếu mới mở app
+            long waitStart = System.currentTimeMillis();
+            while (!ZipformerViEngineManager.isReady() && !ZipformerViEngineManager.hasError
+                    && (System.currentTimeMillis() - waitStart < 12000)) {
+                try { Thread.sleep(100); } catch (InterruptedException ignored) { break; }
+            }
             if (ZipformerViEngineManager.isReady()) {
                 String text = ZipformerViEngineManager.transcribeWavBase64(MainActivity.this, base64Wav);
                 if (text != null && !text.isEmpty()) {
@@ -474,20 +482,29 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             boolean isVietnamese = "vi".equalsIgnoreCase(lang) || "vi-VN".equalsIgnoreCase(lang);
             float effectiveRate = (rate > 0) ? rate : 1.0f;
 
-            // 1. Tiếng Mông MVN: Ưu tiên phát bằng giọng bản địa Piper VITS Hmong Voice-1 (NFD + verbalizer)
+            // Dùng 100% Piper VITS offline (Mông Voice-1 & Việt giọng Nam diemdam) — KHÔNG dùng voice backup hệ thống
             if (!isVietnamese) {
+                long waitStart = System.currentTimeMillis();
+                while (!VitsPiperEngineManager.isReady() && !VitsPiperEngineManager.hasError
+                        && (System.currentTimeMillis() - waitStart < 8000)) {
+                    try { Thread.sleep(100); } catch (InterruptedException ignored) { break; }
+                }
                 boolean vitsSuccess = VitsPiperEngineManager.speakPhonetic(
                         MainActivity.this, text, effectiveRate, () -> completeNativeSpeech(playbackId));
                 if (vitsSuccess) {
                     Log.i(TAG, "[✓] Phát giọng Mông bản địa Piper VITS Voice-1 thành công: " + text);
                     return true;
                 }
-                Log.w(TAG, "[!] Piper VITS Voice-1 chưa sẵn sàng cho tiếng Mông, trả failed để JS fallback.");
+                Log.w(TAG, "[!] Piper VITS Voice-1 chưa sẵn sàng cho tiếng Mông.");
                 completeNativeSpeech(playbackId, "failed");
                 return false;
             }
 
-            // 2. Tiếng Việt: Ưu tiên phát bằng giọng Nam miền Bắc Piper VITS (diemdam) 100% offline
+            long waitStart = System.currentTimeMillis();
+            while (!VitsPiperViEngineManager.isReady() && !VitsPiperViEngineManager.hasError
+                    && (System.currentTimeMillis() - waitStart < 8000)) {
+                try { Thread.sleep(100); } catch (InterruptedException ignored) { break; }
+            }
             if (VitsPiperViEngineManager.isReady()) {
                 boolean viVitsOk = VitsPiperViEngineManager.speak(
                         MainActivity.this, text, effectiveRate, () -> completeNativeSpeech(playbackId));
@@ -496,30 +513,9 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                     return true;
                 }
             }
-
-            // Fallback: Dùng Android Native TextToSpeech (vi-VN)
-            if (tts == null || !ttsReady) {
-                completeNativeSpeech(playbackId, "failed");
-                return false;
-            }
-            runOnUiThread(() -> {
-                if (tts != null && ttsReady) {
-                    try {
-                        tts.setSpeechRate(effectiveRate);
-                        tts.setPitch(pitch > 0 ? pitch : 1.0f);
-                        int speakResult = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, playbackId);
-                        if (speakResult == TextToSpeech.ERROR) completeNativeSpeech(playbackId, "failed");
-                        Log.i(TAG, "[✓] Phát Native TextToSpeech (vi-VN): " + text);
-                    } catch (Exception e) {
-                        Log.e(TAG, "[!] Lỗi speakNative Native TTS: " + e.getMessage());
-                        completeNativeSpeech(playbackId, "failed");
-                    }
-                } else {
-                    Log.w(TAG, "[!] Native TTS chưa sẵn sàng!");
-                    completeNativeSpeech(playbackId, "failed");
-                }
-            });
-            return true;
+            Log.w(TAG, "[!] Piper VITS Tiếng Việt (diemdam) chưa sẵn sàng.");
+            completeNativeSpeech(playbackId, "failed");
+            return false;
         }
 
         @JavascriptInterface

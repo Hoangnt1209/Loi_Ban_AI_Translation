@@ -264,8 +264,11 @@ public class LlamaEngineManager {
                     Log.i(TAG, "[*] " + statusMessage + " (" + modelFile.getName() + ")");
 
                     int cpus = Runtime.getRuntime().availableProcessors();
-                    int inferenceThreads = Math.min(4, cpus);
-                    int batchThreads = Math.min(6, cpus);
+                    int perfCores = detectPerformanceCoreCount(cpus);
+                    int inferenceThreads = Math.max(4, Math.min(6, perfCores));
+                    int batchThreads = Math.max(inferenceThreads, Math.min(8, cpus));
+                    Log.i(TAG, "[*] Adaptive CPU: total=" + cpus + ", perfCores=" + perfCores
+                            + " -> -t " + inferenceThreads + " -tb " + batchThreads);
                     ProcessBuilder pb = new ProcessBuilder(
                             serverBin.getAbsolutePath(),
                             "-m", modelFile.getAbsolutePath(),
@@ -275,6 +278,8 @@ public class LlamaEngineManager {
                             "-t", Integer.toString(inferenceThreads),
                             "-tb", Integer.toString(batchThreads),
                             "--flash-attn", "on",
+                            "--cache-type-k", "q8_0",
+                            "--cache-type-v", "q8_0",
                             "--parallel", "1",
                             "--n-predict", "256"
                     );
@@ -283,6 +288,7 @@ public class LlamaEngineManager {
                     serverBin.setExecutable(true);
                     pb.directory(context.getFilesDir());
                     Map<String, String> env = pb.environment();
+                    env.put("GGML_BACKEND_SEARCH_PATH", cleanNativeDir);
                     String existingLd = env.get("LD_LIBRARY_PATH");
                     if (existingLd != null && !existingLd.isEmpty()) {
                         env.put("LD_LIBRARY_PATH", cleanNativeDir + ":" + existingLd);
@@ -654,6 +660,33 @@ public class LlamaEngineManager {
         } catch (Exception e) {
             Log.w(TAG, "[!] LLM warm-up skipped: " + e.getMessage());
         }
+    }
+
+    private static int detectPerformanceCoreCount(int totalCpus) {
+        int perf = 0;
+        long[] freqs = new long[totalCpus];
+        long maxFreq = 0;
+        for (int i = 0; i < totalCpus; i++) {
+            File f = new File("/sys/devices/system/cpu/cpu" + i + "/cpufreq/cpuinfo_max_freq");
+            if (!f.exists()) continue;
+            try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(f))) {
+                String line = br.readLine();
+                if (line != null) {
+                    long khz = Long.parseLong(line.trim());
+                    freqs[i] = khz;
+                    if (khz > maxFreq) maxFreq = khz;
+                }
+            } catch (Exception ignored) {}
+        }
+        if (maxFreq == 0) {
+            return Math.min(4, totalCpus);
+        }
+        // Count big/mid performance cores (>= 2.2 GHz or >= 65% of peak clock) — avoids stalling on slow little cores
+        long threshold = Math.max(2200000L, (long) (maxFreq * 0.65));
+        for (int i = 0; i < totalCpus; i++) {
+            if (freqs[i] >= threshold) perf++;
+        }
+        return perf > 0 ? perf : Math.min(4, totalCpus);
     }
 
     private static void makeExecutable(File dir) {
