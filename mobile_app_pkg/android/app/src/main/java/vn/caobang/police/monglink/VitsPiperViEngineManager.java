@@ -14,6 +14,9 @@ import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -26,6 +29,15 @@ public class VitsPiperViEngineManager {
     public static volatile boolean hasError = false;
     public static volatile String statusMessage = "Chưa khởi tạo giọng Nam Tiếng Việt";
     private static MediaPlayer mediaPlayer = null;
+    private static final Object SYNTH_LOCK = new Object();
+    private static final ExecutorService PRE_SYNTH_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "MongLink-VitsViPreSynth");
+        t.setDaemon(true);
+        return t;
+    });
+    private static int wavSlot = 0;
+    private static volatile String preSynthKey = null;
+    private static volatile Future<File> preSynthFuture = null;
 
     public static synchronized void init(final Context context) {
         if (isInitialized || isInitializing) return;
@@ -88,17 +100,65 @@ public class VitsPiperViEngineManager {
         return isInitialized && vitsVi != null;
     }
 
-    public static boolean speak(Context context, String text, float speedRate, Runnable onComplete) {
-        if (!isReady() || text == null || text.trim().isEmpty()) return false;
-        try {
-            stop();
-            float speed = Math.max(0.65f, Math.min(1.4f, speedRate > 0 ? speedRate : 1.0f));
+    private static String buildCacheKey(String text, float speedRate, boolean shortTail) {
+        return (text == null ? "" : text.trim()) + "|" + Math.round(speedRate * 100f) + "|" + (shortTail ? "1" : "0");
+    }
+
+    private static File synthesizeToAlternatingWav(Context context, String text, float speedRate, boolean shortTail) throws Exception {
+        float speed = Math.max(0.65f, Math.min(1.4f, speedRate > 0 ? speedRate : 1.0f));
+        synchronized (SYNTH_LOCK) {
+            if (!isReady()) return null;
             GeneratedAudio audio = vitsVi.generate(text.trim(), 0, speed);
             if (audio == null || audio.getSamples() == null || audio.getSamples().length == 0) {
-                return false;
+                return null;
             }
-            File wavFile = new File(context.getCacheDir(), "vits_vi_tts_out.wav");
-            writeWav(wavFile, audio.getSamples(), audio.getSampleRate());
+            int slot = (wavSlot++) & 1;
+            File wavFile = new File(context.getCacheDir(), "vits_vi_tts_out_" + slot + ".wav");
+            writeWav(wavFile, audio.getSamples(), audio.getSampleRate(), shortTail);
+            return wavFile;
+        }
+    }
+
+    public static void preSynthesize(Context context, String text, float speedRate, boolean shortTail) {
+        if (!isReady() || text == null || text.trim().isEmpty()) return;
+        final String key = buildCacheKey(text, speedRate, shortTail);
+        if (key.equals(preSynthKey) && preSynthFuture != null && !preSynthFuture.isCancelled()) {
+            return;
+        }
+        preSynthKey = key;
+        final Context appCtx = context.getApplicationContext();
+        preSynthFuture = PRE_SYNTH_EXECUTOR.submit(() -> {
+            try {
+                return synthesizeToAlternatingWav(appCtx, text, speedRate, shortTail);
+            } catch (Throwable e) {
+                Log.w(TAG, "[!] Lỗi preSynthesize VI: " + e.getMessage());
+                return null;
+            }
+        });
+    }
+
+    public static boolean speak(Context context, String text, float speedRate, Runnable onComplete) {
+        return speak(context, text, speedRate, false, onComplete);
+    }
+
+    public static boolean speak(Context context, String text, float speedRate, boolean shortTail, Runnable onComplete) {
+        if (!isReady() || text == null || text.trim().isEmpty()) return false;
+        try {
+            File wavFile = null;
+            String key = buildCacheKey(text, speedRate, shortTail);
+            Future<File> pending = preSynthFuture;
+            if (key.equals(preSynthKey) && pending != null && !pending.isCancelled()) {
+                preSynthKey = null;
+                preSynthFuture = null;
+                try {
+                    wavFile = pending.get();
+                } catch (Throwable ignored) {}
+            }
+            stopPlaybackOnly();
+            if (wavFile == null || !wavFile.exists()) {
+                wavFile = synthesizeToAlternatingWav(context, text, speedRate, shortTail);
+            }
+            if (wavFile == null) return false;
             return playWavFile(wavFile, onComplete);
         } catch (Throwable e) {
             Log.e(TAG, "[!] Lỗi phát giọng Nam Tiếng Việt: " + e.getMessage(), e);
@@ -106,9 +166,9 @@ public class VitsPiperViEngineManager {
         }
     }
 
-    private static void writeWav(File outFile, float[] rawSamples, int sr) throws Exception {
-        int lead = Math.max(0, sr / 20);
-        int trail = Math.max(0, sr / 10);
+    private static void writeWav(File outFile, float[] rawSamples, int sr, boolean shortTail) throws Exception {
+        int lead = Math.max(0, (int) (sr * (shortTail ? 0.025f : 0.05f)));
+        int trail = Math.max(0, (int) (sr * (shortTail ? 0.055f : 0.10f)));
         int totalSamples = lead + rawSamples.length + trail;
         int dataBytes = totalSamples * 2;
         try (FileOutputStream fos = new FileOutputStream(outFile)) {
@@ -184,13 +244,22 @@ public class VitsPiperViEngineManager {
         }
     }
 
-    public static synchronized void stop() {
+    public static synchronized void stopPlaybackOnly() {
         if (mediaPlayer != null) {
             try {
                 if (mediaPlayer.isPlaying()) mediaPlayer.stop();
                 mediaPlayer.reset();
             } catch (Exception ignored) {}
         }
+    }
+
+    public static synchronized void stop() {
+        preSynthKey = null;
+        if (preSynthFuture != null) {
+            preSynthFuture.cancel(false);
+            preSynthFuture = null;
+        }
+        stopPlaybackOnly();
     }
 
     private static void copyAssetAlways(Context context, String assetPath, File destFile, boolean stripCr) throws Exception {

@@ -490,8 +490,25 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         }
 
         @JavascriptInterface
+        public void preSynthesizeNative(String text, String lang, float rate, boolean shortTail) {
+            if (text == null || text.trim().isEmpty()) return;
+            boolean isVietnamese = "vi".equalsIgnoreCase(lang) || "vi-VN".equalsIgnoreCase(lang);
+            float effectiveRate = (rate > 0) ? rate : 1.0f;
+            if (!isVietnamese) {
+                VitsPiperEngineManager.preSynthesize(MainActivity.this, text, effectiveRate, shortTail);
+            } else {
+                VitsPiperViEngineManager.preSynthesize(MainActivity.this, text, effectiveRate, shortTail);
+            }
+        }
+
+        @JavascriptInterface
         public boolean speakNative(String text, String lang, float rate, float pitch, String playbackId) {
-            stopSpeaking();
+            return speakNativeStreaming(text, lang, rate, pitch, playbackId, false);
+        }
+
+        @JavascriptInterface
+        public boolean speakNativeStreaming(String text, String lang, float rate, float pitch, String playbackId, boolean shortTail) {
+            stopPlaybackOnly();
             activeSpeechId = playbackId;
             boolean isVietnamese = "vi".equalsIgnoreCase(lang) || "vi-VN".equalsIgnoreCase(lang);
             float effectiveRate = (rate > 0) ? rate : 1.0f;
@@ -504,7 +521,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                     try { Thread.sleep(100); } catch (InterruptedException ignored) { break; }
                 }
                 boolean vitsSuccess = VitsPiperEngineManager.speakPhonetic(
-                        MainActivity.this, text, effectiveRate, () -> completeNativeSpeech(playbackId));
+                        MainActivity.this, text, effectiveRate, shortTail, () -> completeNativeSpeech(playbackId));
                 if (vitsSuccess) {
                     Log.i(TAG, "[✓] Phát giọng Mông bản địa Piper VITS Voice-1 thành công: " + text);
                     return true;
@@ -521,7 +538,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             }
             if (VitsPiperViEngineManager.isReady()) {
                 boolean viVitsOk = VitsPiperViEngineManager.speak(
-                        MainActivity.this, text, effectiveRate, () -> completeNativeSpeech(playbackId));
+                        MainActivity.this, text, effectiveRate, shortTail, () -> completeNativeSpeech(playbackId));
                 if (viVitsOk) {
                     Log.i(TAG, "[✓] Phát giọng Nam Tiếng Việt Piper VITS (diemdam) thành công: " + text);
                     return true;
@@ -530,6 +547,23 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             Log.w(TAG, "[!] Piper VITS Tiếng Việt (diemdam) chưa sẵn sàng.");
             completeNativeSpeech(playbackId, "failed");
             return false;
+        }
+
+        private void stopPlaybackOnly() {
+            String stoppedId = activeSpeechId;
+            activeSpeechId = null;
+            // Only stop active audio playback without cancelling pre-synthesized next-chunk cache!
+            VitsPiperEngineManager.stopPlaybackOnly();
+            VitsPiperViEngineManager.stopPlaybackOnly();
+            runOnUiThread(() -> {
+                if (tts != null) {
+                    tts.stop();
+                }
+                if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+                    mediaPlayer.stop();
+                }
+            });
+            if (stoppedId != null) dispatchNativeSpeechFinished(stoppedId, "cancelled");
         }
 
         @JavascriptInterface

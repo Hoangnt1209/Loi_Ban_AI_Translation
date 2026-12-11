@@ -16,6 +16,9 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -28,6 +31,15 @@ public class VitsPiperEngineManager {
     public static volatile String statusMessage = "Chưa khởi tạo giọng đọc ngoại tuyến";
     public static volatile boolean hasError = false;
     private static MediaPlayer mediaPlayer = null;
+    private static final Object SYNTH_LOCK = new Object();
+    private static final ExecutorService PRE_SYNTH_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "MongLink-VitsHmnPreSynth");
+        t.setDaemon(true);
+        return t;
+    });
+    private static int wavSlot = 0;
+    private static volatile String preSynthKey = null;
+    private static volatile Future<File> preSynthFuture = null;
 
     private static final String[] HMONG_DIGITS = {
             "xông", "iz", "oz", "pêz", "plâuz", "tsiz", "trơưv", "xangv", "zik", "cuôx"
@@ -402,7 +414,56 @@ public class VitsPiperEngineManager {
         return isInitialized && vitsTts != null;
     }
 
+    private static String buildCacheKey(String text, float rate, boolean shortTail) {
+        return (text == null ? "" : text.trim()) + "|" + Math.round(rate * 100f) + "|" + (shortTail ? "1" : "0");
+    }
+
+    private static File synthesizeToAlternatingWav(Context context, String text, float rate, boolean shortTail) throws Exception {
+        String nfdText = prepareTextForPiper(text);
+        float speed = (rate > 0) ? rate : 1.0f;
+        int wordCount = nfdText.isEmpty() ? 0 : nfdText.split("\\s+").length;
+        // Slightly slower articulation on 1-3 word utterances prevents VITS rushed/slurred onset
+        if (wordCount > 0 && wordCount <= 3) {
+            speed = Math.max(0.75f, speed * 0.84f);
+        }
+        Log.i(TAG, "[*] VITS Piper tổng hợp (NFD): \"" + nfdText + "\" (speed=" + speed + ", shortTail=" + shortTail + ")");
+        synchronized (SYNTH_LOCK) {
+            if (!isReady()) return null;
+            GeneratedAudio audio = vitsTts.generate(nfdText, 0, speed);
+            if (audio == null || audio.getSamples() == null || audio.getSamples().length == 0) {
+                Log.w(TAG, "[!] VITS Piper không sinh được audio cho: " + text);
+                return null;
+            }
+            int slot = (wavSlot++) & 1;
+            File wavOut = new File(context.getCacheDir(), "vits_piper_out_" + slot + ".wav");
+            writePaddedPcm16Wav(wavOut, audio.getSamples(), audio.getSampleRate(), shortTail);
+            return wavOut;
+        }
+    }
+
+    public static void preSynthesize(Context context, String text, float rate, boolean shortTail) {
+        if (!isReady() || text == null || text.trim().isEmpty()) return;
+        final String key = buildCacheKey(text, rate, shortTail);
+        if (key.equals(preSynthKey) && preSynthFuture != null && !preSynthFuture.isCancelled()) {
+            return;
+        }
+        preSynthKey = key;
+        final Context appCtx = context.getApplicationContext();
+        preSynthFuture = PRE_SYNTH_EXECUTOR.submit(() -> {
+            try {
+                return synthesizeToAlternatingWav(appCtx, text, rate, shortTail);
+            } catch (Throwable e) {
+                Log.w(TAG, "[!] Lỗi preSynthesize Hmong: " + e.getMessage());
+                return null;
+            }
+        });
+    }
+
     public static synchronized boolean speakPhonetic(Context context, String text, float rate, Runnable onComplete) {
+        return speakPhonetic(context, text, rate, false, onComplete);
+    }
+
+    public static synchronized boolean speakPhonetic(Context context, String text, float rate, boolean shortTail, Runnable onComplete) {
         if (!isReady() && isInitializing) {
             Log.i(TAG, "[*] VITS Piper đang trong quá trình nạp, chờ tối đa 5 giây...");
             long start = System.currentTimeMillis();
@@ -417,23 +478,20 @@ public class VitsPiperEngineManager {
             return false;
         }
         try {
-            String nfdText = prepareTextForPiper(text);
-            float speed = (rate > 0) ? rate : 1.0f;
-            int wordCount = nfdText.isEmpty() ? 0 : nfdText.split("\\s+").length;
-            // Slightly slower articulation on 1-3 word utterances prevents VITS rushed/slurred onset
-            if (wordCount > 0 && wordCount <= 3) {
-                speed = Math.max(0.75f, speed * 0.84f);
+            File wavOut = null;
+            String key = buildCacheKey(text, rate, shortTail);
+            Future<File> pending = preSynthFuture;
+            if (key.equals(preSynthKey) && pending != null && !pending.isCancelled()) {
+                preSynthKey = null;
+                preSynthFuture = null;
+                try {
+                    wavOut = pending.get();
+                } catch (Throwable ignored) {}
             }
-            Log.i(TAG, "[*] VITS Piper tổng hợp (NFD): \"" + nfdText + "\" (speed=" + speed + ")");
-            GeneratedAudio audio = vitsTts.generate(nfdText, 0, speed);
-            if (audio == null || audio.getSamples() == null || audio.getSamples().length == 0) {
-                Log.w(TAG, "[!] VITS Piper không sinh được audio cho: " + text);
-                return false;
+            if (wavOut == null || !wavOut.exists()) {
+                wavOut = synthesizeToAlternatingWav(context, text, rate, shortTail);
             }
-
-            File wavOut = new File(context.getCacheDir(), "vits_piper_out.wav");
-            writePaddedPcm16Wav(wavOut, audio.getSamples(), audio.getSampleRate());
-
+            if (wavOut == null) return false;
             return playWavFile(wavOut, onComplete);
         } catch (Throwable e) {
             Log.e(TAG, "[!] Lỗi speakPhonetic: " + e.getMessage(), e);
@@ -442,13 +500,14 @@ public class VitsPiperEngineManager {
     }
 
     /**
-     * Write PCM16 mono WAV with 60ms lead silence, 20ms smooth tail fade-out, and 220ms trailing silence
-     * so Android MediaPlayer never clips the final Hmong syllable or pops at end-of-stream.
+     * Write PCM16 mono WAV with lead/tail padding and 20ms smooth fade-out.
+     * Uses compact padding (30ms lead / 70ms tail) for mid-stream clauses so sequential
+     * chunks flow seamlessly, and full padding (60ms / 220ms) for final utterances.
      */
-    private static void writePaddedPcm16Wav(File outFile, float[] rawSamples, int sampleRate) throws Exception {
+    private static void writePaddedPcm16Wav(File outFile, float[] rawSamples, int sampleRate, boolean shortTail) throws Exception {
         int sr = (sampleRate > 0) ? sampleRate : 22050;
-        int lead = (int) (sr * 0.06f);
-        int tail = (int) (sr * 0.22f);
+        int lead = (int) (sr * (shortTail ? 0.03f : 0.06f));
+        int tail = (int) (sr * (shortTail ? 0.07f : 0.22f));
         int fade = Math.min(rawSamples.length, (int) (sr * 0.02f));
         int totalSamples = lead + rawSamples.length + tail;
         int dataBytes = totalSamples * 2;
@@ -531,13 +590,22 @@ public class VitsPiperEngineManager {
         }
     }
 
-    public static synchronized void stop() {
+    public static synchronized void stopPlaybackOnly() {
         if (mediaPlayer != null) {
             try {
                 if (mediaPlayer.isPlaying()) mediaPlayer.stop();
                 mediaPlayer.reset();
             } catch (Exception ignored) {}
         }
+    }
+
+    public static synchronized void stop() {
+        preSynthKey = null;
+        if (preSynthFuture != null) {
+            preSynthFuture.cancel(false);
+            preSynthFuture = null;
+        }
+        stopPlaybackOnly();
     }
 
     private static void copyAssetToFile(Context context, String assetPath, File destFile) throws Exception {

@@ -335,6 +335,44 @@ test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence 
   await q5.finish('Nhoz jông cur zos công an. Hnuz no cur chơư côx. Côx puôk tưz?');
   assert.equal(stopCalled, 1);
   assert.equal(spoken5.length, 1);
+
+  // 6. First-Chunk Early Flush (>= 4 words at comma) + background pre-synthesis of chunk 2 while chunk 1 plays!
+  const spoken6 = [];
+  const preSynthed = [];
+  let releaseChunk1;
+  const q6 = new StreamingSpeechQueue(
+    async (text, _l, _o, _r, opts) => {
+      spoken6.push({ text, shortTail: Boolean(opts?.shortTail) });
+      if (spoken6.length === 1) {
+        await new Promise(r => { releaseChunk1 = r; });
+      }
+    },
+    () => {},
+    {
+      lang: 'hmn',
+      preSynthFn: (text, _l, opts) => { preSynthed.push({ text, shortTail: Boolean(opts?.shortTail) }); },
+    },
+  );
+  // 2-word greeting before comma must NOT early-flush
+  q6.feed('Nhoz jông, cur');
+  assert.equal(spoken6.length, 0);
+  // Real streaming: 4 words before comma + 1 word after arrives first -> early-flushes chunk 1 immediately!
+  q6.feed('Nhoz jông pox nhuôs, cur');
+  assert.equal(spoken6.length, 1);
+  assert.equal(spoken6[0].text, 'Nhoz jông pox nhuôs,');
+  assert.equal(spoken6[0].shortTail, true);
+  // While chunk 1 is STILL playing, sentence 2 arrives -> must trigger preSynthesize in background!
+  q6.feed('Nhoz jông pox nhuôs, cur zos công an xã Nguyễn Huệ. H');
+  assert.equal(preSynthed.length, 1);
+  assert.equal(preSynthed[0].text, 'cur zos công an xã Nguyễn Huệ.');
+  releaseChunk1();
+  await q6.finish('Nhoz jông pox nhuôs, cur zos công an xã Nguyễn Huệ. Hnuz no cur chơư côx.');
+  assert.deepEqual(spoken6.map(s => s.text), [
+    'Nhoz jông pox nhuôs,',
+    'cur zos công an xã Nguyễn Huệ.',
+    'Hnuz no cur chơư côx.',
+  ]);
+  assert.equal(spoken6[2].shortTail, false); // final chunk keeps full 220ms tail!
 });
 
 test('mvnToRpa converts MVN-spelled Vietnamese loans cleanly without turning đăng cir into đăng kiv', () => {
