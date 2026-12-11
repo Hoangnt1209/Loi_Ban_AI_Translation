@@ -563,18 +563,21 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         private void stopPlaybackOnly() {
             String stoppedId = activeSpeechId;
             activeSpeechId = null;
-            // Only stop active audio playback without cancelling pre-synthesized next-chunk cache!
-            VitsPiperEngineManager.stopPlaybackOnly();
-            VitsPiperViEngineManager.stopPlaybackOnly();
-            runOnUiThread(() -> {
-                if (tts != null) {
-                    tts.stop();
-                }
-                if (mediaPlayer != null && mediaPlayer.isPlaying()) {
-                    mediaPlayer.stop();
-                }
-            });
-            if (stoppedId != null) dispatchNativeSpeechFinished(stoppedId, "cancelled");
+            // Only interrupt/flush AudioTrack if a prior utterance is STILL playing;
+            // when a prior streaming chunk finished naturally (stoppedId == null), keep AudioTrack open for 0ms gap!
+            if (stoppedId != null) {
+                VitsPiperEngineManager.stopPlaybackOnly();
+                VitsPiperViEngineManager.stopPlaybackOnly();
+                runOnUiThread(() -> {
+                    if (tts != null) {
+                        tts.stop();
+                    }
+                    if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+                        mediaPlayer.stop();
+                    }
+                });
+                dispatchNativeSpeechFinished(stoppedId, "cancelled");
+            }
         }
 
         @JavascriptInterface
