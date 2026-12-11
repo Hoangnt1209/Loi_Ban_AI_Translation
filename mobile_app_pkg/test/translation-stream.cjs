@@ -262,18 +262,34 @@ test('translateStream attaches contextHistory only to chunk 0 and translate hono
 test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence early playback, unpunctuated ASR run-ons, and cancellation', async () => {
   const { StreamingSpeechQueue } = await loadTranslatorModule(async () => assert.fail('no fetch'));
 
-  // 1. Single short sentence: never chopped mid-stream, speaks once at finish() with skipManifest=false
+  // 1. Short sentence (< 8 words): never chopped mid-stream, speaks once at finish() with skipManifest=false
   const spoken1 = [];
   const q1 = new StreamingSpeechQueue(async (text, lang, orig, _r, opts) => {
     spoken1.push({ text, lang, orig, skipManifest: Boolean(opts?.skipManifest) });
   }, () => {}, { lang: 'hmn', originalText: 'Xin chào, tôi là công an xã.' });
   q1.feed('Nhoz jông, ');
-  q1.feed('Nhoz jông, cur zos công an xã Nguyễn Huệ.');
+  q1.feed('Nhoz jông, cur zos công an xã.');
   assert.equal(spoken1.length, 0);
-  await q1.finish('Nhoz jông, cur zos công an xã Nguyễn Huệ.');
+  await q1.finish('Nhoz jông, cur zos công an xã.');
   assert.deepEqual(spoken1, [
-    { text: 'Nhoz jông, cur zos công an xã Nguyễn Huệ.', lang: 'hmn', orig: 'Xin chào, tôi là công an xã.', skipManifest: false },
+    { text: 'Nhoz jông, cur zos công an xã.', lang: 'hmn', orig: 'Xin chào, tôi là công an xã.', skipManifest: false },
   ]);
+
+  // 1b. First piece of a longer turn starts early: the first 6 words once 8 are complete...
+  const spoken1b = [];
+  const q1b = new StreamingSpeechQueue(async (text) => { spoken1b.push(text); }, () => {}, { lang: 'hmn' });
+  q1b.feed('Nhoz jông, cur zos công an xã Nguyễn Huệ.');
+  assert.deepEqual(spoken1b, ['Nhoz jông, cur zos công an']);
+  await q1b.finish('Nhoz jông, cur zos công an xã Nguyễn Huệ.');
+  assert.deepEqual(spoken1b, ['Nhoz jông, cur zos công an', 'xã Nguyễn Huệ.']);
+
+  // 1c. ...or at a comma after at least 4 words; later pieces keep the normal rules.
+  const spoken1c = [];
+  const q1c = new StreamingSpeechQueue(async (text) => { spoken1c.push(text); }, () => {}, { lang: 'hmn' });
+  q1c.feed('Nhoz jông cur zos, công an xã, ');
+  assert.deepEqual(spoken1c, ['Nhoz jông cur zos,']);
+  q1c.feed('Nhoz jông cur zos, công an xã, Nguyễn Huệ ');
+  assert.equal(spoken1c.length, 1);
 
   // 2. Multi-sentence punctuated: sentence 1 speaks IMMEDIATELY before sentence 2 completes
   const spoken2 = [];
@@ -292,25 +308,25 @@ test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence 
     'Côx puôk tưz đăng cir lơưv?',
   ]);
 
-  // 3. Unpunctuated ASR run-on (>= 15 words): splits cleanly on natural 2-word MVN starter ('hnuz no') while keeping 13-word single sentences intact!
+  // 3. Unpunctuated ASR run-on: an early first piece, then the rest splits on natural 2-word MVN starters ('côx puôk').
   const spoken3 = [];
   const q3 = new StreamingSpeechQueue(async (text) => { spoken3.push(text); }, () => {}, { lang: 'hmn' });
-  q3.feed('Nhoz jông cur zos công an tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID ');
-  assert.equal(spoken3.length, 1);
-  assert.equal(spoken3[0], 'Nhoz jông cur zos công an tỉnh Cao Bằng');
-  await q3.finish('Nhoz jông cur zos công an tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID côx puôk tưz');
+  q3.feed('Nhoz jông cur zos công an tỉnh Cao ');
+  assert.deepEqual(spoken3, ['Nhoz jông cur zos công an']);
+  q3.feed('Nhoz jông cur zos công an tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID côx puôk tưz nênhs hênhr ');
+  await q3.finish('Nhoz jông cur zos công an tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID côx puôk tưz nênhs hênhr');
   assert.deepEqual(spoken3, [
-    'Nhoz jông cur zos công an tỉnh Cao Bằng',
-    'hnuz no cur chơư côx đăng cir VNeID côx puôk tưz',
+    'Nhoz jông cur zos công an',
+    'tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID',
+    'côx puôk tưz nênhs hênhr',
   ]);
 
-  // 3b. Medium single sentence (13 words with 'mak') MUST stay 1 intact utterance!
+  // 3b. After the early first piece, a medium sentence remainder is not chopped again.
   const spoken3b = [];
   const q3b = new StreamingSpeechQueue(async (text) => { spoken3b.push(text); }, () => {}, { lang: 'hmn' });
   q3b.feed('Tsi tâu hâuk chơưr bia thâuv tsar yêz meir mak riêz nênhs hênhr.');
-  assert.equal(spoken3b.length, 0);
   await q3b.finish('Tsi tâu hâuk chơưr bia thâuv tsar yêz meir mak riêz nênhs hênhr.');
-  assert.deepEqual(spoken3b, ['Tsi tâu hâuk chơưr bia thâuv tsar yêz meir mak riêz nênhs hênhr.']);
+  assert.deepEqual(spoken3b, ['Tsi tâu hâuk chơưr bia thâuv', 'tsar yêz meir mak riêz nênhs hênhr.']);
 
   // 4. Numbers with dots/commas never trigger premature split
   const spoken4 = [];

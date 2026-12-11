@@ -87,7 +87,14 @@ final class Engines {
             .filter { $0.hasPrefix("hmong-hy-mt3-") && $0.hasSuffix(".gguf") }.sorted() ?? []
         guard let name = found.last else { throw EngineError.load("missing models/llm/hmong-hy-mt3-*.gguf") }
         NSLog("LLM: %@", name)
-        llm = try LlamaEngine(path: llmDir.appendingPathComponent(name).path)
+        let engine = try LlamaEngine(path: llmDir.appendingPathComponent(name).path)
+        // Decode the app's system prompt and instruction prefix during the splash, so the first
+        // real translation reuses them (MVN_SYSTEM_PROMPT and buildQwenMessages in translatorService.js).
+        engine.generate(messages: [
+            (role: "system", content: "Bạn là hệ thống dịch thuật song ngữ chính xác giữa tiếng Việt và tiếng Mông Việt Nam (Chữ Mông Việt Nam - MVN). Chỉ trả về bản dịch tự nhiên sang ngôn ngữ đích."),
+            (role: "user", content: "Dịch từ tiếng Việt sang tiếng Mông (Chữ Mông Việt Nam):\nXin chào."),
+        ], maxTokens: 1, temperature: 0, repeatPenalty: 1.0)
+        llm = engine
     }
 
     func status() -> [String: String] {
@@ -136,6 +143,51 @@ final class Engines {
     }
 }
 
+// MARK: - Live recognition while the user speaks
+
+/// One utterance decoded as its audio arrives, so little is left to decode when recording stops.
+final class AsrSession {
+    let lang: String
+    fileprivate let asr: OnlineAsr
+    fileprivate let stream: OpaquePointer
+    fileprivate var sampleRate = 0
+
+    fileprivate init?(lang: String, asr: OnlineAsr) {
+        guard let s = asr.makeStream() else { return nil }
+        self.lang = lang; self.asr = asr; stream = s
+    }
+    deinit { SherpaOnnxDestroyOnlineStream(stream) }
+}
+
+extension Engines {
+    func startAsr(lang: String) -> AsrSession? {
+        guard loaded, let asr = lang == "hmong" ? asrHmong : asrVi else { return nil }
+        return AsrSession(lang: lang, asr: asr)
+    }
+
+    /// Adds audio and returns the text recognised so far (a live caption).
+    func feedAsr(_ s: AsrSession, samples: [Float], sr: Int) -> String {
+        let lock = locks[s.lang == "hmong" ? "asr_hmong" : "asr_vi"]!
+        lock.lock(); defer { lock.unlock() }
+        if s.sampleRate == 0, s.lang != "hmong" {  // leading silence, as transcribe() for Vietnamese
+            let lead = max(1600, sr / 5)
+            SherpaOnnxOnlineStreamAcceptWaveform(s.stream, Int32(sr), [Float](repeating: 0, count: lead), Int32(lead))
+        }
+        s.sampleRate = sr
+        s.asr.accept(s.stream, samples, sr: sr)
+        return s.asr.text(s.stream)
+    }
+
+    /// Text of the utterance; "" when nothing was recognised (the caller then falls back to the whole clip).
+    func finishAsr(_ s: AsrSession) -> String {
+        let lock = locks[s.lang == "hmong" ? "asr_hmong" : "asr_vi"]!
+        lock.lock(); defer { lock.unlock() }
+        let text = s.asr.finish(s.stream, sr: max(s.sampleRate, 16000))
+        if s.lang != "hmong", text.unicodeScalars.allSatisfy({ !CharacterSet.alphanumerics.contains($0) }) { return "" }
+        return text
+    }
+}
+
 /// Streaming zipformer used on whole clips: a fresh stream per request, as server.py does.
 final class OnlineAsr {
     private let rec: OpaquePointer
@@ -146,14 +198,30 @@ final class OnlineAsr {
     deinit { SherpaOnnxDestroyOnlineRecognizer(rec) }
 
     func decode(_ x: [Float], sr: Int, lead: Int = 0) -> String {
-        guard let s = SherpaOnnxCreateOnlineStream(rec) else { return "" }
+        guard let s = makeStream() else { return "" }
         defer { SherpaOnnxDestroyOnlineStream(s) }
         if lead > 0 { SherpaOnnxOnlineStreamAcceptWaveform(s, Int32(sr), [Float](repeating: 0, count: lead), Int32(lead)) }
+        accept(s, x, sr: sr)
+        return finish(s, sr: sr)
+    }
+
+    func makeStream() -> OpaquePointer? { SherpaOnnxCreateOnlineStream(rec) }
+
+    /// Adds audio and decodes every frame that is ready.
+    func accept(_ s: OpaquePointer, _ x: [Float], sr: Int) {
         SherpaOnnxOnlineStreamAcceptWaveform(s, Int32(sr), x, Int32(x.count))
+        while SherpaOnnxIsOnlineStreamReady(rec, s) != 0 { SherpaOnnxDecodeOnlineStream(rec, s) }
+    }
+
+    func finish(_ s: OpaquePointer, sr: Int) -> String {
         let tail = [Float](repeating: 0, count: max(1600, sr / 2))  // trailing frames, as the APK
         SherpaOnnxOnlineStreamAcceptWaveform(s, Int32(sr), tail, Int32(tail.count))
         SherpaOnnxOnlineStreamInputFinished(s)
         while SherpaOnnxIsOnlineStreamReady(rec, s) != 0 { SherpaOnnxDecodeOnlineStream(rec, s) }
+        return text(s)
+    }
+
+    func text(_ s: OpaquePointer) -> String {
         guard let r = SherpaOnnxGetOnlineStreamResult(rec, s) else { return "" }
         defer { SherpaOnnxDestroyOnlineRecognizerResult(r) }
         return (r.pointee.text.map { String(cString: $0) } ?? "").trimmingCharacters(in: .whitespacesAndNewlines)

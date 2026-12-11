@@ -1169,12 +1169,16 @@ const VI_CLAUSE_STARTERS_2 = new Set([
 ]);
 const VI_CLAUSE_STARTERS_1 = new Set([]);
 
+const EARLY_CLAUSE_MIN_WORDS = 4;  // first piece: a comma after at least 4 words
+const EARLY_WORDS = 6;             // first piece without punctuation: the first 6 words...
+const EARLY_WORDS_READY = 8;       // ...once 8 words are complete, so no 1-word tail is left alone
+
 /**
  * Incrementally extract speakable sentence/clause chunks from streaming translation text.
  * Handles BOTH 1-sentence turns (emitted intact on isFinal=true) and multi-sentence outputs
  * (with explicit punctuation OR unpunctuated ASR run-ons).
  */
-function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFinal = false) {
+function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFinal = false, early = false) {
   const src = String(fullText || '');
   let offset = Math.max(0, Math.min(consumedOffset || 0, src.length));
   const chunks = [];
@@ -1204,6 +1208,25 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
       }
     }
 
+    if (splitLen < 0 && early && chunks.length === 0) {
+      // First piece of a turn only: cut early so speech starts sooner (later pieces keep the rules below).
+      const earlyClause = /[,;:]+(?=\s+)/g;
+      while ((m = earlyClause.exec(rem)) !== null) {
+        const endIdx = m.index + m[0].length;
+        if (rem.slice(0, endIdx).trim().split(/\s+/).filter(Boolean).length >= EARLY_CLAUSE_MIN_WORDS) {
+          splitLen = endIdx;
+          break;
+        }
+      }
+      if (splitLen < 0) {
+        const lastSpace = rem.lastIndexOf(' ');
+        const words = lastSpace > 0 ? [...rem.slice(0, lastSpace).matchAll(/\S+/g)] : [];
+        if (words.length >= EARLY_WORDS_READY) {
+          const w = words[EARLY_WORDS - 1];
+          splitLen = w.index + w[0].length;
+        }
+      }
+    }
     if (splitLen < 0) {
       const clauseRe = /[,;:]+(?=\s+)/g;
       while ((m = clauseRe.exec(rem)) !== null) {
@@ -1259,9 +1282,20 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
   return { chunks, nextOffset: offset };
 }
 
+function speechPrefetcher() {
+  const bridge = typeof window !== 'undefined' ? window.AndroidLlama : null;
+  if (typeof bridge?.prefetchSpeech !== 'function') return null;
+  return (text, lang) => {
+    try {
+      bridge.prefetchSpeech(text, lang === 'hmn' ? 'hmn' : 'vi', settingsService.getSettings().speechRate || 0.85);
+    } catch (_e) {}
+  };
+}
+
 class StreamingSpeechQueue {
-  constructor(speakFn, stopFn, { lang = 'hmn', originalText = '' } = {}) {
+  constructor(speakFn, stopFn, { lang = 'hmn', originalText = '', prefetch = null } = {}) {
     this.speakFn = speakFn;
+    this.prefetch = prefetch;
     this.stopFn = stopFn;
     this.lang = lang;
     this.originalText = originalText;
@@ -1275,13 +1309,15 @@ class StreamingSpeechQueue {
 
   feed(currentFull) {
     if (this.cancelled || !currentFull || String(currentFull).startsWith('⚡')) return;
-    const { chunks, nextOffset } = extractSpeakableChunks(currentFull, this.consumedOffset, this.lang, false);
+    const { chunks, nextOffset } = extractSpeakableChunks(currentFull, this.consumedOffset, this.lang, false, this.emittedCount === 0);
     this.consumedOffset = nextOffset;
     if (chunks.length > 0) {
       for (const ch of chunks) {
         this.emittedCount++;
         this.queue.push({ text: ch, isSingleFull: false });
       }
+      // Synthesize ahead while the previous piece plays, so the next one starts without a wait.
+      if (this.draining && this.prefetch) chunks.forEach(ch => this.prefetch(ch, this.lang));
       this._kick();
     }
   }
@@ -1296,6 +1332,7 @@ class StreamingSpeechQueue {
         this.emittedCount++;
         this.queue.push({ text: ch, isSingleFull });
       }
+      if (this.draining && this.prefetch && !isSingleFull) chunks.forEach(ch => this.prefetch(ch, this.lang));
       this._kick();
     }
     return this._donePromise || Promise.resolve();
@@ -1342,5 +1379,5 @@ export const translatorService = new TranslatorService();
 translatorService.createStreamingSpeechQueue = (opts) => new StreamingSpeechQueue(
   (text, lang, orig, rate, options) => translatorService.speak(text, lang, orig, rate, options),
   () => translatorService.stopSpeaking(),
-  opts,
+  { ...opts, prefetch: speechPrefetcher() },
 );

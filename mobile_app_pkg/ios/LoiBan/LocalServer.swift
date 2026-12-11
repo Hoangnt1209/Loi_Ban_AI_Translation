@@ -12,6 +12,7 @@ final class LocalServer {
     private var ttsCache: [String: Data] = [:]
     private var ttsOrder: [String] = []
     private let cacheLock = NSLock()
+    private let synthLock = NSLock()
 
     func start() throws {
         let params = NWParameters.tcp
@@ -96,6 +97,7 @@ final class LocalServer {
         case ("GET", "/api/health"): health(c)
         case ("POST", "/api/transcribe_b64"): transcribe(r, c)
         case ("GET", "/api/tts_stream"): tts(r, c)
+        case ("POST", "/api/asr_stream"): asrStream(r, c)
         case ("POST", "/v1/chat/completions"): chat(r, c)
         case ("GET", _), ("HEAD", _): file(r, c)
         default: json(c, ["detail": "not found"], status: 404)
@@ -116,20 +118,51 @@ final class LocalServer {
         json(c, ["text": Engines.shared.transcribe(samples: samples, sr: sr, lang: (o["lang"] as? String) ?? "vi")])
     }
 
+    // Live recognition: op=start (lang), op=feed (raw little-endian Float32 PCM at sr), op=finish, op=cancel.
+    private var asrSessions: [String: AsrSession] = [:]
+    private let asrLock = NSLock()
+
+    private func asrStream(_ r: Request, _ c: NWConnection) {
+        let id = r.query["id"] ?? ""
+        asrLock.lock(); let session = asrSessions[id]; asrLock.unlock()
+        switch r.query["op"] ?? "" {
+        case "start":
+            guard let s = Engines.shared.startAsr(lang: r.query["lang"] ?? "vi") else { return json(c, ["detail": "asr not ready"], status: 503) }
+            asrLock.lock(); asrSessions[id] = s; asrLock.unlock()
+            json(c, ["ok": true])
+        case "feed":
+            guard let session, let sr = Int(r.query["sr"] ?? ""), sr > 0 else { return json(c, ["detail": "no session"], status: 404) }
+            var samples = [Float](repeating: 0, count: r.body.count / 4)  // copy: the body may be unaligned
+            _ = samples.withUnsafeMutableBytes { r.body.copyBytes(to: $0) }
+            json(c, ["text": Engines.shared.feedAsr(session, samples: samples, sr: sr)])
+        case "finish":
+            asrLock.lock(); asrSessions.removeValue(forKey: id); asrLock.unlock()
+            guard let session else { return json(c, ["detail": "no session"], status: 404) }
+            json(c, ["text": Engines.shared.finishAsr(session)])
+        default:
+            asrLock.lock(); asrSessions.removeValue(forKey: id); asrLock.unlock()
+            json(c, ["ok": true])
+        }
+    }
+
     private func tts(_ r: Request, _ c: NWConnection) {
         let text = (r.query["text"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if text.isEmpty { return json(c, ["detail": "empty text"], status: 400) }
         let rate = Double(r.query["rate"] ?? "1") ?? 1
         let key = "\(rate)|\(text)"
+        // One synthesis at a time (the engine is single-threaded anyway), checking the cache inside the
+        // lock: a piece the UI prefetched while the previous one played is then served, not made twice.
+        synthLock.lock()
         cacheLock.lock(); var wav = ttsCache[key]; cacheLock.unlock()
-        if wav == nil {
-            guard let a = Engines.shared.speak(text, rate: rate) else { return json(c, ["detail": "tts unavailable"], status: 503) }
+        if wav == nil, let a = Engines.shared.speak(text, rate: rate) {
             wav = Wav.write(a.samples, sampleRate: a.sampleRate)
             cacheLock.lock()
             ttsCache[key] = wav; ttsOrder.append(key)
             if ttsOrder.count > 30 { ttsCache.removeValue(forKey: ttsOrder.removeFirst()) }
             cacheLock.unlock()
         }
+        synthLock.unlock()
+        if wav == nil { return json(c, ["detail": "tts unavailable"], status: 503) }
         send(c, type: "audio/wav", body: wav!, extra: ["Cache-Control": "no-store"], range: r.headers["range"])
     }
 

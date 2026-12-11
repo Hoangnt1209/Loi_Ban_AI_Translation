@@ -1442,7 +1442,10 @@
         "tuy nhiên", "không được", "xin mời", "cảm ơn", "xin chào", "nếu chưa", "nếu có"
       ]);
       const VI_CLAUSE_STARTERS_1 = new Set([]);
-      function extractSpeakableChunks(fullText, consumedOffset = 0, lang = "hmn", isFinal = false) {
+      const EARLY_CLAUSE_MIN_WORDS = 4;  // first piece: a comma after at least 4 words
+      const EARLY_WORDS = 6;             // first piece without punctuation: the first 6 words...
+      const EARLY_WORDS_READY = 8;       // ...once 8 words are complete, so no 1-word tail is left alone
+      function extractSpeakableChunks(fullText, consumedOffset = 0, lang = "hmn", isFinal = false, early = false) {
         const src = String(fullText || "");
         let offset = Math.max(0, Math.min(consumedOffset || 0, src.length));
         const chunks = [];
@@ -1466,6 +1469,25 @@
             if (candWords.length >= 2 && !SPEAK_ABBREV_RE.test(cand)) {
               splitLen = endIdx;
               break;
+            }
+          }
+          if (splitLen < 0 && early && chunks.length === 0) {
+            // First piece of a turn only: cut early so speech starts sooner (later pieces keep the rules below).
+            const earlyClause = /[,;:]+(?=\s+)/g;
+            while ((m = earlyClause.exec(rem)) !== null) {
+              const endIdx = m.index + m[0].length;
+              if (rem.slice(0, endIdx).trim().split(/\s+/).filter(Boolean).length >= EARLY_CLAUSE_MIN_WORDS) {
+                splitLen = endIdx;
+                break;
+              }
+            }
+            if (splitLen < 0) {
+              const lastSpace = rem.lastIndexOf(' ');
+              const words = lastSpace > 0 ? [...rem.slice(0, lastSpace).matchAll(/\S+/g)] : [];
+              if (words.length >= EARLY_WORDS_READY) {
+                const w = words[EARLY_WORDS - 1];
+                splitLen = w.index + w[0].length;
+              }
             }
           }
           if (splitLen < 0) {
@@ -1519,9 +1541,20 @@
         }
         return { chunks, nextOffset: offset };
       }
+      function speechPrefetcher() {
+        const bridge = typeof window !== 'undefined' ? window.AndroidLlama : null;
+        if (typeof bridge?.prefetchSpeech !== 'function') return null;
+        return (text, lang) => {
+          try {
+            bridge.prefetchSpeech(text, lang === 'hmn' ? 'hmn' : 'vi', settingsService.getSettings().speechRate || 0.85);
+          } catch (_e) {}
+        };
+      }
+
       class StreamingSpeechQueue {
-        constructor(speakFn, stopFn, { lang = "hmn", originalText = "" } = {}) {
+        constructor(speakFn, stopFn, { lang = "hmn", originalText = "", prefetch = null } = {}) {
           this.speakFn = speakFn;
+          this.prefetch = prefetch;
           this.stopFn = stopFn;
           this.lang = lang;
           this.originalText = originalText;
@@ -1534,13 +1567,15 @@
         }
         feed(currentFull) {
           if (this.cancelled || !currentFull || String(currentFull).startsWith("\u26A1")) return;
-          const { chunks, nextOffset } = extractSpeakableChunks(currentFull, this.consumedOffset, this.lang, false);
+          const { chunks, nextOffset } = extractSpeakableChunks(currentFull, this.consumedOffset, this.lang, false, this.emittedCount === 0);
           this.consumedOffset = nextOffset;
           if (chunks.length > 0) {
             for (const ch of chunks) {
               this.emittedCount++;
               this.queue.push({ text: ch, isSingleFull: false });
             }
+            // Synthesize ahead while the previous piece plays, so the next one starts without a wait.
+            if (this.draining && this.prefetch) chunks.forEach(ch => this.prefetch(ch, this.lang));
             this._kick();
           }
         }
@@ -1554,6 +1589,7 @@
               this.emittedCount++;
               this.queue.push({ text: ch, isSingleFull });
             }
+            if (this.draining && this.prefetch && !isSingleFull) chunks.forEach(ch => this.prefetch(ch, this.lang));
             this._kick();
           }
           return this._donePromise || Promise.resolve();
@@ -1584,7 +1620,7 @@
       translatorService.createStreamingSpeechQueue = (opts) => new StreamingSpeechQueue(
         (text, lang, orig, rate, options) => translatorService.speak(text, lang, orig, rate, options),
         () => translatorService.stopSpeaking(),
-        opts
+        { ...opts, prefetch: speechPrefetcher() }
       );
     }
   });
@@ -2162,25 +2198,15 @@
                   if (outLen > 0) {
                     const int16 = new Int16Array(outLen);
                     for (let j = 0; j < outLen; j++) {
-                      const s = Math.max(-1, Math.min(1, input[Math.floor(j * ratio)]));
+                      const a = Math.floor(j * ratio), b = Math.max(a + 1, Math.floor((j + 1) * ratio));
+                      let acc = 0;
+                      for (let k = a; k < b; k++) acc += input[k];
+                      const s = Math.max(-1, Math.min(1, acc / (b - a)));
                       int16[j] = s < 0 ? s * 32768 : s * 32767;
                     }
                     this._livePcmBuf.push(int16);
                     this._livePcmCount += outLen;
-                    if (this._livePcmCount >= 2560) {
-                      const merged = new Int16Array(this._livePcmCount);
-                      let off = 0;
-                      for (const c of this._livePcmBuf) {
-                        merged.set(c, off);
-                        off += c.length;
-                      }
-                      this._livePcmBuf = [];
-                      this._livePcmCount = 0;
-                      const u8 = new Uint8Array(merged.buffer);
-                      let bin = "";
-                      for (let b = 0; b < u8.length; b++) bin += String.fromCharCode(u8[b]);
-                      try { this.onPcmChunkCallback(btoa(bin)); } catch (_e) {}
-                    }
+                    if (this._livePcmCount >= 2560) this.flushLivePcm();
                   }
                 }
                 let sum = 0;
@@ -2228,6 +2254,22 @@
             }
           })();
           return this.startPromise;
+        }
+        // Sends buffered 16 kHz PCM to the live recogniser (also the last partial chunk at stop).
+        flushLivePcm() {
+          if (!this.onPcmChunkCallback || !this._livePcmCount) return;
+          const merged = new Int16Array(this._livePcmCount);
+          let off = 0;
+          for (const c of this._livePcmBuf) {
+            merged.set(c, off);
+            off += c.length;
+          }
+          this._livePcmBuf = [];
+          this._livePcmCount = 0;
+          const u8 = new Uint8Array(merged.buffer);
+          let bin = "";
+          for (let b = 0; b < u8.length; b++) bin += String.fromCharCode(u8[b]);
+          try { this.onPcmChunkCallback(btoa(bin)); } catch (_e) {}
         }
         async cancel() {
           if (!this.isRecording) return;
@@ -2277,12 +2319,10 @@
             this.animationFrameId = null;
           }
           this.cleanupNodes();
+          this.flushLivePcm();
           const currentSampleRate = this.audioContext ? this.audioContext.sampleRate : 44100;
           if (this.audioContext && this.audioContext.state !== "closed") {
-            try {
-              await this.audioContext.close();
-            } catch (e) {
-            }
+            this.audioContext.close().catch(() => {});  // closing takes a while; nothing below needs it
             this.audioContext = null;
           }
           this.cleanupStream();
@@ -3314,7 +3354,7 @@
           this._liveAsrActive = false;
           this._liveAsrComplete = false;
           this._liveAsrDirection = direction;
-          const canLiveAsr = isRealAndroid && typeof window.AndroidLlama.beginLiveAsr === "function";
+          const canLiveAsr = typeof window.AndroidLlama?.beginLiveAsr === "function";
           if (canLiveAsr) {
             try {
               this._liveAsrActive = !!window.AndroidLlama.beginLiveAsr(direction);
@@ -3401,7 +3441,7 @@
             let recognizedText = "";
             if (this._liveAsrActive && typeof window.AndroidLlama?.finishLiveAsr === "function") {
               try {
-                const liveFinal = window.AndroidLlama.finishLiveAsr(direction) || "";
+                const liveFinal = await window.AndroidLlama.finishLiveAsr(direction) || "";
                 if (this._liveAsrComplete) recognizedText = liveFinal;
               } catch (_e) {}
               this._liveAsrActive = false;

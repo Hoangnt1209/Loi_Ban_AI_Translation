@@ -8,6 +8,9 @@ final class LlamaEngine {
     private let ctx: OpaquePointer
     private let vocab: OpaquePointer
     let nCtx: Int32 = 2048
+    /// Tokens whose KV entries are in `ctx`, in order. A new request decodes only what follows the
+    /// prefix it shares with them (system prompt, instruction), so the first token comes sooner.
+    private var cached: [llama_token] = []
 
     init(path: String) throws {
         llama_backend_init()
@@ -60,18 +63,29 @@ final class LlamaEngine {
     @discardableResult
     func generate(messages: [(role: String, content: String)], maxTokens: Int, temperature: Float, repeatPenalty: Float,
                   onText: (String) -> Bool = { _ in true }) -> String {
-        llama_memory_clear(llama_get_memory(ctx), true)
+        let started = Date()
         var tokens = tokenize(prompt(messages))
         let budget = Int(nCtx) - 8
         if tokens.count > budget - maxTokens { tokens = Array(tokens.suffix(max(1, budget - maxTokens))) }
 
-        var i = 0
+        // Keep the KV of the shared prefix; always re-decode the last prompt token for fresh logits.
+        let mem = llama_get_memory(ctx)
+        var keep = min(zip(cached, tokens).prefix { $0 == $1 }.count, tokens.count - 1)
+        if keep == 0 || !llama_memory_seq_rm(mem, 0, Int32(keep), -1) {
+            llama_memory_clear(mem, true)
+            keep = 0
+        }
+        cached = Array(tokens.prefix(keep))
+
+        var i = keep
         while i < tokens.count {
             let n = min(512, tokens.count - i)
             let rc = tokens.withUnsafeMutableBufferPointer { llama_decode(ctx, llama_batch_get_one($0.baseAddress! + i, Int32(n))) }
-            if rc != 0 { return "" }
+            if rc != 0 { llama_memory_clear(mem, true); cached = []; return "" }
             i += n
         }
+        cached = tokens
+        NSLog("[llm] prompt %d tokens, reused %d, prefill %.0f ms", tokens.count, keep, Date().timeIntervalSince(started) * 1000)
 
         let smpl = llama_sampler_chain_init(llama_sampler_chain_default_params())!
         defer { llama_sampler_free(smpl) }
@@ -95,7 +109,8 @@ final class LlamaEngine {
                 pending.removeAll(); full += s
                 if !onText(s) { break }
             }
-            if llama_decode(ctx, llama_batch_get_one(&tok, 1)) != 0 { break }
+            if llama_decode(ctx, llama_batch_get_one(&tok, 1)) != 0 { llama_memory_clear(mem, true); cached = []; break }
+            cached.append(tok)
         }
         return full
     }
