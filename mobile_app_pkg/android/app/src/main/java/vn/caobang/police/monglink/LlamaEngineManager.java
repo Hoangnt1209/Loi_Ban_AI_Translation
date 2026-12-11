@@ -76,7 +76,25 @@ public class LlamaEngineManager {
     };
     private static final long MIN_MODEL_SIZE = 500000000L; // ~500 MB minimum valid size (Sailor2-1B Q4_K_M ~704 MB)
     private static final int SERVER_PORT = 8080;
-    private static final int STARTUP_POLLS = 120;
+    private static final int STARTUP_POLLS = 160;
+    private static final String GPU_FAILED_KEY = "gpu_failed_b13171";
+    private static final String GPU_FA_OFF_KEY = "gpu_fa_off_b13171";
+
+    private static final class CpuTopology {
+        final int totalCpus;
+        final int decodeThreads;
+        final int batchThreads;
+        final String decodeMaskHex;
+        final String batchMaskHex;
+
+        CpuTopology(int totalCpus, int decodeThreads, int batchThreads, String decodeMaskHex, String batchMaskHex) {
+            this.totalCpus = totalCpus;
+            this.decodeThreads = decodeThreads;
+            this.batchThreads = batchThreads;
+            this.decodeMaskHex = decodeMaskHex;
+            this.batchMaskHex = batchMaskHex;
+        }
+    }
 
     private static Process serverProcess = null;
     private static volatile Thread serverThread;
@@ -308,31 +326,29 @@ public class LlamaEngineManager {
                     Log.i(TAG, "[*] " + statusMessage + " (" + modelFile.getName() + ")");
 
                     int cpus = Runtime.getRuntime().availableProcessors();
-                    int perfCores = detectPerformanceCoreCount(cpus);
-                    // Cap decode at 5 threads so 3 cores remain uncontended for parallel Piper VITS streaming TTS
-                    int inferenceThreads = Math.max(4, Math.min(5, perfCores));
-                    int batchThreads = Math.max(inferenceThreads, Math.min(6, cpus));
-                    Log.i(TAG, "[*] Adaptive CPU: total=" + cpus + ", perfCores=" + perfCores
-                            + " -> -t " + inferenceThreads + " -tb " + batchThreads);
-                    ProcessBuilder pb = new ProcessBuilder(
-                            serverBin.getAbsolutePath(),
-                            "-m", modelFile.getAbsolutePath(),
-                            "--host", "127.0.0.1",
-                            "--port", Integer.toString(SERVER_PORT),
-                            "-c", "1024",
-                            "-t", Integer.toString(inferenceThreads),
-                            "-tb", Integer.toString(batchThreads),
-                            "--flash-attn", "on",
-                            "--parallel", "1",
-                            "--n-predict", "256"
-                    );
-                    // Offload every layer to the GPU (Vulkan build of llama-server). A CPU-only binary
-                    // ignores this. If the GPU path crashes on this phone, start on the CPU and remember it.
+                    CpuTopology topo = detectCpuTopology(cpus);
+                    File cpuFallbackBin = new File(nativeDir, "libllama-server-cpu.so");
+                    if (cpuFallbackBin.exists() && cpuFallbackBin.length() > 0) {
+                        cpuFallbackBin.setExecutable(true);
+                    } else {
+                        cpuFallbackBin = serverBin;
+                    }
+                    // Offload every layer to the GPU (Vulkan b13171 build of libllama-server.so).
+                    // If Vulkan fails startup or warm-up decode (even after trying --flash-attn off),
+                    // switch cleanly to fast ARMv9 Big-Core CPU (libllama-server-cpu.so + --cpu-mask + --poll 100).
                     android.content.SharedPreferences prefs =
                             context.getSharedPreferences("llm_backend", Context.MODE_PRIVATE);
                     boolean useGpu = !prefs.getBoolean(GPU_FAILED_KEY, false);
-                    if (useGpu) pb.command().addAll(java.util.Arrays.asList("-ngl", "99"));
-                    Log.i(TAG, "[*] LLM backend: " + (useGpu ? "GPU (-ngl 99)" : "CPU (GPU failed before)"));
+                    String gpuFlashAttn = prefs.getBoolean(GPU_FA_OFF_KEY, false) ? "off" : "auto";
+                    Log.i(TAG, "[*] Adaptive CPU: total=" + topo.totalCpus
+                            + " -> decode=-t " + topo.decodeThreads + " mask=" + topo.decodeMaskHex
+                            + ", batch=-tb " + topo.batchThreads + " mask=" + topo.batchMaskHex
+                            + " | LLM mode=" + (useGpu ? ("Vulkan GPU (-ngl 99, FA=" + gpuFlashAttn + ")") : "ARMv9 Big-Core CPU"));
+
+                    File activeBin = useGpu ? serverBin : cpuFallbackBin;
+                    ProcessBuilder pb = new ProcessBuilder(
+                            buildServerCommand(activeBin, modelFile, topo, useGpu, gpuFlashAttn)
+                    );
 
                     String cleanNativeDir = new File(nativeDir).getAbsolutePath().replace('\\', '/');
                     serverBin.setExecutable(true);
@@ -359,11 +375,19 @@ public class LlamaEngineManager {
                         try {
                             int exitCode = process.exitValue();
                             if (useGpu) {
-                                Log.w(TAG, "GPU startup failed (exit " + exitCode + "), retrying on the CPU");
-                                useGpu = false;
-                                prefs.edit().putBoolean(GPU_FAILED_KEY, true).apply();
-                                removeGpuArguments(pb.command());
-                                baseArgCount -= 2;  // adapter arguments follow the base arguments
+                                if ("auto".equals(gpuFlashAttn)) {
+                                    Log.w(TAG, "Vulkan GPU (FA=auto) exited (code " + exitCode + "), retrying Vulkan with --flash-attn off");
+                                    gpuFlashAttn = "off";
+                                    prefs.edit().putBoolean(GPU_FA_OFF_KEY, true).apply();
+                                } else {
+                                    Log.w(TAG, "Vulkan GPU startup failed (exit " + exitCode + "), switching to fast ARMv9 Big-Core CPU");
+                                    useGpu = false;
+                                    prefs.edit().putBoolean(GPU_FAILED_KEY, true).apply();
+                                }
+                                activeBin = useGpu ? serverBin : cpuFallbackBin;
+                                pb.command(buildServerCommand(activeBin, modelFile, topo, useGpu, gpuFlashAttn));
+                                baseArgCount = pb.command().size();
+                                appendAdapterArguments(pb.command(), roleAdapter, dialogueAdapter, forwardAdapter);
                                 process = startServerProcess(pb);
                                 if (process == null) return;
                                 i = -1;
@@ -399,21 +423,33 @@ public class LlamaEngineManager {
                         if (isServerHealthy(SERVER_PORT)) {
                             loadProgress = 90;
                             statusMessage = "Đang làm nóng bộ nhớ đệm AI...";
-                            Log.i(TAG, "Sailor2 /health confirmed ready — running KV-cache warm-up before READY...");
+                            Log.i(TAG, "LLM /health confirmed ready — running KV-cache warm-up & output validation before READY...");
                             // Run KV-cache warm-up BEFORE marking READY so the user's first turn never queues behind warm-up
-                            warmUpSystemPrompt(SERVER_PORT);
-                            if (useGpu && hasExited(process)) {
-                                // The first real decode crashed on the GPU: fall back to the CPU.
-                                Log.w(TAG, "GPU decode failed during warm-up, retrying on the CPU");
-                                useGpu = false;
-                                prefs.edit().putBoolean(GPU_FAILED_KEY, true).apply();
-                                removeGpuArguments(pb.command());
-                                baseArgCount -= 2;  // adapter arguments follow the base arguments
+                            boolean warmOk = warmUpSystemPrompt(SERVER_PORT);
+                            if (useGpu && (!warmOk || hasExited(process))) {
+                                // The first real decode crashed or produced invalid output on GPU: try FA=off, else fall back to fast ARMv9 CPU.
+                                try { process.destroy(); } catch (Exception ignored) {}
+                                if ("auto".equals(gpuFlashAttn)) {
+                                    Log.w(TAG, "Vulkan GPU warm-up failed (FA=auto), retrying Vulkan with --flash-attn off");
+                                    gpuFlashAttn = "off";
+                                    prefs.edit().putBoolean(GPU_FA_OFF_KEY, true).apply();
+                                } else {
+                                    Log.w(TAG, "Vulkan GPU decode failed during warm-up, switching to fast ARMv9 Big-Core CPU");
+                                    useGpu = false;
+                                    prefs.edit().putBoolean(GPU_FAILED_KEY, true).apply();
+                                }
+                                activeBin = useGpu ? serverBin : cpuFallbackBin;
+                                pb.command(buildServerCommand(activeBin, modelFile, topo, useGpu, gpuFlashAttn));
+                                baseArgCount = pb.command().size();
+                                appendAdapterArguments(pb.command(), roleAdapter, dialogueAdapter, forwardAdapter);
                                 process = startServerProcess(pb);
                                 if (process == null) return;
                                 i = -1;
                                 continue;
                             }
+                            Log.i(TAG, "[✓] LLM backend ACTIVE: " + (useGpu
+                                    ? ("Vulkan GPU (-ngl 99, FA=" + gpuFlashAttn + ")")
+                                    : ("ARMv9 Big-Core CPU (-t " + topo.decodeThreads + " mask=" + topo.decodeMaskHex + " --poll 100)")));
                             synchronized (LlamaEngineManager.class) {
                                 if (Thread.currentThread() != serverThread) return;
                                 dialogueAdapterReady = dialogueAdapter != null;
@@ -484,11 +520,59 @@ public class LlamaEngineManager {
         }
     }
 
-    private static final String GPU_FAILED_KEY = "gpu_failed";
-
-    private static void removeGpuArguments(java.util.List<String> command) {
-        int at = command.indexOf("-ngl");
-        if (at >= 0) command.subList(at, at + 2).clear();
+    private static List<String> buildServerCommand(
+            File binary, File modelFile, CpuTopology topo, boolean useGpu, String gpuFlashAttn) {
+        java.util.ArrayList<String> cmd = new java.util.ArrayList<>();
+        cmd.add(binary.getAbsolutePath());
+        cmd.add("-m");
+        cmd.add(modelFile.getAbsolutePath());
+        cmd.add("--host");
+        cmd.add("127.0.0.1");
+        cmd.add("--port");
+        cmd.add(Integer.toString(SERVER_PORT));
+        cmd.add("-c");
+        cmd.add("1024");
+        if (useGpu) {
+            // Vulkan GPU mode: offload all layers, keep CPU idle (no spin-poll) so Piper VITS & Zipformer run uncontended.
+            cmd.add("-ngl");
+            cmd.add("99");
+            cmd.add("-t");
+            cmd.add(Integer.toString(topo.decodeThreads));
+            cmd.add("-tb");
+            cmd.add(Integer.toString(topo.decodeThreads));
+            cmd.add("--flash-attn");
+            cmd.add(gpuFlashAttn);
+        } else {
+            // Fast ARMv9 Big-Core CPU mode: pin decode strictly to top big/prime cluster (no slow-core barrier drag),
+            // use all cores for fast prompt prefill, poll=100 to eliminate futex stalls, Q8 KV cache to halve RAM bandwidth.
+            cmd.add("-ngl");
+            cmd.add("0");
+            cmd.add("-t");
+            cmd.add(Integer.toString(topo.decodeThreads));
+            cmd.add("-tb");
+            cmd.add(Integer.toString(topo.batchThreads));
+            if (topo.decodeMaskHex != null) {
+                cmd.add("--cpu-mask");
+                cmd.add(topo.decodeMaskHex);
+            }
+            if (topo.batchMaskHex != null) {
+                cmd.add("--cpu-mask-batch");
+                cmd.add(topo.batchMaskHex);
+            }
+            cmd.add("--poll");
+            cmd.add("100");
+            cmd.add("--flash-attn");
+            cmd.add("on");
+            cmd.add("--cache-type-k");
+            cmd.add("q8_0");
+            cmd.add("--cache-type-v");
+            cmd.add("q8_0");
+        }
+        cmd.add("--parallel");
+        cmd.add("1");
+        cmd.add("--n-predict");
+        cmd.add("256");
+        return cmd;
     }
 
     private static boolean hasExited(Process process) {
@@ -730,16 +814,17 @@ public class LlamaEngineManager {
         is.close();
     }
 
-    private static void warmUpSystemPrompt(int port) {
+    private static boolean warmUpSystemPrompt(int port) {
+        HttpURLConnection conn = null;
         try {
             URL url = new URL("http://127.0.0.1:" + port + "/v1/chat/completions");
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setConnectTimeout(3000);
-            conn.setReadTimeout(20000);
+            conn.setReadTimeout(25000);
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-            String body = "{\"model\":\"local\",\"max_tokens\":1,\"temperature\":0.0,\"cache_prompt\":true,\"messages\":["
+            String body = "{\"model\":\"local\",\"max_tokens\":4,\"temperature\":0.0,\"cache_prompt\":true,\"messages\":["
                     + "{\"role\":\"system\",\"content\":\"Bạn là hệ thống dịch thuật song ngữ chính xác giữa tiếng Việt và tiếng Mông Việt Nam (Chữ Mông Việt Nam - MVN). Chỉ trả về bản dịch tự nhiên sang ngôn ngữ đích.\"},"
                     + "{\"role\":\"user\",\"content\":\"Dịch từ tiếng Việt sang tiếng Mông (Chữ Mông Việt Nam):\\nXin chào\"}"
                     + "]}";
@@ -748,18 +833,50 @@ public class LlamaEngineManager {
                 os.flush();
             }
             int code = conn.getResponseCode();
-            conn.disconnect();
-            Log.i(TAG, "[✓] LLM KV-cache warm-up hoàn tất (HTTP " + code + ")");
+            if (code != 200) {
+                Log.w(TAG, "[!] LLM warm-up HTTP " + code);
+                return false;
+            }
+            StringBuilder sb = new StringBuilder();
+            try (java.io.BufferedReader br = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+            }
+            String resp = sb.toString();
+            // Parse actual content cleanly with JSONObject (catches empty/null/NaN/garbled Mali Vulkan outputs)
+            String content = "";
+            try {
+                org.json.JSONObject json = new org.json.JSONObject(resp);
+                content = json.getJSONArray("choices").getJSONObject(0)
+                        .getJSONObject("message").optString("content", "").trim();
+            } catch (Exception parseEx) {
+                Log.w(TAG, "[!] LLM warm-up JSON parse failed: " + parseEx.getMessage());
+                return false;
+            }
+            boolean hasContent = !content.isEmpty() && !content.contains("\uFFFD")
+                    && content.matches(".*[\\p{L}\\p{N}].*");
+            Log.i(TAG, "[✓] LLM KV-cache warm-up hoàn tất (HTTP 200, valid=" + hasContent + ", sample=\"" + content + "\")");
+            return hasContent;
         } catch (Exception e) {
-            Log.w(TAG, "[!] LLM warm-up skipped: " + e.getMessage());
+            Log.w(TAG, "[!] LLM warm-up failed: " + e.getMessage());
+            return false;
+        } finally {
+            if (conn != null) conn.disconnect();
         }
     }
 
-    private static int detectPerformanceCoreCount(int totalCpus) {
-        int perf = 0;
-        long[] freqs = new long[totalCpus];
-        long maxFreq = 0;
-        for (int i = 0; i < totalCpus; i++) {
+    /**
+     * Dynamically detect top big/prime core cluster across any Android SoC:
+     * - Dimensity 9400+ [2.4x4, 3.3x3, 3.73x1] -> 4 big cores (cpu4..7, mask 0xF0), batch 8 cores (0xFF)
+     * - Snapdragon 8 Gen 2/3 [2.0x3, 2.8x4, 3.36x1] -> top 4 big cores (cpu4..7, mask 0xF0), batch 8 cores (0xFF)
+     * Leaves the remaining mid/little cores completely uncontended for parallel Piper VITS TTS + Zipformer ASR!
+     */
+    private static CpuTopology detectCpuTopology(int totalCpus) {
+        int n = Math.max(1, Math.min(totalCpus, 32));
+        long[] freqs = new long[n];
+        long maxFreq = 0L;
+        for (int i = 0; i < n; i++) {
             File f = new File("/sys/devices/system/cpu/cpu" + i + "/cpufreq/cpuinfo_max_freq");
             if (!f.exists()) continue;
             try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(f))) {
@@ -771,16 +888,40 @@ public class LlamaEngineManager {
                 }
             } catch (Exception ignored) {}
         }
-        if (maxFreq == 0) {
-            return Math.min(4, totalCpus);
+        if (maxFreq <= 0L) {
+            int dt = Math.min(4, n);
+            int bt = Math.min(8, n);
+            return new CpuTopology(n, dt, bt, null, null);
         }
-        // Count big/mid performance cores (>= 2.2 GHz: catches all 8 big cores on Dimensity 9400+ [2.4-3.73GHz]
-        // while excluding 2.0GHz A510 little cores on Snapdragon 8 Gen 2 / Note 23)
-        long threshold = 2200000L;
-        for (int i = 0; i < totalCpus; i++) {
-            if (freqs[i] >= threshold) perf++;
+        // Sort core indices descending by max frequency
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) order[i] = i;
+        java.util.Arrays.sort(order, (a, b) -> Long.compare(freqs[b], freqs[a]));
+
+        // Top performance cluster (>= 78% of max clock), bounded to [min(4,n)..4] so slow cores never drag barriers
+        // and >= 4 cores remain free on 8-core SoCs for parallel Piper VITS streaming TTS.
+        long bigThreshold = (long) (maxFreq * 0.78);
+        int bigCount = 0;
+        for (int i = 0; i < n; i++) {
+            if (freqs[order[i]] >= bigThreshold) bigCount++;
         }
-        return perf > 0 ? perf : Math.min(4, totalCpus);
+        int decodeThreads = Math.max(Math.min(4, n), Math.min(4, bigCount));
+        long decodeMask = 0L;
+        for (int i = 0; i < decodeThreads; i++) {
+            decodeMask |= (1L << order[i]);
+        }
+        int batchThreads = Math.min(8, n);
+        long batchMask = 0L;
+        for (int i = 0; i < batchThreads; i++) {
+            batchMask |= (1L << order[i]);
+        }
+        return new CpuTopology(
+                n,
+                decodeThreads,
+                batchThreads,
+                "0x" + Long.toHexString(decodeMask),
+                "0x" + Long.toHexString(batchMask)
+        );
     }
 
     private static void makeExecutable(File dir) {

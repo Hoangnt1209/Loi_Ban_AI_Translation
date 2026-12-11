@@ -110,6 +110,10 @@ public class ZipformerViEngineManager {
         }
         try {
             liveStream = recognizer.createStream("");
+            if (liveStream != null) {
+                // Feed 200ms leading silence (matching transcribeWavBase64 & iOS Engines.swift) so opening syllable never clips
+                liveStream.acceptWaveform(new float[3200], 16000);
+            }
             return liveStream != null;
         } catch (Throwable e) {
             Log.e(TAG, "[!] startLiveStream failed: " + e.getMessage(), e);

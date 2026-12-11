@@ -1177,6 +1177,10 @@ const VI_CLAUSE_STARTERS_1 = new Set([]);
 
 const FIRST_CHUNK_WORDS = 6;
 const FIRST_CHUNK_WORDS_READY = 8;
+const NATURAL_FIRST_SPLIT_STARTERS = new Set([
+  'cur', 'côx', 'pêz', 'lơưr', 'nưk', 'mak', 'thiêz', 'chiê', 'txos', 'ntơưv', 'thâuv', 'hnuz', 'cux', 'lok',
+  'tôi', 'bạn', 'anh', 'chị', 'bà', 'ông', 'hôm', 'thì', 'để', 'và', 'nhưng', 'khi', 'nếu', 'về', 'nên',
+]);
 
 /**
  * Incrementally extract speakable sentence/clause chunks from streaming translation text.
@@ -1235,12 +1239,20 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
     }
 
     if (splitLen < 0 && firstFlag) {
-      // First piece without punctuation (voice run-ons): the first 6 words once 8 are complete,
-      // so speech starts early and no 1-word tail is left alone.
+      // First piece without punctuation (voice run-ons): once 8 words are complete, prefer splitting right
+      // before a natural clause/phrase starter (words 4..7) so Piper VITS doesn't break mid-noun-phrase;
+      // fall back to the first 6 words if no starter appears, keeping low onset latency.
       const lastSpace = rem.lastIndexOf(' ');
       const words = lastSpace > 0 ? [...rem.slice(0, lastSpace).matchAll(/\S+/g)] : [];
       if (words.length >= FIRST_CHUNK_WORDS_READY) {
-        const w = words[FIRST_CHUNK_WORDS - 1];
+        let cutIdx = FIRST_CHUNK_WORDS - 1;
+        for (let i = 4; i <= Math.min(7, words.length - 2); i++) {
+          if (NATURAL_FIRST_SPLIT_STARTERS.has(words[i][0].toLowerCase())) {
+            cutIdx = i - 1;
+            break;
+          }
+        }
+        const w = words[cutIdx];
         splitLen = w.index + w[0].length;
       }
     }

@@ -449,8 +449,8 @@ public class VitsPiperEngineManager {
         String nfdText = prepareTextForPiper(text);
         float speed = (rate > 0) ? rate : 1.0f;
         int wordCount = nfdText.isEmpty() ? 0 : nfdText.split("\\s+").length;
-        // Slightly slower articulation on 1-3 word utterances prevents VITS rushed/slurred onset
-        if (wordCount > 0 && wordCount <= 3) {
+        // Slightly slower articulation ONLY on standalone 1-3 word utterances (never slow down streaming clause 1!)
+        if (!shortTail && wordCount > 0 && wordCount <= 3) {
             speed = Math.max(0.75f, speed * 0.84f);
         }
         synchronized (SYNTH_LOCK) {
@@ -520,8 +520,8 @@ public class VitsPiperEngineManager {
                 clip = synthesizeToPcm(text, rate, shortTail);
             }
             if (clip == null) return false;
-            Log.i(TAG, "[✓] AudioTrack phát trực tiếp RAM (wait=" + (System.currentTimeMillis() - t0) + "ms, cacheHit=" + cacheHit + "): " + text);
-            return playPcmClip(clip, onComplete);
+            Log.i(TAG, "[✓] AudioTrack phát trực tiếp RAM (wait=" + (System.currentTimeMillis() - t0) + "ms, cacheHit=" + cacheHit + ", shortTail=" + shortTail + "): " + text);
+            return playPcmClip(clip, shortTail, onComplete);
         } catch (Throwable e) {
             Log.e(TAG, "[!] Lỗi speakPhonetic: " + e.getMessage(), e);
             return false;
@@ -529,19 +529,41 @@ public class VitsPiperEngineManager {
     }
 
     /**
-     * Convert float32 samples directly to PCM16 in RAM with smooth fade-out and compact lead/tail padding.
-     * Zero disk I/O and zero MediaPlayer IPC overhead!
+     * Trim Piper VITS internal leading/trailing dead silence (~250-400ms per call!) and convert float32 -> PCM16
+     * with smooth raised-cosine fade-in/out so consecutive streaming chunks flow seamlessly without stutter.
      */
     private static short[] buildPaddedPcm16(float[] rawSamples, int sampleRate, boolean shortTail) {
         int sr = (sampleRate > 0) ? sampleRate : 22050;
-        int lead = (int) (sr * (shortTail ? 0.015f : 0.035f));
-        int tail = (int) (sr * (shortTail ? 0.055f : 0.160f));
-        int fade = Math.min(rawSamples.length, (int) (sr * 0.02f));
-        short[] pcm = new short[lead + rawSamples.length + tail];
-        for (int i = 0; i < rawSamples.length; i++) {
-            float v = rawSamples[i];
-            if (fade > 0 && i >= rawSamples.length - fade) {
-                float gain = (float) (rawSamples.length - 1 - i) / (float) fade;
+        int start = 0;
+        int end = rawSamples.length;
+        // Trim dead silence below -44 dBFS (0.006f) while keeping crisp onset/release margin
+        final float thresh = 0.006f;
+        while (start < end && Math.abs(rawSamples[start]) < thresh) start++;
+        while (end > start && Math.abs(rawSamples[end - 1]) < thresh) end--;
+        if (start >= end) {
+            start = 0;
+            end = rawSamples.length;
+        } else {
+            int keepPre = (int) (sr * (shortTail ? 0.015f : 0.025f));
+            int keepPost = (int) (sr * (shortTail ? 0.030f : 0.060f));
+            start = Math.max(0, start - keepPre);
+            end = Math.min(rawSamples.length, end + keepPost);
+        }
+        int speechLen = end - start;
+        int lead = (int) (sr * (shortTail ? 0.010f : 0.025f));
+        int tail = (int) (sr * (shortTail ? 0.030f : 0.120f));
+        int fadeIn = Math.min(speechLen / 4, (int) (sr * 0.010f));
+        int fadeOut = Math.min(speechLen / 3, (int) (sr * 0.014f));
+        short[] pcm = new short[lead + speechLen + tail];
+        for (int i = 0; i < speechLen; i++) {
+            float v = rawSamples[start + i];
+            if (fadeIn > 0 && i < fadeIn) {
+                float gain = 0.5f * (1.0f - (float) Math.cos(Math.PI * i / (float) fadeIn));
+                v *= gain;
+            }
+            if (fadeOut > 0 && i >= speechLen - fadeOut) {
+                int rem = speechLen - 1 - i;
+                float gain = 0.5f * (1.0f - (float) Math.cos(Math.PI * rem / (float) fadeOut));
                 v *= gain;
             }
             if (v > 1.0f) v = 1.0f;
@@ -561,7 +583,7 @@ public class VitsPiperEngineManager {
             sharedTrack = null;
         }
         int minBuf = AudioTrack.getMinBufferSize(sr, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
-        int bufBytes = Math.max(minBuf * 2, 16384);
+        int bufBytes = Math.max(minBuf * 3, 24576);
         sharedTrack = new AudioTrack.Builder()
                 .setAudioAttributes(new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -580,7 +602,7 @@ public class VitsPiperEngineManager {
         return sharedTrack;
     }
 
-    private static boolean playPcmClip(PcmClip clip, Runnable onComplete) {
+    private static boolean playPcmClip(PcmClip clip, boolean shortTail, Runnable onComplete) {
         final int myGen = PLAYBACK_GEN.incrementAndGet();
         PLAY_EXECUTOR.execute(() -> {
             if (myGen != PLAYBACK_GEN.get()) return;
@@ -609,13 +631,16 @@ public class VitsPiperEngineManager {
                 offset += written;
             }
             if (myGen != PLAYBACK_GEN.get()) return;
-            // Wait for hardware audio buffer to finish playing this clip cleanly (zero tail clipping!)
+            // Gapless streaming handoff: for non-final streaming chunks (shortTail=true), signal completion ~95ms
+            // BEFORE hardware DMA finishes so the next RAM-cached chunk appends directly with 0 underrun & 0ms gap!
+            long lookaheadFrames = shortTail ? (long) (clip.sampleRate * 0.095f) : 0L;
+            long waitTarget = Math.max(0L, targetHead - lookaheadFrames);
             long maxWaitMs = (long) ((totalFrames * 1000L) / Math.max(8000, clip.sampleRate)) + 600L;
             long deadline = System.currentTimeMillis() + maxWaitMs;
             while (myGen == PLAYBACK_GEN.get() && System.currentTimeMillis() < deadline) {
                 long curHead = track.getPlaybackHeadPosition() & 0xFFFFFFFFL;
-                if (curHead >= targetHead) break;
-                try { Thread.sleep(15); } catch (InterruptedException ignored) { break; }
+                if (curHead >= waitTarget) break;
+                try { Thread.sleep(10); } catch (InterruptedException ignored) { break; }
             }
             if (myGen == PLAYBACK_GEN.get() && onComplete != null) {
                 onComplete.run();
