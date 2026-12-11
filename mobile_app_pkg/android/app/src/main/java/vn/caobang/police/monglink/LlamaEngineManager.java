@@ -27,6 +27,7 @@ public class LlamaEngineManager {
     private static final String ROLE_ADAPTER = "hmong-sailor2-1b-family-lora-126-f16.gguf";
     private static final String[] BUNDLED_MODEL_CANDIDATES = new String[]{
             "models/hmong-hy-mt3-1.8b-v37_wise55-imatrix-q5_k_m.gguf",
+            "models/hmong-hy-mt3-1.8b-v37_wise55_q5km.gguf",
             "models/hmong-hy-mt3-1.8b-v36_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v35_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v34_wise55-imatrix-q5_k_m.gguf",
@@ -138,9 +139,9 @@ public class LlamaEngineManager {
                             "hmong-qwen2.5-1.5b-q4_k_m.gguf"
                     };
 
-                    // Xác định asset GGUF bundled mới nhất có trong APK (v23 Hy-MT3 -> v22.5 -> v22 -> v21 -> legacy)
-                    String selectedAsset = BUNDLED_MODEL_CANDIDATES[BUNDLED_MODEL_CANDIDATES.length - 1];
-                    String selectedName = new File(selectedAsset).getName();
+                    // Xác định asset GGUF bundled mới nhất có trong APK (ưu tiên danh sách chuẩn, dự phòng quét tự động assets/models/*.gguf)
+                    String selectedAsset = null;
+                    String selectedName = null;
                     for (String candidate : BUNDLED_MODEL_CANDIDATES) {
                         try {
                             InputStream probe = context.getAssets().open(candidate);
@@ -149,6 +150,40 @@ public class LlamaEngineManager {
                             selectedName = new File(candidate).getName();
                             break;
                         } catch (Exception ignored) {
+                        }
+                    }
+                    if (selectedAsset == null) {
+                        try {
+                            String[] bundledModels = context.getAssets().list("models");
+                            if (bundledModels != null) {
+                                for (String name : bundledModels) {
+                                    if (name != null && name.toLowerCase().endsWith(".gguf")) {
+                                        selectedAsset = "models/" + name;
+                                        selectedName = name;
+                                        Log.i(TAG, "[✓] Tự động phát hiện model GGUF trong APK assets: " + selectedAsset);
+                                        break;
+                                    }
+                                }
+                            }
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    if (selectedAsset == null) {
+                        selectedAsset = BUNDLED_MODEL_CANDIDATES[0];
+                        selectedName = new File(selectedAsset).getName();
+                    }
+                    // Dọn sạch các bản GGUF cũ trong bộ nhớ trong để không tốn 1.2GB dung lượng mỗi lần nâng cấp APK
+                    if (modelsDir.isDirectory()) {
+                        File[] existingFiles = modelsDir.listFiles();
+                        if (existingFiles != null) {
+                            for (File oldFile : existingFiles) {
+                                if (oldFile.isFile() && oldFile.getName().toLowerCase().endsWith(".gguf")
+                                        && !oldFile.getName().equals(selectedName)) {
+                                    if (oldFile.delete()) {
+                                        Log.i(TAG, "Removed superseded model from app storage: " + oldFile.getName());
+                                    }
+                                }
+                            }
                         }
                     }
                     for (String legacyName : supersededLegacyModels) {
