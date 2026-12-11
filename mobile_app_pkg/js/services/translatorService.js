@@ -1219,11 +1219,11 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
     }
 
     if (splitLen < 0) {
-      // First-Chunk Early Flush: speak first clause at natural comma/semicolon once >= 2 words (+ >= 1 word after)
-      // (e.g., "Nhoz jông," starts playing within ~0.5s while the rest streams & pre-synthesizes in RAM);
-      // keep >= 9 words / >= 3 after for subsequent clauses so mid-utterance flow stays smooth.
-      const minBeforeComma = firstFlag ? 2 : 9;
-      const minAfterComma = firstFlag ? 1 : 3;
+      // Zero-Rebuffering Early Flush: require >= 5 words before comma on chunk 1 (~1.6-2.2s audio cushion)
+      // so short greetings like "Nhoz jông côx," never finish playing before chunk 2 is synthesized;
+      // use >= 6 words on chunk 2+ so subsequent clauses stay compact and hit RAM pre-synth cache (wait=0ms).
+      const minBeforeComma = firstFlag ? 5 : 6;
+      const minAfterComma = 2;
       const clauseRe = /[,;:]+(?=\s+)/g;
       while ((m = clauseRe.exec(rem)) !== null) {
         const endIdx = m.index + m[0].length;
