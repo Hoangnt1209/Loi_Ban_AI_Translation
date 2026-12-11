@@ -33,6 +33,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
 
     private static final String TAG = "MainActivity";
     private static final ExecutorService SPEECH_DECODER = Executors.newSingleThreadExecutor();
+    private static final ExecutorService TTS_EXECUTOR = Executors.newSingleThreadExecutor();
     private SpeechRecognizer speechRecognizer;
     private TextToSpeech tts;
     private MediaPlayer mediaPlayer;
@@ -510,43 +511,53 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         public boolean speakNativeStreaming(String text, String lang, float rate, float pitch, String playbackId, boolean shortTail) {
             stopPlaybackOnly();
             activeSpeechId = playbackId;
-            boolean isVietnamese = "vi".equalsIgnoreCase(lang) || "vi-VN".equalsIgnoreCase(lang);
-            float effectiveRate = (rate > 0) ? rate : 1.0f;
+            final boolean isVietnamese = "vi".equalsIgnoreCase(lang) || "vi-VN".equalsIgnoreCase(lang);
+            final float effectiveRate = (rate > 0) ? rate : 1.0f;
 
-            // Dùng 100% Piper VITS offline (Mông Voice-1 & Việt giọng Nam diemdam) — KHÔNG dùng voice backup hệ thống
-            if (!isVietnamese) {
+            // Dispatch Piper VITS synthesis + playback on dedicated background thread so the WebView JS thread
+            // NEVER freezes during SSE token streaming (LLM text keeps streaming live while TTS speaks!).
+            TTS_EXECUTOR.execute(() -> {
+                if (playbackId == null || !playbackId.equals(activeSpeechId) || isDestroyed()) {
+                    return;
+                }
+                if (!isVietnamese) {
+                    long waitStart = System.currentTimeMillis();
+                    while (!VitsPiperEngineManager.isReady() && !VitsPiperEngineManager.hasError
+                            && playbackId.equals(activeSpeechId)
+                            && (System.currentTimeMillis() - waitStart < 8000)) {
+                        try { Thread.sleep(100); } catch (InterruptedException ignored) { break; }
+                    }
+                    if (!playbackId.equals(activeSpeechId)) return;
+                    boolean vitsSuccess = VitsPiperEngineManager.speakPhonetic(
+                            MainActivity.this, text, effectiveRate, shortTail, () -> completeNativeSpeech(playbackId));
+                    if (vitsSuccess) {
+                        Log.i(TAG, "[✓] Phát giọng Mông bản địa Piper VITS Voice-1 thành công: " + text);
+                        return;
+                    }
+                    Log.w(TAG, "[!] Piper VITS Voice-1 chưa sẵn sàng cho tiếng Mông.");
+                    completeNativeSpeech(playbackId, "failed");
+                    return;
+                }
+
                 long waitStart = System.currentTimeMillis();
-                while (!VitsPiperEngineManager.isReady() && !VitsPiperEngineManager.hasError
+                while (!VitsPiperViEngineManager.isReady() && !VitsPiperViEngineManager.hasError
+                        && playbackId.equals(activeSpeechId)
                         && (System.currentTimeMillis() - waitStart < 8000)) {
                     try { Thread.sleep(100); } catch (InterruptedException ignored) { break; }
                 }
-                boolean vitsSuccess = VitsPiperEngineManager.speakPhonetic(
-                        MainActivity.this, text, effectiveRate, shortTail, () -> completeNativeSpeech(playbackId));
-                if (vitsSuccess) {
-                    Log.i(TAG, "[✓] Phát giọng Mông bản địa Piper VITS Voice-1 thành công: " + text);
-                    return true;
+                if (!playbackId.equals(activeSpeechId)) return;
+                if (VitsPiperViEngineManager.isReady()) {
+                    boolean viVitsOk = VitsPiperViEngineManager.speak(
+                            MainActivity.this, text, effectiveRate, shortTail, () -> completeNativeSpeech(playbackId));
+                    if (viVitsOk) {
+                        Log.i(TAG, "[✓] Phát giọng Nam Tiếng Việt Piper VITS (diemdam) thành công: " + text);
+                        return;
+                    }
                 }
-                Log.w(TAG, "[!] Piper VITS Voice-1 chưa sẵn sàng cho tiếng Mông.");
+                Log.w(TAG, "[!] Piper VITS Tiếng Việt (diemdam) chưa sẵn sàng.");
                 completeNativeSpeech(playbackId, "failed");
-                return false;
-            }
-
-            long waitStart = System.currentTimeMillis();
-            while (!VitsPiperViEngineManager.isReady() && !VitsPiperViEngineManager.hasError
-                    && (System.currentTimeMillis() - waitStart < 8000)) {
-                try { Thread.sleep(100); } catch (InterruptedException ignored) { break; }
-            }
-            if (VitsPiperViEngineManager.isReady()) {
-                boolean viVitsOk = VitsPiperViEngineManager.speak(
-                        MainActivity.this, text, effectiveRate, shortTail, () -> completeNativeSpeech(playbackId));
-                if (viVitsOk) {
-                    Log.i(TAG, "[✓] Phát giọng Nam Tiếng Việt Piper VITS (diemdam) thành công: " + text);
-                    return true;
-                }
-            }
-            Log.w(TAG, "[!] Piper VITS Tiếng Việt (diemdam) chưa sẵn sàng.");
-            completeNativeSpeech(playbackId, "failed");
-            return false;
+            });
+            return true;
         }
 
         private void stopPlaybackOnly() {
