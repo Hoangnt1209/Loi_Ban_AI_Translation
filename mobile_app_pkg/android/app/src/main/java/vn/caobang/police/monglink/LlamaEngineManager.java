@@ -26,6 +26,7 @@ public class LlamaEngineManager {
     private static final String ROLE_MODEL = "hmong-sailor2-1b-attention-merge-q8_0.gguf";
     private static final String ROLE_ADAPTER = "hmong-sailor2-1b-family-lora-126-f16.gguf";
     private static final String[] BUNDLED_MODEL_CANDIDATES = new String[]{
+            "models/hmong-hy-mt3-1.8b-v35_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v34_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v33_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v32_wise55-imatrix-q5_k_m.gguf",
@@ -277,6 +278,7 @@ public class LlamaEngineManager {
                             "-c", "1024",
                             "-t", Integer.toString(inferenceThreads),
                             "-tb", Integer.toString(batchThreads),
+                            "--poll", "100",
                             "--flash-attn", "on",
                             "--cache-type-k", "q8_0",
                             "--cache-type-v", "q8_0",
@@ -681,8 +683,9 @@ public class LlamaEngineManager {
         if (maxFreq == 0) {
             return Math.min(4, totalCpus);
         }
-        // Count big/mid performance cores (>= 2.2 GHz or >= 65% of peak clock) — avoids stalling on slow little cores
-        long threshold = Math.max(2200000L, (long) (maxFreq * 0.65));
+        // Count big/mid performance cores (>= 2.2 GHz: catches all 8 big cores on Dimensity 9400+ [2.4-3.73GHz]
+        // while excluding 2.0GHz A510 little cores on Snapdragon 8 Gen 2 / Note 23)
+        long threshold = 2200000L;
         for (int i = 0; i < totalCpus; i++) {
             if (freqs[i] >= threshold) perf++;
         }
