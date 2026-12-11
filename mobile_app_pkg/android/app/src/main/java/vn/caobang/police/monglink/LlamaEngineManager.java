@@ -26,6 +26,7 @@ public class LlamaEngineManager {
     private static final String ROLE_MODEL = "hmong-sailor2-1b-attention-merge-q8_0.gguf";
     private static final String ROLE_ADAPTER = "hmong-sailor2-1b-family-lora-126-f16.gguf";
     private static final String[] BUNDLED_MODEL_CANDIDATES = new String[]{
+            "models/hmong-hy-mt3-1.8b-v37_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v36_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v35_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v34_wise55-imatrix-q5_k_m.gguf",
