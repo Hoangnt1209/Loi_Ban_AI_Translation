@@ -19,7 +19,7 @@ import java.nio.ByteOrder;
 
 public class ZipformerViEngineManager {
     private static final String TAG = "ZipformerViEngineManager";
-    private static final String STREAMING_STAMP = "zipformer_vi_streaming_6000h_v1.stamp";
+    private static final String STREAMING_STAMP = "zipformer_vi_streaming_6000h_c16_v2.stamp";
     private static volatile OnlineRecognizer recognizer = null;
     private static OnlineStream liveStream = null;
     public static volatile boolean isInitialized = false;
@@ -70,7 +70,7 @@ public class ZipformerViEngineManager {
                 OnlineModelConfig modelConfig = new OnlineModelConfig();
                 modelConfig.setTransducer(transducerConfig);
                 modelConfig.setTokens(tokensFile.getAbsolutePath());
-                modelConfig.setNumThreads(2);
+                modelConfig.setNumThreads(4);
                 modelConfig.setProvider("cpu");
 
                 OnlineRecognizerConfig config = new OnlineRecognizerConfig();

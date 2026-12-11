@@ -263,14 +263,18 @@ public class LlamaEngineManager {
                     statusMessage = "Đang nạp mô hình vào bộ nhớ RAM...";
                     Log.i(TAG, "[*] " + statusMessage + " (" + modelFile.getName() + ")");
 
-                    int inferenceThreads = Math.min(4, Runtime.getRuntime().availableProcessors());
+                    int cpus = Runtime.getRuntime().availableProcessors();
+                    int inferenceThreads = Math.min(4, cpus);
+                    int batchThreads = Math.min(6, cpus);
                     ProcessBuilder pb = new ProcessBuilder(
                             serverBin.getAbsolutePath(),
                             "-m", modelFile.getAbsolutePath(),
                             "--host", "127.0.0.1",
                             "--port", Integer.toString(SERVER_PORT),
-                            "-c", "2048",
+                            "-c", "1024",
                             "-t", Integer.toString(inferenceThreads),
+                            "-tb", Integer.toString(batchThreads),
+                            "--flash-attn", "on",
                             "--parallel", "1",
                             "--n-predict", "256"
                     );

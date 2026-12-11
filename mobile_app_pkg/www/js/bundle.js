@@ -917,6 +917,7 @@
                     max_tokens: 256,
                     temperature: 0.0,
                     repeat_penalty: 1.05,
+                    cache_prompt: true,
                     stream: true
                   }),
                   signal: controller.signal
@@ -2001,7 +2002,7 @@
                     }
                     this._livePcmBuf.push(int16);
                     this._livePcmCount += outLen;
-                    if (this._livePcmCount >= 4800) {
+                    if (this._livePcmCount >= 2560) {
                       const merged = new Int16Array(this._livePcmCount);
                       let off = 0;
                       for (const c of this._livePcmBuf) {
