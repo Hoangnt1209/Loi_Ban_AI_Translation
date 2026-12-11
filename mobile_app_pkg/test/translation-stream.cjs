@@ -262,17 +262,17 @@ test('translateStream attaches contextHistory only to chunk 0 and translate hono
 test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence early playback, unpunctuated ASR run-ons, and cancellation', async () => {
   const { StreamingSpeechQueue } = await loadTranslatorModule(async () => assert.fail('no fetch'));
 
-  // 1. Single short sentence: never chopped mid-stream, speaks once at finish() with skipManifest=false
+  // 1. Single short sentence without comma: never chopped mid-stream, speaks once at finish() with skipManifest=false
   const spoken1 = [];
   const q1 = new StreamingSpeechQueue(async (text, lang, orig, _r, opts) => {
     spoken1.push({ text, lang, orig, skipManifest: Boolean(opts?.skipManifest) });
-  }, () => {}, { lang: 'hmn', originalText: 'Xin chào, tôi là công an xã.' });
-  q1.feed('Nhoz jông, ');
-  q1.feed('Nhoz jông, cur zos công an xã Nguyễn Huệ.');
+  }, () => {}, { lang: 'hmn', originalText: 'Cảm ơn bà con đã hợp tác.' });
+  q1.feed('Uô tsâus ');
+  q1.feed('Uô tsâus pox nhuôs tưz paz côngz.');
   assert.equal(spoken1.length, 0);
-  await q1.finish('Nhoz jông, cur zos công an xã Nguyễn Huệ.');
+  await q1.finish('Uô tsâus pox nhuôs tưz paz côngz.');
   assert.deepEqual(spoken1, [
-    { text: 'Nhoz jông, cur zos công an xã Nguyễn Huệ.', lang: 'hmn', orig: 'Xin chào, tôi là công an xã.', skipManifest: false },
+    { text: 'Uô tsâus pox nhuôs tưz paz côngz.', lang: 'hmn', orig: 'Cảm ơn bà con đã hợp tác.', skipManifest: false },
   ]);
 
   // 2. Multi-sentence punctuated: sentence 1 speaks IMMEDIATELY before sentence 2 completes
@@ -280,14 +280,14 @@ test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence 
   const q2 = new StreamingSpeechQueue(async (text, _l, _o, _r, opts) => {
     spoken2.push({ text, skipManifest: Boolean(opts?.skipManifest) });
   }, () => {}, { lang: 'hmn', originalText: 'multi' });
-  q2.feed('Nhoz jông, cur zos công an tỉnh Cao Bằng. H');
+  q2.feed('Cur zos công an tỉnh Cao Bằng. H');
   assert.equal(spoken2.length, 1);
-  assert.equal(spoken2[0].text, 'Nhoz jông, cur zos công an tỉnh Cao Bằng.');
+  assert.equal(spoken2[0].text, 'Cur zos công an tỉnh Cao Bằng.');
   assert.equal(spoken2[0].skipManifest, true);
-  q2.feed('Nhoz jông, cur zos công an tỉnh Cao Bằng. Hnuz no cur chơư côx đăng cir VNeID. C');
-  await q2.finish('Nhoz jông, cur zos công an tỉnh Cao Bằng. Hnuz no cur chơư côx đăng cir VNeID. Côx puôk tưz đăng cir lơưv?');
+  q2.feed('Cur zos công an tỉnh Cao Bằng. Hnuz no cur chơư côx đăng cir VNeID. C');
+  await q2.finish('Cur zos công an tỉnh Cao Bằng. Hnuz no cur chơư côx đăng cir VNeID. Côx puôk tưz đăng cir lơưv?');
   assert.deepEqual(spoken2.map(s => s.text), [
-    'Nhoz jông, cur zos công an tỉnh Cao Bằng.',
+    'Cur zos công an tỉnh Cao Bằng.',
     'Hnuz no cur chơư côx đăng cir VNeID.',
     'Côx puôk tưz đăng cir lơưv?',
   ]);
@@ -336,7 +336,7 @@ test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence 
   assert.equal(stopCalled, 1);
   assert.equal(spoken5.length, 1);
 
-  // 6. First-Chunk Early Flush (>= 4 words at comma) + background pre-synthesis of chunk 2 while chunk 1 plays!
+  // 6. First-Chunk Early Flush (>= 2 words at comma, e.g. "Nhoz jông,") + background pre-synthesis of chunk 2 while chunk 1 plays!
   const spoken6 = [];
   const preSynthed = [];
   let releaseChunk1;
@@ -353,26 +353,26 @@ test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence 
       preSynthFn: (text, _l, opts) => { preSynthed.push({ text, shortTail: Boolean(opts?.shortTail) }); },
     },
   );
-  // 2-word greeting before comma must NOT early-flush
-  q6.feed('Nhoz jông, cur');
+  // 1-word before comma must NOT early-flush
+  q6.feed('Côx, cur');
   assert.equal(spoken6.length, 0);
-  // Real streaming: 4 words before comma + 1 word after arrives first -> early-flushes chunk 1 immediately!
-  q6.feed('Nhoz jông pox nhuôs, cur');
+  // 2-word greeting before comma + 1 word after MUST early-flush chunk 1 immediately!
+  q6.feed('Nhoz jông, cur');
   assert.equal(spoken6.length, 1);
-  assert.equal(spoken6[0].text, 'Nhoz jông pox nhuôs,');
+  assert.equal(spoken6[0].text, 'Nhoz jông,');
   assert.equal(spoken6[0].shortTail, true);
   // While chunk 1 is STILL playing, sentence 2 arrives -> must trigger preSynthesize in background!
-  q6.feed('Nhoz jông pox nhuôs, cur zos công an xã Nguyễn Huệ. H');
+  q6.feed('Nhoz jông, cur zos công an xã Nguyễn Huệ. H');
   assert.equal(preSynthed.length, 1);
   assert.equal(preSynthed[0].text, 'cur zos công an xã Nguyễn Huệ.');
   releaseChunk1();
-  await q6.finish('Nhoz jông pox nhuôs, cur zos công an xã Nguyễn Huệ. Hnuz no cur chơư côx.');
+  await q6.finish('Nhoz jông, cur zos công an xã Nguyễn Huệ. Hnuz no cur chơư côx.');
   assert.deepEqual(spoken6.map(s => s.text), [
-    'Nhoz jông pox nhuôs,',
+    'Nhoz jông,',
     'cur zos công an xã Nguyễn Huệ.',
     'Hnuz no cur chơư côx.',
   ]);
-  assert.equal(spoken6[2].shortTail, false); // final chunk keeps full 220ms tail!
+  assert.equal(spoken6[2].shortTail, false); // final chunk keeps full tail!
 });
 
 test('mvnToRpa converts MVN-spelled Vietnamese loans cleanly without turning đăng cir into đăng kiv', () => {
