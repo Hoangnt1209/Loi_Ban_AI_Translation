@@ -15,11 +15,12 @@ jobs:
       - name: Install glslc and ninja
         run: |
           sudo apt-get update
-          sudo apt-get install -y glslc ninja-build libvulkan-dev
+          sudo apt-get install -y glslc ninja-build
 
-      - name: Clone llama.cpp
+      - name: Clone llama.cpp and latest Vulkan-Headers
         run: |
           git clone --depth 1 https://github.com/ggml-org/llama.cpp.git llama.cpp
+          git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers.git Vulkan-Headers
 
       - name: Cross-compile llama-server (Android arm64-v8a + Vulkan GPU)
         run: |
@@ -27,24 +28,17 @@ jobs:
           NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
           echo "Using NDK: $NDK"
           SYSROOT="$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+          VULKAN_INC="$PWD/Vulkan-Headers/include"
+          GLSLC_BIN="$(which glslc)"
+          echo "glslc: $GLSLC_BIN"
           cd llama.cpp
 
-          # 1. Build host vulkan-shaders-gen tool
-          cmake -B build-host -G Ninja \
-            -DGGML_VULKAN=ON \
-            -DLLAMA_BUILD_TESTS=OFF \
-            -DLLAMA_BUILD_EXAMPLES=OFF \
-            -DLLAMA_BUILD_SERVER=OFF
-          cmake --build build-host --target vulkan-shaders-gen -j "$(nproc)"
-          SHADERS_GEN="$(find build-host -name vulkan-shaders-gen -type f | head -n 1)"
-          echo "Built host shader generator: $SHADERS_GEN"
-
-          # 2. Cross-compile self-contained Android arm64-v8a llama-server with Vulkan + ARMv8.2 dotprod/fp16
           cmake -B build-android -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-28 \
             -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=BOTH \
             -DBUILD_SHARED_LIBS=OFF \
             -DGGML_VULKAN=ON \
             -DGGML_OPENMP=OFF \
@@ -54,9 +48,9 @@ jobs:
             -DLLAMA_BUILD_SERVER=ON \
             -DLLAMA_BUILD_TESTS=OFF \
             -DLLAMA_BUILD_EXAMPLES=OFF \
-            -DVulkan_INCLUDE_DIR="$SYSROOT/usr/include" \
+            -DVulkan_INCLUDE_DIR="$VULKAN_INC" \
             -DVulkan_LIBRARY="$SYSROOT/usr/lib/aarch64-linux-android/28/libvulkan.so" \
-            -DGGML_VULKAN_SHADER_GEN_EXECUTABLE="$PWD/$SHADERS_GEN" \
+            -DVulkan_GLSLC_EXECUTABLE="$GLSLC_BIN" \
             -DCMAKE_C_FLAGS="-march=armv8.2-a+dotprod+fp16" \
             -DCMAKE_CXX_FLAGS="-march=armv8.2-a+dotprod+fp16"
           cmake --build build-android --target llama-server -j "$(nproc)"
