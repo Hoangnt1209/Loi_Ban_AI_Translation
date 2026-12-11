@@ -1061,9 +1061,15 @@ export class TranslatorService {
     }
 
     if (hasAndroid && typeof window.AndroidLlama.speakNative === 'function') {
+      const shortTail = Boolean(options?.shortTail);
+      const callNative = (nativeText, nativeLang, r, p, id) => (
+        typeof window.AndroidLlama.speakNativeStreaming === 'function'
+          ? window.AndroidLlama.speakNativeStreaming(nativeText, nativeLang, r, p, id, shortTail)
+          : window.AndroidLlama.speakNative(nativeText, nativeLang, r, p, id)
+      );
       if (lang === 'hmn') {
         const hmnStatus = await playNativeAndWait(
-          (id) => window.AndroidLlama.speakNative(text, 'hmn', rate, 1.0, id),
+          (id) => callNative(text, 'hmn', rate, 1.0, id),
           signal,
         );
         if (hmnStatus !== 'failed' || signal.aborted) return;
@@ -1072,7 +1078,7 @@ export class TranslatorService {
       const rateForNative = lang === 'hmn' ? 0.90 * rate : rate;
       const pitchForNative = lang === 'hmn' ? 0.92 : 1.0;
       const status = await playNativeAndWait(
-        (id) => window.AndroidLlama.speakNative(nativeText, 'vi', rateForNative, pitchForNative, id),
+        (id) => callNative(nativeText, 'vi', rateForNative, pitchForNative, id),
         signal,
       );
       if (status !== 'failed' || signal.aborted) return;
@@ -1174,10 +1180,11 @@ const VI_CLAUSE_STARTERS_1 = new Set([]);
  * Handles BOTH 1-sentence turns (emitted intact on isFinal=true) and multi-sentence outputs
  * (with explicit punctuation OR unpunctuated ASR run-ons).
  */
-function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFinal = false) {
+function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFinal = false, isFirstChunk = false) {
   const src = String(fullText || '');
   let offset = Math.max(0, Math.min(consumedOffset || 0, src.length));
   const chunks = [];
+  let firstFlag = Boolean(isFirstChunk);
 
   while (offset < src.length) {
     while (offset < src.length && /\s/.test(src[offset])) offset++;
@@ -1205,6 +1212,10 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
     }
 
     if (splitLen < 0) {
+      // First-Chunk Early Flush: speak first clause at natural comma/semicolon once >= 4 words (+ >= 1 word after)
+      // so audio starts quickly while NMT continues; keep >= 9 words / >= 3 after for subsequent clauses.
+      const minBeforeComma = firstFlag ? 4 : 9;
+      const minAfterComma = firstFlag ? 1 : 3;
       const clauseRe = /[,;:]+(?=\s+)/g;
       while ((m = clauseRe.exec(rem)) !== null) {
         const endIdx = m.index + m[0].length;
@@ -1212,7 +1223,7 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
         const after = rem.slice(endIdx).trim();
         const candWords = cand.split(/\s+/).filter(Boolean);
         const afterWords = after.split(/\s+/).filter(Boolean);
-        if (candWords.length >= 9 && afterWords.length >= 3) {
+        if (candWords.length >= minBeforeComma && afterWords.length >= minAfterComma) {
           splitLen = endIdx;
           break;
         }
@@ -1249,7 +1260,10 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
 
     if (splitLen > 0) {
       const piece = rem.slice(0, splitLen).trim();
-      if (piece) chunks.push(piece);
+      if (piece) {
+        chunks.push(piece);
+        firstFlag = false;
+      }
       offset += splitLen;
     } else {
       break;
@@ -1260,9 +1274,10 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
 }
 
 class StreamingSpeechQueue {
-  constructor(speakFn, stopFn, { lang = 'hmn', originalText = '' } = {}) {
+  constructor(speakFn, stopFn, { lang = 'hmn', originalText = '', preSynthFn = null } = {}) {
     this.speakFn = speakFn;
     this.stopFn = stopFn;
+    this.preSynthFn = preSynthFn;
     this.lang = lang;
     this.originalText = originalText;
     this.consumedOffset = 0;
@@ -1270,32 +1285,39 @@ class StreamingSpeechQueue {
     this.queue = [];
     this.draining = false;
     this.cancelled = false;
+    this.finished = false;
+    this._preSynthed = null;
     this._donePromise = null;
   }
 
   feed(currentFull) {
     if (this.cancelled || !currentFull || String(currentFull).startsWith('⚡')) return;
-    const { chunks, nextOffset } = extractSpeakableChunks(currentFull, this.consumedOffset, this.lang, false);
+    const isFirstChunk = this.emittedCount === 0;
+    const { chunks, nextOffset } = extractSpeakableChunks(currentFull, this.consumedOffset, this.lang, false, isFirstChunk);
     this.consumedOffset = nextOffset;
     if (chunks.length > 0) {
       for (const ch of chunks) {
         this.emittedCount++;
-        this.queue.push({ text: ch, isSingleFull: false });
+        this.queue.push({ text: ch, isSingleFull: false, shortTail: true });
       }
+      this._schedulePreSynth();
       this._kick();
     }
   }
 
   finish(finalText) {
     if (this.cancelled) return Promise.resolve();
-    const { chunks, nextOffset } = extractSpeakableChunks(finalText, this.consumedOffset, this.lang, true);
+    this.finished = true;
+    const { chunks, nextOffset } = extractSpeakableChunks(finalText, this.consumedOffset, this.lang, true, this.emittedCount === 0);
     this.consumedOffset = nextOffset;
     if (chunks.length > 0) {
       const isSingleFull = this.emittedCount === 0 && chunks.length === 1;
-      for (const ch of chunks) {
+      for (let i = 0; i < chunks.length; i++) {
         this.emittedCount++;
-        this.queue.push({ text: ch, isSingleFull });
+        const isLast = i === chunks.length - 1;
+        this.queue.push({ text: chunks[i], isSingleFull, shortTail: !isLast });
       }
+      this._schedulePreSynth();
       this._kick();
     }
     return this._donePromise || Promise.resolve();
@@ -1304,7 +1326,18 @@ class StreamingSpeechQueue {
   cancel() {
     this.cancelled = true;
     this.queue.length = 0;
+    this._preSynthed = null;
     try { this.stopFn?.(); } catch (_e) {}
+  }
+
+  _schedulePreSynth() {
+    if (this.cancelled || !this.draining || !this.preSynthFn || this.queue.length === 0) return;
+    const nextItem = this.queue[0];
+    if (!nextItem || !nextItem.text || this._preSynthed === nextItem) return;
+    this._preSynthed = nextItem;
+    try {
+      this.preSynthFn(nextItem.text, this.lang, { shortTail: Boolean(nextItem.shortTail) });
+    } catch (_e) {}
   }
 
   _kick() {
@@ -1315,8 +1348,13 @@ class StreamingSpeechQueue {
         while (!this.cancelled && this.queue.length > 0) {
           const item = this.queue.shift();
           if (!item || !item.text) continue;
+          // While this chunk plays out loud, pre-synthesize the next queued chunk in background (0ms gap!)
+          this._schedulePreSynth();
           const origForManifest = item.isSingleFull ? this.originalText : '';
-          await this.speakFn(item.text, this.lang, origForManifest, null, { skipManifest: !item.isSingleFull });
+          await this.speakFn(item.text, this.lang, origForManifest, null, {
+            skipManifest: !item.isSingleFull,
+            shortTail: Boolean(item.shortTail),
+          });
         }
       } finally {
         this.draining = false;
@@ -1339,8 +1377,18 @@ export {
   buildQwenMessages,
 };
 export const translatorService = new TranslatorService();
+translatorService.preSynthesize = (text, lang = 'vi-VN', { shortTail = false } = {}) => {
+  const settings = settingsService.getSettings();
+  const rate = settings.speechRate || 0.85;
+  if (typeof window !== 'undefined' && typeof window.AndroidLlama?.preSynthesizeNative === 'function') {
+    window.AndroidLlama.preSynthesizeNative(text, lang === 'hmn' ? 'hmn' : 'vi', rate, Boolean(shortTail));
+  }
+};
 translatorService.createStreamingSpeechQueue = (opts) => new StreamingSpeechQueue(
   (text, lang, orig, rate, options) => translatorService.speak(text, lang, orig, rate, options),
   () => translatorService.stopSpeaking(),
-  opts,
+  {
+    ...opts,
+    preSynthFn: (text, lang, options) => translatorService.preSynthesize(text, lang, options),
+  },
 );

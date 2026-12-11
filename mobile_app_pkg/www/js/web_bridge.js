@@ -80,11 +80,23 @@ if (!isNativeAndroid) {
     getAiOverallStatus: () => health.status,
     rescan: refreshHealth,
 
+    preSynthesizeNative: function (text, lang, rate) {
+      if (!health.ttsReady || !text || !text.trim()) return;
+      const q = "text=" + encodeURIComponent(text) + "&lang=" + encodeURIComponent(lang || "vi") +
+        "&rate=" + encodeURIComponent(rate || 1);
+      // Warm HTTP cache in background while previous clause plays (server sets Cache-Control: max-age=86400)
+      fetch(api("/api/tts_stream?") + q).catch(() => {});
+    },
+
     speakNative: function (text, lang, rate, pitch, id) {
       if (!health.ttsReady) return false; // let caller fall back to speechSynthesis
       const q = "text=" + encodeURIComponent(text) + "&lang=" + encodeURIComponent(lang || "vi") +
         "&rate=" + encodeURIComponent(rate || 1);
       return playUrl(api("/api/tts_stream?") + q, id || "monglink-speech");
+    },
+
+    speakNativeStreaming: function (text, lang, rate, pitch, id) {
+      return this.speakNative(text, lang, rate, pitch, id);
     },
 
     playNativeAudioFile: (filePath, id) => playUrl("./" + filePath, id),
