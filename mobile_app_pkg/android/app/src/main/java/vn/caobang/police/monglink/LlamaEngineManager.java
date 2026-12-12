@@ -273,10 +273,14 @@ public class LlamaEngineManager {
 
                     int cpus = Runtime.getRuntime().availableProcessors();
                     int perfCores = detectPerformanceCoreCount(cpus);
-                    // Cap decode at 5 threads so 3 cores remain uncontended for parallel Piper VITS streaming TTS
-                    int inferenceThreads = Math.max(4, Math.min(5, perfCores));
-                    int batchThreads = Math.max(inferenceThreads, Math.min(6, cpus));
-                    Log.i(TAG, "[*] Adaptive CPU: total=" + cpus + ", perfCores=" + perfCores
+                    // Android limits the app (and this child process) to a cpuset, e.g. 4 of 8 cores on
+                    // HyperOS. More llama threads than allowed cores makes them wait on each other: decode
+                    // fell from 21 to 0.3 tok/s with -t 5 on 4 cores. Stay inside the cpuset and leave one
+                    // core for live ASR, Piper TTS and the UI.
+                    int allowedCpus = allowedCpuCount(cpus);
+                    int inferenceThreads = Math.max(2, Math.min(4, Math.min(perfCores, allowedCpus - 1)));
+                    int batchThreads = inferenceThreads;
+                    Log.i(TAG, "[*] Adaptive CPU: total=" + cpus + ", allowed=" + allowedCpus + ", perfCores=" + perfCores
                             + " -> -t " + inferenceThreads + " -tb " + batchThreads);
                     ProcessBuilder pb = new ProcessBuilder(
                             serverBin.getAbsolutePath(),
@@ -717,6 +721,26 @@ public class LlamaEngineManager {
         } catch (Exception e) {
             Log.w(TAG, "[!] LLM warm-up skipped: " + e.getMessage());
         }
+    }
+
+    /** CPUs this process may run on (Cpus_allowed_list in /proc/self/status, e.g. "4-7" or "0-3,6"). */
+    private static int allowedCpuCount(int totalCpus) {
+        try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader("/proc/self/status"))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (!line.startsWith("Cpus_allowed_list:")) continue;
+                int count = 0;
+                for (String part : line.substring(line.indexOf(':') + 1).trim().split(",")) {
+                    String[] range = part.trim().split("-");
+                    int lo = Integer.parseInt(range[0].trim());
+                    int hi = range.length > 1 ? Integer.parseInt(range[1].trim()) : lo;
+                    count += hi - lo + 1;
+                }
+                return Math.max(1, Math.min(count, totalCpus));
+            }
+        } catch (Exception ignored) {
+        }
+        return totalCpus;
     }
 
     private static int detectPerformanceCoreCount(int totalCpus) {

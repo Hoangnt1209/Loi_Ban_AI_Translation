@@ -1175,8 +1175,8 @@ const VI_CLAUSE_STARTERS_2 = new Set([
 ]);
 const VI_CLAUSE_STARTERS_1 = new Set([]);
 
-const FIRST_CHUNK_WORDS = 6;
-const FIRST_CHUNK_WORDS_READY = 8;
+const FIRST_CHUNK_WORDS = 4;
+const FIRST_CHUNK_WORDS_READY = 6;
 
 /**
  * Incrementally extract speakable sentence/clause chunks from streaming translation text.
@@ -1235,7 +1235,7 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
     }
 
     if (splitLen < 0 && firstFlag) {
-      // First piece without punctuation (voice run-ons): the first 6 words once 8 are complete,
+      // First piece without punctuation (voice run-ons): the first 4 words once 6 are complete,
       // so speech starts early and no 1-word tail is left alone.
       const lastSpace = rem.lastIndexOf(' ');
       const words = lastSpace > 0 ? [...rem.slice(0, lastSpace).matchAll(/\S+/g)] : [];

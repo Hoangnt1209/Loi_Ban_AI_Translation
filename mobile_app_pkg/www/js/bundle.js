@@ -862,6 +862,51 @@
           };
         }
         /**
+         * Android: while the user is still speaking, let llama-server read the prompt built from the
+         * live ASR partial, so its KV cache already holds it when the final text arrives. One request at
+         * a time (each only reads the tokens added since the last one); the newest partial waits.
+         */
+        prefillPrompt(text, direction = "vi_to_hmong") {
+          const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
+          const normalized = normalizeInputCase((text || "").trim());
+          if (!isRealAndroid || normalized.split(/\s+/).length < 2) return;
+          const p = this._prefill || (this._prefill = { busy: null, next: null, sent: "" });
+          p.next = { normalized, direction };
+          if (p.busy) return;
+          const run = async () => {
+            while (p.next) {
+              const job = p.next;
+              p.next = null;
+              if (job.normalized === p.sent) continue;
+              p.sent = job.normalized;
+              p.busy = new AbortController();
+              try {
+                const res = await fetch("http://127.0.0.1:8080/v1/chat/completions", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ messages: buildQwenMessages(job.normalized, job.direction), max_tokens: 1, temperature: 0.0, cache_prompt: true, stream: true }),
+                  signal: p.busy.signal
+                });
+                if (res.body) {
+                  const reader = res.body.getReader();
+                  while (!(await reader.read()).done) ;
+                }
+              } catch (_e) {}
+              p.busy = null;
+            }
+          };
+          run();
+        }
+        /** Stops prefilling, so the real translation request gets the server's only slot at once. */
+        cancelPrefill() {
+          const p = this._prefill;
+          if (!p) return;
+          p.next = null;
+          p.sent = "";
+          if (p.busy) p.busy.abort();
+          p.busy = null;
+        }
+        /**
          * Translate text with real-time token/word streaming (ChatGPT & Gemini style).
          * Stream rate naturally matches the phone's native inference speed when running on device,
          * or smooth adaptive typewriter pacing in mock/preview environments.
@@ -883,6 +928,7 @@
             onComplete(res);
             return res;
           }
+          this.cancelPrefill();
           const normalized = normalizeInputCase(cleanInput);
           const fastMatch = checkFastCore(normalized, direction);
           if (fastMatch) {
@@ -1445,8 +1491,8 @@
         "tuy nhiên", "không được", "xin mời", "cảm ơn", "xin chào", "nếu chưa", "nếu có"
       ]);
       const VI_CLAUSE_STARTERS_1 = new Set([]);
-      const FIRST_CHUNK_WORDS = 6;
-      const FIRST_CHUNK_WORDS_READY = 8;
+      const FIRST_CHUNK_WORDS = 4;
+      const FIRST_CHUNK_WORDS_READY = 6;
       function extractSpeakableChunks(fullText, consumedOffset = 0, lang = "hmn", isFinal = false, isFirstChunk = false) {
         const src = String(fullText || "");
         let offset = Math.max(0, Math.min(consumedOffset || 0, src.length));
@@ -1491,7 +1537,7 @@
             }
           }
           if (splitLen < 0 && firstFlag) {
-            // First piece without punctuation (voice run-ons): the first 6 words once 8 are complete,
+            // First piece without punctuation (voice run-ons): the first 4 words once 6 are complete,
             // so speech starts early and no 1-word tail is left alone.
             const lastSpace = rem.lastIndexOf(" ");
             const words = lastSpace > 0 ? [...rem.slice(0, lastSpace).matchAll(/\S+/g)] : [];
@@ -2235,9 +2281,9 @@
                 if (rms > 0.018) {
                   this.hasSpoken = true;
                   this.lastSpeechTime = now;
-                } else if (this.hasSpoken && now - this.lastSpeechTime > 750) {
+                } else if (this.hasSpoken && now - this.lastSpeechTime > 450) {
                   if (this.onAutoStopCallback && this.isRecording) {
-                    console.log("[VAD] Ph\xE1t hi\u1EC7n ng\u01B0ng n\xF3i (0.75s im l\u1EB7ng), t\u1EF1 \u0111\u1ED9ng g\u1EEDi d\u1ECBch!");
+                    console.log("[VAD] Ph\xE1t hi\u1EC7n ng\u01B0ng n\xF3i (0.45s im l\u1EB7ng), t\u1EF1 \u0111\u1ED9ng g\u1EEDi d\u1ECBch!");
                     const cb = this.onAutoStopCallback;
                     this.onAutoStopCallback = null;
                     cb();
@@ -3402,6 +3448,7 @@
                   const lbl = this.container.querySelector("#mic-status-label");
                   if (lbl) lbl.textContent = `"${displayLive}"`;
                   this.updateStreamingSpoken(displayLive, true);
+                  translatorService.prefillPrompt(displayLive, direction);
                 }
               } catch (_e) {}
             } : null
@@ -3418,6 +3465,7 @@
           }
         }
         async cancelRecordingProcess() {
+          translatorService.cancelPrefill();
           this.cancelStreamingSpeech();
           this.removeStreamingBubble();
           await audioRecorder.cancel();

@@ -268,11 +268,11 @@ test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence 
     spoken1.push({ text, lang, orig, skipManifest: Boolean(opts?.skipManifest) });
   }, () => {}, { lang: 'hmn', originalText: 'Cảm ơn bà con đã hợp tác.' });
   q1.feed('Uô tsâus ');
-  q1.feed('Uô tsâus pox nhuôs tưz paz côngz.');
+  q1.feed('Uô tsâus tưz paz côngz.');
   assert.equal(spoken1.length, 0);
-  await q1.finish('Uô tsâus pox nhuôs tưz paz côngz.');
+  await q1.finish('Uô tsâus tưz paz côngz.');
   assert.deepEqual(spoken1, [
-    { text: 'Uô tsâus pox nhuôs tưz paz côngz.', lang: 'hmn', orig: 'Cảm ơn bà con đã hợp tác.', skipManifest: false },
+    { text: 'Uô tsâus tưz paz côngz.', lang: 'hmn', orig: 'Cảm ơn bà con đã hợp tác.', skipManifest: false },
   ]);
 
   // 2. Multi-sentence punctuated: sentence 1 speaks IMMEDIATELY before sentence 2 completes
@@ -292,37 +292,39 @@ test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence 
     'Côx puôk tưz đăng cir lơưv?',
   ]);
 
-  // 3. Unpunctuated ASR run-on: the first piece starts after 6 words (once 8 are complete),
+  // 3. Unpunctuated ASR run-on: the first piece starts after 4 words (once 6 are complete),
   //    the rest keeps the clause-starter rules ('hnuz no', 'côx puôk').
   const spoken3 = [];
   const q3 = new StreamingSpeechQueue(async (text) => { spoken3.push(text); }, () => {}, { lang: 'hmn' });
-  q3.feed('Nhoz jông cur zos công an tỉnh Cao ');
-  assert.deepEqual(spoken3, ['Nhoz jông cur zos công an']);
+  q3.feed('Nhoz jông cur zos công ');
+  assert.deepEqual(spoken3, []);
+  q3.feed('Nhoz jông cur zos công an tỉnh ');
+  assert.deepEqual(spoken3, ['Nhoz jông cur zos']);
   q3.feed('Nhoz jông cur zos công an tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID côx puôk tưz nênhs hênhr ');
   await q3.finish('Nhoz jông cur zos công an tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID côx puôk tưz nênhs hênhr');
   assert.deepEqual(spoken3, [
-    'Nhoz jông cur zos công an',
-    'tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID',
+    'Nhoz jông cur zos',
+    'công an tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID',
     'côx puôk tưz nênhs hênhr',
   ]);
 
-  // 3b. Short sentences (< 8 words, no comma) stay one intact utterance and keep the recorded-audio path.
+  // 3b. Short sentences (< 6 words, no comma) stay one intact utterance and keep the recorded-audio path.
   const spoken3b = [];
   const q3b = new StreamingSpeechQueue(async (text, _l, _o, _r, opts) => {
     spoken3b.push({ text, skipManifest: Boolean(opts?.skipManifest) });
   }, () => {}, { lang: 'hmn' });
-  q3b.feed('Tsi tâu hâuk chơưr bia thâuv tsar.');
+  q3b.feed('Tsi tâu hâuk chơưr tsar.');
   assert.equal(spoken3b.length, 0);
-  await q3b.finish('Tsi tâu hâuk chơưr bia thâuv tsar.');
-  assert.deepEqual(spoken3b, [{ text: 'Tsi tâu hâuk chơưr bia thâuv tsar.', skipManifest: false }]);
+  await q3b.finish('Tsi tâu hâuk chơưr tsar.');
+  assert.deepEqual(spoken3b, [{ text: 'Tsi tâu hâuk chơưr tsar.', skipManifest: false }]);
 
   // 4. Numbers with dots/commas never trigger premature split
   const spoken4 = [];
   const q4 = new StreamingSpeechQueue(async (text) => { spoken4.push(text); }, () => {}, { lang: 'vi-VN' });
-  q4.feed('Giá là 100.000 đồng và sốt 39,5 độ');
+  q4.feed('Giá 100.000 và sốt 39,5 độ');
   assert.equal(spoken4.length, 0);
-  await q4.finish('Giá là 100.000 đồng và sốt 39,5 độ');
-  assert.deepEqual(spoken4, ['Giá là 100.000 đồng và sốt 39,5 độ']);
+  await q4.finish('Giá 100.000 và sốt 39,5 độ');
+  assert.deepEqual(spoken4, ['Giá 100.000 và sốt 39,5 độ']);
 
   // 5. Cancellation stops queued chunks immediately
   let stopCalled = 0;
