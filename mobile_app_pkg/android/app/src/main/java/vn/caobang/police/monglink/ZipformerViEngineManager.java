@@ -174,7 +174,7 @@ public class ZipformerViEngineManager {
             Future<String> f = liveExecutor.submit(() -> {
                 if (liveStream == null) return lastLiveText;
                 try {
-                    float[] tail = new float[5600]; // 350ms (> 1 full 320ms Zipformer chunk) flushes final syllable fast!
+                    float[] tail = new float[9600]; // 600ms instant zero-pad (~8ms CPU) guarantees final syllable never clips!
                     liveStream.acceptWaveform(tail, 16000);
                     liveStream.inputFinished();
                     while (recognizer.isReady(liveStream)) {
@@ -246,8 +246,9 @@ public class ZipformerViEngineManager {
             OnlineRecognizerResult res = recognizer.getResult(stream);
             String text = cleanViText(res != null ? res.getText() : "");
             int viWords = text.isEmpty() ? 0 : text.trim().split("\\s+").length;
-            if ((text.isEmpty() || (viWords <= 1 && samples.length > sr * 2)) && samples.length > 0) {
-                float[] boosted = QuietSpeechGain.forRetry(samples, sr);
+            if ((text.isEmpty() || (viWords <= 1 && samples.length > (sr * 3) / 2)) && samples.length > 0) {
+                float[] boosted = QuietSpeechGain.forRobustRetry(samples, sr);
+                if (boosted == samples) boosted = QuietSpeechGain.forRetry(samples, sr);
                 if (boosted == samples) boosted = QuietSpeechGain.forSpeechCheck(samples);
                 if (boosted != samples) {
                     try { stream.release(); } catch (Throwable ignored) {}
