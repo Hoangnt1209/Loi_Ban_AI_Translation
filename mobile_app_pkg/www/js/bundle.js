@@ -1479,7 +1479,7 @@
             }
           }
           if (splitLen < 0) {
-            const minBeforeComma = firstFlag ? 5 : 6;
+            const minBeforeComma = firstFlag ? 6 : 7;
             const minAfterComma = 2;
             const clauseRe = /[,;:]+(?=\s+)/g;
             while ((m = clauseRe.exec(rem)) !== null) {
@@ -1492,22 +1492,6 @@
                 splitLen = endIdx;
                 break;
               }
-            }
-          }
-          if (splitLen < 0 && firstFlag) {
-            // First piece without punctuation (voice run-ons): prefer natural clause starter (words 4..7) before 6-word fallback.
-            const lastSpace = rem.lastIndexOf(" ");
-            const words = lastSpace > 0 ? [...rem.slice(0, lastSpace).matchAll(/\S+/g)] : [];
-            if (words.length >= FIRST_CHUNK_WORDS_READY) {
-              let cutIdx = FIRST_CHUNK_WORDS - 1;
-              for (let i = 4; i <= Math.min(7, words.length - 2); i++) {
-                if (NATURAL_FIRST_SPLIT_STARTERS.has(words[i][0].toLowerCase())) {
-                  cutIdx = i - 1;
-                  break;
-                }
-              }
-              const w = words[cutIdx];
-              splitLen = w.index + w[0].length;
             }
           }
           if (splitLen < 0) {
@@ -3234,19 +3218,33 @@
           const speechLang = direction === "vi_to_hmong" ? "hmn" : "vi-VN";
           const speechQueue = translatorService.createStreamingSpeechQueue({ lang: speechLang, originalText: cleanText });
           this._activeSpeechQueue = speechQueue;
+          let _txtRafId = null;
+          let _txtPending = null;
+          const _renderTxt = (full) => {
+            _txtPending = full;
+            if (_txtRafId !== null || !transEl) return;
+            _txtRafId = requestAnimationFrame(() => {
+              _txtRafId = null;
+              if (_txtPending === null || !transEl) return;
+              const contentEl = transEl.querySelector(".stream-trans-content");
+              if (contentEl) contentEl.textContent = _txtPending;
+              if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+            });
+          };
+          const _cancelTxtRaf = () => {
+            if (_txtRafId !== null) { cancelAnimationFrame(_txtRafId); _txtRafId = null; }
+            _txtPending = null;
+          };
           try {
             await translatorService.translateStream(cleanText, direction, {
               onToken: (token, currentFull) => {
-                if (transEl) {
-                  const contentEl = transEl.querySelector(".stream-trans-content");
-                  if (contentEl) contentEl.textContent = currentFull;
-                  if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
-                }
+                _renderTxt(currentFull);
                 if (token && currentFull) {
                   speechQueue.feed(currentFull);
                 }
               },
               onComplete: (res) => {
+                _cancelTxtRaf();
                 this.removeStreamingBubble();
                 store.addMessage({
                   role,
@@ -3309,19 +3307,33 @@
           const speechLang = direction === "vi_to_hmong" ? "hmn" : "vi-VN";
           const speechQueue = translatorService.createStreamingSpeechQueue({ lang: speechLang, originalText: cleanInput });
           this._activeSpeechQueue = speechQueue;
+          let _vRafId = null;
+          let _vPending = null;
+          const _renderVoice = (full) => {
+            _vPending = full;
+            if (_vRafId !== null || !transEl) return;
+            _vRafId = requestAnimationFrame(() => {
+              _vRafId = null;
+              if (_vPending === null || !transEl) return;
+              const contentEl = transEl.querySelector(".stream-trans-content");
+              if (contentEl) contentEl.textContent = _vPending;
+              if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+            });
+          };
+          const _cancelVoiceRaf = () => {
+            if (_vRafId !== null) { cancelAnimationFrame(_vRafId); _vRafId = null; }
+            _vPending = null;
+          };
           try {
             await translatorService.translateStream(cleanInput, direction, {
               onToken: (token, currentFull) => {
-                if (transEl) {
-                  const contentEl = transEl.querySelector(".stream-trans-content");
-                  if (contentEl) contentEl.textContent = currentFull;
-                  if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
-                }
+                _renderVoice(currentFull);
                 if (token && currentFull) {
                   speechQueue.feed(currentFull);
                 }
               },
               onComplete: (res) => {
+                _cancelVoiceRaf();
                 this.removeStreamingBubble();
                 store.addMessage({
                   role,
