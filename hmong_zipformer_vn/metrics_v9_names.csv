@@ -1,0 +1,2 @@
+epoch,train_loss,train_simple_loss,train_pruned_loss,val_loss,val_wer_pct,val_word_acc_pct,val_cer_pct,val_char_acc_pct,lr
+1,0.12002,0.08715,0.07645,0.08717,7.13,92.87,4.57,95.43,1.93e-04

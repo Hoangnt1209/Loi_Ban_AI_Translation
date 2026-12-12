@@ -74,8 +74,8 @@ public class ZipformerEngineManager {
                 File lmFile = new File(zipformerDir, "mvn_rnn_lm_v2.int8.onnx");
                 File bpeVocabFile = new File(zipformerDir, "bpe.vocab");
                 File hotwordsFile = new File(zipformerDir, "hotwords.txt");
-                File oldStamp = new File(zipformerDir, "zipformer_v7_soup50.stamp");
-                File versionStamp = new File(zipformerDir, "zipformer_v8_soup50_nolm.stamp");
+                File oldStamp = new File(zipformerDir, "zipformer_v8_soup50_nolm.stamp");
+                File versionStamp = new File(zipformerDir, "zipformer_v9_soup50_nolm.stamp");
 
                 if (!versionStamp.exists()) {
                     copyValidatedAsset(context, modelAssets + "/encoder.int8.onnx", encoderFile, 40000000L);
@@ -87,7 +87,7 @@ public class ZipformerEngineManager {
                     if (bpeVocabFile.exists()) bpeVocabFile.delete();
                     if (oldStamp.exists()) oldStamp.delete();
                     try (FileOutputStream out = new FileOutputStream(versionStamp)) {
-                        out.write("v8_soup50_nolm".getBytes());
+                        out.write("v9_soup50_nolm".getBytes());
                     }
                 } else {
                     copyAssetIfNeeded(context, modelAssets + "/encoder.int8.onnx", encoderFile, 40000000L);
