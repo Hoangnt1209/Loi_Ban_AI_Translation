@@ -75,7 +75,8 @@ public class ZipformerEngineManager {
                 File bpeVocabFile = new File(zipformerDir, "bpe.vocab");
                 File hotwordsFile = new File(zipformerDir, "hotwords.txt");
                 File oldStamp = new File(zipformerDir, "zipformer_v8_soup50_nolm.stamp");
-                File versionStamp = new File(zipformerDir, "zipformer_v9_soup50_nolm.stamp");
+                File oldStamp9 = new File(zipformerDir, "zipformer_v9_soup50_nolm.stamp");
+                File versionStamp = new File(zipformerDir, "zipformer_v12_reverb_daw_soup50_nolm.stamp");
 
                 if (!versionStamp.exists()) {
                     copyValidatedAsset(context, modelAssets + "/encoder.int8.onnx", encoderFile, 40000000L);
@@ -86,8 +87,9 @@ public class ZipformerEngineManager {
                     if (hotwordsFile.exists()) hotwordsFile.delete();
                     if (bpeVocabFile.exists()) bpeVocabFile.delete();
                     if (oldStamp.exists()) oldStamp.delete();
+                    if (oldStamp9.exists()) oldStamp9.delete();
                     try (FileOutputStream out = new FileOutputStream(versionStamp)) {
-                        out.write("v9_soup50_nolm".getBytes());
+                        out.write("v12_reverb_daw_soup50_nolm".getBytes());
                     }
                 } else {
                     copyAssetIfNeeded(context, modelAssets + "/encoder.int8.onnx", encoderFile, 40000000L);
@@ -114,9 +116,9 @@ public class ZipformerEngineManager {
                 OnlineRecognizerConfig config = new OnlineRecognizerConfig();
                 config.setDecodingMethod("modified_beam_search");
                 config.setMaxActivePaths(4);
-                config.setBlankPenalty(0.40f);
+                config.setBlankPenalty(0.0f);
                 config.setModelConfig(modelConfig);
-                Log.i(TAG, "[*] Hmong ASR V8 Soup50 (modified_beam_search=4, blankPenalty=0.40, NO RNN-LM, 0 hotwords)");
+                Log.i(TAG, "[*] Hmong ASR V12 Reverb+Daw Soup50 (modified_beam_search=4, blankPenalty=0.00, NO RNN-LM, 0 hotwords)");
 
                 try {
                     recognizer = new OnlineRecognizer(null, config);
