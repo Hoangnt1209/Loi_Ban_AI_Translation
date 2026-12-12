@@ -1219,11 +1219,11 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
     }
 
     if (splitLen < 0) {
-      // Natural-prosody Early Flush: require >= 6 words before comma on chunk 1 (~2.0-2.6s audio cushion)
-      // so chunk 1 never cuts short greetings or finishes playing before chunk 2 is pre-synthesized in RAM;
-      // use >= 7 words on chunk 2+ so subsequent clauses flow naturally without mid-phrase breath pauses.
-      const minBeforeComma = firstFlag ? 6 : 7;
-      const minAfterComma = 2;
+      // Fast Zero-Rebuffering Early Flush (matches iOS 00939c2's 4-word comma threshold):
+      // skips 2-3 word greeting stubs ("Nhoz jông côx,"), flushes immediately at >= 4 words (+ 1 word after) on chunk 1
+      // and >= 6 words on chunk 2+ so voice starts ~0.9s after mic release without mid-phrase stalls.
+      const minBeforeComma = firstFlag ? 4 : 6;
+      const minAfterComma = 1;
       const clauseRe = /[,;:]+(?=\s+)/g;
       while ((m = clauseRe.exec(rem)) !== null) {
         const endIdx = m.index + m[0].length;
@@ -1234,6 +1234,23 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
         if (candWords.length >= minBeforeComma && afterWords.length >= minAfterComma) {
           splitLen = endIdx;
           break;
+        }
+      }
+    }
+
+    if (splitLen < 0 && firstFlag) {
+      // Name-safe unpunctuated early split: once >= 9 complete words arrive with no punctuation, split ONLY
+      // right before a lowercase natural clause starter (words 4..7) and NEVER next to a capitalized proper name.
+      const lastSpace = rem.lastIndexOf(' ');
+      const words = lastSpace > 0 ? [...rem.slice(0, lastSpace).matchAll(/\S+/g)] : [];
+      if (words.length >= 9) {
+        for (let i = 4; i <= Math.min(7, words.length - 3); i++) {
+          const tok = words[i][0];
+          const prev = words[i - 1][0];
+          if (!/^\p{Lu}/u.test(tok) && !/^\p{Lu}/u.test(prev) && NATURAL_FIRST_SPLIT_STARTERS.has(tok.toLowerCase())) {
+            splitLen = words[i - 1].index + prev.length;
+            break;
+          }
         }
       }
     }

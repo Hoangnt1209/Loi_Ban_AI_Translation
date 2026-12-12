@@ -81,24 +81,27 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         // 4. Chá»‰ xin quyá»n ghi Ã¢m microphone (KHÃ”NG nháº£y activity xin ALL_FILES)
         checkAndRequestAudioPermission();
 
-        // 5. Khởi động 4 AI Engine ngoại tuyến ngay lập tức
+        // 5. Khởi động 5 AI Engine ngoại tuyến có phân tầng để tránh 24 luồng tranh cache lúc nạp model (giảm ~4s thời gian mở app)
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
             new Thread(() -> {
-                Log.i(TAG, "[*] Bắt đầu khởi động các AI Engine ngoại tuyến...");
+                Log.i(TAG, "[*] Bắt đầu khởi động các AI Engine ngoại tuyến (staggered fast-boot)...");
                 try {
-                    // Ưu tiên nạp ASR tiếng Việt & Mông trước (~1s) để bấm Nói hoạt động ngay khi mở app
-                    ZipformerViEngineManager.init(getApplicationContext());
-                    ZipformerEngineManager.init(getApplicationContext());
-                    // Nạp Llama Server & TTS song song phía sau
+                    // Ưu tiên khởi chạy Llama Server trước (nặng nhất: 1.24GB + CPU_REPACK)
                     LlamaEngineManager.initAndStart(MainActivity.this);
-                    VitsPiperEngineManager.init(MainActivity.this);
-                    VitsPiperViEngineManager.init(MainActivity.this);
                     SpeechEndpointDetector.init(getAssets());
+                    // Chờ 350ms để Llama mmap/header xong rồi nạp nhóm ONNX 1 (VI ASR + Hmong TTS)
+                    try { Thread.sleep(350); } catch (InterruptedException ignored) {}
+                    ZipformerViEngineManager.init(getApplicationContext());
+                    VitsPiperEngineManager.init(MainActivity.this);
+                    // Chờ 350ms nạp nốt nhóm ONNX 2 (Hmong ASR + VI TTS) — không nghẽn L2/L3 cache
+                    try { Thread.sleep(350); } catch (InterruptedException ignored) {}
+                    ZipformerEngineManager.init(getApplicationContext());
+                    VitsPiperViEngineManager.init(MainActivity.this);
                 } catch (Exception ex) {
                     Log.e(TAG, "[!] Lỗi nạp AI Engine: " + ex.getMessage());
                 }
             }).start();
-        }, 50);
+        }, 30);
     }
 
     @Override

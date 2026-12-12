@@ -76,7 +76,7 @@ public class LlamaEngineManager {
     };
     private static final long MIN_MODEL_SIZE = 500000000L; // ~500 MB minimum valid size (Sailor2-1B Q4_K_M ~704 MB)
     private static final int SERVER_PORT = 8080;
-    private static final int STARTUP_POLLS = 120;
+    private static final int STARTUP_POLLS = 300;
 
     private static final class CpuTopology {
         final int totalCpus;
@@ -384,14 +384,14 @@ public class LlamaEngineManager {
                             // Process vẫn đang chạy bình thường
                         }
 
-                        Thread.sleep(500);
+                        Thread.sleep(150);
                         if (isServerHealthy(SERVER_PORT)) {
                             loadProgress = 90;
                             statusMessage = "Đang làm nóng bộ nhớ đệm AI...";
-                            Log.i(TAG, "LLM /health confirmed ready — running KV-cache warm-up before READY...");
+                            Log.i(TAG, "LLM /health confirmed ready — running 1-token KV-cache warm-up before READY...");
                             warmUpSystemPrompt(SERVER_PORT);
                             Log.i(TAG, "[✓] LLM backend ACTIVE: ARMv9 Big-Core CPU (-t " + topo.decodeThreads
-                                    + " mask=" + topo.decodeMaskHex + " -tb " + topo.batchThreads + " --poll 50)");
+                                    + " mask=" + topo.decodeMaskHex + " -tb " + topo.batchThreads + " --poll 50 --no-warmup)");
                             synchronized (LlamaEngineManager.class) {
                                 if (Thread.currentThread() != serverThread) return;
                                 dialogueAdapterReady = dialogueAdapter != null;
@@ -407,9 +407,9 @@ public class LlamaEngineManager {
                                 hasError = true;
                             }
                             return;
-                        } else if (i % 2 == 0) {
-                            loadProgress = Math.max(loadProgress, Math.min(86, 62 + i * 2));
-                            statusMessage = "Đang nạp AI vào RAM (" + (i / 2 + 1) + "s)...";
+                        } else if (i % 6 == 0) {
+                            loadProgress = Math.max(loadProgress, Math.min(86, 62 + (i / 3) * 2));
+                            statusMessage = "Đang nạp AI vào RAM (" + (i * 150 / 1000 + 1) + "s)...";
                         }
                     }
 
@@ -492,6 +492,7 @@ public class LlamaEngineManager {
         cmd.add("50");
         cmd.add("--flash-attn");
         cmd.add("on");
+        cmd.add("--no-warmup");
         cmd.add("--parallel");
         cmd.add("1");
         cmd.add("--n-predict");
@@ -739,7 +740,7 @@ public class LlamaEngineManager {
             conn.setReadTimeout(20000);
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-            String body = "{\"model\":\"local\",\"max_tokens\":4,\"temperature\":0.0,\"cache_prompt\":true,\"messages\":["
+            String body = "{\"model\":\"local\",\"max_tokens\":1,\"temperature\":0.0,\"cache_prompt\":true,\"messages\":["
                     + "{\"role\":\"system\",\"content\":\"Bạn là hệ thống dịch thuật song ngữ chính xác giữa tiếng Việt và tiếng Mông Việt Nam (Chữ Mông Việt Nam - MVN). Chỉ trả về bản dịch tự nhiên sang ngôn ngữ đích.\"},"
                     + "{\"role\":\"user\",\"content\":\"Dịch từ tiếng Việt sang tiếng Mông (Chữ Mông Việt Nam):\\nXin chào\"}"
                     + "]}";
@@ -807,19 +808,14 @@ public class LlamaEngineManager {
         for (int i = 0; i < n; i++) order[i] = i;
         java.util.Arrays.sort(order, (a, b) -> Long.compare(freqs[b], freqs[a]));
 
-        // Top performance cluster (>= 78% of max clock):
-        // - All-big-core SoCs (e.g. Dimensity 9400+ [2.4x4 A720, 3.3x3 X4, 3.73x1 X925], slowest core >= 2.35 GHz):
-        //   use 6 big cores (0xFC) for +12% decode bandwidth (~26-27 tok/s) while keeping 2x A720 free for Piper VITS + WebView.
-        // - Classic big.LITTLE SoCs (slowest cores < 2.35 GHz, e.g. Snapdragon 8 Gen 2 A510 2.02GHz & Gen 3 A520 2.27GHz): keep top 4 big cores (0xF0).
+        // Top performance cluster (strictly top 4 big/prime cores, e.g. Dimensity 9400+ [3x X4 3.3GHz + 1x X925 3.73GHz] = 0xF0):
+        // Avoids dragging X-class barriers down to 2.4GHz A720 speed AND leaves all 4 A720 cores 100% free for Piper VITS (4 threads) + WebView!
         long bigThreshold = (long) (maxFreq * 0.78);
         int bigCount = 0;
         for (int i = 0; i < n; i++) {
             if (freqs[order[i]] >= bigThreshold) bigCount++;
         }
-        boolean allBigCore = (n >= 8 && freqs[order[n - 1]] >= 2_350_000L);
-        int decodeThreads = allBigCore
-                ? 6
-                : Math.max(Math.min(4, n), Math.min(4, bigCount));
+        int decodeThreads = Math.max(Math.min(4, n), Math.min(4, bigCount));
         long decodeMask = 0L;
         for (int i = 0; i < decodeThreads; i++) {
             decodeMask |= (1L << order[i]);
