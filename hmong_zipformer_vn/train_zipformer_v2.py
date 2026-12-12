@@ -383,6 +383,130 @@ def apply_heavy_reverb_fbank_aug(feature: Tensor) -> Tensor:
         return x.to(feature.dtype)
 
 
+@torch.no_grad()
+def apply_v8_field_aug(feature: Tensor) -> Tensor:
+    """V8 Real-World Field & Multi-Speaker Generalization Aug:
+    - VTLN vocal-tract frequency warping (+/-9% mel warp) for unseen native Hmong speakers
+    - Guaranteed simultaneous Combo-Field-Hell (heavy room reverb K=75 + phone-mic bandpass +
+      colored non-stationary noise + extreme quiet -26dB gain)
+    - Comb-filter spectral notches simulating speaker-to-mic & room cavity resonances.
+    Runs strictly in FP32 with autocast disabled to guarantee zero FP16 underflow NaNs.
+    """
+    with torch.amp.autocast("cuda", enabled=False):
+        B, T, D = feature.shape
+        device = feature.device
+        x = feature.float().clone()
+        apply_mask = torch.rand(B, device=device) < 0.72
+        if not apply_mask.any():
+            return feature
+
+        idx = torch.nonzero(apply_mask, as_tuple=False).squeeze(-1)
+        n = idx.numel()
+        sub = x[idx]
+
+        # 1. VTLN Speaker Vocal-Tract Frequency Warp (55% of augmented -> unseen native voices)
+        vtln_mask = torch.rand(n, device=device) < 0.55
+        if vtln_mask.any():
+            v_idx = torch.nonzero(vtln_mask, as_tuple=False).squeeze(-1)
+            vn = v_idx.numel()
+            warp = torch.empty((vn, 1), device=device).uniform_(0.91, 1.09)
+            base_bins = torch.arange(D, device=device, dtype=torch.float32).unsqueeze(0)
+            src_pos = (base_bins * warp).clamp(0.0, float(D - 1) - 1e-4)
+            lo = src_pos.floor().long()
+            hi = (lo + 1).clamp(max=D - 1)
+            frac = (src_pos - lo.float()).unsqueeze(1)  # [vn, 1, D]
+            sv = sub[v_idx]  # [vn, T, D]
+            lo_exp = lo.unsqueeze(1).expand(vn, T, D)
+            hi_exp = hi.unsqueeze(1).expand(vn, T, D)
+            sub[v_idx] = sv.gather(2, lo_exp) * (1.0 - frac) + sv.gather(2, hi_exp) * frac
+
+        # Split augmented batch into 45% simultaneous Combo-Field-Hell vs 55% moderate field
+        is_combo = torch.rand(n, device=device) < 0.45
+
+        # 2. Causal room reverb (100% of combo, 55% of moderate)
+        rev_mask = is_combo | (torch.rand(n, device=device) < 0.55)
+        if rev_mask.any() and T > 32:
+            r_idx = torch.nonzero(rev_mask, as_tuple=False).squeeze(-1)
+            rn = r_idx.numel()
+            K = min(75, T - 1)
+            ks = torch.arange(K, device=device, dtype=torch.float32).unsqueeze(0)
+            heavy = (is_combo[r_idx] | (torch.rand(rn, device=device) < 0.50)).float().unsqueeze(1)
+            tau = heavy * torch.empty((rn, 1), device=device).uniform_(11.0, 26.0) + (1.0 - heavy) * torch.empty((rn, 1), device=device).uniform_(2.5, 9.5)
+            alpha = heavy * torch.empty((rn, 1), device=device).uniform_(0.35, 0.95) + (1.0 - heavy) * torch.empty((rn, 1), device=device).uniform_(0.08, 0.30)
+            ker = alpha * torch.exp(-ks / tau)
+            ker[:, 0] = 1.0
+            if K > 12:
+                t1 = torch.randint(2, 5, (rn,), device=device)
+                t2 = torch.randint(5, 9, (rn,), device=device)
+                t3 = torch.randint(8, 12, (rn,), device=device)
+                hs = heavy.squeeze(1)
+                ar = torch.arange(rn, device=device)
+                ker[ar, t1] = ker[ar, t1] + hs * torch.empty((rn,), device=device).uniform_(0.22, 0.58)
+                ker[ar, t2] = ker[ar, t2] + hs * torch.empty((rn,), device=device).uniform_(0.14, 0.38)
+                ker[ar, t3] = ker[ar, t3] + hs * torch.empty((rn,), device=device).uniform_(0.08, 0.25)
+            ker = ker / ker.sum(dim=1, keepdim=True).clamp(min=1e-6)
+            ker_flip = torch.flip(ker, dims=[1]).unsqueeze(1).expand(rn, D, K).reshape(rn * D, 1, K)
+            s_rev = sub[r_idx]
+            s_max = s_rev.amax(dim=(1, 2), keepdim=True)
+            eng = torch.exp((s_rev - s_max).clamp(min=-20.0, max=0.0))
+            eng_in = eng.transpose(1, 2).reshape(1, rn * D, T)
+            eng_pad = torch.nn.functional.pad(eng_in, (K - 1, 0), mode="replicate")
+            eng_out = torch.nn.functional.conv1d(eng_pad, ker_flip, groups=rn * D)
+            eng_out = eng_out.reshape(rn, D, T).transpose(1, 2)
+            sub[r_idx] = torch.log(eng_out.clamp(min=1e-7)) + s_max
+
+        # 3. Phone-mic / speaker-to-mic bandpass EQ (100% of combo, 75% of moderate)
+        eq_mask = is_combo | (torch.rand(n, device=device) < 0.75)
+        if eq_mask.any():
+            e_idx = torch.nonzero(eq_mask, as_tuple=False).squeeze(-1)
+            en = e_idx.numel()
+            bins = torch.arange(D, device=device, dtype=torch.float32)
+            bass_shape = ((15.0 - bins).clamp(min=0.0) / 15.0).pow(1.5).unsqueeze(0)
+            treb_shape = ((bins - 46.0).clamp(min=0.0) / 33.0).pow(1.5).unsqueeze(0)
+            tilt_shape = ((bins - 39.5) / 39.5).unsqueeze(0)
+            bass_db = torch.empty((en, 1), device=device).uniform_(0.5, 3.4)
+            treb_db = torch.empty((en, 1), device=device).uniform_(0.4, 2.6)
+            tilt = torch.empty((en, 1), device=device).uniform_(-0.6, 0.6)
+            eq_curve = -(bass_db * bass_shape) - (treb_db * treb_shape) + (tilt * tilt_shape)
+            sub[e_idx] = sub[e_idx] + eq_curve.unsqueeze(1)
+
+        # 4. Comb-filter spectral notch (35% of augmented -> mic cavity / room resonance)
+        notch_mask = torch.rand(n, device=device) < 0.35
+        if notch_mask.any():
+            nt_idx = torch.nonzero(notch_mask, as_tuple=False).squeeze(-1)
+            bins = torch.arange(D, device=device, dtype=torch.float32).unsqueeze(0)
+            ntn = nt_idx.numel()
+            center = torch.empty((ntn, 1), device=device).uniform_(12.0, 62.0)
+            sigma = torch.empty((ntn, 1), device=device).uniform_(1.8, 4.5)
+            depth = torch.empty((ntn, 1), device=device).uniform_(0.8, 3.0)
+            notch = -depth * torch.exp(-0.5 * ((bins - center) / sigma).pow(2))
+            sub[nt_idx] = sub[nt_idx] + notch.unsqueeze(1)
+
+        # 5. Non-stationary colored ambient noise (100% of combo, 35% of moderate)
+        nf_mask = is_combo | (torch.rand(n, device=device) < 0.35)
+        if nf_mask.any():
+            nf_idx = torch.nonzero(nf_mask, as_tuple=False).squeeze(-1)
+            nfn = nf_idx.numel()
+            s_nf = sub[nf_idx]
+            speech_lvl = s_nf.mean(dim=(1, 2), keepdim=True) + 0.5 * s_nf.std(dim=(1, 2), keepdim=True).clamp(min=0.1)
+            snr_nat = torch.empty((nfn, 1, 1), device=device).uniform_(-3.6, -0.5)
+            bins = torch.arange(D, device=device, dtype=torch.float32)
+            color_tilt = torch.empty((nfn, 1, 1), device=device).uniform_(-1.3, 0.5) * ((bins - 39.5) / 39.5).view(1, 1, D)
+            noise_base = speech_lvl + snr_nat + color_tilt
+            mod = torch.randn((nfn, max(2, T // 8), 1), device=device) * 0.50
+            mod = torch.nn.functional.interpolate(mod.transpose(1, 2), size=T, mode="linear", align_corners=False).transpose(1, 2)
+            noise_spec = (noise_base + mod).clamp(min=-20.0, max=10.0)
+            sub[nf_idx] = torch.logaddexp(s_nf, noise_spec)
+
+        # 6. Quiet / distant phone-mic gain shift (-26 dB to +4 dB -> -6.0 to +0.9 nat-log)
+        gain_shift = torch.empty((n, 1, 1), device=device).uniform_(-6.0, 0.9)
+        sub = sub + gain_shift
+
+        sub = torch.nan_to_num(sub, nan=0.0, posinf=12.0, neginf=-20.0)
+        x[idx] = sub.clamp(min=-20.0, max=12.0)
+        return x.to(feature.dtype)
+
+
 def compute_loss(
     params: AttributeDict,
     model: nn.Module,
@@ -392,7 +516,9 @@ def compute_loss(
 ) -> Tuple[Tensor, MetricsTracker]:
     device = next(model.parameters()).device
     feature = batch["inputs"].to(device)
-    if is_training and getattr(params, "enable_heavy_reverb_aug", False):
+    if is_training and getattr(params, "enable_v8_field_aug", False):
+        feature = apply_v8_field_aug(feature)
+    elif is_training and getattr(params, "enable_heavy_reverb_aug", False):
         feature = apply_heavy_reverb_fbank_aug(feature)
     elif is_training and getattr(params, "enable_phonemic_aug", False):
         feature = apply_phonemic_fbank_aug(feature)
@@ -612,6 +738,8 @@ def main():
                         help="Enable physically grounded phone-mic (quiet gain, bandpass EQ, causal RIR) fbank aug.")
     parser.add_argument("--enable-heavy-reverb-aug", action="store_true",
                         help="Enable V7 heavy concrete room reverb (RT60~0.7s) + colored noise + phone-mic combo aug.")
+    parser.add_argument("--enable-v8-field-aug", action="store_true",
+                        help="Enable V8 VTLN speaker warp + guaranteed simultaneous Combo-Field-Hell + comb-filter notch aug.")
     LibriSpeechAsrDataModule.add_arguments(parser)
 
     args = parser.parse_args()

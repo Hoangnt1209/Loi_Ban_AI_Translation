@@ -26,6 +26,7 @@ public class LlamaEngineManager {
     private static final String ROLE_MODEL = "hmong-sailor2-1b-attention-merge-q8_0.gguf";
     private static final String ROLE_ADAPTER = "hmong-sailor2-1b-family-lora-126-f16.gguf";
     private static final String[] BUNDLED_MODEL_CANDIDATES = new String[]{
+            "models/hmong-hy-mt3-1.8b-v38_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v37_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v37_wise55_q5km.gguf",
             "models/hmong-hy-mt3-1.8b-v36_wise55-imatrix-q5_k_m.gguf",
@@ -472,10 +473,15 @@ public class LlamaEngineManager {
         cmd.add("--port");
         cmd.add(Integer.toString(SERVER_PORT));
         cmd.add("-c");
-        cmd.add("1024");
+        cmd.add("512");
+        cmd.add("-b");
+        cmd.add("256");
+        cmd.add("-ub");
+        cmd.add("256");
         // Pure ARMv9 Big-Core CPU: pin decode strictly to top 4 big/prime cores (no slow-core barrier drag,
         // leaving mid/little cores free for parallel Piper VITS TTS), use all cores for fast prompt prefill,
-        // --poll 50 balances low barrier latency with cool thermals (no HyperOS thermal throttle), F16 KV fits in L2/L3.
+        // --poll 80 minimizes futex wake latency across 32 transformer layers on dedicated X-cores,
+        // -c 512 keeps 100% of F16 KV cache + scratchpad hot in L3/SLC for max Q5_K_M output tok/s!
         cmd.add("-t");
         cmd.add(Integer.toString(topo.decodeThreads));
         cmd.add("-tb");
@@ -489,10 +495,11 @@ public class LlamaEngineManager {
             cmd.add(topo.batchMaskHex);
         }
         cmd.add("--poll");
-        cmd.add("50");
+        cmd.add("80");
         cmd.add("--flash-attn");
         cmd.add("on");
         cmd.add("--no-warmup");
+        cmd.add("--no-webui");
         cmd.add("--parallel");
         cmd.add("1");
         cmd.add("--n-predict");
@@ -614,6 +621,8 @@ public class LlamaEngineManager {
 
         // 1. Quét tìm theo tên ưu tiên
         String[] preferredNames = new String[]{
+                "hmong-hy-mt3-1.8b-v38_wise55-imatrix-q5_k_m.gguf",
+                "hmong-hy-mt3-1.8b-v37_wise55-imatrix-q5_k_m.gguf",
                 "hmong-hy-mt3-1.8b-v34_wise55-imatrix-q5_k_m.gguf",
                 "hmong-hy-mt3-1.8b-v33_wise55-imatrix-q5_k_m.gguf",
                 "hmong-hy-mt3-1.8b-v32_wise55-imatrix-q5_k_m.gguf",
