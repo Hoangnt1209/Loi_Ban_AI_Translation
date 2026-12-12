@@ -88,6 +88,8 @@ public class VitsPiperEngineManager {
     private static final Pattern PCT_PATTERN = Pattern.compile("(\\d+)\\s*%");
     private static final Pattern DEC_PATTERN = Pattern.compile("(\\d+),(\\d+)");
     private static final Pattern INT_PATTERN = Pattern.compile("\\b(\\d{1,9})\\b");
+    // Voice-1 Piper TTS character G2P: written VOV4 'côx' is pronounced /kɔ˧˩/ ('cox', 140x in Voice-1 9h vs 0x 'côx')
+    private static final Pattern COX_G2P_PATTERN = Pattern.compile("(?<![\\p{L}\\p{N}_])côx(?![\\p{L}\\p{N}_])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final String[][] CASE_SENSITIVE_ACRONYM_RULES = new String[][]{
             {"\\bAI\\b", "ây, ai"},
@@ -364,6 +366,7 @@ public class VitsPiperEngineManager {
 
         // Replace remaining OOV symbols (/, parentheses, dashes between words) with clean pause commas
         s = s.replace("/", ", ").replace("(", ", ").replace(")", ", ").replace(" - ", ", ");
+        s = COX_G2P_PATTERN.matcher(s).replaceAll("cox");
         s = s.replaceAll("\\s*,\\s*,+", ", ").replaceAll("\\s+", " ").trim();
 
         return Normalizer.normalize(s.toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
