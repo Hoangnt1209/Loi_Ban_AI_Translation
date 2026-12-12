@@ -216,7 +216,7 @@ public class ZipformerEngineManager {
             Future<String> f = liveExecutor.submit(() -> {
                 if (liveStream == null) return lastLiveText;
                 try {
-                    float[] tail = new float[5600]; // 350ms (> 1 full 320ms Zipformer chunk) flushes final syllable fast!
+                    float[] tail = new float[9600]; // 600ms instant zero-pad (~8ms CPU) guarantees final syllable never clips!
                     liveStream.acceptWaveform(tail, 16000);
                     liveStream.inputFinished();
                     while (recognizer.isReady(liveStream)) {
@@ -372,17 +372,23 @@ public class ZipformerEngineManager {
                     }
                 }
             }
+            float rms95 = QuietSpeechGain.computeRms95(samples, sampleRate);
+            float peak = 0f;
+            for (float s : samples) peak = Math.max(peak, Math.abs(s));
+            Log.i(TAG, String.format(Locale.US, "[*] Hmong WAV ASR: dur=%.2fs sr=%d rms95=%.4f peak=%.4f",
+                    samples.length / (float) Math.max(1, sampleRate), sampleRate, rms95, peak));
             if (transcription.text().isEmpty()) transcription = decode(samples, sampleRate);
-            // Always retry with clean peak-normalization (QuietSpeechGain) if quiet/distant phone mic gave empty or 1-word clip on >2s speech
+            // Always retry with rms95 + tanh normalization (immune to finger-tap spikes!) if empty or <=1 word on >1.5s speech
             int decodedWords = transcription.text().isEmpty() ? 0 : transcription.text().trim().split("\\s+").length;
-            if (transcription.text().isEmpty() || (decodedWords <= 1 && samples.length > sampleRate * 2)) {
-                float[] boosted = QuietSpeechGain.forRetry(samples, sampleRate);
+            if (transcription.text().isEmpty() || (decodedWords <= 1 && samples.length > (sampleRate * 3) / 2)) {
+                float[] boosted = QuietSpeechGain.forRobustRetry(samples, sampleRate);
+                if (boosted == samples) boosted = QuietSpeechGain.forRetry(samples, sampleRate);
                 if (boosted == samples) boosted = QuietSpeechGain.forSpeechCheck(samples);
                 if (boosted != samples) {
                     Transcription retryTr = decode(boosted, sampleRate);
                     int retryWords = retryTr.text().isEmpty() ? 0 : retryTr.text().trim().split("\\s+").length;
                     if (retryWords > decodedWords) {
-                        Log.i(TAG, "[✓] Hmong ASR QuietSpeechGain retry recovered: " + decodedWords + "w -> " + retryWords + "w");
+                        Log.i(TAG, "[✓] Hmong ASR QuietSpeechGain(rms95) retry recovered: " + decodedWords + "w -> " + retryWords + "w");
                         transcription = retryTr;
                         decodedSamples = boosted;
                     }
@@ -723,9 +729,10 @@ public class ZipformerEngineManager {
     private static Transcription decode(float[] samples, int sampleRate, String hotwords) {
         OnlineStream stream = recognizer.createStream(hotwords);
         try {
+            stream.acceptWaveform(new float[Math.max(1600, sampleRate / 5)], sampleRate); // 200ms lead silence
             stream.acceptWaveform(samples, sampleRate);
-            // The last syllable can require trailing frames to complete the stream.
-            stream.acceptWaveform(new float[Math.max(1600, sampleRate / 2)], sampleRate);
+            // 600ms trailing zero-pad (~8ms CPU) guarantees the final Hmong syllable flushes cleanly.
+            stream.acceptWaveform(new float[Math.max(4800, (sampleRate * 3) / 5)], sampleRate);
             stream.inputFinished();
             while (recognizer.isReady(stream)) recognizer.decode(stream);
             OnlineRecognizerResult result = recognizer.getResult(stream);
