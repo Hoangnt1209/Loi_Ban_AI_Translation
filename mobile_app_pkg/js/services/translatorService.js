@@ -1219,10 +1219,10 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
     }
 
     if (splitLen < 0) {
-      // Zero-Rebuffering Early Flush: require >= 5 words before comma on chunk 1 (~1.6-2.2s audio cushion)
-      // so short greetings like "Nhoz jông côx," never finish playing before chunk 2 is synthesized;
-      // use >= 6 words on chunk 2+ so subsequent clauses stay compact and hit RAM pre-synth cache (wait=0ms).
-      const minBeforeComma = firstFlag ? 5 : 6;
+      // Natural-prosody Early Flush: require >= 6 words before comma on chunk 1 (~2.0-2.6s audio cushion)
+      // so chunk 1 never cuts short greetings or finishes playing before chunk 2 is pre-synthesized in RAM;
+      // use >= 7 words on chunk 2+ so subsequent clauses flow naturally without mid-phrase breath pauses.
+      const minBeforeComma = firstFlag ? 6 : 7;
       const minAfterComma = 2;
       const clauseRe = /[,;:]+(?=\s+)/g;
       while ((m = clauseRe.exec(rem)) !== null) {
@@ -1238,24 +1238,6 @@ function extractSpeakableChunks(fullText, consumedOffset = 0, lang = 'hmn', isFi
       }
     }
 
-    if (splitLen < 0 && firstFlag) {
-      // First piece without punctuation (voice run-ons): once 8 words are complete, prefer splitting right
-      // before a natural clause/phrase starter (words 4..7) so Piper VITS doesn't break mid-noun-phrase;
-      // fall back to the first 6 words if no starter appears, keeping low onset latency.
-      const lastSpace = rem.lastIndexOf(' ');
-      const words = lastSpace > 0 ? [...rem.slice(0, lastSpace).matchAll(/\S+/g)] : [];
-      if (words.length >= FIRST_CHUNK_WORDS_READY) {
-        let cutIdx = FIRST_CHUNK_WORDS - 1;
-        for (let i = 4; i <= Math.min(7, words.length - 2); i++) {
-          if (NATURAL_FIRST_SPLIT_STARTERS.has(words[i][0].toLowerCase())) {
-            cutIdx = i - 1;
-            break;
-          }
-        }
-        const w = words[cutIdx];
-        splitLen = w.index + w[0].length;
-      }
-    }
     if (splitLen < 0) {
       const lastSpace = rem.lastIndexOf(' ');
       if (lastSpace > 0) {

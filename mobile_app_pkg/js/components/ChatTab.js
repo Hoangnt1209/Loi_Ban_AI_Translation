@@ -548,21 +548,39 @@ export class ChatTab {
       : null;
     this._activeSpeechQueue = speechQueue;
 
+    let pendingRenderText = null;
+    let renderRafId = null;
+    const scheduleStreamRender = (text) => {
+      pendingRenderText = text;
+      if (renderRafId !== null || !transEl) return;
+      renderRafId = requestAnimationFrame(() => {
+        renderRafId = null;
+        if (pendingRenderText === null || !transEl) return;
+        const contentEl = transEl.querySelector('.stream-trans-content');
+        if (contentEl) contentEl.textContent = pendingRenderText;
+        if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+      });
+    };
+    const cancelStreamRender = () => {
+      if (renderRafId !== null) {
+        cancelAnimationFrame(renderRafId);
+        renderRafId = null;
+      }
+      pendingRenderText = null;
+    };
+
     try {
       await translatorService.translateStream(cleanText, direction, {
         fromVoice: revision?.fromVoice === true,
         contextHistory,
         onToken: (token, currentFull) => {
-          if (transEl) {
-            const contentEl = transEl.querySelector('.stream-trans-content');
-            if (contentEl) contentEl.textContent = currentFull;
-            if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
-          }
+          scheduleStreamRender(currentFull);
           if (speechQueue && token && currentFull) {
             speechQueue.feed(currentFull);
           }
         },
         onComplete: (res) => {
+          cancelStreamRender();
           this.removeStreamingBubble();
           const message = {
             role: role,
@@ -709,6 +727,26 @@ export class ChatTab {
       ? translatorService.createStreamingSpeechQueue({ lang: speechLang, originalText: cleanInput })
       : null;
     this._activeSpeechQueue = speechQueue;
+    let voiceRenderText = null;
+    let voiceRenderRafId = null;
+    const scheduleVoiceRender = (text) => {
+      voiceRenderText = text;
+      if (voiceRenderRafId !== null || !transEl) return;
+      voiceRenderRafId = requestAnimationFrame(() => {
+        voiceRenderRafId = null;
+        if (voiceRenderText === null || settled || !transEl) return;
+        const contentEl = transEl.querySelector('.stream-trans-content');
+        if (contentEl) contentEl.textContent = voiceRenderText;
+        if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+      });
+    };
+    const cancelVoiceRender = () => {
+      if (voiceRenderRafId !== null) {
+        cancelAnimationFrame(voiceRenderRafId);
+        voiceRenderRafId = null;
+      }
+      voiceRenderText = null;
+    };
     try {
       await Promise.race([timeout, translatorService.translateStream(cleanInput, direction, {
         fromVoice: true,
@@ -716,11 +754,7 @@ export class ChatTab {
         signal: controller.signal,
         onToken: (token, currentFull) => {
           if (settled) return;
-          if (transEl) {
-            const contentEl = transEl.querySelector('.stream-trans-content');
-            if (contentEl) contentEl.textContent = currentFull;
-            if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
-          }
+          scheduleVoiceRender(currentFull);
           if (speechQueue && token && currentFull) {
             speechQueue.feed(currentFull);
           }
@@ -728,6 +762,7 @@ export class ChatTab {
         onComplete: (res) => {
           if (settled) return;
           settled = true;
+          cancelVoiceRender();
           this.removeStreamingBubble();
           store.addMessage({
             role: role,

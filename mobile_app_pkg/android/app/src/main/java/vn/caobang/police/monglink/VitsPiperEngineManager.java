@@ -19,6 +19,7 @@ import java.io.InputStream;
 import java.text.Normalizer;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -57,6 +58,8 @@ public class VitsPiperEngineManager {
         return t;
     });
     private static final ConcurrentHashMap<String, Future<PcmClip>> PRE_SYNTH_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentLinkedQueue<String> PRE_SYNTH_ORDER = new ConcurrentLinkedQueue<>();
+    private static final int MAX_PRE_SYNTH_ENTRIES = 8;
 
     private static final class PcmClip {
         final short[] samples;
@@ -133,6 +136,17 @@ public class VitsPiperEngineManager {
             {"\\bVNĐ\\b", "đồng"},
             {"\\bVND\\b", "đồng"}
     };
+
+    private static final Pattern[] CASE_SENSITIVE_ACRONYM_PATTERNS = new Pattern[CASE_SENSITIVE_ACRONYM_RULES.length];
+    private static final Pattern[] ACRONYM_PATTERNS = new Pattern[ACRONYM_RULES.length];
+    static {
+        for (int i = 0; i < CASE_SENSITIVE_ACRONYM_RULES.length; i++) {
+            CASE_SENSITIVE_ACRONYM_PATTERNS[i] = Pattern.compile(CASE_SENSITIVE_ACRONYM_RULES[i][0]);
+        }
+        for (int i = 0; i < ACRONYM_RULES.length; i++) {
+            ACRONYM_PATTERNS[i] = Pattern.compile(ACRONYM_RULES[i][0], Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        }
+    }
 
     private static String hmongInt(int n) {
         if (n < 0) return "âm " + hmongInt(-n);
@@ -222,13 +236,13 @@ public class VitsPiperEngineManager {
     public static String prepareTextForPiper(String text) {
         if (text == null) return "";
         String s = Normalizer.normalize(text, Normalizer.Form.NFC).trim();
-        for (String[] rule : CASE_SENSITIVE_ACRONYM_RULES) {
-            s = Pattern.compile(rule[0])
-                    .matcher(s).replaceAll(Matcher.quoteReplacement(rule[1]));
+        for (int i = 0; i < CASE_SENSITIVE_ACRONYM_RULES.length; i++) {
+            s = CASE_SENSITIVE_ACRONYM_PATTERNS[i]
+                    .matcher(s).replaceAll(Matcher.quoteReplacement(CASE_SENSITIVE_ACRONYM_RULES[i][1]));
         }
-        for (String[] rule : ACRONYM_RULES) {
-            s = Pattern.compile(rule[0], Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE)
-                    .matcher(s).replaceAll(Matcher.quoteReplacement(rule[1]));
+        for (int i = 0; i < ACRONYM_RULES.length; i++) {
+            s = ACRONYM_PATTERNS[i]
+                    .matcher(s).replaceAll(Matcher.quoteReplacement(ACRONYM_RULES[i][1]));
         }
 
         // License plates FIRST (e.g. 11A-123.45, 11B1-456.78 -> grouped naturally)
@@ -422,6 +436,10 @@ public class VitsPiperEngineManager {
                 config.setModel(modelConfig);
 
                 vitsTts = new OfflineTts(null, config);
+                try {
+                    // Warm up ONNX Runtime memory arena & thread pool once at startup so turn 1 has zero cold penalty.
+                    vitsTts.generate(prepareTextForPiper("nhoz"), 0, 1.0f);
+                } catch (Throwable ignored) {}
                 isInitialized = true;
                 statusMessage = "Giọng đọc ngoại tuyến đã sẵn sàng";
                 Log.i(TAG, "[✓] VITS Piper Voice-1 ONNX Engine sẵn sàng! Sample rate: " + vitsTts.sampleRate() + "Hz");
@@ -472,8 +490,13 @@ public class VitsPiperEngineManager {
         if (!isReady() || text == null || text.trim().isEmpty()) return;
         final String key = buildCacheKey(text, rate, shortTail);
         if (PRE_SYNTH_CACHE.containsKey(key)) return;
-        if (PRE_SYNTH_CACHE.size() >= 6) {
-            PRE_SYNTH_CACHE.clear();
+        while (PRE_SYNTH_CACHE.size() >= MAX_PRE_SYNTH_ENTRIES) {
+            String oldest = PRE_SYNTH_ORDER.poll();
+            if (oldest == null) break;
+            Future<PcmClip> removed = PRE_SYNTH_CACHE.remove(oldest);
+            if (removed != null && !removed.isDone()) {
+                try { removed.cancel(false); } catch (Exception ignored) {}
+            }
         }
         Future<PcmClip> fut = PRE_SYNTH_EXECUTOR.submit(() -> {
             try {
@@ -484,6 +507,7 @@ public class VitsPiperEngineManager {
             }
         });
         PRE_SYNTH_CACHE.put(key, fut);
+        PRE_SYNTH_ORDER.offer(key);
     }
 
     public static boolean speakPhonetic(Context context, String text, float rate, Runnable onComplete) {
@@ -669,6 +693,7 @@ public class VitsPiperEngineManager {
             try { f.cancel(false); } catch (Exception ignored) {}
         }
         PRE_SYNTH_CACHE.clear();
+        PRE_SYNTH_ORDER.clear();
         stopPlaybackOnly();
     }
 
