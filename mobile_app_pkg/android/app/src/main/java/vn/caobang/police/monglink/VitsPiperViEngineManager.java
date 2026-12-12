@@ -17,6 +17,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -55,6 +56,8 @@ public class VitsPiperViEngineManager {
         return t;
     });
     private static final ConcurrentHashMap<String, Future<PcmClip>> PRE_SYNTH_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentLinkedQueue<String> PRE_SYNTH_ORDER = new ConcurrentLinkedQueue<>();
+    private static final int MAX_PRE_SYNTH_ENTRIES = 8;
 
     private static final class PcmClip {
         final short[] samples;
@@ -108,6 +111,10 @@ public class VitsPiperViEngineManager {
                 cfg.setModel(modelCfg);
 
                 vitsVi = new OfflineTts(null, cfg);
+                try {
+                    // Warm up ONNX Runtime memory arena & espeak-ng once at startup so turn 1 has zero cold penalty.
+                    vitsVi.generate("xin", 0, 1.0f);
+                } catch (Throwable ignored) {}
                 isInitialized = true;
                 statusMessage = "Giọng Nam Tiếng Việt Piper VITS sẵn sàng";
                 Log.i(TAG, "[✓] Piper VITS Tiếng Việt giọng Nam (diemdam) sẵn sàng!");
@@ -151,8 +158,13 @@ public class VitsPiperViEngineManager {
         if (!isReady() || text == null || text.trim().isEmpty()) return;
         final String key = buildCacheKey(text, speedRate, shortTail);
         if (PRE_SYNTH_CACHE.containsKey(key)) return;
-        if (PRE_SYNTH_CACHE.size() >= 6) {
-            PRE_SYNTH_CACHE.clear();
+        while (PRE_SYNTH_CACHE.size() >= MAX_PRE_SYNTH_ENTRIES) {
+            String oldest = PRE_SYNTH_ORDER.poll();
+            if (oldest == null) break;
+            Future<PcmClip> removed = PRE_SYNTH_CACHE.remove(oldest);
+            if (removed != null && !removed.isDone()) {
+                try { removed.cancel(false); } catch (Exception ignored) {}
+            }
         }
         Future<PcmClip> fut = PRE_SYNTH_EXECUTOR.submit(() -> {
             try {
@@ -163,6 +175,7 @@ public class VitsPiperViEngineManager {
             }
         });
         PRE_SYNTH_CACHE.put(key, fut);
+        PRE_SYNTH_ORDER.offer(key);
     }
 
     public static boolean speak(Context context, String text, float speedRate, Runnable onComplete) {
@@ -329,6 +342,7 @@ public class VitsPiperViEngineManager {
             try { f.cancel(false); } catch (Exception ignored) {}
         }
         PRE_SYNTH_CACHE.clear();
+        PRE_SYNTH_ORDER.clear();
         stopPlaybackOnly();
     }
 

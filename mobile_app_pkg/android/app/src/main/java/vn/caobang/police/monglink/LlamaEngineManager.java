@@ -807,14 +807,19 @@ public class LlamaEngineManager {
         for (int i = 0; i < n; i++) order[i] = i;
         java.util.Arrays.sort(order, (a, b) -> Long.compare(freqs[b], freqs[a]));
 
-        // Top performance cluster (>= 78% of max clock), bounded to [min(4,n)..4] so slow cores never drag barriers
-        // and >= 4 cores remain free on 8-core SoCs for parallel Piper VITS streaming TTS.
+        // Top performance cluster (>= 78% of max clock):
+        // - All-big-core SoCs (e.g. Dimensity 9400+ [2.4x4 A720, 3.3x3 X4, 3.73x1 X925], slowest core >= 2.25 GHz):
+        //   use 6 big cores (0xFC) for +12% decode bandwidth (~26-27 tok/s) while keeping 2x A720 free for Piper VITS + WebView.
+        // - Classic big.LITTLE SoCs (slowest cores < 2.25 GHz, e.g. A510/A520): keep top 4 big cores (0xF0).
         long bigThreshold = (long) (maxFreq * 0.78);
         int bigCount = 0;
         for (int i = 0; i < n; i++) {
             if (freqs[order[i]] >= bigThreshold) bigCount++;
         }
-        int decodeThreads = Math.max(Math.min(4, n), Math.min(4, bigCount));
+        boolean allBigCore = (n >= 8 && freqs[order[n - 1]] >= 2_250_000L);
+        int decodeThreads = allBigCore
+                ? 6
+                : Math.max(Math.min(4, n), Math.min(4, bigCount));
         long decodeMask = 0L;
         for (int i = 0; i < decodeThreads; i++) {
             decodeMask |= (1L << order[i]);

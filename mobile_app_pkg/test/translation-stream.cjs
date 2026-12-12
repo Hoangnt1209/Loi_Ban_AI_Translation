@@ -292,18 +292,30 @@ test('StreamingSpeechQueue handles 1-sentence intact, punctuated multi-sentence 
     'Côx puôk tưz đăng cir lơưv?',
   ]);
 
-  // 3. Unpunctuated ASR run-on: the first piece starts after 6 words (once 8 are complete),
-  //    the rest keeps the clause-starter rules ('hnuz no', 'côx puôk').
+  // 3. Unpunctuated ASR run-on: never chops short/medium phrases mid-sentence (prevents breathy pauses);
+  //    splits only at natural 2-word clause starters ('hnuz no', 'côx puôk') once >= 15 words accumulate.
   const spoken3 = [];
   const q3 = new StreamingSpeechQueue(async (text) => { spoken3.push(text); }, () => {}, { lang: 'hmn' });
   q3.feed('Nhoz jông cur zos công an tỉnh Cao ');
-  assert.deepEqual(spoken3, ['Nhoz jông cur zos công an']);
+  assert.deepEqual(spoken3, []);
   q3.feed('Nhoz jông cur zos công an tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID côx puôk tưz nênhs hênhr ');
   await q3.finish('Nhoz jông cur zos công an tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID côx puôk tưz nênhs hênhr');
   assert.deepEqual(spoken3, [
-    'Nhoz jông cur zos công an',
-    'tỉnh Cao Bằng hnuz no cur chơư côx đăng cir VNeID',
-    'côx puôk tưz nênhs hênhr',
+    'Nhoz jông cur zos công an tỉnh Cao Bằng',
+    'hnuz no cur chơư côx đăng cir VNeID côx puôk tưz nênhs hênhr',
+  ]);
+
+  // 3a. Punctuated clause with person name must NEVER cut mid-phrase before the comma
+  const spoken3a = [];
+  const q3a = new StreamingSpeechQueue(async (text) => { spoken3a.push(text); }, () => {}, { lang: 'hmn' });
+  q3a.feed('Nhoz jông cur luz bê hu uô Nguyễn Thành ');
+  assert.deepEqual(spoken3a, []);
+  q3a.feed('Nhoz jông cur luz bê hu uô Nguyễn Thành Hùng, côx puôk ');
+  assert.deepEqual(spoken3a, ['Nhoz jông cur luz bê hu uô Nguyễn Thành Hùng,']);
+  await q3a.finish('Nhoz jông cur luz bê hu uô Nguyễn Thành Hùng, côx puôk tuôx zênhv kriê txos côx tuk khênhx? Cur zos Võ Thành Bằng.');
+  assert.deepEqual(spoken3a, [
+    'Nhoz jông cur luz bê hu uô Nguyễn Thành Hùng,',
+    'côx puôk tuôx zênhv kriê txos côx tuk khênhx? Cur zos Võ Thành Bằng.',
   ]);
 
   // 3b. Short sentences (< 8 words, no comma) stay one intact utterance and keep the recorded-audio path.
