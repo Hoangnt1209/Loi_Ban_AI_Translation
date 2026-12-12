@@ -26,6 +26,7 @@ public class LlamaEngineManager {
     private static final String ROLE_MODEL = "hmong-sailor2-1b-attention-merge-q8_0.gguf";
     private static final String ROLE_ADAPTER = "hmong-sailor2-1b-family-lora-126-f16.gguf";
     private static final String[] BUNDLED_MODEL_CANDIDATES = new String[]{
+            "models/hmong-hy-mt3-1.8b-v40_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v39_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v38_wise55-imatrix-q5_k_m.gguf",
             "models/hmong-hy-mt3-1.8b-v37_wise55-imatrix-q5_k_m.gguf",
@@ -622,6 +623,7 @@ public class LlamaEngineManager {
 
         // 1. Quét tìm theo tên ưu tiên
         String[] preferredNames = new String[]{
+                "hmong-hy-mt3-1.8b-v40_wise55-imatrix-q5_k_m.gguf",
                 "hmong-hy-mt3-1.8b-v39_wise55-imatrix-q5_k_m.gguf",
                 "hmong-hy-mt3-1.8b-v38_wise55-imatrix-q5_k_m.gguf",
                 "hmong-hy-mt3-1.8b-v37_wise55-imatrix-q5_k_m.gguf",
@@ -788,13 +790,44 @@ public class LlamaEngineManager {
     }
 
     /**
-     * Dynamically detect top big/prime core cluster across any Android SoC:
-     * - Dimensity 9400+ [2.4x4, 3.3x3, 3.73x1] -> 4 big cores (cpu4..7, mask 0xF0), batch 8 cores (0xFF)
-     * - Snapdragon 8 Gen 2/3 [2.0x3, 2.8x4, 3.36x1] -> top 4 big cores (cpu4..7, mask 0xF0), batch 8 cores (0xFF)
-     * Leaves the remaining mid/little cores completely uncontended for parallel Piper VITS TTS + Zipformer ASR!
+     * Read the exact CPU bitmask permitted by Android's cpuset (/proc/self/status -> Cpus_allowed_list).
+     * HyperOS often restricts foreground/normal apps to 4 of 8 cores; exceeding allowedCpus causes
+     * ggml barrier spinlock contention (decode collapses from ~21 to 0.3 tok/s!).
+     */
+    private static long readAllowedCpuMask(int totalCpus) {
+        long fullMask = (totalCpus >= 63) ? -1L : ((1L << totalCpus) - 1L);
+        try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader("/proc/self/status"))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (!line.startsWith("Cpus_allowed_list:")) continue;
+                long mask = 0L;
+                for (String part : line.substring(line.indexOf(':') + 1).trim().split(",")) {
+                    String s = part.trim();
+                    if (s.isEmpty()) continue;
+                    String[] range = s.split("-");
+                    int lo = Integer.parseInt(range[0].trim());
+                    int hi = range.length > 1 ? Integer.parseInt(range[1].trim()) : lo;
+                    for (int c = Math.max(0, lo); c <= Math.min(totalCpus - 1, hi); c++) {
+                        mask |= (1L << c);
+                    }
+                }
+                if (mask != 0L) return mask;
+            }
+        } catch (Exception ignored) {
+        }
+        return fullMask;
+    }
+
+    /**
+     * Dynamically detect top big/prime core cluster INSIDE the app's allowed cpuset:
+     * - Full 8-core cpuset (e.g. Game Turbo / Performance): top 4 big/prime cores for decode, up to 6 for batch;
+     *   leaves 2-4 cores 100% free for Piper VITS TTS + Zipformer ASR + WebView.
+     * - Restricted 4-core cpuset (e.g. HyperOS default): uses -t 3 -tb 3 strictly inside Cpus_allowed_list,
+     *   leaving 1 full core uncontended for Live ASR, Piper TTS & UI (prevents 21 -> 0.3 tok/s collapse!).
      */
     private static CpuTopology detectCpuTopology(int totalCpus) {
         int n = Math.max(1, Math.min(totalCpus, 32));
+        long allowedMask = readAllowedCpuMask(n);
         long[] freqs = new long[n];
         long maxFreq = 0L;
         for (int i = 0; i < n; i++) {
@@ -805,37 +838,52 @@ public class LlamaEngineManager {
                 if (line != null) {
                     long khz = Long.parseLong(line.trim());
                     freqs[i] = khz;
-                    if (khz > maxFreq) maxFreq = khz;
+                    if (((allowedMask & (1L << i)) != 0L) && khz > maxFreq) maxFreq = khz;
                 }
             } catch (Exception ignored) {}
         }
+        java.util.List<Integer> allowedCores = new java.util.ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            if ((allowedMask & (1L << i)) != 0L) allowedCores.add(i);
+        }
+        if (allowedCores.isEmpty()) {
+            for (int i = 0; i < n; i++) allowedCores.add(i);
+        }
+        int allowedCount = allowedCores.size();
         if (maxFreq <= 0L) {
-            int dt = Math.min(4, n);
-            int bt = Math.min(8, n);
+            int dt = Math.max(2, Math.min(4, allowedCount - 1));
+            int bt = (allowedCount <= 5) ? dt : Math.min(6, allowedCount - 1);
             return new CpuTopology(n, dt, bt, null, null);
         }
-        // Sort core indices descending by max frequency
-        Integer[] order = new Integer[n];
-        for (int i = 0; i < n; i++) order[i] = i;
-        java.util.Arrays.sort(order, (a, b) -> Long.compare(freqs[b], freqs[a]));
+        allowedCores.sort((a, b) -> Long.compare(freqs[b], freqs[a]));
 
-        // Top performance cluster (strictly top 4 big/prime cores, e.g. Dimensity 9400+ [3x X4 3.3GHz + 1x X925 3.73GHz] = 0xF0):
-        // Avoids dragging X-class barriers down to 2.4GHz A720 speed AND leaves all 4 A720 cores 100% free for Piper VITS (4 threads) + WebView!
         long bigThreshold = (long) (maxFreq * 0.78);
-        int bigCount = 0;
-        for (int i = 0; i < n; i++) {
-            if (freqs[order[i]] >= bigThreshold) bigCount++;
+        int bigAllowed = 0;
+        for (int c : allowedCores) {
+            if (freqs[c] >= bigThreshold) bigAllowed++;
         }
-        int decodeThreads = Math.max(Math.min(4, n), Math.min(4, bigCount));
+        int maxSafeThreads = Math.max(1, allowedCount - 1);
+        int decodeThreads;
+        int batchThreads;
+        if (allowedCount <= 5) {
+            // Restricted cpuset (e.g. HyperOS 4 cores): fit strictly inside cpuset with 1 core free for ASR/TTS/UI
+            decodeThreads = Math.max(2, Math.min(4, maxSafeThreads));
+            batchThreads = decodeThreads;
+        } else {
+            // Full 6-8 core cpuset: top 4 big/prime cores for decode, up to 6 for batch (never exceeds allowed-1)
+            decodeThreads = Math.max(2, Math.min(4, Math.min(Math.max(4, bigAllowed), maxSafeThreads)));
+            batchThreads = Math.max(decodeThreads, Math.min(6, maxSafeThreads));
+        }
         long decodeMask = 0L;
-        for (int i = 0; i < decodeThreads; i++) {
-            decodeMask |= (1L << order[i]);
+        for (int i = 0; i < Math.min(decodeThreads, allowedCount); i++) {
+            decodeMask |= (1L << allowedCores.get(i));
         }
-        int batchThreads = Math.min(8, n);
         long batchMask = 0L;
-        for (int i = 0; i < batchThreads; i++) {
-            batchMask |= (1L << order[i]);
+        for (int i = 0; i < Math.min(batchThreads, allowedCount); i++) {
+            batchMask |= (1L << allowedCores.get(i));
         }
+        Log.i(TAG, "[*] Cpuset-aware topology: total=" + n + ", allowed=" + allowedCount
+                + " (0x" + Long.toHexString(allowedMask) + "), bigAllowed=" + bigAllowed);
         return new CpuTopology(
                 n,
                 decodeThreads,
