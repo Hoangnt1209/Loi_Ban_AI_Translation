@@ -436,13 +436,17 @@ public class VitsPiperEngineManager {
                 config.setModel(modelConfig);
 
                 vitsTts = new OfflineTts(null, config);
-                try {
-                    // Warm up ONNX Runtime memory arena & thread pool once at startup so turn 1 has zero cold penalty.
-                    vitsTts.generate(prepareTextForPiper("nhoz"), 0, 1.0f);
-                } catch (Throwable ignored) {}
                 isInitialized = true;
                 statusMessage = "Giọng đọc ngoại tuyến đã sẵn sàng";
                 Log.i(TAG, "[✓] VITS Piper Voice-1 ONNX Engine sẵn sàng! Sample rate: " + vitsTts.sampleRate() + "Hz");
+                // Warm up ONNX Runtime arena asynchronously AFTER marking READY so splash never stalls!
+                PRE_SYNTH_EXECUTOR.submit(() -> {
+                    synchronized (SYNTH_LOCK) {
+                        try {
+                            if (vitsTts != null) vitsTts.generate(prepareTextForPiper("nhoz"), 0, 1.0f);
+                        } catch (Throwable ignored) {}
+                    }
+                });
             } catch (Throwable e) {
                 hasError = true;
                 isInitialized = true;

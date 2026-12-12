@@ -1479,8 +1479,8 @@
             }
           }
           if (splitLen < 0) {
-            const minBeforeComma = firstFlag ? 6 : 7;
-            const minAfterComma = 2;
+            const minBeforeComma = firstFlag ? 4 : 6;
+            const minAfterComma = 1;
             const clauseRe = /[,;:]+(?=\s+)/g;
             while ((m = clauseRe.exec(rem)) !== null) {
               const endIdx = m.index + m[0].length;
@@ -1491,6 +1491,20 @@
               if (candWords.length >= minBeforeComma && afterWords.length >= minAfterComma) {
                 splitLen = endIdx;
                 break;
+              }
+            }
+          }
+          if (splitLen < 0 && firstFlag) {
+            const lastSpace = rem.lastIndexOf(" ");
+            const words = lastSpace > 0 ? [...rem.slice(0, lastSpace).matchAll(/\S+/g)] : [];
+            if (words.length >= 9) {
+              for (let i = 4; i <= Math.min(7, words.length - 3); i++) {
+                const tok = words[i][0];
+                const prev = words[i - 1][0];
+                if (!/^\p{Lu}/u.test(tok) && !/^\p{Lu}/u.test(prev) && NATURAL_FIRST_SPLIT_STARTERS.has(tok.toLowerCase())) {
+                  splitLen = words[i - 1].index + prev.length;
+                  break;
+                }
               }
             }
           }

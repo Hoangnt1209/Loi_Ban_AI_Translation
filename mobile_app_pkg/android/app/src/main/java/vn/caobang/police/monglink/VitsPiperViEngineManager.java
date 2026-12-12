@@ -111,13 +111,17 @@ public class VitsPiperViEngineManager {
                 cfg.setModel(modelCfg);
 
                 vitsVi = new OfflineTts(null, cfg);
-                try {
-                    // Warm up ONNX Runtime memory arena & espeak-ng once at startup so turn 1 has zero cold penalty.
-                    vitsVi.generate("xin", 0, 1.0f);
-                } catch (Throwable ignored) {}
                 isInitialized = true;
                 statusMessage = "Giọng Nam Tiếng Việt Piper VITS sẵn sàng";
                 Log.i(TAG, "[✓] Piper VITS Tiếng Việt giọng Nam (diemdam) sẵn sàng!");
+                // Warm up ONNX Runtime arena asynchronously AFTER marking READY so splash never stalls!
+                PRE_SYNTH_EXECUTOR.submit(() -> {
+                    synchronized (SYNTH_LOCK) {
+                        try {
+                            if (vitsVi != null) vitsVi.generate("xin", 0, 1.0f);
+                        } catch (Throwable ignored) {}
+                    }
+                });
             } catch (Throwable e) {
                 hasError = true;
                 isInitialized = true;
