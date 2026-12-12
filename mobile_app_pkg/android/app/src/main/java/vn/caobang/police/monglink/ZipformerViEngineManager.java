@@ -16,12 +16,24 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class ZipformerViEngineManager {
     private static final String TAG = "ZipformerViEngineManager";
     private static final String STREAMING_STAMP = "zipformer_vi_streaming_6000h_c16_v4.stamp";
     private static volatile OnlineRecognizer recognizer = null;
     private static OnlineStream liveStream = null;
+    private static final ExecutorService liveExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "LoiBan-ViAsrLive");
+        t.setPriority(Thread.NORM_PRIORITY);
+        return t;
+    });
+    private static final AtomicLong liveSessionSeq = new AtomicLong(0L);
+    private static volatile String lastLiveText = "";
     public static volatile boolean isInitialized = false;
     private static volatile boolean isInitializing = false;
     public static volatile boolean hasError = false;
@@ -102,67 +114,100 @@ public class ZipformerViEngineManager {
         return isInitialized && recognizer != null;
     }
 
-    public static synchronized boolean startLiveStream() {
+    public static boolean startLiveStream() {
         if (!isReady()) return false;
-        if (liveStream != null) {
-            try { liveStream.release(); } catch (Throwable ignored) {}
-            liveStream = null;
-        }
+        final long sid = liveSessionSeq.incrementAndGet();
+        lastLiveText = "";
         try {
-            liveStream = recognizer.createStream("");
-            if (liveStream != null) {
-                // Feed 200ms leading silence (matching transcribeWavBase64 & iOS Engines.swift) so opening syllable never clips
-                liveStream.acceptWaveform(new float[3200], 16000);
-            }
-            return liveStream != null;
+            Future<Boolean> f = liveExecutor.submit(() -> {
+                if (liveStream != null) {
+                    try { liveStream.release(); } catch (Throwable ignored) {}
+                    liveStream = null;
+                }
+                if (liveSessionSeq.get() != sid) return false;
+                try {
+                    liveStream = recognizer.createStream("");
+                    if (liveStream != null) {
+                        // Feed 200ms leading silence so opening syllable never clips
+                        liveStream.acceptWaveform(new float[3200], 16000);
+                    }
+                    return liveStream != null;
+                } catch (Throwable e) {
+                    Log.e(TAG, "[!] startLiveStream failed: " + e.getMessage(), e);
+                    return false;
+                }
+            });
+            return f.get(1500, TimeUnit.MILLISECONDS);
         } catch (Throwable e) {
-            Log.e(TAG, "[!] startLiveStream failed: " + e.getMessage(), e);
+            Log.e(TAG, "[!] startLiveStream timeout/err: " + e.getMessage(), e);
             return false;
         }
     }
 
-    public static synchronized String feedLivePcmBase64(String base64Pcm) {
-        if (!isReady() || liveStream == null || base64Pcm == null || base64Pcm.isEmpty()) return "";
-        try {
-            float[] samples = decodePcm16Base64(base64Pcm);
-            if (samples.length == 0) return "";
-            liveStream.acceptWaveform(samples, 16000);
-            while (recognizer.isReady(liveStream)) {
-                recognizer.decode(liveStream);
+    /** Non-blocking async PCM enqueue (< 0.2ms on JS thread) so WebView mic capture NEVER drops frames! */
+    public static String feedLivePcmBase64(String base64Pcm) {
+        if (!isReady() || base64Pcm == null || base64Pcm.isEmpty()) return lastLiveText;
+        final long sid = liveSessionSeq.get();
+        liveExecutor.execute(() -> {
+            if (liveSessionSeq.get() != sid || liveStream == null || !isReady()) return;
+            try {
+                float[] samples = decodePcm16Base64(base64Pcm);
+                if (samples.length == 0) return;
+                liveStream.acceptWaveform(samples, 16000);
+                while (recognizer.isReady(liveStream)) {
+                    recognizer.decode(liveStream);
+                }
+                OnlineRecognizerResult res = recognizer.getResult(liveStream);
+                String txt = cleanViText(res != null ? res.getText() : "");
+                if (!txt.isEmpty()) lastLiveText = txt;
+            } catch (Throwable e) {
+                Log.w(TAG, "[!] feedLivePcmBase64 error: " + e.getMessage());
             }
-            OnlineRecognizerResult res = recognizer.getResult(liveStream);
-            return cleanViText(res != null ? res.getText() : "");
+        });
+        return lastLiveText;
+    }
+
+    public static String finishLiveStream() {
+        if (!isReady()) return "";
+        final long sid = liveSessionSeq.get();
+        try {
+            Future<String> f = liveExecutor.submit(() -> {
+                if (liveStream == null) return lastLiveText;
+                try {
+                    float[] tail = new float[5600]; // 350ms (> 1 full 320ms Zipformer chunk) flushes final syllable fast!
+                    liveStream.acceptWaveform(tail, 16000);
+                    liveStream.inputFinished();
+                    while (recognizer.isReady(liveStream)) {
+                        recognizer.decode(liveStream);
+                    }
+                    OnlineRecognizerResult res = recognizer.getResult(liveStream);
+                    String txt = cleanViText(res != null ? res.getText() : "");
+                    if (liveSessionSeq.get() == sid) lastLiveText = txt;
+                    return txt;
+                } catch (Throwable e) {
+                    Log.w(TAG, "[!] finishLiveStream error: " + e.getMessage());
+                    return lastLiveText;
+                } finally {
+                    try { liveStream.release(); } catch (Throwable ignored) {}
+                    liveStream = null;
+                }
+            });
+            return f.get(4000, TimeUnit.MILLISECONDS);
         } catch (Throwable e) {
-            Log.w(TAG, "[!] feedLivePcmBase64 error: " + e.getMessage());
-            return "";
+            Log.w(TAG, "[!] finishLiveStream timeout/err: " + e.getMessage());
+            return lastLiveText;
         }
     }
 
-    public static synchronized String finishLiveStream() {
-        if (!isReady() || liveStream == null) return "";
-        try {
-            float[] tail = new float[8000]; // 0.5s tail silence
-            liveStream.acceptWaveform(tail, 16000);
-            liveStream.inputFinished();
-            while (recognizer.isReady(liveStream)) {
-                recognizer.decode(liveStream);
+    public static void cancelLiveStream() {
+        liveSessionSeq.incrementAndGet();
+        lastLiveText = "";
+        liveExecutor.execute(() -> {
+            if (liveStream != null) {
+                try { liveStream.release(); } catch (Throwable ignored) {}
+                liveStream = null;
             }
-            OnlineRecognizerResult res = recognizer.getResult(liveStream);
-            return cleanViText(res != null ? res.getText() : "");
-        } catch (Throwable e) {
-            Log.w(TAG, "[!] finishLiveStream error: " + e.getMessage());
-            return "";
-        } finally {
-            try { liveStream.release(); } catch (Throwable ignored) {}
-            liveStream = null;
-        }
-    }
-
-    public static synchronized void cancelLiveStream() {
-        if (liveStream != null) {
-            try { liveStream.release(); } catch (Throwable ignored) {}
-            liveStream = null;
-        }
+        });
     }
 
     public static synchronized String transcribeWavBase64(Context context, String base64Wav) {
@@ -200,6 +245,29 @@ public class ZipformerViEngineManager {
             }
             OnlineRecognizerResult res = recognizer.getResult(stream);
             String text = cleanViText(res != null ? res.getText() : "");
+            int viWords = text.isEmpty() ? 0 : text.trim().split("\\s+").length;
+            if ((text.isEmpty() || (viWords <= 1 && samples.length > sr * 2)) && samples.length > 0) {
+                float[] boosted = QuietSpeechGain.forRetry(samples, sr);
+                if (boosted == samples) boosted = QuietSpeechGain.forSpeechCheck(samples);
+                if (boosted != samples) {
+                    try { stream.release(); } catch (Throwable ignored) {}
+                    stream = recognizer.createStream("");
+                    stream.acceptWaveform(lead, sr);
+                    stream.acceptWaveform(boosted, sr);
+                    stream.acceptWaveform(tail, sr);
+                    stream.inputFinished();
+                    while (recognizer.isReady(stream)) {
+                        recognizer.decode(stream);
+                    }
+                    OnlineRecognizerResult res2 = recognizer.getResult(stream);
+                    String text2 = cleanViText(res2 != null ? res2.getText() : "");
+                    int viWords2 = text2.isEmpty() ? 0 : text2.trim().split("\\s+").length;
+                    if (viWords2 > viWords) {
+                        text = text2;
+                        Log.i(TAG, "[✓] Streaming VI ASR (QuietSpeechGain retry): \"" + text + "\"");
+                    }
+                }
+            }
             Log.i(TAG, "[✓] Streaming VI ASR kết quả: \"" + text + "\"");
             return text;
         } catch (Throwable e) {

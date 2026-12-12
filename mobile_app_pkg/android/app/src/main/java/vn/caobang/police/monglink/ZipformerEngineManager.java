@@ -23,6 +23,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
 
 public class ZipformerEngineManager {
@@ -32,6 +37,13 @@ public class ZipformerEngineManager {
     private record LeadRetry(String expected, int milliseconds) {}
     private static volatile OnlineRecognizer recognizer = null;
     private static OnlineStream liveStream = null;
+    private static final ExecutorService liveExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "LoiBan-HmongAsrLive");
+        t.setPriority(Thread.NORM_PRIORITY);
+        return t;
+    });
+    private static final AtomicLong liveSessionSeq = new AtomicLong(0L);
+    private static volatile String lastLiveText = "";
     private static boolean supportsInlineHotwords;
     public static volatile boolean isInitialized = false;
     private static volatile boolean isInitializing = false;
@@ -62,34 +74,31 @@ public class ZipformerEngineManager {
                 File lmFile = new File(zipformerDir, "mvn_rnn_lm_v2.int8.onnx");
                 File bpeVocabFile = new File(zipformerDir, "bpe.vocab");
                 File hotwordsFile = new File(zipformerDir, "hotwords.txt");
-                File versionStamp = new File(zipformerDir, "zipformer_v7_soup50.stamp");
+                File oldStamp = new File(zipformerDir, "zipformer_v7_soup50.stamp");
+                File versionStamp = new File(zipformerDir, "zipformer_v8_soup50_nolm.stamp");
 
                 if (!versionStamp.exists()) {
                     copyValidatedAsset(context, modelAssets + "/encoder.int8.onnx", encoderFile, 40000000L);
                     copyValidatedAsset(context, modelAssets + "/decoder.int8.onnx", decoderFile, 150000L);
                     copyValidatedAsset(context, modelAssets + "/joiner.int8.onnx", joinerFile, 80000L);
                     copyValidatedAsset(context, modelAssets + "/tokens.txt", tokensFile, 1000L);
-                    if (assetExists(context, modelAssets + "/mvn_rnn_lm_v2.int8.onnx")) {
-                        copyValidatedAsset(context, modelAssets + "/mvn_rnn_lm_v2.int8.onnx", lmFile, 1000000L);
-                    }
+                    if (lmFile.exists()) lmFile.delete();
                     if (hotwordsFile.exists()) hotwordsFile.delete();
                     if (bpeVocabFile.exists()) bpeVocabFile.delete();
+                    if (oldStamp.exists()) oldStamp.delete();
                     try (FileOutputStream out = new FileOutputStream(versionStamp)) {
-                        out.write("v7_soup50_rnnlm_v2".getBytes());
+                        out.write("v8_soup50_nolm".getBytes());
                     }
                 } else {
                     copyAssetIfNeeded(context, modelAssets + "/encoder.int8.onnx", encoderFile, 40000000L);
                     copyAssetIfNeeded(context, modelAssets + "/decoder.int8.onnx", decoderFile, 150000L);
                     copyAssetIfNeeded(context, modelAssets + "/joiner.int8.onnx", joinerFile, 80000L);
                     copyAssetIfNeeded(context, modelAssets + "/tokens.txt", tokensFile, 1000L);
-                    if (assetExists(context, modelAssets + "/mvn_rnn_lm_v2.int8.onnx")) {
-                        copyAssetIfNeeded(context, modelAssets + "/mvn_rnn_lm_v2.int8.onnx", lmFile, 1000000L);
-                    }
                 }
 
-                // ASR V7 Soup50 + RNN-LM v2 (blank_penalty=0.40): pure neural decoding, ZERO hotwords!
+                // ASR V8 Soup50 (VTLN + Combo-Field-Hell) pure neural decoding: NO RNN-LM (1.8x faster, 0/20 silence halluc,
+                // +3.1w/clip recall on real outdoor interviews; matches iOS Engines.swift) & ZERO hotwords!
                 boolean hasHotwords = false;
-                boolean hasRnnLm = lmFile.exists() && lmFile.length() > 1000000L;
 
                 OnlineTransducerModelConfig transducerConfig = new OnlineTransducerModelConfig();
                 transducerConfig.setEncoder(encoderFile.getAbsolutePath());
@@ -106,14 +115,8 @@ public class ZipformerEngineManager {
                 config.setDecodingMethod("modified_beam_search");
                 config.setMaxActivePaths(4);
                 config.setBlankPenalty(0.40f);
-                if (hasRnnLm) {
-                    OnlineLMConfig lmConfig = new OnlineLMConfig();
-                    lmConfig.setModel(lmFile.getAbsolutePath());
-                    lmConfig.setScale(0.15f);
-                    config.setLmConfig(lmConfig);
-                    Log.i(TAG, "[*] Đã gắn RNN-LM v2 (scale=0.15, blankPenalty=0.40)");
-                }
                 config.setModelConfig(modelConfig);
+                Log.i(TAG, "[*] Hmong ASR V8 Soup50 (modified_beam_search=4, blankPenalty=0.40, NO RNN-LM, 0 hotwords)");
 
                 try {
                     recognizer = new OnlineRecognizer(null, config);
@@ -149,69 +152,104 @@ public class ZipformerEngineManager {
         return isInitialized && recognizer != null;
     }
 
-    public static synchronized boolean startLiveStream() {
+    public static boolean startLiveStream() {
         if (!isReady()) return false;
-        if (liveStream != null) {
-            try { liveStream.release(); } catch (Throwable ignored) {}
-            liveStream = null;
-        }
+        final long sid = liveSessionSeq.incrementAndGet();
+        lastLiveText = "";
         try {
-            liveStream = recognizer.createStream("");
-            return liveStream != null;
+            Future<Boolean> f = liveExecutor.submit(() -> {
+                if (liveStream != null) {
+                    try { liveStream.release(); } catch (Throwable ignored) {}
+                    liveStream = null;
+                }
+                if (liveSessionSeq.get() != sid) return false;
+                try {
+                    liveStream = recognizer.createStream("");
+                    if (liveStream != null) {
+                        // Feed 200ms leading silence so opening Hmong syllable never clips!
+                        liveStream.acceptWaveform(new float[3200], 16000);
+                    }
+                    return liveStream != null;
+                } catch (Throwable e) {
+                    Log.e(TAG, "[!] Hmong startLiveStream failed: " + e.getMessage(), e);
+                    return false;
+                }
+            });
+            return f.get(1500, TimeUnit.MILLISECONDS);
         } catch (Throwable e) {
-            Log.e(TAG, "[!] Hmong startLiveStream failed: " + e.getMessage(), e);
+            Log.e(TAG, "[!] Hmong startLiveStream timeout/err: " + e.getMessage(), e);
             return false;
         }
     }
 
-    public static synchronized String feedLivePcmBase64(String base64Pcm) {
-        if (!isReady() || liveStream == null || base64Pcm == null || base64Pcm.isEmpty()) return "";
-        try {
-            byte[] bytes = Base64.decode(base64Pcm, Base64.DEFAULT);
-            int n = bytes.length / 2;
-            if (n == 0) return "";
-            float[] samples = new float[n];
-            java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN);
-            for (int i = 0; i < n; i++) samples[i] = bb.getShort() / 32768.0f;
-            liveStream.acceptWaveform(samples, 16000);
-            while (recognizer.isReady(liveStream)) {
-                recognizer.decode(liveStream);
+    /** Non-blocking async PCM enqueue (< 0.2ms on JS thread) so WebView mic capture NEVER drops frames! */
+    public static String feedLivePcmBase64(String base64Pcm) {
+        if (!isReady() || base64Pcm == null || base64Pcm.isEmpty()) return lastLiveText;
+        final long sid = liveSessionSeq.get();
+        liveExecutor.execute(() -> {
+            if (liveSessionSeq.get() != sid || liveStream == null || !isReady()) return;
+            try {
+                byte[] bytes = Base64.decode(base64Pcm, Base64.DEFAULT);
+                int n = bytes.length / 2;
+                if (n == 0) return;
+                float[] samples = new float[n];
+                java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+                for (int i = 0; i < n; i++) samples[i] = bb.getShort() / 32768.0f;
+                liveStream.acceptWaveform(samples, 16000);
+                while (recognizer.isReady(liveStream)) {
+                    recognizer.decode(liveStream);
+                }
+                OnlineRecognizerResult res = recognizer.getResult(liveStream);
+                String txt = res != null && res.getText() != null ? res.getText().trim().replaceAll("\\s+", " ") : "";
+                if (!txt.isEmpty()) lastLiveText = txt;
+            } catch (Throwable e) {
+                Log.w(TAG, "[!] Hmong feedLivePcmBase64 error: " + e.getMessage());
             }
-            OnlineRecognizerResult res = recognizer.getResult(liveStream);
-            String txt = res != null && res.getText() != null ? res.getText().trim() : "";
-            return txt.replaceAll("\\s+", " ");
+        });
+        return lastLiveText;
+    }
+
+    public static String finishLiveStream() {
+        if (!isReady()) return "";
+        final long sid = liveSessionSeq.get();
+        try {
+            Future<String> f = liveExecutor.submit(() -> {
+                if (liveStream == null) return lastLiveText;
+                try {
+                    float[] tail = new float[5600]; // 350ms (> 1 full 320ms Zipformer chunk) flushes final syllable fast!
+                    liveStream.acceptWaveform(tail, 16000);
+                    liveStream.inputFinished();
+                    while (recognizer.isReady(liveStream)) {
+                        recognizer.decode(liveStream);
+                    }
+                    OnlineRecognizerResult res = recognizer.getResult(liveStream);
+                    String txt = res != null && res.getText() != null ? res.getText().trim().replaceAll("\\s+", " ") : "";
+                    if (liveSessionSeq.get() == sid) lastLiveText = txt;
+                    return txt;
+                } catch (Throwable e) {
+                    Log.w(TAG, "[!] Hmong finishLiveStream error: " + e.getMessage());
+                    return lastLiveText;
+                } finally {
+                    try { liveStream.release(); } catch (Throwable ignored) {}
+                    liveStream = null;
+                }
+            });
+            return f.get(4000, TimeUnit.MILLISECONDS);
         } catch (Throwable e) {
-            Log.w(TAG, "[!] Hmong feedLivePcmBase64 error: " + e.getMessage());
-            return "";
+            Log.w(TAG, "[!] Hmong finishLiveStream timeout/err: " + e.getMessage());
+            return lastLiveText;
         }
     }
 
-    public static synchronized String finishLiveStream() {
-        if (!isReady() || liveStream == null) return "";
-        try {
-            float[] tail = new float[8000];
-            liveStream.acceptWaveform(tail, 16000);
-            liveStream.inputFinished();
-            while (recognizer.isReady(liveStream)) {
-                recognizer.decode(liveStream);
+    public static void cancelLiveStream() {
+        liveSessionSeq.incrementAndGet();
+        lastLiveText = "";
+        liveExecutor.execute(() -> {
+            if (liveStream != null) {
+                try { liveStream.release(); } catch (Throwable ignored) {}
+                liveStream = null;
             }
-            OnlineRecognizerResult res = recognizer.getResult(liveStream);
-            String txt = res != null && res.getText() != null ? res.getText().trim() : "";
-            return txt.replaceAll("\\s+", " ");
-        } catch (Throwable e) {
-            Log.w(TAG, "[!] Hmong finishLiveStream error: " + e.getMessage());
-            return "";
-        } finally {
-            try { liveStream.release(); } catch (Throwable ignored) {}
-            liveStream = null;
-        }
-    }
-
-    public static synchronized void cancelLiveStream() {
-        if (liveStream != null) {
-            try { liveStream.release(); } catch (Throwable ignored) {}
-            liveStream = null;
-        }
+        });
     }
 
     record Transcription(String text, boolean needsReview, String suggestion, boolean nameNeedsReview,
@@ -335,11 +373,19 @@ public class ZipformerEngineManager {
                 }
             }
             if (transcription.text().isEmpty()) transcription = decode(samples, sampleRate);
-            if (BuildConfig.ENABLE_QUIET_ASR_RETRY && transcription.text().isEmpty()) {
+            // Always retry with clean peak-normalization (QuietSpeechGain) if quiet/distant phone mic gave empty or 1-word clip on >2s speech
+            int decodedWords = transcription.text().isEmpty() ? 0 : transcription.text().trim().split("\\s+").length;
+            if (transcription.text().isEmpty() || (decodedWords <= 1 && samples.length > sampleRate * 2)) {
                 float[] boosted = QuietSpeechGain.forRetry(samples, sampleRate);
+                if (boosted == samples) boosted = QuietSpeechGain.forSpeechCheck(samples);
                 if (boosted != samples) {
-                    transcription = decode(boosted, sampleRate);
-                    decodedSamples = boosted;
+                    Transcription retryTr = decode(boosted, sampleRate);
+                    int retryWords = retryTr.text().isEmpty() ? 0 : retryTr.text().trim().split("\\s+").length;
+                    if (retryWords > decodedWords) {
+                        Log.i(TAG, "[✓] Hmong ASR QuietSpeechGain retry recovered: " + decodedWords + "w -> " + retryWords + "w");
+                        transcription = retryTr;
+                        decodedSamples = boosted;
+                    }
                 }
             }
 

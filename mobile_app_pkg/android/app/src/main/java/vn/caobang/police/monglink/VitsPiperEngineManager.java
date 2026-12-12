@@ -651,8 +651,8 @@ public class VitsPiperEngineManager {
             }
             final int totalFrames = clip.samples.length;
             int offset = 0;
-            final int chunk = 2048;
             while (offset < totalFrames && myGen == PLAYBACK_GEN.get()) {
+                int chunk = (offset == 0) ? 1024 : 2048; // Fast 46ms first DMA push for instant audio onset
                 int toWrite = Math.min(chunk, totalFrames - offset);
                 int written = track.write(clip.samples, offset, toWrite, AudioTrack.WRITE_BLOCKING);
                 if (written <= 0) break;

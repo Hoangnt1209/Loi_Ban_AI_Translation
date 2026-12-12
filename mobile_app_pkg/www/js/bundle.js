@@ -688,6 +688,79 @@
       { role: "user", content: instruction }
     ];
   }
+  function splitIntoTranslationChunks(text, maxWords = 34) {
+    const clean = (text || "").trim().replace(/\s+/g, " ");
+    if (!clean) return [];
+    const totalWords = clean.split(/\s+/).length;
+    if (totalWords <= maxWords) return [clean];
+    const sentences = clean.split(/(?<=[.!?;\n])\s+/).map((s) => s.trim()).filter(Boolean);
+    const chunks = [];
+    const hardLimit = Math.max(maxWords + 6, 40);
+    const CLAUSE_STARTERS = new Set([
+      "và", "nhưng", "nên", "vì", "để", "còn", "thì", "khi", "nếu", "hoặc", "hay",
+      "thiêz", "taz", "viv", "chiê", "mak", "thâuv", "đhâu", "lok", "hnuz", "nhiv"
+    ]);
+    const splitLongUnpunctuated = (str) => {
+      const words = str.split(/\s+/);
+      const out = [];
+      let start = 0;
+      while (start < words.length) {
+        const rem = words.length - start;
+        if (rem <= hardLimit) {
+          out.push(words.slice(start).join(" "));
+          break;
+        }
+        let splitAt = -1;
+        const searchHi = Math.min(words.length - 6, start + maxWords + 2);
+        const searchLo = Math.max(start + 14, start + maxWords - 12);
+        for (let i = searchHi; i >= searchLo; i--) {
+          if (CLAUSE_STARTERS.has(words[i].toLowerCase().replace(/^[,.;:!?]+|[,.;:!?]+$/g, ""))) {
+            splitAt = i;
+            break;
+          }
+        }
+        if (splitAt < 0) splitAt = start + maxWords;
+        out.push(words.slice(start, splitAt).join(" "));
+        start = splitAt;
+      }
+      return out;
+    };
+    for (const sent of sentences) {
+      if (sent.split(/\s+/).length <= maxWords) {
+        chunks.push(sent);
+        continue;
+      }
+      const commaParts = sent.split(/,\s+/).map((p) => p.trim()).filter(Boolean);
+      let buf = "";
+      for (const part of commaParts) {
+        const candidate = buf ? `${buf}, ${part}` : part;
+        if (candidate.split(/\s+/).length <= maxWords) {
+          buf = candidate;
+        } else {
+          if (buf) chunks.push(buf);
+          if (part.split(/\s+/).length <= hardLimit) {
+            buf = part;
+          } else {
+            chunks.push(...splitLongUnpunctuated(part));
+            buf = "";
+          }
+        }
+      }
+      if (buf) chunks.push(buf);
+    }
+    const merged = [];
+    for (const ch of chunks) {
+      if (merged.length > 0 && ch.split(/\s+/).length < 6) {
+        const prev = merged[merged.length - 1];
+        if (prev.split(/\s+/).length + ch.split(/\s+/).length <= hardLimit) {
+          merged[merged.length - 1] = /[.!?;]$/.test(prev) ? `${prev} ${ch}` : `${prev}, ${ch}`;
+          continue;
+        }
+      }
+      merged.push(ch);
+    }
+    return merged.length > 0 ? merged : [clean];
+  }
   function cleanLlamaTranslationOutput(raw) {
     if (!raw) return "";
     let cleaned = raw.replace(/^(Dịch từ tiếng Việt sang tiếng Mông|Dịch từ tiếng Mông sang tiếng Việt|Dịch sang tiếng Mông|Dịch sang tiếng Việt|Bản dịch|Chữ Mông Việt Nam|MVN|Tiếng Mông RPA|Hmong RPA|Hmong|RPA|Translation):\s*/i, "").trim();
@@ -805,35 +878,41 @@
           }
           const webBridge = window.AndroidLlama && window.AndroidLlama._isWebMock ? window.AndroidLlama : null;
           const llamaServerUrls = webBridge ? [webBridge.apiUrl("/v1/chat/completions")] : typeof window.AndroidLlama !== "undefined" ? ["http://127.0.0.1:8080/v1/chat/completions"] : [];
-          const messages = buildQwenMessages(normalized, direction);
+          const chunks = splitIntoTranslationChunks(normalized, 34);
           for (const lUrl of llamaServerUrls) {
             try {
-              const controller = new AbortController();
-              const timeoutId = setTimeout(() => controller.abort(), webBridge ? 6e4 : 8e3);
-              const res = await fetch(lUrl, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  messages,
-                  max_tokens: 256,
-                  temperature: 0.0,
-                  repeat_penalty: 1.05
-                }),
-                signal: controller.signal
-              });
-              clearTimeout(timeoutId);
-              if (res.ok) {
+              const translatedParts = [];
+              let allOk = true;
+              for (const chunk of chunks) {
+                const messages = buildQwenMessages(chunk, direction);
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), webBridge ? 6e4 : 12e3);
+                const res = await fetch(lUrl, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    messages,
+                    max_tokens: 256,
+                    temperature: 0.0,
+                    repeat_penalty: 1.05,
+                    cache_prompt: true
+                  }),
+                  signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                if (!res.ok) { allOk = false; break; }
                 const data = await res.json();
-                let rawOutput = data?.choices?.[0]?.message?.content || "";
-                const cleanTranslation = cleanLlamaTranslationOutput(rawOutput);
-                if (cleanTranslation) {
-                  return {
-                    original: normalized,
-                    translation: cleanTranslation,
-                    isHmongTranslation: direction === "vi_to_hmong",
-                    source: "native_on_device_ai"
-                  };
-                }
+                const cleanPart = cleanLlamaTranslationOutput(data?.choices?.[0]?.message?.content || "");
+                if (!cleanPart) { allOk = false; break; }
+                translatedParts.push(cleanPart);
+              }
+              if (allOk && translatedParts.length > 0) {
+                return {
+                  original: normalized,
+                  translation: translatedParts.join(" ").replace(/\s+/g, " ").trim(),
+                  isHmongTranslation: direction === "vi_to_hmong",
+                  source: "native_on_device_ai"
+                };
               }
             } catch (e) {
             }
@@ -905,7 +984,7 @@
           }
           const isRealAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
           const llamaServerUrls = !isRealAndroid && window.AndroidLlama && window.AndroidLlama._isWebMock ? [window.AndroidLlama.apiUrl("/v1/chat/completions")] : isRealAndroid || typeof window.AndroidLlama !== "undefined" ? ["http://127.0.0.1:8080/v1/chat/completions"] : [];
-          const messages = buildQwenMessages(normalized, direction);
+          const chunks = splitIntoTranslationChunks(normalized, 34);
           for (const lUrl of llamaServerUrls) {
             let attempts = 0;
             const maxAttempts = 15;
@@ -913,28 +992,33 @@
             while (attempts < maxAttempts) {
               attempts++;
               try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 12e3);
-                const res = await fetch(lUrl, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    messages,
-                    max_tokens: 256,
-                    temperature: 0.0,
-                    repeat_penalty: 1.05,
-                    cache_prompt: true,
-                    stream: true
-                  }),
-                  signal: controller.signal
-                });
-                clearTimeout(timeoutId);
-                if (res.ok && res.body) {
+                let accTranslated = "";
+                let allChunksOk = true;
+                for (let ci = 0; ci < chunks.length; ci++) {
+                  const messages = buildQwenMessages(chunks[ci], direction);
+                  const controller = new AbortController();
+                  const timeoutId = setTimeout(() => controller.abort(), 14e3);
+                  const res = await fetch(lUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      messages,
+                      max_tokens: 256,
+                      temperature: 0.0,
+                      repeat_penalty: 1.05,
+                      cache_prompt: true,
+                      stream: true
+                    }),
+                    signal: controller.signal
+                  });
+                  clearTimeout(timeoutId);
+                  if (!res.ok || !res.body) { allChunksOk = false; break; }
                   streamSucceeded = true;
                   const reader = res.body.getReader();
                   const decoder = new TextDecoder("utf-8");
                   let buffer = "";
-                  let fullOutput = "";
+                  let chunkOutput = "";
+                  const prefix = accTranslated ? accTranslated + " " : "";
                   while (true) {
                     const { done, value } = await reader.read();
                     if (done) break;
@@ -949,25 +1033,28 @@
                         const json = JSON.parse(trimmed.slice(5).trim());
                         const content = json.choices?.[0]?.delta?.content;
                         if (content) {
-                          fullOutput += content;
-                          let display = cleanLlamaTranslationOutput(fullOutput);
-                          onToken(content, display.trim());
+                          chunkOutput += content;
+                          const display = (prefix + cleanLlamaTranslationOutput(chunkOutput)).trim();
+                          onToken(content, display);
                         }
                       } catch (e) {
                       }
                     }
                   }
-                  let finalClean = cleanLlamaTranslationOutput(fullOutput);
-                  if (finalClean) {
-                    const result = {
-                      original: normalized,
-                      translation: finalClean,
-                      isHmongTranslation: direction === "vi_to_hmong",
-                      source: "native_on_device_ai"
-                    };
-                    onComplete(result);
-                    return result;
+                  const cleanChunk = cleanLlamaTranslationOutput(chunkOutput);
+                  if (cleanChunk) {
+                    accTranslated = (prefix + cleanChunk).trim();
                   }
+                }
+                if (allChunksOk && accTranslated) {
+                  const result = {
+                    original: normalized,
+                    translation: accTranslated,
+                    isHmongTranslation: direction === "vi_to_hmong",
+                    source: "native_on_device_ai"
+                  };
+                  onComplete(result);
+                  return result;
                 }
               } catch (e) {
                 const isAndroid = typeof window.AndroidLlama !== "undefined" && !window.AndroidLlama._isWebMock;
@@ -2180,6 +2267,7 @@
           this.pcmChunks = [];
           this.startTime = Date.now();
           this.hasSpoken = false;
+          this._speechFrames = 0;
           this.lastSpeechTime = Date.now();
           this.onAutoStopCallback = onAutoStop;
           this.onPcmChunkCallback = onPcmChunk;
@@ -2193,10 +2281,12 @@
                 this.isRecording = false;
                 return false;
               }
+              // Disable browser echoCancellation & noiseSuppression: TTS is already stopped before recording,
+              // and Chromium AEC/NS aggressively suppresses tonal Hmong consonants & natural room/speaker voices!
               this.mediaStream = await navigator.mediaDevices.getUserMedia({
                 audio: {
-                  echoCancellation: true,
-                  noiseSuppression: true,
+                  echoCancellation: false,
+                  noiseSuppression: false,
                   autoGainControl: true
                 }
               });
@@ -2242,12 +2332,15 @@
                 }
                 const rms = Math.sqrt(sum / input.length);
                 const now = Date.now();
-                if (rms > 0.018) {
-                  this.hasSpoken = true;
-                  this.lastSpeechTime = now;
-                } else if (this.hasSpoken && now - this.lastSpeechTime > 750) {
+                if (rms > 0.010) {
+                  if (rms > 0.012) {
+                    this._speechFrames = (this._speechFrames || 0) + 1;
+                    if (this._speechFrames >= 2) this.hasSpoken = true;
+                  }
+                  if (this.hasSpoken) this.lastSpeechTime = now;
+                } else if (this.hasSpoken && now - this.lastSpeechTime > 1400) {
                   if (this.onAutoStopCallback && this.isRecording) {
-                    console.log("[VAD] Ph\xE1t hi\u1EC7n ng\u01B0ng n\xF3i (0.75s im l\u1EB7ng), t\u1EF1 \u0111\u1ED9ng g\u1EEDi d\u1ECBch!");
+                    console.log("[VAD] Ph\xE1t hi\u1EC7n ng\u01B0ng n\xF3i (1.4s im l\u1EB7ng), t\u1EF1 \u0111\u1ED9ng g\u1EEDi d\u1ECBch!");
                     const cb = this.onAutoStopCallback;
                     this.onAutoStopCallback = null;
                     cb();
@@ -2325,7 +2418,7 @@
           this.cleanupStream();
           this.pcmChunks = [];
         }
-        async stop() {
+        async stop({ skipWav = false } = {}) {
           if (!this.isRecording) return null;
           this.isRecording = false;
           this.onAutoStopCallback = null;
@@ -2338,8 +2431,8 @@
             this.startPromise = null;
           }
           const elapsed = Date.now() - this.startTime;
-          if (elapsed < 350) {
-            await new Promise((r) => setTimeout(r, 350 - elapsed));
+          if (elapsed < 220) {
+            await new Promise((r) => setTimeout(r, 220 - elapsed));
           }
           if (this.animationFrameId) {
             cancelAnimationFrame(this.animationFrameId);
@@ -2348,16 +2441,25 @@
           this.cleanupNodes();
           this.flushLivePcm();
           const currentSampleRate = this.audioContext ? this.audioContext.sampleRate : 44100;
+          this._lastSampleRate = currentSampleRate;
           this.cleanupStream();
           if (this.audioContext && this.audioContext.state !== "closed") {
             const ctxToClose = this.audioContext;
             this.audioContext = null;
-            await Promise.race([
-              ctxToClose.close().catch(() => {}),
-              new Promise((r) => setTimeout(r, 120))
-            ]);
+            // Close AudioContext asynchronously so stop -> finishLiveAsr -> LLM has 0ms teardown stall!
+            ctxToClose.close().catch(() => {});
           }
-          if (this.pcmChunks.length === 0) {
+          let totalSamples = 0;
+          for (let c of this.pcmChunks) totalSamples += c.length;
+          this._lastDurationSec = totalSamples / Math.max(8000, currentSampleRate);
+          if (skipWav) {
+            return null;
+          }
+          return this.buildLastWavBlob();
+        }
+        buildLastWavBlob() {
+          const currentSampleRate = this._lastSampleRate || 44100;
+          if (!this.pcmChunks || this.pcmChunks.length === 0) {
             console.warn("[!] AudioRecorder: Kh\xF4ng thu nh\u1EADn \u0111\u01B0\u1EE3c m\u1EABu \xE2m thanh n\xE0o");
             return null;
           }
@@ -3491,7 +3593,8 @@
           if (this.usingWebSpeech) {
             webSpeechPromise = webSpeechService.stop();
           }
-          const audioBlob = await audioRecorder.stop();
+          const useFastLiveStop = Boolean(this._liveAsrActive && typeof window.AndroidLlama?.finishLiveAsr === "function");
+          let audioBlob = await audioRecorder.stop({ skipWav: useFastLiveStop });
           if (this.waveformCanvas) {
             this.waveformCanvas.clear();
           }
@@ -3509,8 +3612,19 @@
             if ((!recognizedText || recognizedText.trim().length === 0) && webSpeechPromise) {
               recognizedText = await webSpeechPromise;
             }
-            if (!recognizedText || recognizedText.trim().length === 0) {
-              recognizedText = await translatorService.transcribe(audioBlob, direction);
+            const liveWords = recognizedText ? recognizedText.trim().split(/\s+/).filter(Boolean).length : 0;
+            const wavDurationSec = audioRecorder._lastDurationSec || (audioBlob && audioBlob.size > 44 ? (audioBlob.size - 44) / 32000 : 0);
+            // Lazy full-WAV fallback (+ QuietSpeechGain in native engine) ONLY if live stream returned empty OR truncated on >2.2s speech!
+            if (!recognizedText || recognizedText.trim().length === 0 || (wavDurationSec > 2.2 && liveWords <= 2)) {
+              if (!audioBlob) audioBlob = audioRecorder.buildLastWavBlob();
+              if (audioBlob) {
+                const wavText = await translatorService.transcribe(audioBlob, direction);
+                const wavWords = wavText ? wavText.trim().split(/\s+/).filter(Boolean).length : 0;
+                if (wavWords > liveWords) {
+                  console.log(`[ASR] Full-WAV fallback improved transcript: ${liveWords}w -> ${wavWords}w`);
+                  recognizedText = wavText;
+                }
+              }
             }
             if (recognizedText && direction === "vi_to_hmong") {
               recognizedText = normalizeInputCase(recognizedText);
