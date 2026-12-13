@@ -1,0 +1,592 @@
+[
+  {
+    "id": "aud2_01",
+    "category": "colloquial_asr_short_m2v",
+    "direction": "mvn_to_vi",
+    "src": "nhoz jôngs canr bôv",
+    "expected_vi": "Xin chào cán bộ.",
+    "must_contain_any": [["chào", "xin chào"], ["cán bộ"]],
+    "must_not_contain": ["rừng", "ngủ ngon", "bác sĩ"]
+  },
+  {
+    "id": "aud2_02",
+    "category": "colloquial_asr_short_m2v",
+    "direction": "mvn_to_vi",
+    "src": "nhoz jôngv tix lâus",
+    "expected_vi": "Chào anh.",
+    "must_contain_any": [["chào", "xin chào"], ["anh"]],
+    "must_not_contain": ["rừng", "ngủ ngon", "chị", "bác"]
+  },
+  {
+    "id": "aud2_03",
+    "category": "colloquial_asr_short_m2v",
+    "direction": "mvn_to_vi",
+    "src": "uô tsâuk canr bôv hênhr",
+    "expected_vi": "Cảm ơn cán bộ rất nhiều.",
+    "must_contain_any": [["cảm ơn", "cám ơn"], ["cán bộ"]],
+    "must_not_contain": ["trâu", "sâu", "chào", "xin lỗi"]
+  },
+  {
+    "id": "aud2_04",
+    "category": "colloquial_asr_short_m2v",
+    "direction": "mvn_to_vi",
+    "src": "côx tror lok jôngs",
+    "expected_vi": "Bạn về bình an nhé.",
+    "must_contain_any": ["về bình an", "về cẩn thận", "về mạnh giỏi", "về an toàn", "về tốt", "đi bình an", "đi cẩn thận"],
+    "must_not_contain": ["rừng", "ngủ ngon"]
+  },
+  {
+    "id": "aud2_05",
+    "category": "colloquial_asr_short_m2v",
+    "direction": "mvn_to_vi",
+    "src": "cur tsik pâus lo co",
+    "expected_vi": "Tôi không biết chuyện đó.",
+    "must_contain_any": ["không biết", "chưa biết", "chẳng biết"],
+    "must_not_contain": ["biết rồi", "rõ rồi", "nói dối"]
+  },
+  {
+    "id": "aud2_06",
+    "category": "colloquial_asr_short_m2v",
+    "direction": "mvn_to_vi",
+    "src": "zos lơưs canr bôv",
+    "expected_vi": "Đúng rồi cán bộ.",
+    "must_contain_any": [["đúng rồi", "phải rồi", "đúng vậy", "chính xác"], ["cán bộ"]],
+    "must_not_contain": ["sai", "không phải"]
+  },
+  {
+    "id": "aud2_07",
+    "category": "colloquial_asr_short_m2v",
+    "direction": "mvn_to_vi",
+    "src": "tâu lơưr uô tsâus",
+    "expected_vi": "Được rồi, cảm ơn.",
+    "must_contain_any": [["được rồi", "xong rồi", "ổn rồi"], ["cảm ơn", "cám ơn"]],
+    "must_not_contain": ["không được", "chưa được", "trâu"]
+  },
+  {
+    "id": "aud2_08",
+    "category": "colloquial_asr_short_m2v",
+    "direction": "mvn_to_vi",
+    "src": "cur tsi tâu hâuk đêx",
+    "expected_vi": "Tôi chưa uống nước.",
+    "must_contain_any": [["chưa"], ["uống"], ["nước"]],
+    "must_not_contain": ["đã uống", "uống rồi", "ăn cơm"]
+  },
+  {
+    "id": "aud2_09",
+    "category": "colloquial_asr_short_m2v",
+    "direction": "mvn_to_vi",
+    "src": "pêz muk hâur har jôngr",
+    "expected_vi": "Chúng tôi đi vào trong rừng.",
+    "must_contain_any": [["rừng"], ["đi", "vào"]],
+    "must_not_contain": ["xin chào", "chào", "cẩn thận", "ngủ ngon"]
+  },
+  {
+    "id": "aud2_10",
+    "category": "colloquial_asr_short_m2v",
+    "direction": "mvn_to_vi",
+    "src": "nưk muôs oz tuk yis",
+    "expected_vi": "Anh ấy bán hai con dê.",
+    "must_contain_any": [["bán"], ["hai", "2"], ["dê"]],
+    "must_not_contain": ["trâu", "bò", "gà", "chó", "lợn", "mùa", "mua"]
+  },
+  {
+    "id": "aud2_11",
+    "category": "numbers_livestock_traps_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Chiều nay nhà bác ấy dắt sáu con dê trắng ra chợ xã bán lấy tiền sửa mái nhà.",
+    "expected_vi": "Chiều nay nhà bác ấy dắt sáu con dê trắng ra chợ xã bán lấy tiền sửa mái nhà.",
+    "must_contain_any": [["sáu", "6"], ["dê"], ["chợ"], ["mái nhà", "sửa nhà", "nhà"]],
+    "must_not_contain": ["trâu", "bò", "gà", "chó", "lợn", "bảy", "7"],
+    "mvn_must_contain_any": [["yis", "yik"], ["trâu", "6"]],
+    "mvn_must_not_contain": ["tuk tưv", "tul tưv", "tưv", "tshis", "kêiz", "lub", "tsis"]
+  },
+  {
+    "id": "aud2_12",
+    "category": "numbers_livestock_traps_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Hợp tác xã vừa giao cho hộ anh ấy bảy con lợn giống để nuôi vỗ béo trước vụ thu hoạch.",
+    "expected_vi": "Hợp tác xã vừa giao cho hộ anh ấy bảy con lợn giống để nuôi vỗ béo trước vụ thu hoạch.",
+    "must_contain_any": [["bảy", "7"], ["lợn", "heo"]],
+    "must_not_contain": ["chín", "9", "sáu", "6", "dê", "bò", "trâu"],
+    "mvn_must_contain_any": [["buô"], ["sha", "7", "shang", "she"]],
+    "mvn_must_not_contain": ["npua", "chuôx", "lub", "tsis", "lawv"]
+  },
+  {
+    "id": "aud2_13",
+    "category": "numbers_livestock_traps_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Đoàn cán bộ phải thuê chín con ngựa thồ để chở muối và gạo vượt dốc vào xóm vùng cao.",
+    "expected_vi": "Đoàn cán bộ phải thuê chín con ngựa thồ để chở muối và gạo vượt dốc vào xóm vùng cao.",
+    "must_contain_any": [["chín", "9"], ["ngựa"], ["muối"], ["gạo"]],
+    "must_not_contain": ["bảy", "7", "trâu", "bò", "dê", "lợn", "bắt giữ"],
+    "mvn_must_contain_any": [["nênhk", "nênhl"], ["chuôx", "9"]],
+    "mvn_must_not_contain": ["nees", "ntêk", "sha", "tưv", "lub", "tsis"]
+  },
+  {
+    "id": "aud2_14",
+    "category": "numbers_livestock_traps_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Tôi mới trả trước mười hai triệu đồng tiền phân bón, còn phải gom thêm ba mươi hai triệu nữa vào cuối tháng.",
+    "expected_vi": "Tôi mới trả trước mười hai triệu đồng tiền phân bón, còn phải gom thêm ba mươi hai triệu nữa vào cuối tháng.",
+    "must_contain_any": [["12", "mười hai"], ["32", "ba mươi hai"], ["triệu"]],
+    "must_not_contain": ["22", "hai mươi hai", "42", "bốn mươi hai"],
+    "mvn_must_contain_any": [["câuv oz", "12"], ["pêz châuv oz", "pêz châus oz", "pêz câuv oz", "32"]],
+    "mvn_must_not_contain": ["tov qaz", "kaum ob", "peb caug ob", "lub", "tsis"]
+  },
+  {
+    "id": "aud2_15",
+    "category": "numbers_livestock_traps_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Trước khi khóa cổng đi làm nương, bác nhớ cất kỹ chìa khóa xe máy và chìa khóa cửa nhà vào túi áo.",
+    "expected_vi": "Trước khi khóa cổng đi làm nương, bác nhớ cất kỹ chìa khóa xe máy và chìa khóa cửa nhà vào túi áo.",
+    "must_contain_any": [["chìa khóa", "khóa"], ["xe máy"], ["cửa", "nhà"]],
+    "must_not_contain": ["hàng hóa", "đồ đạc", "nguyên nhân"],
+    "mvn_must_contain_any": [["zuôv six", "chìa khóa"]],
+    "mvn_must_not_contain": ["khơưv", "qir", "khuôv trôngx vas", "qhov rooj", "yuam sij", "lub", "tsis"]
+  },
+  {
+    "id": "aud2_16",
+    "category": "numbers_livestock_traps_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Sau khi dọn chuồng gia súc và trước bữa cơm, mọi người trong nhà phải rửa tay thật sạch bằng xà phòng.",
+    "expected_vi": "Sau khi dọn chuồng gia súc và trước bữa cơm, mọi người trong nhà phải rửa tay thật sạch bằng xà phòng.",
+    "must_contain_any": [["rửa tay", "rửa"], ["xà phòng"], ["sạch"]],
+    "must_not_contain": ["khỏe", "mệt"],
+    "mvn_must_contain_any": [["nzuôr"]],
+    "mvn_must_not_contain": ["ntxuôr", "ntxuav", "lub", "tsis", "mus"]
+  },
+  {
+    "id": "aud2_17",
+    "category": "numbers_livestock_traps_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Bà nội dặn chiều nay ngâm ba cân gạo nếp thơm để sáng mai đồ xôi mời khách đến thăm bản.",
+    "expected_vi": "Bà nội dặn chiều nay ngâm ba cân gạo nếp thơm để sáng mai đồ xôi mời khách đến thăm bản.",
+    "must_contain_any": [["gạo nếp", "nếp"], ["xôi"], ["ba", "3"]],
+    "must_not_contain": ["ngô", "sắn"],
+    "mvn_must_contain_any": [["blâuv"]],
+    "mvn_must_not_contain": ["nplơưz", "nplaum", "lub", "tsis", "mus"]
+  },
+  {
+    "id": "aud2_18",
+    "category": "numbers_livestock_traps_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Mùa hè nước suối đục dễ gây tiêu chảy, bà con nhớ đun sôi nước để nguội rồi mới uống.",
+    "expected_vi": "Mùa hè nước suối đục dễ gây tiêu chảy, bà con nhớ đun sôi nước để nguội rồi mới uống.",
+    "must_contain_any": [["tiêu chảy"], ["đun sôi", "nước sôi", "sôi"], ["uống"]],
+    "must_not_contain": ["sốt rét", "gãy tay"],
+    "mvn_must_contain_any": [["trơưk plaz", "thox plaz"]],
+    "mvn_must_not_contain": ["râur plaz", "raws plab", "lub", "tsis", "mus"]
+  },
+  {
+    "id": "aud2_19",
+    "category": "numbers_livestock_traps_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Đi qua cầu treo anh rẽ sang bên trái để vào trường tiểu học, còn trạm y tế nằm ngay bên phải ngã ba.",
+    "expected_vi": "Đi qua cầu treo anh rẽ sang bên trái để vào trường tiểu học, còn trạm y tế nằm ngay bên phải ngã ba.",
+    "must_contain_any": [["bên trái", "trái"], ["bên phải", "phải"], ["trạm y tế", "y tế"]],
+    "must_not_contain": ["đằng sau"],
+    "mvn_must_contain_any": [["saz lâus", "sez lâux"], ["saz xik", "sez xik"]],
+    "mvn_must_not_contain": ["saz pêz", "saz laug", "sab laug", "sab xis", "lub", "tsis"]
+  },
+  {
+    "id": "aud2_20",
+    "category": "numbers_livestock_traps_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Chuyến xe buýt đầu tiên rời bến lúc 6 giờ 15 sáng và đến thị trấn lúc 7 giờ 45.",
+    "expected_vi": "Chuyến xe buýt đầu tiên rời bến lúc 6 giờ 15 sáng và đến thị trấn lúc 7 giờ 45.",
+    "must_contain_any": [["6", "sáu"], ["15", "mười lăm"], ["7", "bảy"], ["45", "bốn mươi lăm"]],
+    "must_not_contain": ["9 giờ", "chín giờ", "8 giờ"],
+    "mvn_must_contain_any": [["6"], ["15"], ["7"], ["45"]],
+    "mvn_must_not_contain": ["teev", "lub", "tsis", "mus"]
+  },
+  {
+    "id": "aud2_21",
+    "category": "police_border_scam_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Cháu đánh rơi chiếc cặp nhỏ đựng thẻ căn cước mới cấp cùng sổ hộ khẩu khi đi qua cầu treo, nhờ công an xã chứng nhận để xin cấp lại.",
+    "expected_vi": "Cháu đánh rơi chiếc cặp nhỏ đựng thẻ căn cước mới cấp cùng sổ hộ khẩu khi đi qua cầu treo, nhờ công an xã chứng nhận để xin cấp lại.",
+    "must_contain_any": [["căn cước"], ["hộ khẩu"], ["công an xã", "công an"], ["rơi", "mất"]],
+    "must_not_contain": ["trộm", "bắt giữ"],
+    "mvn_must_contain_any": [["căn cước", "cccd"], ["công an"]],
+    "mvn_must_not_contain": ["lub", "tsis", "mus", "kuv", "koj"]
+  },
+  {
+    "id": "aud2_22",
+    "category": "police_border_scam_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Nhân viên ngân hàng thật không bao giờ yêu cầu bà con đọc mật khẩu tài khoản hay nhấn vào đường link lạ để cập nhật VNeID.",
+    "expected_vi": "Nhân viên ngân hàng thật không bao giờ yêu cầu bà con đọc mật khẩu tài khoản hay nhấn vào đường link lạ để cập nhật VNeID.",
+    "must_contain_any": [["ngân hàng"], ["vneid"], ["mật khẩu", "tài khoản"], ["link", "đường dẫn", "đường link", "trang web"]],
+    "must_not_contain": ["cung cấp ngay"],
+    "mvn_must_contain_any": [["vneid"]],
+    "mvn_must_not_contain": ["đas nziêk", "lub", "tsis", "mus", "lawv"]
+  },
+  {
+    "id": "aud2_23",
+    "category": "police_border_scam_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Công an xã và bộ đội biên phòng tuần tra dọc đường biên giới để ngăn chặn các đối tượng môi giới đưa người trốn sang nước ngoài trái phép.",
+    "expected_vi": "Công an xã và bộ đội biên phòng tuần tra dọc đường biên giới để ngăn chặn các đối tượng môi giới đưa người trốn sang nước ngoài trái phép.",
+    "must_contain_any": [["biên phòng"], ["biên giới"], ["nước ngoài"], ["trái phép"]],
+    "must_not_contain": ["hợp pháp"],
+    "mvn_must_contain_any": [["ntus đriv"], ["đrâuv têz qơưk", "oz chas têz qơưk", "têz qơưk đrâuv", "nước ngoài"]],
+    "mvn_must_not_contain": ["đas nziêk", "lub", "tsis", "mus", "lawv"]
+  },
+  {
+    "id": "aud2_24",
+    "category": "police_border_scam_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Mọi hành vi đánh đập, đe dọa hay đuổi vợ con ra khỏi nhà đều bị xử lý theo pháp luật, nạn nhân hãy gọi ngay cho công an xã.",
+    "expected_vi": "Mọi hành vi đánh đập, đe dọa hay đuổi vợ con ra khỏi nhà đều bị xử lý theo pháp luật, nạn nhân hãy gọi ngay cho công an xã.",
+    "must_contain_any": [["đánh", "bạo lực"], ["vợ con"], ["pháp luật"], ["công an xã", "công an"]],
+    "must_not_contain": ["hòa thuận", "cho phép"],
+    "mvn_must_contain_any": [["công an"]],
+    "mvn_must_not_contain": ["lub", "tsis", "mus", "lawv"]
+  },
+  {
+    "id": "aud2_25",
+    "category": "police_border_scam_v2m",
+    "direction": "vi_to_mvn",
+    "src": "Từ nay đến hết tháng này, ai mang súng kíp hoặc kíp nổ còn giữ ở nhà đến đồn biên phòng nộp sẽ được miễn xử phạt.",
+    "expected_vi": "Từ nay đến hết tháng này, ai mang súng kíp hoặc kíp nổ còn giữ ở nhà đến đồn biên phòng nộp sẽ được miễn xử phạt.",
+    "must_contain_any": [["súng"], ["biên phòng"], ["nộp", "giao nộp"], ["miễn", "không bị phạt", "không xử phạt"]],
+    "must_not_contain": ["phạt nặng", "bắt giam"],
+    "mvn_must_contain_any": [["fov", "súng"], ["pênhz phax", "biên phòng"]],
+    "mvn_must_not_contain": ["phôngv", "lub", "tsis", "mus", "lawv"]
+  },
+  {
+    "id": "aud2_26",
+    "category": "police_border_scam_v2m",
+    "direction": "vi_to_mvn",
+    "src": "thưa cán bộ trưa hôm kia tôi đi khám bệnh ở thị trấn đánh rơi chiếc túi vải đựng thẻ bảo hiểm y tế sổ hộ khẩu với thẻ căn cước của tôi giờ lên công an xã nhờ làm giấy xác nhận",
+    "expected_vi": "thưa cán bộ trưa hôm kia tôi đi khám bệnh ở thị trấn đánh rơi chiếc túi vải đựng thẻ bảo hiểm y tế sổ hộ khẩu với thẻ căn cước của tôi giờ lên công an xã nhờ làm giấy xác nhận",
+    "must_contain_any": [["căn cước"], ["bảo hiểm y tế", "bảo hiểm"], ["hộ khẩu"], ["công an xã", "công an"]],
+    "must_not_contain": ["mất trâu", "cháy nhà"],
+    "mvn_must_contain_any": [["căn cước", "cccd"], ["công an"]],
+    "mvn_must_not_contain": ["khơưv", "lub", "tsis", "mus", "kuv"]
+  },
+  {
+    "id": "aud2_27",
+    "category": "police_border_scam_v2m",
+    "direction": "vi_to_mvn",
+    "src": "bà con cảnh giác nhé kẻ xấu hay nhắn tin mạo danh ngân hàng báo lỗi tài khoản rồi gửi đường dẫn cài phần mềm VNeID giả nhằm đánh cắp tiền bà con chớ làm theo mà hãy báo công an xã",
+    "expected_vi": "bà con cảnh giác nhé kẻ xấu hay nhắn tin mạo danh ngân hàng báo lỗi tài khoản rồi gửi đường dẫn cài phần mềm VNeID giả nhằm đánh cắp tiền bà con chớ làm theo mà hãy báo công an xã",
+    "must_contain_any": [["ngân hàng"], ["vneid"], ["tài khoản", "tiền"], ["công an xã", "công an"]],
+    "must_not_contain": ["nộp tiền ngay"],
+    "mvn_must_contain_any": [["vneid"], ["công an"]],
+    "mvn_must_not_contain": ["đas nziêk", "lub", "tsis", "mus", "lawv"]
+  },
+  {
+    "id": "aud2_28",
+    "category": "police_border_scam_v2m",
+    "direction": "vi_to_mvn",
+    "src": "đang mùa hanh khô gió lớn trên núi cao chỉ một tàn lửa nhỏ cũng gây cháy rừng dữ dội bà con đi dọn rẫy tuyệt đối không đốt cỏ gần bìa rừng nếu thấy khói cháy phải báo trưởng bản ngay",
+    "expected_vi": "đang mùa hanh khô gió lớn trên núi cao chỉ một tàn lửa nhỏ cũng gây cháy rừng dữ dội bà con đi dọn rẫy tuyệt đối không đốt cỏ gần bìa rừng nếu thấy khói cháy phải báo trưởng bản ngay",
+    "must_contain_any": [["hanh khô", "khô"], ["cháy rừng", "cháy"], ["rẫy", "nương"], ["trưởng bản"]],
+    "must_not_contain": ["được phép đốt"],
+    "mvn_must_contain_any": [["jôngr"], ["hlơưr", "tơư", "cuz"]],
+    "mvn_must_not_contain": ["hlawv", "lub", "tsis", "mus", "lawv"]
+  },
+  {
+    "id": "aud2_29",
+    "category": "police_border_scam_v2m",
+    "direction": "vi_to_mvn",
+    "src": "thưa bà con đã có tai nạn đau lòng do cất súng kíp trong nhà khiến trẻ nhỏ nghịch trúng cò súng gây thương tích công an xã vận động các hộ tự nguyện giao nộp vũ khí tự chế ngay tuần này",
+    "expected_vi": "thưa bà con đã có tai nạn đau lòng do cất súng kíp trong nhà khiến trẻ nhỏ nghịch trúng cò súng gây thương tích công an xã vận động các hộ tự nguyện giao nộp vũ khí tự chế ngay tuần này",
+    "must_contain_any": [["súng"], ["trẻ nhỏ", "trẻ em", "con nhỏ"], ["giao nộp", "nộp"], ["công an xã", "công an"]],
+    "must_not_contain": ["phạt tù", "mua thêm"],
+    "mvn_must_contain_any": [["fov", "súng"], ["công an"]],
+    "mvn_must_not_contain": ["phôngv", "lub", "tsis", "mus", "lawv"]
+  },
+  {
+    "id": "aud2_30",
+    "category": "police_border_scam_v2m",
+    "direction": "vi_to_mvn",
+    "src": "gần đây có kẻ môi giới hứa lương cao dụ thanh niên trốn qua biên giới sang nước ngoài làm chui bà con hãy khuyên con em không đi trái phép kẻo bị đánh đập bóc lột và mất liên lạc với nhà",
+    "expected_vi": "gần đây có kẻ môi giới hứa lương cao dụ thanh niên trốn qua biên giới sang nước ngoài làm chui bà con hãy khuyên con em không đi trái phép kẻo bị đánh đập bóc lột và mất liên lạc với nhà",
+    "must_contain_any": [["biên giới"], ["nước ngoài"], ["trái phép"], ["đánh đập", "đánh", "bóc lột"]],
+    "must_not_contain": ["hợp pháp"],
+    "mvn_must_contain_any": [["ntus đriv"], ["đrâuv têz qơưk", "oz chas têz qơưk", "têz qơưk đrâuv", "nước ngoài"]],
+    "mvn_must_not_contain": ["đas nziêk", "lub", "tsis", "mus", "lawv"]
+  },
+  {
+    "id": "aud2_31",
+    "category": "surnames_places_bi",
+    "direction": "vi_to_mvn",
+    "src": "Anh Sùng A Páo và chị Hầu Thị Súa ở xã Cô Ba, huyện Bảo Lạc gọi số 0962481359 báo cần hỗ trợ cấp lại giấy khai sinh.",
+    "expected_vi": "Anh Sùng A Páo và chị Hầu Thị Súa ở xã Cô Ba, huyện Bảo Lạc gọi số 0962481359 báo cần hỗ trợ cấp lại giấy khai sinh.",
+    "must_contain_any": [["sùng a páo"], ["hầu thị súa"], ["cô ba"], ["bảo lạc"], ["0962481359"]],
+    "must_not_contain": ["xôngx", "hâuz", "rừng"],
+    "mvn_must_contain_any": [["0962481359"], ["bảo lạc"], ["cô ba"]],
+    "mvn_must_not_contain": ["lub", "tsis", "mus"]
+  },
+  {
+    "id": "aud2_32",
+    "category": "surnames_places_bi",
+    "direction": "vi_to_mvn",
+    "src": "Ông Vừ Văn Chừ và bà Giàng Thị Mỷ ở xã Yên Thổ, huyện Bảo Lâm đăng ký họp bản lúc 9 giờ 30 ngày 18/04/2026.",
+    "expected_vi": "Ông Vừ Văn Chừ và bà Giàng Thị Mỷ ở xã Yên Thổ, huyện Bảo Lâm đăng ký họp bản lúc 9 giờ 30 ngày 18/04/2026.",
+    "must_contain_any": [["vừ văn chừ"], ["giàng thị mỷ"], ["yên thổ"], ["bảo lâm"], ["18/04/2026"], ["9"], ["30"]],
+    "must_not_contain": ["7 giờ", "bảy giờ"],
+    "mvn_must_contain_any": [["vừ"], ["18/04/2026"], ["bảo lâm"]],
+    "mvn_must_not_contain": ["lub", "tsis", "xyoo"]
+  },
+  {
+    "id": "aud2_33",
+    "category": "surnames_places_bi",
+    "direction": "vi_to_mvn",
+    "src": "Chị Mùa Thị Cở ở xã Tổng Cọt, huyện Hà Quảng và anh Lầu A Tủa sẽ nhận trợ cấp 2 triệu 400 nghìn đồng ngày 05/09/2026.",
+    "expected_vi": "Chị Mùa Thị Cở ở xã Tổng Cọt, huyện Hà Quảng và anh Lầu A Tủa sẽ nhận trợ cấp 2 triệu 400 nghìn đồng ngày 05/09/2026.",
+    "must_contain_any": [["mùa thị cở"], ["lầu a tủa"], ["tổng cọt"], ["hà quảng"], ["2"], ["400"], ["05/09/2026"]],
+    "must_not_contain": ["bán", "già"],
+    "mvn_must_contain_any": [["05/09/2026"], ["400"], ["hà quảng"]],
+    "mvn_must_not_contain": ["lub", "tsis", "mus"]
+  },
+  {
+    "id": "aud2_34",
+    "category": "surnames_places_bi",
+    "direction": "vi_to_mvn",
+    "src": "Bác Thào A Cư và em Vàng Thị Dở ở xã Đình Phùng, huyện Nguyên Bình liên hệ cán bộ qua số 0347916285 vào ngày 12/07/2026.",
+    "expected_vi": "Bác Thào A Cư và em Vàng Thị Dở ở xã Đình Phùng, huyện Nguyên Bình liên hệ cán bộ qua số 0347916285 vào ngày 12/07/2026.",
+    "must_contain_any": [["thào a cư"], ["vàng thị dở"], ["đình phùng"], ["nguyên bình"], ["0347916285"], ["12/07/2026"]],
+    "must_not_contain": ["vườn", "rào"],
+    "mvn_must_contain_any": [["0347916285"], ["12/07/2026"], ["nguyên bình"]],
+    "mvn_must_not_contain": ["lub", "tsis", "mus"]
+  },
+  {
+    "id": "aud2_35",
+    "category": "surnames_places_bi",
+    "direction": "vi_to_mvn",
+    "src": "Cháu Vừ Thị Mây học lớp 8 ở xã Minh Tâm, huyện Nguyên Bình cùng anh Sùng Văn Lềnh đến xã Nguyễn Huệ làm thẻ ngày 27/10/2026.",
+    "expected_vi": "Cháu Vừ Thị Mây học lớp 8 ở xã Minh Tâm, huyện Nguyên Bình cùng anh Sùng Văn Lềnh đến xã Nguyễn Huệ làm thẻ ngày 27/10/2026.",
+    "must_contain_any": [["vừ thị mây"], ["sùng văn lềnh"], ["minh tâm"], ["nguyên bình"], ["nguyễn huệ"], ["8"], ["27/10/2026"]],
+    "must_not_contain": ["lớp 6", "lớp 9"],
+    "mvn_must_contain_any": [["vừ"], ["27/10/2026"], ["nguyễn huệ"]],
+    "mvn_must_not_contain": ["lub", "tsis", "xyoo"]
+  },
+  {
+    "id": "aud2_36",
+    "category": "surnames_places_bi",
+    "direction": "mvn_to_vi",
+    "src": "tix lâus xôngx a sình thiêz niêv lâul hâuz thị mái nhoz xã khánh xuân huyện bảo lạc hu xor tôngx 0918374625 hnuz 14/03/2026",
+    "expected_vi": "Anh Sùng A Sình và chị Hầu Thị Mái ở xã Khánh Xuân, huyện Bảo Lạc gọi điện thoại số 0918374625 ngày 14/03/2026.",
+    "must_contain_any": [["sùng"], ["hầu"], ["khánh xuân"], ["bảo lạc"], ["0918374625"], ["14/03/2026"]],
+    "must_not_contain": ["xôngx", "hâuz", "sông", "hầu như"]
+  },
+  {
+    "id": "aud2_37",
+    "category": "surnames_places_bi",
+    "direction": "mvn_to_vi",
+    "src": "zơưv zangz a páo thiêz pos muôs thị dở nhoz xã nam quang huyện bảo lâm tuôx xã thâuv sha tênhr hnuz 21/06/2026",
+    "expected_vi": "Ông Giàng A Páo và bà Mùa Thị Dở ở xã Nam Quang, huyện Bảo Lâm đến xã lúc bảy giờ ngày 21/06/2026.",
+    "must_contain_any": [["giàng"], ["mùa"], ["nam quang"], ["bảo lâm"], ["7 giờ", "bảy giờ"], ["21/06/2026"]],
+    "must_not_contain": ["bán", "mua", "chín giờ", "9 giờ"]
+  },
+  {
+    "id": "aud2_38",
+    "category": "surnames_places_bi",
+    "direction": "mvn_to_vi",
+    "src": "tix lâus lâuz a dơ thiêz niêv lâul thaox thị cở nhoz xã lũng nặm huyện hà quảng muôs trâu tuk yis tâu câuv oz triệu đêiv",
+    "expected_vi": "Anh Lầu A Dơ và chị Thào Thị Cở ở xã Lũng Nặm, huyện Hà Quảng bán sáu con dê được mười hai triệu đồng.",
+    "must_contain_any": [["lầu"], ["thào"], ["lũng nặm"], ["hà quảng"], ["dê"], ["12", "mười hai"]],
+    "must_not_contain": ["già", "ba mươi hai", "32", "trâu", "bò"]
+  },
+  {
+    "id": "aud2_39",
+    "category": "surnames_places_bi",
+    "direction": "mvn_to_vi",
+    "src": "lênhx hluôk vangz a lềnh thiêz nhuôv vừ a pao nhoz xã đức hạnh huyện bảo lâm tuk xor tôngx zos 0395628147",
+    "expected_vi": "Em Vàng A Lềnh và cháu Vừ A Pao ở xã Đức Hạnh, huyện Bảo Lâm có số điện thoại là 0395628147.",
+    "must_contain_any": [["vàng"], ["vừ"], ["đức hạnh"], ["bảo lâm"], ["0395628147"]],
+    "must_not_contain": ["vườn", "rào"]
+  },
+  {
+    "id": "aud2_40",
+    "category": "surnames_places_bi",
+    "direction": "mvn_to_vi",
+    "src": "pos xôngx thị chư thiêz zơưv hâuz văn chơ nhoz xã quang trọng huyện thạch an tuôx qơư y tế xã hnuz 08/12/2026",
+    "expected_vi": "Bà Sùng Thị Chư và ông Hầu Văn Chơ ở xã Quang Trọng, huyện Thạch An đến Trạm y tế xã ngày 08/12/2026.",
+    "must_contain_any": [["sùng"], ["hầu"], ["quang trọng"], ["thạch an"], ["y tế"], ["08/12/2026"]],
+    "must_not_contain": ["xôngx", "hâuz", "công an"]
+  },
+  {
+    "id": "aud2_41",
+    "category": "rpa_caobang_m2v",
+    "direction": "mvn_to_vi",
+    "src": "Kuv tus phooj ywg zoo tuaj ntawm Bảo Lạc los pab kuv sau pob kws hauv teb.",
+    "expected_vi": "Người bạn tốt của tôi từ Bảo Lạc đến giúp tôi thu hoạch ngô trên nương.",
+    "must_contain_any": [["bạn", "bạn bè"], ["bảo lạc"], ["ngô", "bắp"], ["nương", "rẫy"]],
+    "must_not_contain": ["phương yến", "phương", "rừng", "trộm"]
+  },
+  {
+    "id": "aud2_42",
+    "category": "rpa_caobang_m2v",
+    "direction": "mvn_to_vi",
+    "src": "Kuv txiv nyuam qhuav yuav tau kaum ob tus tshis los yug hauv peb lub zos.",
+    "expected_vi": "Bố tôi mới mua được mười hai con dê về nuôi trong bản chúng tôi.",
+    "must_contain_any": [["12", "mười hai"], ["dê"], ["mua"], ["nuôi"]],
+    "must_not_contain": ["32", "ba mươi hai", "trâu", "bò", "lợn", "gà"]
+  },
+  {
+    "id": "aud2_43",
+    "category": "rpa_caobang_m2v",
+    "direction": "mvn_to_vi",
+    "src": "Peb lub zos muaj xya tus nees khov kho rau neeg thauj nplej hla roob.",
+    "expected_vi": "Bản chúng tôi có bảy con ngựa khỏe để chở thóc qua núi.",
+    "must_contain_any": [["7", "bảy"], ["ngựa"], ["thóc", "lúa"], ["núi", "đồi"]],
+    "must_not_contain": ["9", "chín", "trâu", "bò", "dê", "lợn"]
+  },
+  {
+    "id": "aud2_44",
+    "category": "rpa_caobang_m2v",
+    "direction": "mvn_to_vi",
+    "src": "Kuv tus tij laug tab tom zov cuaj tus nyuj thiab plaub tus twm nyob pem roob.",
+    "expected_vi": "Anh trai tôi đang chăn chín con bò và bốn con trâu ở trên núi.",
+    "must_contain_any": [["9", "chín"], ["bò"], ["4", "bốn"], ["trâu"]],
+    "must_not_contain": ["7", "bảy", "dê", "lợn", "ngựa"]
+  },
+  {
+    "id": "aud2_45",
+    "category": "rpa_caobang_m2v",
+    "direction": "mvn_to_vi",
+    "src": "Niam tais yug tau xya tus npua rog, ib tus hnyav txog tsib caug kilo.",
+    "expected_vi": "Bà ngoại nuôi được bảy con lợn béo, mỗi con nặng tới năm mươi cân.",
+    "must_contain_any": [["7", "bảy"], ["lợn", "heo"], ["50", "năm mươi"]],
+    "must_not_contain": ["60", "sáu mươi", "9", "chín", "bò", "trâu", "dê"]
+  },
+  {
+    "id": "aud2_46",
+    "category": "rpa_caobang_m2v",
+    "direction": "mvn_to_vi",
+    "src": "Ob tug phooj ywg sau tau rau caug hnab nplej nplaum coj mus muag tom nroog.",
+    "expected_vi": "Hai người bạn thu hoạch được sáu mươi bao thóc nếp mang ra thị trấn bán.",
+    "must_contain_any": [["bạn", "bạn bè"], ["60", "sáu mươi"], ["nếp"], ["bán"]],
+    "must_not_contain": ["phương yến", "phương", "50", "năm mươi", "70", "bảy mươi"]
+  },
+  {
+    "id": "aud2_47",
+    "category": "rpa_caobang_m2v",
+    "direction": "mvn_to_vi",
+    "src": "Koj taug txoj kev no mus txog ntawm tus choj, tig sab laug yog tsev kawm ntawv, sab xis yog công an xã.",
+    "expected_vi": "Bạn đi theo con đường này đến cây cầu, rẽ bên trái là trường học, bên phải là công an xã.",
+    "must_contain_any": [["trái"], ["trường"], ["phải"], ["công an xã", "công an"]],
+    "must_not_contain": ["phương yến", "rừng"]
+  },
+  {
+    "id": "aud2_48",
+    "category": "rpa_caobang_m2v",
+    "direction": "mvn_to_vi",
+    "src": "Nag hmo tus me nyuam noj zaub tsis huv ces nws raws plab thiab ua npaws hnyav heev.",
+    "expected_vi": "Hôm qua đứa trẻ ăn rau không sạch nên cháu bị tiêu chảy và sốt rất nặng.",
+    "must_contain_any": [["tiêu chảy"], ["sốt"], ["rau"]],
+    "must_not_contain": ["gãy tay", "rắn cắn", "bỏng"]
+  },
+  {
+    "id": "aud2_49",
+    "category": "rpa_caobang_m2v",
+    "direction": "mvn_to_vi",
+    "src": "Tom qab ua liaj ua teb los txog tsev, koj nco qab ntxuav tes kom huv nrog xab npum mam noj mov.",
+    "expected_vi": "Làm ruộng nương về đến nhà, bạn nhớ rửa tay thật sạch với xà phòng rồi mới ăn cơm.",
+    "must_contain_any": [["rửa tay", "rửa"], ["sạch"], ["xà phòng", "xà bông"]],
+    "must_not_contain": ["khỏe", "mệt", "rừng"]
+  },
+  {
+    "id": "aud2_50",
+    "category": "rpa_caobang_m2v",
+    "direction": "mvn_to_vi",
+    "src": "Lub hli kaum ob no, peb lub zos yuav txhaj tshuaj tiv thaiv mob rau tsib caug tus npua thiab rau caug tus nyuj.",
+    "expected_vi": "Tháng mười hai này, bản chúng tôi sẽ tiêm phòng bệnh cho năm mươi con lợn và sáu mươi con bò.",
+    "must_contain_any": [["12", "mười hai"], ["50", "năm mươi"], ["lợn", "heo"], ["60", "sáu mươi"], ["bò"]],
+    "must_not_contain": ["32", "ba mươi hai", "70", "bảy mươi", "dê", "trâu"]
+  },
+  {
+    "id": "aud2_51",
+    "category": "long_villager_reports_m2v",
+    "direction": "mvn_to_vi",
+    "src": "kriê công an xã tas cik no cur sêiz guôx cơư pov tuz saz nhiês plox plâuz tuk yis thiêz oz tuk nênhk ntơưv cur tsêr saz kaz jok thơưx chor canr bôv tuôx qênhz shuôk paz nriêr",
+    "expected_vi": "Thưa công an xã, sáng nay tôi ra kiểm tra chuồng thấy kẻ gian đã trộm mất bốn con dê và hai con ngựa của nhà tôi ở phía sau bản, nhờ các cán bộ xuống kiểm tra giúp tìm kiếm.",
+    "must_contain_any": [["công an xã", "công an"], ["trộm", "mất"], ["bốn", "4"], ["dê"], ["hai", "2"], ["ngựa"]],
+    "must_not_contain": ["trâu", "bò", "xe máy", "rừng"]
+  },
+  {
+    "id": "aud2_52",
+    "category": "long_villager_reports_m2v",
+    "direction": "mvn_to_vi",
+    "src": "nhoz jông canr bôv nas hmo thâuv pêz chuôz zis pư tas muôx nênhs txơưr tuôx nhiês plox pêz tuk buô lox thiêz oz triệu đêiv nhiêx tso hâur tsêr cur kriê công an xã paz sêiz",
+    "expected_vi": "Chào cán bộ, tối qua khi gia đình tôi ngủ say có người lạ đến trộm mất ba con lợn lớn và hai triệu đồng để trong nhà, tôi báo công an xã giúp kiểm tra.",
+    "must_contain_any": [["trộm", "mất"], ["ba", "3"], ["lợn", "heo"], ["hai triệu", "2 triệu"], ["công an xã", "công an"]],
+    "must_not_contain": ["dê", "ngựa", "rừng"]
+  },
+  {
+    "id": "aud2_53",
+    "category": "long_villager_reports_m2v",
+    "direction": "mvn_to_vi",
+    "src": "canr bôv y tế paz cur nar cur tuk mê nhuôv muôx plâuz shông cuz siêz 39 độ thiêz trơưk plaz ntâu jiês txix nas hmo nhiv no nưk tsi nox mor thơưx bác sĩ qênhz shuôk puz yuôx",
+    "expected_vi": "Cán bộ y tế giúp tôi với, con nhỏ tôi bốn tuổi bị sốt cao 39 độ và tiêu chảy nhiều lần từ tối qua, giờ cháu không ăn cơm, nhờ bác sĩ khám và cho thuốc.",
+    "must_contain_any": [["4", "bốn"], ["39"], ["sốt"], ["tiêu chảy"], ["thuốc"]],
+    "must_not_contain": ["rắn", "chó cắn", "gãy tay"]
+  },
+  {
+    "id": "aud2_54",
+    "category": "long_villager_reports_m2v",
+    "direction": "mvn_to_vi",
+    "src": "thơưx bác sĩ qơư y tế xã tas cik no cur tuk tix lâus muk uô têz sâuv tox trâus naz tov ntơưv cơưv nhiv no moz hênhr pêz tưz jâuv nhoz thiêz chox tuôx chơưv kho moz nzor",
+    "expected_vi": "Thưa bác sĩ trạm y tế xã, sáng nay anh trai tôi đi làm nương trên núi bị rắn cắn vào chân, giờ rất đau, chúng tôi đã ngồi yên và đưa đến cấp cứu ngay.",
+    "must_contain_any": [["trạm y tế", "y tế"], ["rắn cắn", "rắn"], ["chân"], ["cấp cứu", "khám", "chữa", "bác sĩ"]],
+    "must_not_contain": ["chó cắn", "bỏng", "sốt"]
+  },
+  {
+    "id": "aud2_55",
+    "category": "long_villager_reports_m2v",
+    "direction": "mvn_to_vi",
+    "src": "nhoz jông ủy ban xã tas cik no oz ziv nênhs hâur jok siz txênhz đras liêx blêx ntơưv hâu đêx lơưr siz cêr ntâu lo pêz thov ủy ban xã chơư oz saz muk hòa giải",
+    "expected_vi": "Chào ủy ban xã, sáng nay hai hộ dân trong bản tranh chấp mảnh ruộng lúa ở đầu nguồn nước, họ cãi nhau nhiều lời, chúng tôi nhờ ủy ban xã mời hai bên lên hòa giải.",
+    "must_contain_any": [["ủy ban xã", "ủy ban"], ["tranh chấp"], ["ruộng", "lúa"], ["hòa giải"]],
+    "must_not_contain": ["ngô", "cháy rừng", "trộm"]
+  },
+  {
+    "id": "aud2_56",
+    "category": "long_villager_reports_m2v",
+    "direction": "mvn_to_vi",
+    "src": "thơưx công an xã tar su no muôx nênhs nziêk đas hu xor tôngx chuôr nênhs zênhx hangx thor cur nhênhv mã otp thiêz xa sha triệu đêiv đhâu zalo cur tsi uô trơưk mak tuôx kriê công an xã",
+    "expected_vi": "Thưa công an xã, chiều nay có kẻ lừa đảo gọi điện thoại giả làm người ngân hàng yêu cầu tôi đọc mã OTP và chuyển bảy triệu đồng qua Zalo, tôi không làm theo mà đến báo công an xã.",
+    "must_contain_any": [["lừa đảo", "lừa"], ["ngân hàng"], ["otp"], ["7 triệu", "bảy triệu"], ["zalo"], ["không làm theo", "không nghe", "không chuyển", "không gửi"]],
+    "must_not_contain": ["9 triệu", "chín triệu", "15 triệu", "đã chuyển"]
+  },
+  {
+    "id": "aud2_57",
+    "category": "long_villager_reports_m2v",
+    "direction": "mvn_to_vi",
+    "src": "kriê công an xã hnuz thiêx đhâu cur muk huyện tror lok tsêr plox đêiv căn cước công dân đros ntơưr đăng cir yêz meir nhiv no cur tuôx thor chor canr bôv paz uô đuô",
+    "expected_vi": "Thưa công an xã, hôm kia tôi đi huyện trở về nhà làm mất thẻ căn cước cùng giấy đăng ký xe máy, nay tôi lên nhờ các cán bộ giúp làm lại.",
+    "must_contain_any": [["căn cước"], ["đăng ký xe", "xe máy"], ["công an xã", "công an"], ["làm lại"]],
+    "must_not_contain": ["hộ khẩu", "72", "rừng"]
+  },
+  {
+    "id": "aud2_58",
+    "category": "long_villager_reports_m2v",
+    "direction": "mvn_to_vi",
+    "src": "canr bôv xã thiêz tsar jok nzor paz nar nhiv no ntux qhuô chuô lox hênhr ntơưv saz tox đrâuv jok muôx hluôr tơưk cuz jôngr lox hênhr pox nhuôs tsênhv hu siz paz tuô hluôr tsi cov tơưk txos tsêr",
+    "expected_vi": "Cán bộ xã và trưởng bản mau giúp với, hiện giờ trời khô gió rất lớn, ở phía núi trên bản có lửa cháy rừng rất to, bà con đang gọi nhau giúp dập lửa không để cháy lan tới nhà.",
+    "must_contain_any": [["trưởng bản"], ["gió"], ["cháy rừng", "cháy"], ["dập lửa", "chữa cháy", "cứu hỏa"]],
+    "must_not_contain": ["mưa to", "lũ lụt", "rắn"]
+  },
+  {
+    "id": "aud2_59",
+    "category": "long_villager_reports_m2v",
+    "direction": "mvn_to_vi",
+    "src": "thơưx công an xã thiêz bôv đôiv pênhz phax paz nriêr nar tar su no cur tuk nhuôv nxeik ziv shông muk hâur jôngr hlêik jâuz đros pox niêv nhiv no hmo ntux lơưv tsi pov qơư tưs cur nyei plox hâur tox",
+    "expected_vi": "Thưa công an xã và bộ đội biên phòng giúp tìm với, chiều nay con gái tôi tám tuổi vào rừng hái rau cùng mấy bác gái, giờ đêm khuya rồi không thấy ở đâu, tôi lo cháu đi lạc trong núi.",
+    "must_contain_any": [["công an xã", "công an"], ["biên phòng"], ["8", "tám"], ["rừng"], ["lạc"]],
+    "must_not_contain": ["11", "mười một", "bò", "dê"]
+  },
+  {
+    "id": "aud2_60",
+    "category": "long_villager_reports_m2v",
+    "direction": "mvn_to_vi",
+    "src": "kriê ủy ban xã nas hmo ntux lok nas lox uô ar vâu sâuv txox cêr muk hâur jok lox hênhr nhiv no yêz meir thiêz pêx xênhv tsi tâu muk đhâu thơưx canr bôv xã hu nênhs tuôx paz cxiv kho cêr",
+    "expected_vi": "Thưa ủy ban xã, tối qua trời mưa to gây sạt lở đất rất lớn trên con đường vào bản, giờ xe máy và người dân không đi qua được, nhờ cán bộ xã gọi người đến giúp sửa dọn đường.",
+    "must_contain_any": [["ủy ban xã", "ủy ban"], ["mưa"], ["sạt lở"], ["xe máy"], ["đường"]],
+    "must_not_contain": ["cháy rừng", "nắng nóng", "trộm"]
+  }
+]
