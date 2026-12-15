@@ -3595,6 +3595,7 @@
               try {
                 if (!this._liveAsrActive) {
                   this._liveAsrActive = !!window.AndroidLlama.beginLiveAsr(direction);
+                  if (this._liveAsrActive) this._liveAsrComplete = true;
                 }
                 if (!this._liveAsrActive) return;
                 const rawLive = window.AndroidLlama.feedLiveAsrPcm(b64Pcm, direction);

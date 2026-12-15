@@ -1,0 +1,17 @@
+{
+  "id": "hoangnt1209/loiban-asr-small23m-multidialect",
+  "title": "loiban-asr-small23m-multidialect",
+  "code_file": "train_asr_small23m_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "hoangnt1209/loiban-asr-v13-pack"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
