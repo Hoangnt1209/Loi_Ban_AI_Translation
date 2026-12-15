@@ -16,13 +16,14 @@ import ctypes
 import gc
 import logging
 import math
+import os
 import sys
 import warnings
 from pathlib import Path
 from shutil import copyfile
 from typing import Any, List, Optional, Tuple
 
-ICE_ROOT = Path("/home/adaptive/zipformer_hmong_vn_work/icefall")
+ICE_ROOT = Path(os.environ.get("ICE_ROOT", "/home/adaptive/zipformer_hmong_vn_work/icefall"))
 ZIP_DIR = ICE_ROOT / "egs/librispeech/ASR/zipformer"
 sys.path.insert(0, str(ZIP_DIR))
 sys.path.insert(0, str(ICE_ROOT))
@@ -740,6 +741,10 @@ def main():
                         help="Enable V7 heavy concrete room reverb (RT60~0.7s) + colored noise + phone-mic combo aug.")
     parser.add_argument("--enable-v8-field-aug", action="store_true",
                         help="Enable V8 VTLN speaker warp + guaranteed simultaneous Combo-Field-Hell + comb-filter notch aug.")
+    parser.add_argument("--num-encoder-layers", type=str, default="2,2,3,4,3,2")
+    parser.add_argument("--encoder-dim", type=str, default="192,256,384,512,384,256")
+    parser.add_argument("--feedforward-dim", type=str, default="512,768,1024,1536,1024,768")
+    parser.add_argument("--encoder-unmasked-dim", type=str, default="192,192,256,256,256,192")
     LibriSpeechAsrDataModule.add_arguments(parser)
 
     args = parser.parse_args()

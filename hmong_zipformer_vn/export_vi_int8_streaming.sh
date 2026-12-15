@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /home/adaptive/venvs/zipformer_vn/bin/activate
+ICE="/home/adaptive/zipformer_hmong_vn_work/icefall"
+TMP="/home/adaptive/zipformer_hmong_vn_work/tmp_vi_int8_export"
+OUT="/mnt/c/Users/Admin/Documents/learn/voice_recognition/zipformer_vi_streaming_6000h_int8_ready"
+TOK="/mnt/c/Users/Admin/Documents/learn/voice_recognition/mobile_app_pkg/android/app/src/main/assets/zipformer_vi/tokens.txt"
+mkdir -p "$TMP" "$OUT"
+cp -f /mnt/c/Users/Admin/Documents/learn/voice_recognition/hmong_zipformer_vn/pretrained_vi6000h_small.pt "$TMP/epoch-1.pt"
+
+export CUDA_VISIBLE_DEVICES=""
+export PYTHONPATH="$ICE:$ICE/egs/librispeech/ASR/zipformer:${PYTHONPATH:-}"
+python3 "$ICE/egs/librispeech/ASR/zipformer/export-onnx-streaming.py"     --tokens "$TOK" --use-averaged-model 0 --epoch 1 --avg 1     --exp-dir "$TMP"     --num-encoder-layers "2,2,2,2,2,2" --downsampling-factor "1,2,4,8,4,2"     --feedforward-dim "512,768,768,768,768,768" --num-heads "4,4,4,8,4,4"     --encoder-dim "192,256,256,256,256,256" --query-head-dim 32 --value-head-dim 12     --pos-head-dim 4 --pos-dim 48 --encoder-unmasked-dim "192,192,192,192,192,192"     --cnn-module-kernel "31,31,15,15,15,31" --decoder-dim 512 --joiner-dim 512     --causal True --chunk-size 16 --left-context-frames 128 --fp16 False
+
+cp -f "$TMP/encoder-epoch-1-avg-1-chunk-16-left-128.int8.onnx" "$OUT/encoder.int8.onnx"
+cp -f "$TMP/decoder-epoch-1-avg-1-chunk-16-left-128.int8.onnx" "$OUT/decoder.int8.onnx"
+cp -f "$TMP/joiner-epoch-1-avg-1-chunk-16-left-128.int8.onnx" "$OUT/joiner.int8.onnx"
+cp -f "$TOK" "$OUT/tokens.txt"
+rm -rf "$TMP"
+ls -lh "$OUT"
