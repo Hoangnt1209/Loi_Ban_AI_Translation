@@ -1,0 +1,814 @@
+{
+  "E3_symmetric_kd": {
+    "v2m_40": [
+      {
+        "src": "Chào bà con, chúng tôi là cán bộ công an xã xuống bản làm việc hôm nay.",
+        "ref": "Nhoz jông pêx xênhv, pêz zos cán bộ công an xã tuôx luz jok uô hâux lưv hnuz no.",
+        "hyp": "Hauv pej xeem, peb yog cán bộ công an xã mus zos ua hauj lwm hnub no."
+      },
+      {
+        "src": "Xin hỏi bác tên đầy đủ là gì và năm nay bao nhiêu tuổi?",
+        "ref": "Thor nus côx bê hu li châus thiêz shông no muôx pêk tsơưs shông?",
+        "hyp": "Thov nug koj lub npe txaus yog dab tsis thiab xyoo no puas muaj li caum xyoo?"
+      },
+      {
+        "src": "Tôi tên là Lâm An Nhi.",
+        "ref": "Cur bê hu uô Lâm An Nhi.",
+        "hyp": "Kuv lub npe yog Lâm An Nhi."
+      },
+      {
+        "src": "Tôi bị mất giấy khai sinh.",
+        "ref": "Cur li ntơưr khai sinh plox.",
+        "hyp": "Kuv raug tsis muaj ntawv qhia thaum xyuas."
+      },
+      {
+        "src": "Tôi cần mang giấy tờ gì?",
+        "ref": "Cur tsuv chox ntâuz ntơưr tsi?",
+        "hyp": "Kuv tsum coj daim ntawv twg?"
+      },
+      {
+        "src": "Hôm qua đi chợ huyện tôi bị rơi mất ví tiền, bên trong có căn cước công dân và giấy phép lái xe.",
+        "ref": "Nak hnuz muk tov khơ huyện cur pôngz plox hnaz nhiêx, hâur muôx căn cước công dân thiêz giấy phép lái xe.",
+        "hyp": "Hnuz kêix muk ciêz huyện cur trâus piz plox ntơưr nhiêx, hâur co muôx căn cước công dân thiêz ntơưr tsar yêz."
+      },
+      {
+        "src": "Mời bác đến xã vào sáng mai.",
+        "ref": "Thor côx tuôx trâu xar tas cik sơưr ntxor.",
+        "hyp": "Chơưk pox niêv tuôx xar thâuv tas cik hnuz toa."
+      },
+      {
+        "src": "Bác ký xác nhận vào giấy hẹn trả kết quả, bảy ngày sau quay lại công an huyện nhận thẻ.",
+        "ref": "Côx sâu bê trâu đaiv ntơưr hẹn, ziv hnuz tov qaz tror muk công an huyện txêik thẻ.",
+        "hyp": "Pog qhia pub ua ntawv tso ntej tso tej yam muaj tus neeg, txiv hnub dhau tuaj rau công an huyện txais daim ntawv."
+      },
+      {
+        "src": "Xin lỗi, tôi chưa nghe rõ, anh nói chậm lại giúp tôi nhé.",
+        "ref": "Thor lênhx, cur tsênhv tsi hnor mênhx, côx hêik max mav paz cur.",
+        "hyp": "Thov ua tsis tau, kuv tseem tsis paub meej, koj hais ntxiv pab kuv."
+      },
+      {
+        "src": "Tôi hiểu rồi, cảm ơn cán bộ nhiều lắm nhé.",
+        "ref": "Cur to tâuz lơưv, uô tsâus cán bộ ntâu hênhr.",
+        "hyp": "Kuv paub lawm, ua tseem tso ntawv ntxiv rau cov canr bôv ntau heev."
+      },
+      {
+        "src": "Đường đi từ Mây Nghiêng đến Suối Chàm có xa không?",
+        "ref": "Txox cêr ntơưv Mây Nghiêng muk trâu Suối Chàm puôk zos đêz?",
+        "hyp": "Txox cêr muk txix Mây Nghiêng tuôx Suối Chàm nhoz đêz lok?"
+      },
+      {
+        "src": "Đường đi từ Suối Chàm đến Mây Nghiêng có xa không?",
+        "ref": "Txox cêr ntơưv Suối Chàm muk trâu Mây Nghiêng puôk zos đêz?",
+        "hyp": "Txox cêr muk txix Suối Chàm tuôx Mây Nghiêng nhoz đêz lok?"
+      },
+      {
+        "src": "Tôi chưa đến Mây Nghiêng.",
+        "ref": "Cur tsik tâu txos Mây Nghiêng.",
+        "hyp": "Kuv tsis tau tuaj Mây Nghiêng."
+      },
+      {
+        "src": "Tôi chưa đến Suối Chàm.",
+        "ref": "Cur tsik tâu txos Suối Chàm.",
+        "hyp": "Kuv tsis tau tuaj Suối Chàm."
+      },
+      {
+        "src": "Bác đi thẳng hai trăm mét nữa, qua cây cầu treo rẽ tay phải là tới trạm y tế xã ngay.",
+        "ref": "Côx muk ncang oz puôk mêr ntxir, hla chox hla đêx lơưv qơưx saz pêz chêk txos trạm y tế xã.",
+        "hyp": "Koj mus ntev ob xyoo teev, dhau tsev txheej ntoo ntxuav rov saum kab ntawv yog tuaj qhov chaw y tế xã tam sim."
+      },
+      {
+        "src": "Tôi nghe nói có khói gần chợ.",
+        "ref": "Cur hnor tiêk muôx pa hluôr jê ciêz.",
+        "hyp": "Kuv nco pov muaj khawm nyob ze pab."
+      },
+      {
+        "src": "Tôi thấy khói gần chợ, còn tôi đã báo công an xã có khói gần chợ.",
+        "ref": "Cur pov pa hluôr jê ciêz, hok cur tưz heik trâu công an xã muôx pa hluôr jê ciêz.",
+        "hyp": "Kuv pom hmoj ntawm ze chaw chaw muag, kuv twb hais công an xã puas muaj hmoj ntawm ze chaw muag."
+      },
+      {
+        "src": "Tôi nghe nói có khói gần xóm Lũng Gà, còn bố tôi chưa báo trưởng xóm có khói gần chợ.",
+        "ref": "Cur hnor tiêk muôx pa hluôr jê jok Lũng Gà, hok cur txir tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz.",
+        "hyp": "Cur mnôngs tiêk muôx cuz tox sâuv jok Lũng Gà, tsênhv cur txir tsi tâu hêik tsar jok pâuz muôx cuz tox sâuv ciêz."
+      },
+      {
+        "src": "Người lạ gọi điện cho tôi.",
+        "ref": "Nênhs txơưr hu xor tôngx trâu cur.",
+        "hyp": "Nênhs txơưr hu tênhv trâu cur."
+      },
+      {
+        "src": "Nếu có số điện thoại lạ gọi dọa khóa sim hoặc phong tỏa tài khoản, hãy tắt máy ngay.",
+        "ref": "Zos muôx xor tôngx txơưr hu ntxiêk khóa sim lossik tài khoản thor tuô máy tav sim.",
+        "hyp": "Zos muôx sôr điện thoại nênhs fêv hu zâuv tsar sim lok sik phong tỏa tài khoản, thov tơưv qir ciês."
+      },
+      {
+        "src": "Nếu nghi ngờ bị lừa đảo qua mạng xã hội hãy gọi báo ngay cho công an xã hỗ trợ.",
+        "ref": "Zos xar tiêk trâus ntxiêk hâur mạng xã hội thor hu báo tav sim trâu công an xã paz.",
+        "hyp": "Zos ndo njôngr trâus nziêk đas đhâu mạng xã hội thov hu zênhx công an xar puz."
+      },
+      {
+        "src": "Tôi chưa đồng ý.",
+        "ref": "Cur tsênhv tsik tâu pov jông.",
+        "hyp": "Kuv tsis tau tso siab."
+      },
+      {
+        "src": "Chào bà con bản Lũng Pán, sáng mai đúng bảy giờ ba mươi mời các hộ gia đình ra nhà văn hóa họp bàn về công tác phòng cháy chữa cháy rừng mùa khô.",
+        "ref": "Nhoz jông pêx xênhv bản Lũng Pán, tas cik ntơưl 7:30 hu chor tsêr nênhs tuôx nhà văn hóa siz thav lok phòng cháy chữa cháy trôngz chêix khuôr.",
+        "hyp": "Tij laug poj nyuag zos Lũng Pán, tag kis tog tseem tsib caum hu cov yim cuab yig mus tsev văn hóa sib tham ntsuag txog côngz xưv phax cuz tox cuz jôngr cheix ntux nas."
+      },
+      {
+        "src": "Mùa khô hanh gió thổi mạnh rất dễ xảy ra cháy rừng, khi dọn nương bà con cần làm đường băng cản lửa rộng và trông coi cho tới khi lửa tắt hẳn mới được về.",
+        "ref": "Luz chêix khuôr cuô lox zôngx ziv hluôr tơưk trôngz, thâuv tơưs têz pêx xênhv tsuv uô txox cêr txêik hluôr tơưk dav thiêz tuô plox hluôr mav li muk tsêr.",
+        "hyp": "Cheix ntux kruôr ntux nas chuô uô ruôr hiêv lok six zôngx ziv muôx yưv têx jôngr, thâuv tuôr têz tsôngv box tsuv uô cêr blôngx txơưr đar thiêz seiz car trâu txos thâuv têx jôngr tas hur si mak thiêx tâu tror lok."
+      },
+      {
+        "src": "Cảm ơn bà con đã nhiệt tình giúp đỡ chúng tôi hoàn thành công việc.",
+        "ref": "Uô tsâus pêx xênhv tâu paz pêz uô tiêr hâux lưv.",
+        "hyp": "Uô tsâus pox nhuôs tưz jông paz pêz uô tiêr hâux lưv."
+      },
+      {
+        "src": "Tôi muốn mua hai con lợn.",
+        "ref": "Cur xar zuôr oz tuk buô.",
+        "hyp": "Kuv tsum yuav ob tus npua."
+      },
+      {
+        "src": "Tôi không muốn mua hai con lợn.",
+        "ref": "Cur tsi xar zuôr oz tuk buô.",
+        "hyp": "Kuv tsis yuav ob tus npua."
+      },
+      {
+        "src": "Sáng nay tôi mang hai con lợn đen khoảng năm mươi cân ra chợ huyện bán được hơn bốn triệu đồng để mua sách vở, quần áo mới cho hai đứa nhỏ chuẩn bị vào năm học.",
+        "ref": "Tas cik no cur chox oz tus buô đuz li 50 phâuk muk tov khơ huyện muôs tâu ntâu đuô 4 triệu đồng zuôr phâu ntơưr, cxâuz njơưk tshiêz trâu oz tus mê nhuôv muk cơưv ntơưr.",
+        "hyp": "Tas cik no cur chox oz tuk buô njuôz muôx tsiz shông txos ciêz huyện muôs tâu plâuz tsov đeiv ntâu chiê zuôr ntơưr, hnaz yiêz trâu oz lênhx nhuôv nhoz uô ntêx thâuv shông cơưv."
+      },
+      {
+        "src": "Bạn ở đâu?",
+        "ref": "Côx nhoz qơư tưs?",
+        "hyp": "Koj nyob twg?"
+      },
+      {
+        "src": "Tôi ở nhà.",
+        "ref": "Cur nhoz ntơưv tsêr.",
+        "hyp": "Kuv nyob tsev."
+      },
+      {
+        "src": "Hôm qua mẹ tôi đã đi đón con tôi ở trường, còn chiều nay em tôi ở nhà đợi bố tôi.",
+        "ref": "Hnuz kêix cur niêv tưz muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok Zar hnuz no cur tus nus nhoz ntơưv tsêr tos cur txir.",
+        "hyp": "Hnuz kêix cur niêv tưz muk tos mê nhuôk ntơưv tsêr cơưv, mak tar su no cur tuk nhuôv nhoz tsêr ho tsês cur txir."
+      },
+      {
+        "src": "Chiều nay rảnh thì mời anh sang nhà tôi ăn cơm nhé.",
+        "ref": "Tar su no khôngv mak thor côx tuôx cur tsêr nox mor.",
+        "hyp": "Tar su no tso siab mas hu koj mus kuv tsev nox nplua."
+      },
+      {
+        "src": "Từ tối hôm qua con trai tôi bị sốt gần ba mươi chín độ C, đau bụng và nôn nhiều, gia đình muốn đưa cháu xuống trạm y tế xã khám bệnh và lấy thuốc hạ sốt ngay.",
+        "ref": "Txix nak hmo cur tuk mê nhuôv cuz tâuz hâu 39 độ C, moz plaz thiêz ntuôr ntâu, tsêr nênhs xar chox muk trạm y tế xã kho moz thiêz nga yuôx txo cuz tâuz hâu tav sim.",
+        "hyp": "Txix nas hmo cur tuk nhuôv trâus cuz sor zuôr xar pêz châuv tsiz shông, moz siz cik thiêz cxov ntâu, chuôz zis xar chox mê nhuôv muk qơư y tế xã seiz moz thiêz muôz yuôx cuz sor tav sim."
+      },
+      {
+        "src": "Gọi điện cho trạm y tế xã mang cáng cứu thương và bông băng ra đầu dốc bản.",
+        "ref": "Hu trạm y tế xã nga yuôx thiêz bông băng tuôx hâur jok paz nênhs moz.",
+        "hyp": "Hu xor tôngv trâu qơư y tế xã chox yêz chơưv kho moz thiêz pax ntâuz muk sâuv tơưv tox bản."
+      },
+      {
+        "src": "Tôi nghe nói đường đến Co Pheo chưa bị ngập.",
+        "ref": "Cur hnor tiêk cêr muk Co Pheo tsik tâu trâus đêx ngaz.",
+        "hyp": "Kuv nco pov txoj kev mus Co Pheo tsis tau av hnyav."
+      },
+      {
+        "src": "Đường bê tông lên thôn Khuổi Lái hơi dốc nhưng xe máy vẫn đi lại thuận lợi.",
+        "ref": "Txox cêr bê tông muk thôn Khuổi Lái ntruz mê ntsis taz sik tshêz câux vaz tsênhv muk tâu.",
+        "hyp": "Txox cêr bê tông muk jok Khuổi Lái kênhz tsênhv txov nhêv taz sik yêz meir tsênhv muk lok zôngx ziv."
+      },
+      {
+        "src": "Xe khách chạy tuyến Bảo Lạc về thành phố Cao Bằng xuất bến lúc sáu giờ sáng hàng ngày.",
+        "ref": "Tshêz khách Bảo Lạc muk thành phố Cao Bằng tơưv lúc 6 xơưr tas cik niêx hnuz.",
+        "hyp": "Yêz tsôngv kruô muk txox cêr Bảo Lạc lok trâu TP Cao Bằng tơưv qơư thâuv six hơưv tas cik hâur niêx hnuz."
+      },
+      {
+        "src": "Nên đến thời điểm này, bà con nhân dân hoàn toàn được đảm bảo về cái ăn, cái mặc.",
+        "ref": "Viv li txos six hơưv no pox nhuôs tưz muôx txâuk nox, txâuk hnar”",
+        "hyp": "viv txos ntu no, pêx xênhv puôr lênhx tâu taz por lok zav nox, zav hnaz."
+      },
+      {
+        "src": "Ngày làm việc của bác sĩ chuyên khoa 2 Trần Quang Mạnh thường bắt đầu bằng việc đến từng buồng bệnh hỏi han, thăm khám từng bệnh nhân.",
+        "ref": "Bác sĩ chuyên khoa 2 Trần Quang Mạnh li iz hnuz uô hâux lưv khênhr zos qir muk yênhx qar qơư chơưv kho moz chiê nus thiêz seiz njuôs moz trâu yênhx lênhx nênhs moz.",
+        "hyp": "Hnuz uô hâux lưv ntơưv bác sĩ chuyên khoa 2 Trần Quang Mạnh khênhr qir uô txix muk cxuô tsêr kho moz nus, seiz moz yênhx lênhx nênhs moz."
+      },
+      {
+        "src": "Những người bệnh là đồng bào dân tộc thiểu số, không thạo tiếng phổ thông thì anh sẽ trao đổi bằng tiếng dân tộc.",
+        "ref": "Têx lênhx nênhs moz zos tsôngv box mênhx cxưx tsơưs nênhs, tsi pâuz heik luk choz tsiz, tix lâuk thav luk mênhx cxưx.",
+        "hyp": "Têx lênhx nênhs moz zos tsôngv box mênhx cxưx tsơưs nênhs, tsi txâuk luk phổ thông mak tix lâus zuôr sik tưr đros luk mênhx cxưx."
+      }
+    ],
+    "rpa_40": [
+      {
+        "src": "Nyob zoo pej xeem, peb yog cán bộ công an xã tuaj lub zos ua hauj lwm hnub no.",
+        "ref": "Chào bà con, chúng tôi là cán bộ công an xã xuống bản làm việc hôm nay.",
+        "hyp": "Đúng như dân chúng nói, chúng tôi là cán bộ công an xã đến bản làm việc hôm nay."
+      },
+      {
+        "src": "Thov nug koj npe hu li caug thiab xyoo no muaj pes tsawg xyoo?",
+        "ref": "Xin hỏi bác tên đầy đủ là gì và năm nay bao nhiêu tuổi?",
+        "hyp": "Xin hỏi tên anh là mấy tuổi và năm nay bao nhiêu tuổi?"
+      },
+      {
+        "src": "Kuv npe hu ua Lâm An Nyi.",
+        "ref": "Tôi tên là Lâm An Nhi.",
+        "hyp": "Tôi tên là Lâm An Nyi."
+      },
+      {
+        "src": "Kuv li ntawv khai see ploj.",
+        "ref": "Tôi bị mất giấy khai sinh.",
+        "hyp": "Sổ khai của tôi bị hỏng."
+      },
+      {
+        "src": "Kuv tsum coj ntaub ntawv tsis?",
+        "ref": "Tôi cần mang giấy tờ gì?",
+        "hyp": "Tôi có cần mang giấy tờ không?"
+      },
+      {
+        "src": "Nas hnub mus tom khaw huyện kuv poob ploj hnab nyiaj, hauv muaj căn cước koo dân thiab giấy phép lái xe.",
+        "ref": "Hôm qua đi chợ huyện tôi bị rơi mất ví tiền, bên trong có căn cước công dân và giấy phép lái xe.",
+        "hyp": "Hôm qua đi chợ huyện tôi mất tiền, trong đó có căn cước của dân và giấy phép lái xe."
+      },
+      {
+        "src": "Thov koj tuaj rau xav tag kis sawv ntxov.",
+        "ref": "Mời bác đến xã vào sáng mai.",
+        "hyp": "Xin bác đến sớm hơn nhé."
+      },
+      {
+        "src": "Koj sau npe rau daim ntawv hẹn, yim hnub tom chab rov mus công an huyện txais thẻ.",
+        "ref": "Bác ký xác nhận vào giấy hẹn trả kết quả, bảy ngày sau quay lại công an huyện nhận thẻ.",
+        "hyp": "Bạn ghi rõ vào giấy hẹn, ngày giờ rồi gửi lại công an huyện lấy thẻ."
+      },
+      {
+        "src": "Thov leej, kuv tseem tsis hnov meej, koj hais maj mam pab kuv.",
+        "ref": "Xin lỗi, tôi chưa nghe rõ, anh nói chậm lại giúp tôi nhé.",
+        "hyp": "Xin bác, tôi chưa nghe rõ, bác nói nhanh giúp tôi."
+      },
+      {
+        "src": "Kuv to taub lawm, ua tsaug cán bộ ntau heev.",
+        "ref": "Tôi hiểu rồi, cảm ơn cán bộ nhiều lắm nhé.",
+        "hyp": "Tôi rất vui, làm cán bộ nhiều lắm."
+      },
+      {
+        "src": "Txoj kev ntawm Mây Nghiêng mus rau Suối Chàm puas yog deb?",
+        "ref": "Đường đi từ Mây Nghiêng đến Suối Chàm có xa không?",
+        "hyp": "Con đường ở Mây Nghiêng đến Suối Chàm có khó đi không?"
+      },
+      {
+        "src": "Txoj kev ntawm Suối Chàm mus rau Mây Nghiêng puas yog deb?",
+        "ref": "Đường đi từ Suối Chàm đến Mây Nghiêng có xa không?",
+        "hyp": "Con đường ở Suối Chàm đến Mây Nghiêng có khó không?"
+      },
+      {
+        "src": "Kuv tsis tau txog Mây Nghiêng.",
+        "ref": "Tôi chưa đến Mây Nghiêng.",
+        "hyp": "Tôi chưa đến Mây Nghiêng."
+      },
+      {
+        "src": "Kuv tsis tau txog Suối Chàm.",
+        "ref": "Tôi chưa đến Suối Chàm.",
+        "hyp": "Tôi chưa đến Suối Chàm."
+      },
+      {
+        "src": "Koj mus ncang ob puas mev ntxiv, hla coj hla dej lawm chawj sab peb ces txog trạm y tế xã.",
+        "ref": "Bác đi thẳng hai trăm mét nữa, qua cây cầu treo rẽ tay phải là tới trạm y tế xã ngay.",
+        "hyp": "Bạn đi rửa hai bát cơm thêm, mang nước rửa sạch rồi đến trạm y tế xã."
+      },
+      {
+        "src": "Kuv hnov tias muaj pa hluav ze kiab.",
+        "ref": "Tôi nghe nói có khói gần chợ.",
+        "hyp": "Tôi nghe nói có cháy rừng."
+      },
+      {
+        "src": "Kuv pom pa hluav ze kiab, hos kuv twb hais rau công an xã muaj pa hluav ze kiab.",
+        "ref": "Tôi thấy khói gần chợ, còn tôi đã báo công an xã có khói gần chợ.",
+        "hyp": "Tôi thấy khói lửa, như tôi đã báo cho công an xã có khói lửa."
+      },
+      {
+        "src": "Kuv hnov tias muaj pa hluav ze zos Lũng Gà, hos kuv txiv tsis tau hais rau nug tsav zog muaj pa hluav ze kiab.",
+        "ref": "Tôi nghe nói có khói gần xóm Lũng Gà, còn bố tôi chưa báo trưởng xóm có khói gần chợ.",
+        "hyp": "Tôi nghe nói có núi lửa ở bản Lũng Gà, còn bố tôi không nhớ có câu chuyện nào về núi lửa hay không."
+      },
+      {
+        "src": "Neeg txawv hu xov tooj rau kuv.",
+        "ref": "Người lạ gọi điện cho tôi.",
+        "hyp": "Người lạ gọi điện cho tôi."
+      },
+      {
+        "src": "Yog muaj xov tooj txawv hu ntxias khóa sim lossik tài khoản thov tua máy tam sim.",
+        "ref": "Nếu có số điện thoại lạ gọi dọa khóa sim hoặc phong tỏa tài khoản, hãy tắt máy ngay.",
+        "hyp": "Nếu có tin nhắn mạo danh yêu cầu mở tài khoản hãy bỏ qua máy lạ."
+      },
+      {
+        "src": "Yog xav tias raug ntxias hauv mạng xã hội thov hu báo tam sim rau công an xã pab.",
+        "ref": "Nếu nghi ngờ bị lừa đảo qua mạng xã hội hãy gọi báo ngay cho công an xã hỗ trợ.",
+        "hyp": "Nếu nghi ngờ bị lừa đảo trên mạng xã hội hãy gọi ngay cho công an xã giúp đỡ."
+      },
+      {
+        "src": "Kuv tseem tsis tau pom zoo.",
+        "ref": "Tôi chưa đồng ý.",
+        "hyp": "Tôi chưa thấy tốt."
+      },
+      {
+        "src": "Nyob zoo pej xeem bản Lũng Pán, tag kis ntawd 7:30 hu cov tsev neeg tuaj nhà văn hóa sib tham los phòng cháy chữa cháy roob caij khuav.",
+        "ref": "Chào bà con bản Lũng Pán, sáng mai đúng bảy giờ ba mươi mời các hộ gia đình ra nhà văn hóa họp bàn về công tác phòng cháy chữa cháy rừng mùa khô.",
+        "hyp": "Đúng 7 giờ 30 phút sáng nay, các hộ dân bản Lũng Pán đến nhà văn hóa tập trung họp bàn về phòng cháy, chữa cháy rừng."
+      },
+      {
+        "src": "Lub caij khuav kua loj yooj yim hluav taws roob, thaum tawg teb pej xeem tsum ua txoj kev txais hluav taws dam thiab tua ploj hluav mam li mus tsev.",
+        "ref": "Mùa khô hanh gió thổi mạnh rất dễ xảy ra cháy rừng, khi dọn nương bà con cần làm đường băng cản lửa rộng và trông coi cho tới khi lửa tắt hẳn mới được về.",
+        "hyp": "Cửa sổ lớn dễ bị cháy nổ, khi có cháy cần di chuyển ra ngoài bằng cầu thang hoặc đi bộ ra khỏi nhà."
+      },
+      {
+        "src": "Ua tsaug pej xeem tau pab peb ua tiav hauj lwm.",
+        "ref": "Cảm ơn bà con đã nhiệt tình giúp đỡ chúng tôi hoàn thành công việc.",
+        "hyp": "Cảm ơn bà con đã giúp chúng tôi hoàn thành công việc."
+      },
+      {
+        "src": "Kuv xav yuav ob tus npua.",
+        "ref": "Tôi muốn mua hai con lợn.",
+        "hyp": "Tôi định mua hai con gà."
+      },
+      {
+        "src": "Kuv tsis xav yuav ob tus npua.",
+        "ref": "Tôi không muốn mua hai con lợn.",
+        "hyp": "Tôi không mua hai con gà."
+      },
+      {
+        "src": "Tag kis no kuv coj ob tug npua dub li 50 faus mus tom khaw huyện muag tau ntau dua 4 triệu đồng yuav phau ntawv, txhaub ntsaws tshiab rau ob tug me nyuam mus kawm ntawv.",
+        "ref": "Sáng nay tôi mang hai con lợn đen khoảng năm mươi cân ra chợ huyện bán được hơn bốn triệu đồng để mua sách vở, quần áo mới cho hai đứa nhỏ chuẩn bị vào năm học.",
+        "hyp": "Chiều nay tôi mang hai con bò đực giá khoảng 50 triệu đồng ra chợ huyện bán được hơn 4 triệu đồng tiền vé, quần áo mới cho hai con nhỏ đi học."
+      },
+      {
+        "src": "Koj nyob chaw twg?",
+        "ref": "Bạn ở đâu?",
+        "hyp": "Bạn ở đâu?"
+      },
+      {
+        "src": "Kuv nyob ntawm tsev.",
+        "ref": "Tôi ở nhà.",
+        "hyp": "Tôi ở nhà."
+      },
+      {
+        "src": "Hnub qaij kuv niam twb mus nqa kuv tus nyuam ntawm tsev kawm ntawv, hos Yav hnub no kuv tug nug nyob ntawm tsev tog kuv txiv.",
+        "ref": "Hôm qua mẹ tôi đã đi đón con tôi ở trường, còn chiều nay em tôi ở nhà đợi bố tôi.",
+        "hyp": "Chiều hôm qua mẹ tôi đã đưa con tôi đến trường, còn hôm nay tôi ở nhà chờ bố."
+      },
+      {
+        "src": "Tav su no khoom mas thov koj tuaj kuv tsev noj mov.",
+        "ref": "Chiều nay rảnh thì mời anh sang nhà tôi ăn cơm nhé.",
+        "hyp": "Bây giờ mọi chuyện xong rồi nhé anh đến nhà tôi ăn cơm."
+      },
+      {
+        "src": "Txij nas hmo kuv tus me nyuam kub taub hau 39 độ C, mob plab thiab ntuav ntau, tsev neeg xav coj mus trạm y tế xã kho mob thiab nga tshuaj txo kub taub hau tam sim.",
+        "ref": "Từ tối hôm qua con trai tôi bị sốt gần ba mươi chín độ C, đau bụng và nôn nhiều, gia đình muốn đưa cháu xuống trạm y tế xã khám bệnh và lấy thuốc hạ sốt ngay.",
+        "hyp": "Từ đêm qua con tôi sốt cao 39 độ C, tiêu chảy nhiều lần, gia đình báo đến trạm y tế xã điều trị và uống thuốc hạ sốt thường xuyên."
+      },
+      {
+        "src": "Hu trạm y tế xã nga tshuaj thiab npoo npaa tuaj hauv zos pab neeg mob.",
+        "ref": "Gọi điện cho trạm y tế xã mang cáng cứu thương và bông băng ra đầu dốc bản.",
+        "hyp": "Hỗ trợ trạm y tế xã cấp thuốc và khám chữa bệnh tại bản giúp người dân."
+      },
+      {
+        "src": "Kuv hnov tias kev mus Ko Pheo tsis tau raug dej ngab.",
+        "ref": "Tôi nghe nói đường đến Co Pheo chưa bị ngập.",
+        "hyp": "Tôi nghe nói đường đến Ko Pheo không được nước lũ."
+      },
+      {
+        "src": "Txoj kev bê too mus thôn Khuổi Lái ntruz me ntsig tab sis tsheb kauj vab tseem mus tau.",
+        "ref": "Đường bê tông lên thôn Khuổi Lái hơi dốc nhưng xe máy vẫn đi lại thuận lợi.",
+        "hyp": "Đường bê đi đến bản Khuổi Lái đường sá khó đi nhưng xe máy vẫn đi được."
+      },
+      {
+        "src": "Tsheb khách Bảo Lạc mus thành phố Cao Bằng tawm lúc 6 xawv tag kis niaj hnub.",
+        "ref": "Xe khách chạy tuyến Bảo Lạc về thành phố Cao Bằng xuất bến lúc sáu giờ sáng hàng ngày.",
+        "hyp": "Xe khách Bảo Lạc đi thành phố Cao Bằng lúc 6 giờ chiều hôm nay."
+      },
+      {
+        "src": "Vim li txog sij hawm no poj nyuag twb muaj txaus noj, txaus hnav”",
+        "ref": "Nên đến thời điểm này, bà con nhân dân hoàn toàn được đảm bảo về cái ăn, cái mặc.",
+        "hyp": "Vì vậy đến nay bà con đã có đủ ăn, đủ mặc”."
+      },
+      {
+        "src": "Bác sĩ chuyên khua 2 Trần Quang Mạnh li ib hnub ua hauj lwm kheev yog chiv mus tsheej chav chaw cawm kho mob cia nug thiab saib ntsuag mob rau tsheej leej neeg mob.",
+        "ref": "Ngày làm việc của bác sĩ chuyên khoa 2 Trần Quang Mạnh thường bắt đầu bằng việc đến từng buồng bệnh hỏi han, thăm khám từng bệnh nhân.",
+        "hyp": "Mỗi ngày bác sĩ chuyên khoa 2 Trần Quang Mạnh thực hiện công tác khám bệnh tại các điểm y tế để tư vấn và thăm khám cho mọi người bệnh."
+      },
+      {
+        "src": "Tej leej neeg mob yog tsoom npoj meej txhwj tsawg neeg, tsis paub hais lus cob tsib, tij laus tham lus meej txhwj.",
+        "ref": "Những người bệnh là đồng bào dân tộc thiểu số, không thạo tiếng phổ thông thì anh sẽ trao đổi bằng tiếng dân tộc.",
+        "hyp": "Những người bệnh là đồng bào dân tộc thiểu số, không biết chữ, họ nói chuyện bằng tiếng dân tộc."
+      }
+    ]
+  },
+  "E4_asymmetric_ours": {
+    "v2m_40": [
+      {
+        "src": "Chào bà con, chúng tôi là cán bộ công an xã xuống bản làm việc hôm nay.",
+        "ref": "Nhoz jông pêx xênhv, pêz zos cán bộ công an xã tuôx luz jok uô hâux lưv hnuz no.",
+        "hyp": "Tix lâus pox nhuôs, pêz zos canr bôv công an xar muk jok uô hâux lưv hnuz no."
+      },
+      {
+        "src": "Xin hỏi bác tên đầy đủ là gì và năm nay bao nhiêu tuổi?",
+        "ref": "Thor nus côx bê hu li châus thiêz shông no muôx pêk tsơưs shông?",
+        "hyp": "Thov nus tix lâus luz bê tas hur si zos li chas thiêz shông no muôx ntâu shông?"
+      },
+      {
+        "src": "Tôi tên là Lâm An Nhi.",
+        "ref": "Cur bê hu uô Lâm An Nhi.",
+        "hyp": "Cur luz bê zos Lâm An Nhi."
+      },
+      {
+        "src": "Tôi bị mất giấy khai sinh.",
+        "ref": "Cur li ntơưr khai sinh plox.",
+        "hyp": "Cur plox ntơưr kriê xênhz nhuôv."
+      },
+      {
+        "src": "Tôi cần mang giấy tờ gì?",
+        "ref": "Cur tsuv chox ntâuz ntơưr tsi?",
+        "hyp": "Cur tsuv chox têx ntâuz ntơưr tưs?"
+      },
+      {
+        "src": "Hôm qua đi chợ huyện tôi bị rơi mất ví tiền, bên trong có căn cước công dân và giấy phép lái xe.",
+        "ref": "Nak hnuz muk tov khơ huyện cur pôngz plox hnaz nhiêx, hâur muôx căn cước công dân thiêz giấy phép lái xe.",
+        "hyp": "Hnuz đhâu muk ciêz huyện cur plox pax ntâuz, hâur muôx căn cước công dân thiêz ntơưr thêv yêz."
+      },
+      {
+        "src": "Mời bác đến xã vào sáng mai.",
+        "ref": "Thor côx tuôx trâu xar tas cik sơưr ntxor.",
+        "hyp": "Chơư côx tuôx xar thâuv tas cik tov ntêx."
+      },
+      {
+        "src": "Bác ký xác nhận vào giấy hẹn trả kết quả, bảy ngày sau quay lại công an huyện nhận thẻ.",
+        "ref": "Côx sâu bê trâu đaiv ntơưr hẹn, ziv hnuz tov qaz tror muk công an huyện txêik thẻ.",
+        "hyp": "Cưk kriê cir xav thêv lok ntơưr nus tâu, pêz hnuz tov kaz tror muk công an huyện sâu đêiv."
+      },
+      {
+        "src": "Xin lỗi, tôi chưa nghe rõ, anh nói chậm lại giúp tôi nhé.",
+        "ref": "Thor lênhx, cur tsênhv tsi hnor mênhx, côx hêik max mav paz cur.",
+        "hyp": "Thov thix, cur tsi tâu mnôngs tsênhz, tix lâus heik txo grêk pâuz paz cur nar."
+      },
+      {
+        "src": "Tôi hiểu rồi, cảm ơn cán bộ nhiều lắm nhé.",
+        "ref": "Cur to tâuz lơưv, uô tsâus cán bộ ntâu hênhr.",
+        "hyp": "Cur pâuz tâu, uô tsâus canr bôv ntâu lơưv."
+      },
+      {
+        "src": "Đường đi từ Mây Nghiêng đến Suối Chàm có xa không?",
+        "ref": "Txox cêr ntơưv Mây Nghiêng muk trâu Suối Chàm puôk zos đêz?",
+        "hyp": "Cêr muk txix Mây Nghiêng txos Suối Chàm muôx đêz lok?"
+      },
+      {
+        "src": "Đường đi từ Suối Chàm đến Mây Nghiêng có xa không?",
+        "ref": "Txox cêr ntơưv Suối Chàm muk trâu Mây Nghiêng puôk zos đêz?",
+        "hyp": "Cêr muk txix Suối Chàm muk txos Mây Nghiêng muôx đêz tsi?"
+      },
+      {
+        "src": "Tôi chưa đến Mây Nghiêng.",
+        "ref": "Cur tsik tâu txos Mây Nghiêng.",
+        "hyp": "Cur tsi tâu muk txos Mây Nghiêng."
+      },
+      {
+        "src": "Tôi chưa đến Suối Chàm.",
+        "ref": "Cur tsik tâu txos Suối Chàm.",
+        "hyp": "Cur tsi tâu muk txos Suối Chàm."
+      },
+      {
+        "src": "Bác đi thẳng hai trăm mét nữa, qua cây cầu treo rẽ tay phải là tới trạm y tế xã ngay.",
+        "ref": "Côx muk ncang oz puôk mêr ntxir, hla chox hla đêx lơưv qơưx saz pêz chêk txos trạm y tế xã.",
+        "hyp": "Tix lâus muk ciês oz puôk tênhr đhâu tuk qox ntêr tror saz tsêr ntơưv qơư zos trâu qơư y tế xar ciês."
+      },
+      {
+        "src": "Tôi nghe nói có khói gần chợ.",
+        "ref": "Cur hnor tiêk muôx pa hluôr jê ciêz.",
+        "hyp": "Cur mnôngs tiêk muôx cuz tox sâuv ciêz."
+      },
+      {
+        "src": "Tôi thấy khói gần chợ, còn tôi đã báo công an xã có khói gần chợ.",
+        "ref": "Cur pov pa hluôr jê ciêz, hok cur tưz heik trâu công an xã muôx pa hluôr jê ciêz.",
+        "hyp": "Cur pov cuz tơưv jê ciêz, mak cur tưz hêik công an xã pâuz muôx cuz jê ciêz."
+      },
+      {
+        "src": "Tôi nghe nói có khói gần xóm Lũng Gà, còn bố tôi chưa báo trưởng xóm có khói gần chợ.",
+        "ref": "Cur hnor tiêk muôx pa hluôr jê jok Lũng Gà, hok cur txir tsik tâu heik trâu nus tsar jos muôx pa hluôr jê ciêz.",
+        "hyp": "Cur mnôngs tiêk muôx cuz tox sâuv jok Lũng Gà, mak cur txir tsik tâu kriê tsar jok muôx cuz tox sâuv ciêz."
+      },
+      {
+        "src": "Người lạ gọi điện cho tôi.",
+        "ref": "Nênhs txơưr hu xor tôngx trâu cur.",
+        "hyp": "nênhs txơưr hu xor tôngx trâu cur."
+      },
+      {
+        "src": "Nếu có số điện thoại lạ gọi dọa khóa sim hoặc phong tỏa tài khoản, hãy tắt máy ngay.",
+        "ref": "Zos muôx xor tôngx txơưr hu ntxiêk khóa sim lossik tài khoản thor tuô máy tav sim.",
+        "hyp": "Zos muôx sôr điện thoại nênhs nhoz txơưr hu xor tôngx nziêk đas kror sim lok sik phongz tas nro tài khoản, thov txiêr yêz tav sim tav sim."
+      },
+      {
+        "src": "Nếu nghi ngờ bị lừa đảo qua mạng xã hội hãy gọi báo ngay cho công an xã hỗ trợ.",
+        "ref": "Zos xar tiêk trâus ntxiêk hâur mạng xã hội thor hu báo tav sim trâu công an xã paz.",
+        "hyp": "Zos ndo njôngr trâus nênhs nziêk đas đhâu mạng xã hội thov hu zâuv sêiz shuôk tav sim trâu công an xar paz."
+      },
+      {
+        "src": "Tôi chưa đồng ý.",
+        "ref": "Cur tsênhv tsik tâu pov jông.",
+        "hyp": "Cur tsi tâu thôngx ziv."
+      },
+      {
+        "src": "Chào bà con bản Lũng Pán, sáng mai đúng bảy giờ ba mươi mời các hộ gia đình ra nhà văn hóa họp bàn về công tác phòng cháy chữa cháy rừng mùa khô.",
+        "ref": "Nhoz jông pêx xênhv bản Lũng Pán, tas cik ntơưl 7:30 hu chor tsêr nênhs tuôx nhà văn hóa siz thav lok phòng cháy chữa cháy trôngz chêix khuôr.",
+        "hyp": "Tix lâus pox nhuôs jok Lũng Pán, tas cik sơưr nzor ntêr pêz six hơưv hu chor ziv chuôz zis muk tsêr vênhx huôv cơưv shâuv lok luôs hâux lưv phax tar cuz tox cuz jôngr cheix ntux kruôr."
+      },
+      {
+        "src": "Mùa khô hanh gió thổi mạnh rất dễ xảy ra cháy rừng, khi dọn nương bà con cần làm đường băng cản lửa rộng và trông coi cho tới khi lửa tắt hẳn mới được về.",
+        "ref": "Luz chêix khuôr cuô lox zôngx ziv hluôr tơưk trôngz, thâuv tơưs têz pêx xênhv tsuv uô txox cêr txêik hluôr tơưk dav thiêz tuô plox hluôr mav li muk tsêr.",
+        "hyp": "Cheix ntux kruôr ntux nas chuô sôr lok six zôngx ziv muôx cuz tox cuz jôngr, thâuv qêz suôz têx liêx têz tsuv uô cêr blêx txơưr đuô thiêz seiz car txos trâu thâuv cuz tas hur si thiêx tâu lok."
+      },
+      {
+        "src": "Cảm ơn bà con đã nhiệt tình giúp đỡ chúng tôi hoàn thành công việc.",
+        "ref": "Uô tsâus pêx xênhv tâu paz pêz uô tiêr hâux lưv.",
+        "hyp": "Uô tsâus pox nhuôs tưz siêz xar paz pêz uô tiêr hâux lưv."
+      },
+      {
+        "src": "Tôi muốn mua hai con lợn.",
+        "ref": "Cur xar zuôr oz tuk buô.",
+        "hyp": "Cur xar zuôr oz tuk buô."
+      },
+      {
+        "src": "Tôi không muốn mua hai con lợn.",
+        "ref": "Cur tsi xar zuôr oz tuk buô.",
+        "hyp": "Cur tsi xar zuôr oz tuk buô."
+      },
+      {
+        "src": "Sáng nay tôi mang hai con lợn đen khoảng năm mươi cân ra chợ huyện bán được hơn bốn triệu đồng để mua sách vở, quần áo mới cho hai đứa nhỏ chuẩn bị vào năm học.",
+        "ref": "Tas cik no cur chox oz tus buô đuz li 50 phâuk muk tov khơ huyện muôs tâu ntâu đuô 4 triệu đồng zuôr phâu ntơưr, cxâuz njơưk tshiêz trâu oz tus mê nhuôv muk cơưv ntơưr.",
+        "hyp": "Tas cik no cur chox oz tuk buô nzu muôx tsiz ntâu châuv cir muk ciêz huyện muôs tâu plâuz tsov đeiv chiê zuôr ntơưr, hnaz yiêz trâu oz lênhx nhuôv nhoz tsês trâu shông cơưv."
+      },
+      {
+        "src": "Bạn ở đâu?",
+        "ref": "Côx nhoz qơư tưs?",
+        "hyp": "Côx nhoz tưs?"
+      },
+      {
+        "src": "Tôi ở nhà.",
+        "ref": "Cur nhoz ntơưv tsêr.",
+        "hyp": "Cur nhoz tsêr."
+      },
+      {
+        "src": "Hôm qua mẹ tôi đã đi đón con tôi ở trường, còn chiều nay em tôi ở nhà đợi bố tôi.",
+        "ref": "Hnuz kêix cur niêv tưz muk gra cur tuk nhuôv ntơưv tsêr cơưv ntơưr, hok Zar hnuz no cur tus nus nhoz ntơưv tsêr tos cur txir.",
+        "hyp": "Hnuz đhâu cur niêv tưz muk tos mê nhuôk cur ntơưv tsêr cơưv, mak tar su no cur tuk nhuôv nhoz tsêr tok cur txir."
+      },
+      {
+        "src": "Chiều nay rảnh thì mời anh sang nhà tôi ăn cơm nhé.",
+        "ref": "Tar su no khôngv mak thor côx tuôx cur tsêr nox mor.",
+        "hyp": "Tar su no tsi so thov tix lâus muk cur tsêr no nox mor."
+      },
+      {
+        "src": "Từ tối hôm qua con trai tôi bị sốt gần ba mươi chín độ C, đau bụng và nôn nhiều, gia đình muốn đưa cháu xuống trạm y tế xã khám bệnh và lấy thuốc hạ sốt ngay.",
+        "ref": "Txix nak hmo cur tuk mê nhuôv cuz tâuz hâu 39 độ C, moz plaz thiêz ntuôr ntâu, tsêr nênhs xar chox muk trạm y tế xã kho moz thiêz nga yuôx txo cuz tâuz hâu tav sim.",
+        "hyp": "Txix nas hmo cur tuk nhuôv trâus cuz sor zuôr xar pêz châuv tsiz shông, moz qơưk thiêz cxov ntâu, chuôz zis xar chox mê nhuôv muk qơư y tế xã seiz moz thiêz muôz yuôx txo cuz sor tav sim."
+      },
+      {
+        "src": "Gọi điện cho trạm y tế xã mang cáng cứu thương và bông băng ra đầu dốc bản.",
+        "ref": "Hu trạm y tế xã nga yuôx thiêz bông băng tuôx hâur jok paz nênhs moz.",
+        "hyp": "Hu zênhx tênhv trâu qơư y tế xã chox cáng chơưv kho moz thiêz bông băng muk siz txir jok."
+      },
+      {
+        "src": "Tôi nghe nói đường đến Co Pheo chưa bị ngập.",
+        "ref": "Cur hnor tiêk cêr muk Co Pheo tsik tâu trâus đêx ngaz.",
+        "hyp": "Cur mnôngs tiêk cêr muk txos Co Pheo tsi tâu đêx nas."
+      },
+      {
+        "src": "Đường bê tông lên thôn Khuổi Lái hơi dốc nhưng xe máy vẫn đi lại thuận lợi.",
+        "ref": "Txox cêr bê tông muk thôn Khuổi Lái ntruz mê ntsis taz sik tshêz câux vaz tsênhv muk tâu.",
+        "hyp": "Cêr bê tông muk jok Khuổi Lái zos kror tsik txov nhêv, taz sik yêz meir tsênhv muk lol jông."
+      },
+      {
+        "src": "Xe khách chạy tuyến Bảo Lạc về thành phố Cao Bằng xuất bến lúc sáu giờ sáng hàng ngày.",
+        "ref": "Tshêz khách Bảo Lạc muk thành phố Cao Bằng tơưv lúc 6 xơưr tas cik niêx hnuz.",
+        "hyp": "Yêz kruô tsar yêz muk txos thành phố Cao Bằng muk lok thâuv ziv six hơưv tas cik hâur niêx hnuz."
+      },
+      {
+        "src": "Nên đến thời điểm này, bà con nhân dân hoàn toàn được đảm bảo về cái ăn, cái mặc.",
+        "ref": "Viv li txos six hơưv no pox nhuôs tưz muôx txâuk nox, txâuk hnar”",
+        "hyp": "viv txos nhiv no, pêx xênhv puôr lênhx tâu taz por lok zav nox, zav hnar."
+      },
+      {
+        "src": "Ngày làm việc của bác sĩ chuyên khoa 2 Trần Quang Mạnh thường bắt đầu bằng việc đến từng buồng bệnh hỏi han, thăm khám từng bệnh nhân.",
+        "ref": "Bác sĩ chuyên khoa 2 Trần Quang Mạnh li iz hnuz uô hâux lưv khênhr zos qir muk yênhx qar qơư chơưv kho moz chiê nus thiêz seiz njuôs moz trâu yênhx lênhx nênhs moz.",
+        "hyp": "Hnuz uô hâux lưv ntơưv bác sĩ chuyên khoa 2 Trần Quang Mạnh khênhr qir txix muk cxuô tsêr kho moz nus, seiz moz yênhx lênhx nênhs moz."
+      },
+      {
+        "src": "Những người bệnh là đồng bào dân tộc thiểu số, không thạo tiếng phổ thông thì anh sẽ trao đổi bằng tiếng dân tộc.",
+        "ref": "Têx lênhx nênhs moz zos tsôngv box mênhx cxưx tsơưs nênhs, tsi pâuz heik luk choz tsiz, tix lâuk thav luk mênhx cxưx.",
+        "hyp": "Têx lênhx nênhs moz zos tsôngv box mênhx cxưx tsơưs nênhs, tsi pâuz ntơưr phổ thông mak tix lâus zuôr sik hux jos đros trâu chor nênhs mênhx cxưx li txux chi."
+      }
+    ],
+    "rpa_40": [
+      {
+        "src": "Nyob zoo pej xeem, peb yog cán bộ công an xã tuaj lub zos ua hauj lwm hnub no.",
+        "ref": "Chào bà con, chúng tôi là cán bộ công an xã xuống bản làm việc hôm nay.",
+        "hyp": "Đúng rồi bà con ơi, chúng tôi là cán bộ công an xã xuống bản làm việc hôm nay."
+      },
+      {
+        "src": "Thov nug koj npe hu li caug thiab xyoo no muaj pes tsawg xyoo?",
+        "ref": "Xin hỏi bác tên đầy đủ là gì và năm nay bao nhiêu tuổi?",
+        "hyp": "Xin hỏi tên anh, năm nay bao nhiêu tuổi?"
+      },
+      {
+        "src": "Kuv npe hu ua Lâm An Nyi.",
+        "ref": "Tôi tên là Lâm An Nhi.",
+        "hyp": "Tôi tên là Lâm An Nyi."
+      },
+      {
+        "src": "Kuv li ntawv khai see ploj.",
+        "ref": "Tôi bị mất giấy khai sinh.",
+        "hyp": "Sổ khai của tôi còn nguyên vẹn."
+      },
+      {
+        "src": "Kuv tsum coj ntaub ntawv tsis?",
+        "ref": "Tôi cần mang giấy tờ gì?",
+        "hyp": "Tôi có mang giấy tờ không?"
+      },
+      {
+        "src": "Nas hnub mus tom khaw huyện kuv poob ploj hnab nyiaj, hauv muaj căn cước koo dân thiab giấy phép lái xe.",
+        "ref": "Hôm qua đi chợ huyện tôi bị rơi mất ví tiền, bên trong có căn cước công dân và giấy phép lái xe.",
+        "hyp": "Hôm qua đi tỉnh tôi mất tiền, trong đó có căn cước của dân và giấy phép lái xe."
+      },
+      {
+        "src": "Thov koj tuaj rau xav tag kis sawv ntxov.",
+        "ref": "Mời bác đến xã vào sáng mai.",
+        "hyp": "Xin bác đến sớm hơn."
+      },
+      {
+        "src": "Koj sau npe rau daim ntawv hẹn, yim hnub tom chab rov mus công an huyện txais thẻ.",
+        "ref": "Bác ký xác nhận vào giấy hẹn trả kết quả, bảy ngày sau quay lại công an huyện nhận thẻ.",
+        "hyp": "Bạn ghi rõ họ tên vào phiếu hẹn, ngày giờ rồi mang về công an huyện lấy thẻ."
+      },
+      {
+        "src": "Thov leej, kuv tseem tsis hnov meej, koj hais maj mam pab kuv.",
+        "ref": "Xin lỗi, tôi chưa nghe rõ, anh nói chậm lại giúp tôi nhé.",
+        "hyp": "Xin bác ơi, tôi chưa nghe rõ, bác nói lại giúp tôi."
+      },
+      {
+        "src": "Kuv to taub lawm, ua tsaug cán bộ ntau heev.",
+        "ref": "Tôi hiểu rồi, cảm ơn cán bộ nhiều lắm nhé.",
+        "hyp": "Tôi đã học hỏi được nhiều kinh nghiệm từ các cán bộ."
+      },
+      {
+        "src": "Txoj kev ntawm Mây Nghiêng mus rau Suối Chàm puas yog deb?",
+        "ref": "Đường đi từ Mây Nghiêng đến Suối Chàm có xa không?",
+        "hyp": "Đường ở Mây Nghiêng xuống Suối Chàm có phải đi bộ không?"
+      },
+      {
+        "src": "Txoj kev ntawm Suối Chàm mus rau Mây Nghiêng puas yog deb?",
+        "ref": "Đường đi từ Suối Chàm đến Mây Nghiêng có xa không?",
+        "hyp": "Đường từ Suối Chàm đến Mây Nghiêng có phải đi bộ không?"
+      },
+      {
+        "src": "Kuv tsis tau txog Mây Nghiêng.",
+        "ref": "Tôi chưa đến Mây Nghiêng.",
+        "hyp": "Tôi chưa đến Mây Nghiêng."
+      },
+      {
+        "src": "Kuv tsis tau txog Suối Chàm.",
+        "ref": "Tôi chưa đến Suối Chàm.",
+        "hyp": "Tôi chưa đến Suối Chàm."
+      },
+      {
+        "src": "Koj mus ncang ob puas mev ntxiv, hla coj hla dej lawm chawj sab peb ces txog trạm y tế xã.",
+        "ref": "Bác đi thẳng hai trăm mét nữa, qua cây cầu treo rẽ tay phải là tới trạm y tế xã ngay.",
+        "hyp": "Anh đi nương hai cân nữa nhé, rồi lại lấy nước về đây, chúng tôi đến trạm y tế xã."
+      },
+      {
+        "src": "Kuv hnov tias muaj pa hluav ze kiab.",
+        "ref": "Tôi nghe nói có khói gần chợ.",
+        "hyp": "Tôi nghe nói có sét đánh."
+      },
+      {
+        "src": "Kuv pom pa hluav ze kiab, hos kuv twb hais rau công an xã muaj pa hluav ze kiab.",
+        "ref": "Tôi thấy khói gần chợ, còn tôi đã báo công an xã có khói gần chợ.",
+        "hyp": "Tôi thấy có cháy rừng, tôi đã báo công an xã có cháy rừng."
+      },
+      {
+        "src": "Kuv hnov tias muaj pa hluav ze zos Lũng Gà, hos kuv txiv tsis tau hais rau nug tsav zog muaj pa hluav ze kiab.",
+        "ref": "Tôi nghe nói có khói gần xóm Lũng Gà, còn bố tôi chưa báo trưởng xóm có khói gần chợ.",
+        "hyp": "Tôi nghe nói có vụ cháy ở Lũng Gà, bố tôi không nhớ gọi số nào để báo cháy."
+      },
+      {
+        "src": "Neeg txawv hu xov tooj rau kuv.",
+        "ref": "Người lạ gọi điện cho tôi.",
+        "hyp": "Người khác gọi điện cho tôi."
+      },
+      {
+        "src": "Yog muaj xov tooj txawv hu ntxias khóa sim lossik tài khoản thov tua máy tam sim.",
+        "ref": "Nếu có số điện thoại lạ gọi dọa khóa sim hoặc phong tỏa tài khoản, hãy tắt máy ngay.",
+        "hyp": "Nếu có tin nhắn khác yêu cầu mở khóa số điện thoại hỏng, vui lòng gọi máy ba số."
+      },
+      {
+        "src": "Yog xav tias raug ntxias hauv mạng xã hội thov hu báo tam sim rau công an xã pab.",
+        "ref": "Nếu nghi ngờ bị lừa đảo qua mạng xã hội hãy gọi báo ngay cho công an xã hỗ trợ.",
+        "hyp": "Nếu phát hiện bị lừa đảo trên mạng xã hội hãy báo ngay cho công an xã giúp."
+      },
+      {
+        "src": "Kuv tseem tsis tau pom zoo.",
+        "ref": "Tôi chưa đồng ý.",
+        "hyp": "Tôi chưa thấy tốt."
+      },
+      {
+        "src": "Nyob zoo pej xeem bản Lũng Pán, tag kis ntawd 7:30 hu cov tsev neeg tuaj nhà văn hóa sib tham los phòng cháy chữa cháy roob caij khuav.",
+        "ref": "Chào bà con bản Lũng Pán, sáng mai đúng bảy giờ ba mươi mời các hộ gia đình ra nhà văn hóa họp bàn về công tác phòng cháy chữa cháy rừng mùa khô.",
+        "hyp": "Đoàn thanh niên bản Lũng Pán, khoảng 7:30 các hộ dân đến nhà văn hóa tập trung phòng cháy chữa cháy rừng."
+      },
+      {
+        "src": "Lub caij khuav kua loj yooj yim hluav taws roob, thaum tawg teb pej xeem tsum ua txoj kev txais hluav taws dam thiab tua ploj hluav mam li mus tsev.",
+        "ref": "Mùa khô hanh gió thổi mạnh rất dễ xảy ra cháy rừng, khi dọn nương bà con cần làm đường băng cản lửa rộng và trông coi cho tới khi lửa tắt hẳn mới được về.",
+        "hyp": "Trời nắng nóng bức bí thì khi nào dân cần làm đường dẫn khói lửa ra sân và chạy nước mát về nhà."
+      },
+      {
+        "src": "Ua tsaug pej xeem tau pab peb ua tiav hauj lwm.",
+        "ref": "Cảm ơn bà con đã nhiệt tình giúp đỡ chúng tôi hoàn thành công việc.",
+        "hyp": "Các hộ dân đã giúp chúng tôi hoàn thành công việc."
+      },
+      {
+        "src": "Kuv xav yuav ob tus npua.",
+        "ref": "Tôi muốn mua hai con lợn.",
+        "hyp": "Tôi định mua hai con gà."
+      },
+      {
+        "src": "Kuv tsis xav yuav ob tus npua.",
+        "ref": "Tôi không muốn mua hai con lợn.",
+        "hyp": "Tôi không mua hai con gà."
+      },
+      {
+        "src": "Tag kis no kuv coj ob tug npua dub li 50 faus mus tom khaw huyện muag tau ntau dua 4 triệu đồng yuav phau ntawv, txhaub ntsaws tshiab rau ob tug me nyuam mus kawm ntawv.",
+        "ref": "Sáng nay tôi mang hai con lợn đen khoảng năm mươi cân ra chợ huyện bán được hơn bốn triệu đồng để mua sách vở, quần áo mới cho hai đứa nhỏ chuẩn bị vào năm học.",
+        "hyp": "Hôm nay tôi mang hai con gà đá giá khoảng 50 nghìn xu để bán tại cửa hàng huyện được hơn 4 triệu đồng mua giấy, quần áo mới cho hai em đi học."
+      },
+      {
+        "src": "Koj nyob chaw twg?",
+        "ref": "Bạn ở đâu?",
+        "hyp": "Anh ở đâu?"
+      },
+      {
+        "src": "Kuv nyob ntawm tsev.",
+        "ref": "Tôi ở nhà.",
+        "hyp": "Tôi ở nhà."
+      },
+      {
+        "src": "Hnub qaij kuv niam twb mus nqa kuv tus nyuam ntawm tsev kawm ntawv, hos Yav hnub no kuv tug nug nyob ntawm tsev tog kuv txiv.",
+        "ref": "Hôm qua mẹ tôi đã đi đón con tôi ở trường, còn chiều nay em tôi ở nhà đợi bố tôi.",
+        "hyp": "Chiều nay mẹ tôi đã đưa con gái tôi đến trường, còn hôm nay tôi ở nhà chờ bố."
+      },
+      {
+        "src": "Tav su no khoom mas thov koj tuaj kuv tsev noj mov.",
+        "ref": "Chiều nay rảnh thì mời anh sang nhà tôi ăn cơm nhé.",
+        "hyp": "Bác có thể sửa lại ở nhà ăn được không?"
+      },
+      {
+        "src": "Txij nas hmo kuv tus me nyuam kub taub hau 39 độ C, mob plab thiab ntuav ntau, tsev neeg xav coj mus trạm y tế xã kho mob thiab nga tshuaj txo kub taub hau tam sim.",
+        "ref": "Từ tối hôm qua con trai tôi bị sốt gần ba mươi chín độ C, đau bụng và nôn nhiều, gia đình muốn đưa cháu xuống trạm y tế xã khám bệnh và lấy thuốc hạ sốt ngay.",
+        "hyp": "Từ đêm qua con tôi sốt cao 39 độ C, ho nhiều, người nhà cho đi bệnh viện xã khám và uống thuốc hạ sốt ngay."
+      },
+      {
+        "src": "Hu trạm y tế xã nga tshuaj thiab npoo npaa tuaj hauv zos pab neeg mob.",
+        "ref": "Gọi điện cho trạm y tế xã mang cáng cứu thương và bông băng ra đầu dốc bản.",
+        "hyp": "Hỗ trợ trạm y tế xã cấp thuốc và nhuộm móng tay cho người bệnh."
+      },
+      {
+        "src": "Kuv hnov tias kev mus Ko Pheo tsis tau raug dej ngab.",
+        "ref": "Tôi nghe nói đường đến Co Pheo chưa bị ngập.",
+        "hyp": "Tôi nghe nói đường lên Ko Pheo không được nước lũ."
+      },
+      {
+        "src": "Txoj kev bê too mus thôn Khuổi Lái ntruz me ntsig tab sis tsheb kauj vab tseem mus tau.",
+        "ref": "Đường bê tông lên thôn Khuổi Lái hơi dốc nhưng xe máy vẫn đi lại thuận lợi.",
+        "hyp": "Đường mòn đi đến bản Khuổi Lái hướng đông rẽ phải rồi xe máy đang tới."
+      },
+      {
+        "src": "Tsheb khách Bảo Lạc mus thành phố Cao Bằng tawm lúc 6 xawv tag kis niaj hnub.",
+        "ref": "Xe khách chạy tuyến Bảo Lạc về thành phố Cao Bằng xuất bến lúc sáu giờ sáng hàng ngày.",
+        "hyp": "Xe khách Bảo Lạc đi thành phố Cao Bằng khởi hành lúc 6 giờ chiều hôm nay."
+      },
+      {
+        "src": "Vim li txog sij hawm no poj nyuag twb muaj txaus noj, txaus hnav”",
+        "ref": "Nên đến thời điểm này, bà con nhân dân hoàn toàn được đảm bảo về cái ăn, cái mặc.",
+        "hyp": "Vì vậy đến nay bà con đã có đủ ăn, đủ mặc”."
+      },
+      {
+        "src": "Bác sĩ chuyên khua 2 Trần Quang Mạnh li ib hnub ua hauj lwm kheev yog chiv mus tsheej chav chaw cawm kho mob cia nug thiab saib ntsuag mob rau tsheej leej neeg mob.",
+        "ref": "Ngày làm việc của bác sĩ chuyên khoa 2 Trần Quang Mạnh thường bắt đầu bằng việc đến từng buồng bệnh hỏi han, thăm khám từng bệnh nhân.",
+        "hyp": "Công tác của bác sĩ chuyên khoa II Trần Quang Mạnh trong một ngày làm việc thường đi từ sáng đến chiều tại các điểm khám để tư vấn và thăm khám cho bệnh nhân."
+      },
+      {
+        "src": "Tej leej neeg mob yog tsoom npoj meej txhwj tsawg neeg, tsis paub hais lus cob tsib, tij laus tham lus meej txhwj.",
+        "ref": "Những người bệnh là đồng bào dân tộc thiểu số, không thạo tiếng phổ thông thì anh sẽ trao đổi bằng tiếng dân tộc.",
+        "hyp": "Người bệnh là bà con dân tộc thiểu số, không biết chữ, nói tiếng khó hiểu."
+      }
+    ]
+  }
+}

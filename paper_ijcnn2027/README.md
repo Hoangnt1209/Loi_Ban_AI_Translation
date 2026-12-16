@@ -1,39 +1,37 @@
-# IJCNN 2027 Paper Workspace — On-Device Extremely Low-Resource NMT
+# IJCNN 2027 Paper — Camera-Ready 6-Page IEEEtran Draft & Reproducible Artifacts
 
-Thư mục nghiên cứu độc lập cho bài báo mục tiêu **IJCNN 2027** (*International Joint Conference on Neural Networks* · IEEE CIS & INNS · CORE B · IEEE Xplore / Scopus).
-
-- **Hạn nộp Full Paper**: `31/01/2027` (`6` trang chuẩn `IEEEtran` 2 cột)
-- **Thông báo kết quả**: `15/03/2027` · **Hội nghị**: `14–18/06/2027` (Cape Town, South Africa)
-- **Tên bài chốt chính thức**:
-  > ***Concordance-Gated Synthetic Data and Asymmetric Cross-Orthographic Distillation for On-Device Extremely Low-Resource Neural Machine Translation***
-- **Phạm vi ngôn ngữ học cốt lõi**: Phân tách rõ 3 lớp biến thiên thay vì gộp chung:
-  1. **Orthographic variation**: khác quy ước chính tả trên cùng nền Latinh (`MVN 206-CP` vs. `RPA`).
-  2. **Phonological variation**: khác hệ thống nguyên âm, phụ âm đầu và thanh điệu (`8` ký hiệu thanh MVN vs. `7` thanh RPA + biến điệu `-d`).
-  3. **Dialect variation**: khác phương ngữ nền (`Mông Hoa Sa Pa` làm chuẩn MVN 206-CP vs. `Mông Trắng / Hmong Daw` phổ biến tại Cao Bằng & Lào trong RPA).
-- **Khóa phạm vi (Scope Lock cho 6 tuần — đúng 2 đóng góp chính)**:
-  - **Novelty chính**: *Asymmetric Cross-Orthographic Distillation* (đánh giá tách biệt trên 3 trục *Orthographic / Phonological / Dialectal*).
-  - **Novelty bổ trợ**: *Concordance-Gated Synthetic Data* (đo *precision / coverage* cổng lọc, bảo đảm không loại nhầm cấu trúc hợp lệ).
-  - **Ablation có điều kiện**: *Weight Merging* (chỉ giữ nếu đường cong nội suy 1D chứng minh vượt trội checkpoint đơn theo từng chiều dịch và không hy sinh phương ngữ).
-  - **Đánh giá kỹ thuật & triển khai**: *Importance-matrix-guided GGUF Quantization* (trên các tensor lượng tử hóa được hỗ trợ bởi `llama.cpp`) & đo thực tế Android (`size`, `peak RAM`, `prefill`, `decode tok/s`, `energy`).
-- **Kiến trúc NMT lõi**: **Decoder-only Translation LLM (`Hy-MT3-1.8B` · `AutoModelForCausalLM`)** vốn hỗ trợ 102 ngôn ngữ gồm Tiếng Việt nhưng **chưa hỗ trợ chính thức Tiếng Mông** → phải báo cáo đầy đủ **Zero-Shot Baseline** & **Tokenizer Fertility (`VI / MVN / RPA`)** trước khi CPT/SFT.
+- **Title**: *Concordance-Gated Synthetic Data and Asymmetric Cross-Orthographic Distillation for On-Device Extremely Low-Resource Neural Machine Translation*
+- **Target Venue**: **IJCNN 2027** (IEEE CIS & INNS · CORE B · 6-page IEEEtran two-column format)
+- **Status**: **Compiled & Visually Audited 6-Page PDF (`main.pdf`)** — `0` LaTeX errors, `0` warnings, `0` overfull boxes, `25` verified peer-reviewed references, `6` tables, `3` 300-DPI vector figures (`figures/fig1..fig3`), and `100%` genuine JSON-backed experimental logs (`results/`).
 
 ---
 
-## Nguyên Tắc Đóng Khung Quốc Tế (Bắt Buộc Giữ Xuyên Suốt Bài)
+## Directory Layout
 
-1. **Định vị bài toán phổ quát**: Giải bài toán dịch máy ngoại tuyến trên mô hình nhỏ `1,8B` cho các ngôn ngữ **cực ít tài nguyên (`Extremely Low-Resource`) có phân mảnh hệ chữ (*Statutory Orthography vs. Community Script*)** — trích dẫn chuẩn định lượng `Ranathunga et al. (ACM CSUR 2023)` (`< 100k` cặp song ngữ gốc) và `Joshi et al. (ACL 2020)` (`Class 0 · The Left-Behinds`).
-2. **Testbed thực tế có tính pháp lý & xã hội cao**: Dùng cặp ngôn ngữ **Tiếng Việt ⇄ Tiếng Mông Việt Nam** (`MVN 206-CP` chính thức theo Nghị định 206-CP / Thông tư 34/2020 / VOV4–VTV5 vs. `RPA` cộng đồng & dịch vụ toàn cầu) làm bài kiểm chứng thực chiến — **không đặt tên riêng địa phương hay tên hệ chữ vào tiêu đề bài**.
-3. **Tính tổng quát không phụ thuộc ngôn ngữ**: Mọi phương pháp (*Concordance-Grounded Synthesis*, *2-Agent Adversarial Audit*, *Asymmetric `completion_only_loss` Multi-Script SFT*, *Same-Basin Weight Merging*, *Chat-Template `imatrix` Calibration*) đều áp dụng trực tiếp được cho mọi ngôn ngữ thiểu số đa hệ chữ và LLM lượng tử hóa cạnh.
-4. **Kỷ luật học thuật tuyệt đối**: Mọi bảng trong bài chỉ chứa **số liệu đo thật có kiểm chứng (`0%` rò rỉ dữ liệu kiểm thử)**; không dùng tên mã thí nghiệm nội bộ (`V22`, `V28`, `V44`) trong bản thảo cuối — đổi sang tên khoa học chuẩn (`Base CPT`, `SFT-Raw`, `SFT-Filtered`, `SFT-Asym`, `Weight-Merged`).
+- [`main.tex`](main.tex) & [`main.pdf`](main.pdf) — Complete 6-page double-blind IEEEtran paper.
+- [`references.bib`](references.bib) — 25 verified IEEE-formatted citations.
+- [`human_eval_sheet_80.csv`](human_eval_sheet_80.csv) — Blind randomized 80-item A/B human evaluation instrument (`E3 Symmetric` vs. `E4 Asymmetric`) ready for native Hmong Hoa & Hmong Daw raters.
+- [`figures/`](figures/) — 300-DPI IEEE vector figures (`fig1_architecture.pdf/.png`, `fig2_ablations_3axis.pdf/.png`, `fig3_interpolation_quant.pdf/.png`).
+- [`scripts/`](scripts/) — End-to-end reproducible experiment scripts:
+  - `run_p0_baselines.py` — Tokenizer fertility, `Hy-MT3-1.8B` zero-shot, and `V23-CPT` cross-orthographic forgetting.
+  - `concordance_gate.py` — 5-signal corpus-derived Peaked-PPMI Concordance Gate benchmark (`2,000` clean dev vs. `2,000` noisy quarantine).
+  - `eval_3axis_harness.py` — Shared frozen 3-Axis Evaluation Harness (*Orthographic · Phonological · Dialectal*).
+  - `run_nllb_and_champion_3axis.py` — External baseline `NLLB-200-distilled-600M` vs. full on-device `Q5_K_M` champion.
+  - `run_controlled_ablations_e0_e4.py` — Equal-budget (`24,000` rows, `750` steps, `LeakGuard = 0`) controlled ablations `E0–E4` + paired bootstrap (`B = 2,000`).
+  - `run_weight_interpolation_a3.py` — Conditional 1D FP32 weight interpolation ($\alpha \in \{0, 0.25, 0.35, 0.50, 0.65, 1.0\}$) + Dev NLL loss barrier + paired bootstrap.
+  - `run_imatrix_quant_a4.py` — Controlled GGUF `imatrix` quantization study (`F16`, `Q5_K_M`, `Q4_K_M` × `Uncalibrated`, `Plain-Text`, `Chat-Template`).
+  - `make_ieee_figures.py` — Generates all 3 vector figures directly from `results/*.json`.
+  - `export_human_eval_sheet.py` — Generates blind randomized `human_eval_sheet_80.csv`.
+- [`results/`](results/) — Complete JSON outputs tracing every single table cell and plot point in `main.pdf`.
 
 ---
 
-## Cấu Trúc Thư Mục `paper_ijcnn2027/`
+## Rebuilding the PDF Locally
 
-| Tệp | Nội dung chính |
-| :--- | :--- |
-| [01_SIX_WEEK_PLAN.md](01_SIX_WEEK_PLAN.md) | Kế hoạch chi tiết 6 tuần (`17/12/2026 → 31/01/2027`), 4 bảng Ablation có kiểm soát, lịch chạy Kaggle/Colab 0đ điện & cổng Go/No-Go |
-| [02_FINDINGS_AND_EVIDENCE.md](02_FINDINGS_AND_EVIDENCE.md) | Toàn bộ 6 phát hiện thực nghiệm đã kiểm chứng trên đĩa + ví dụ *False-Friend Poisoning* + ma trận cái đã có vs. cái cần chạy bổ sung |
-| [03_RELATED_WORK_SURVEY.md](03_RELATED_WORK_SURVEY.md) | Tổng quan tài liệu 2020–2026 theo 5 trụ cột + bảng đối chiếu khoảng trống nghiên cứu (*Gap Matrix*) |
-| [04_PAPER_OUTLINE_6PAGES.md](04_PAPER_OUTLINE_6PAGES.md) | Khung chi tiết 6 trang IEEE 2 cột, phân bổ dung lượng từng mục, 3 Hình, 5 Bảng & kịch bản đối đáp Reviewer #2 |
-| [references.bib](references.bib) | Kho trích dẫn BibTeX chuẩn IEEE cho các paper nền tảng & 2024–2026 |
+```powershell
+cd paper_ijcnn2027
+pdflatex -interaction=nonstopmode main.tex
+bibtex main
+pdflatex -interaction=nonstopmode main.tex
+pdflatex -interaction=nonstopmode main.tex
+```

@@ -1,0 +1,207 @@
+{
+  "authentic_concordance_pairs": 22003,
+  "mvn_vocab_size": 4953,
+  "peaked_bilingual_anchors": 2175,
+  "false_friend_probe_caught": "4/6",
+  "false_friend_probe_details": [
+    {
+      "note": "tov qaz != nợ",
+      "caught": false,
+      "passed": true,
+      "reasons": [],
+      "ungrounded_anchors": []
+    },
+    {
+      "note": "hur si != khỏe",
+      "caught": true,
+      "passed": false,
+      "reasons": [
+        "concordance_anchor_miss:hur"
+      ],
+      "ungrounded_anchors": [
+        "hur"
+      ]
+    },
+    {
+      "note": "khơưv != khóa",
+      "caught": false,
+      "passed": true,
+      "reasons": [],
+      "ungrounded_anchors": []
+    },
+    {
+      "note": "ntêk != muối",
+      "caught": true,
+      "passed": false,
+      "reasons": [
+        "unattested_vi_copy:1"
+      ],
+      "ungrounded_anchors": []
+    },
+    {
+      "note": "txơưk mêt = fabricated",
+      "caught": true,
+      "passed": false,
+      "reasons": [
+        "rpa_in_mvn_target"
+      ],
+      "ungrounded_anchors": []
+    },
+    {
+      "note": "ntxuôr = refuted RPA-hybrid",
+      "caught": true,
+      "passed": false,
+      "reasons": [
+        "rpa_in_mvn_target"
+      ],
+      "ungrounded_anchors": []
+    }
+  ],
+  "clean_dev_eval": {
+    "total": 2000,
+    "kept_tp": 1883,
+    "rejected_fn": 117,
+    "coverage_recall_pct": 94.15,
+    "false_rejection_reasons": {
+      "concordance_anchor_miss": 92,
+      "unattested_vi_copy": 24,
+      "diacritic_stripped_mvn": 2
+    },
+    "false_rejection_samples": [
+      {
+        "direction": "vi_to_mvn",
+        "shard": "legacy_purified",
+        "vi": "nước lọc",
+        "mvn": "liv đêx",
+        "reasons": [
+          "concordance_anchor_miss:liv"
+        ]
+      },
+      {
+        "direction": "vi_to_mvn",
+        "shard": "s5a_101k_consensus_vov4_bsl",
+        "vi": "Ông Nguyễn Viết Sơn, Trưởng phòng Kỹ thuật - Công nghệ, Công ty cổ phần khoan dầu khí 1 tỉnh Lai Châu cho biết:",
+        "mvn": "Zơưv Nguyễn Viết Sơn, Tsar phongx tsưr ziv- kỹ thuật, Công ty cổ phần kho đuô cêr ar 1 tỉnh Lai Châu puz pâuz:",
+        "reasons": [
+          "concordance_anchor_miss:kho đuô"
+        ]
+      },
+      {
+        "direction": "vi_to_mvn",
+        "shard": "s5a_101k_consensus_vov4_bsl",
+        "vi": "Ông Nguyễn Văn Hoàng, Quản xứ, Giáo xứ Hoà Vinh chia sẻ:",
+        "mvn": "Zơưv Nguyễn Văn Hoàng, Quảng xứ, Giáo xứ Hoà Vinh shir phaz heik:",
+        "reasons": [
+          "unattested_vi_copy:2"
+        ]
+      },
+      {
+        "direction": "vi_to_mvn",
+        "shard": "s5b_multiturn_dialogue",
+        "vi": "Uống được khoảng 700 ml nước trước hai lần khi sắp tập thể dục và cân nhắc bổ sung thêm 250ml nước hoặc các loại nước uố",
+        "mvn": "Zuôr hâuk tâu muôx 700 ml đêx uô ntêx oz six hơưv thâuv zuôr uô thể dục thiêz njuôk xav cxaz nzir muôx 250ml đêx lok sik",
+        "reasons": [
+          "concordance_anchor_miss:ciês thâuv"
+        ]
+      },
+      {
+        "direction": "vi_to_mvn",
+        "shard": "legacy_purified",
+        "vi": "Và trong một nhiệm kỳ đại hội, thông qua các chỉ thị quán triệt đại hội các cấp, đã đề cập đến việc bổ sung cán bộ người",
+        "mvn": "Thiêz hâur iz nhiệm kỳ đại hội, hâur cxuô chỉ thị chox car Đại hội cxuô cấp, tưz hêik txos luôs hâux lưv xêir tsov cán b",
+        "reasons": [
+          "unattested_vi_copy:1"
+        ]
+      },
+      {
+        "direction": "vi_to_mvn",
+        "shard": "legacy_purified",
+        "vi": "Tôi mang họ Dương.",
+        "mvn": "Cur zas chuôz xênhv zex ak.",
+        "reasons": [
+          "diacritic_stripped_mvn"
+        ]
+      },
+      {
+        "direction": "vi_to_mvn",
+        "shard": "s5a_101k_consensus_vov4_bsl",
+        "vi": "Dù chiều ngày 10/9 có mưa không ngừng,",
+        "mvn": "Txơưv zar hnuz kêix xiêz 10/9 lok nas tsi tu hlo,",
+        "reasons": [
+          "concordance_anchor_miss:tu"
+        ]
+      },
+      {
+        "direction": "vi_to_mvn",
+        "shard": "s2_7b_distilled_vov4_bsl_qe",
+        "vi": "Vì vậy, người phụ nữ đã gửi gần 4 tỷ đồng cho Ngọc và Duy.",
+        "mvn": "Viv li, lênhx pox niêv heik sâuv tưz xa zuôr xar 4 tyv đeiv trâu Ngọc thiêz Duy.",
+        "reasons": [
+          "concordance_anchor_miss:heik sâuv"
+        ]
+      },
+      {
+        "direction": "vi_to_mvn",
+        "shard": "s5a_101k_consensus_vov4_bsl",
+        "vi": "Sau khi trồng khoảng 7-8 tháng, trước khi thu hoạch, mọi người không tưới nước. Đây là giai đoạn cây đã ra lá và sắp vào",
+        "mvn": "Đhâu chos tas muôx 7-8 luz hlik, uô ntêx thâuv zuôr khơưz sâu têx kriêr ntơư, sơưr đơưk tsi cxoz zưs đêx. No zos ntu têx",
+        "reasons": [
+          "concordance_anchor_miss:muôx luz"
+        ]
+      },
+      {
+        "direction": "vi_to_mvn",
+        "shard": "legacy_purified",
+        "vi": "Bác đang cầm hai giấy hẹn khác nhau, bác muốn kiểm tra giấy nào trước?",
+        "mvn": "Cox taz tov tuôr oz đêiv ntơưr tênhv chêix siz txơưr, cox puôk xar cuôx shuôk đêiv tưs uô ntêx?",
+        "reasons": [
+          "concordance_anchor_miss:2"
+        ]
+      }
+    ]
+  },
+  "noisy_quarantine_eval": {
+    "total": 2000,
+    "rejected_tn": 1624,
+    "leaked_fp": 376,
+    "overall_rejection_rate_pct": 81.2,
+    "by_category": {
+      "semantic_poison": {
+        "total": 285,
+        "rejected": 146,
+        "rejection_rate_pct": 51.23
+      },
+      "digit_mismatch": {
+        "total": 167,
+        "rejected": 167,
+        "rejection_rate_pct": 100.0
+      },
+      "rpa_shaped": {
+        "total": 500,
+        "rejected": 458,
+        "rejection_rate_pct": 91.6
+      },
+      "english_in_mvn": {
+        "total": 350,
+        "rejected": 313,
+        "rejection_rate_pct": 89.43
+      },
+      "unattested_copy": {
+        "total": 350,
+        "rejected": 341,
+        "rejection_rate_pct": 97.43
+      },
+      "no_diacritics": {
+        "total": 348,
+        "rejected": 199,
+        "rejection_rate_pct": 57.18
+      }
+    }
+  },
+  "overall_gate_metrics": {
+    "precision_clean_kept_pct": 83.36,
+    "recall_coverage_pct": 94.15,
+    "f1_pct": 88.42,
+    "noise_rejection_tnr_pct": 81.2
+  }
+}

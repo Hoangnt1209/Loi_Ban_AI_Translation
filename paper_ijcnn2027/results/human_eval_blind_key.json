@@ -1,0 +1,482 @@
+[
+  {
+    "item_id": "HE_01",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_02",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_03",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_04",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_05",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_06",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_07",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_08",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_09",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_10",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_11",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_12",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_13",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_14",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_15",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_16",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_17",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_18",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_19",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_20",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_21",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_22",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_23",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_24",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_25",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_26",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_27",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_28",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_29",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_30",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_31",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_32",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_33",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_34",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_35",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_36",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_37",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_38",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_39",
+    "direction": "VI->MVN",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_40",
+    "direction": "VI->MVN",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_41",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_42",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_43",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_44",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_45",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_46",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_47",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_48",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_49",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_50",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_51",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_52",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_53",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_54",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_55",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_56",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_57",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_58",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_59",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_60",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_61",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_62",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_63",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_64",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_65",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_66",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_67",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_68",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_69",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_70",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_71",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_72",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_73",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_74",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_75",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_76",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_77",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  },
+  {
+    "item_id": "HE_78",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_79",
+    "direction": "RPA->VI",
+    "system_A": "E4_asymmetric_ours",
+    "system_B": "E3_symmetric_kd"
+  },
+  {
+    "item_id": "HE_80",
+    "direction": "RPA->VI",
+    "system_A": "E3_symmetric_kd",
+    "system_B": "E4_asymmetric_ours"
+  }
+]
