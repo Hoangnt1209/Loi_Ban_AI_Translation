@@ -88,7 +88,8 @@ public class ZipformerViEngineManager {
                 OnlineModelConfig modelConfig = new OnlineModelConfig();
                 modelConfig.setTransducer(transducerConfig);
                 modelConfig.setTokens(tokensFile.getAbsolutePath());
-                modelConfig.setNumThreads(4);
+                // Optimal 2 threads for 160ms streaming chunks (faster than 4T & preserves big cores for llama-server)
+                modelConfig.setNumThreads(2);
                 modelConfig.setProvider("cpu");
 
                 OnlineRecognizerConfig config = new OnlineRecognizerConfig();

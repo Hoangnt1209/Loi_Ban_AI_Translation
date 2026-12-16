@@ -103,28 +103,32 @@ Phát hiện kỹ thuật cốt lõi giúp mở rộng nhanh sang 54 dân tộc:
   - **Số luồng ONNX tối ưu (`num_threads = 1–2`)**: Trên chunk streaming nhỏ `160 ms`, đặt `num_threads = 4` gây chậm hơn **~25–30%** do chi phí đồng bộ luồng và tranh nhân CPU với `llama-server`.
   - **Streaming thật ngay lúc nói**: Nối `beginLiveAsr → feedLiveAsrPcm → finishLiveAsr` trực tiếp từ luồng thu âm WebView để chữ hiện theo thời gian thực và chốt câu trong **`~40–60 ms`** sau khi ngừng nói (chỉ fallback giải mã WAV toàn phần khi kết quả rỗng hoặc quá ngắn).
 
-### 3.4. Bảng Đối Đầu Thực Tế · `Zipformer2-Large 68 MB` vs `Zipformer2-Small 23M 26 MB`
+### 3.4. Bảng Đối Đầu Thực Tế · Phòng Thu VOV4 vs Giọng Người Dân Thật
 
-Kết quả đo chuẩn trên cùng bộ 10 hạng mục bằng [eval_edge_asr_benchmark.py](file:///c:/Users/Admin/Documents/learn/voice_recognition/evaluation/eval_edge_asr_benchmark.py) và đo E2E trực tiếp qua **`Hy-MT3-1.8B Q5_K_M`** · 0 hotword · `blank_penalty = 0,0`:
+> **Minh bạch nguồn đo**: Tốc độ `RTF` và `chunk ms` trong bảng dưới được đo trên **CPU máy tính để bàn** (không phải CPU điện thoại ARM — dùng để so sánh tỷ lệ chênh lệch giữa hai mô hình). `Clean113` (`CaoBang76` + `Market37`) là **phát thanh viên VOV4 đọc tin trong phòng thu**, còn `Opening12` là **giọng tổng hợp Piper VITS** — tuyệt đối không được lấy điểm phòng thu để suy ra hiệu năng trên người dân nói ngoài đời.
 
-| Hạng mục đo | `Streaming Zipformer2-Large` · Flagship | `Streaming Zipformer2-Small 23M` · Kaggle 6 ep | Chênh lệch & nhận định |
+Kết quả đo chuẩn trên cả nhóm phòng thu lẫn nhóm **giọng người dân thật ngoài phòng thu VOV4** (`0` hotword · `blank_penalty = 0,0`):
+
+| Nhóm đánh giá & nguồn giọng | `Streaming Zipformer2-Large` · `67,79 MB` | `Streaming Zipformer2-Small 23M` · `25,94 MB` | Nhận định trung thực |
 | :--- | :---: | :---: | :--- |
-| **Tổng dung lượng ONNX INT8** | `67,79 MB` | **`25,94 MB`** | **Nhẹ hơn `2,61×`** · chuẩn kích thước Language Bundle |
-| **Tốc độ `1T` · RTF · Chunk avg / p95** | `0,0299` · `8,68 / 9,33 ms` | **`0,0233` · `6,74 / 7,72 ms`** | **Nhanh hơn `28%`** trên đơn luồng |
-| **Tốc độ `4T` · RTF · Chunk avg / p95** | `0,0388` · `11,22 / 13,02 ms` | **`0,0201` · `5,81 / 6,25 ms`** | **Nhanh hơn `93%`** · nhanh hơn cả ASR Tiếng Việt |
-| **`Opening12` · Câu giao tiếp ngắn WER** | `14,89%` | **`10,64%`** | **Kỷ lục mới · giảm `4,25%` WER** |
-| **`Opening12` · E2E Speech→NMT `chrF++`** | `80,01` | **`82,46`** | **Kỷ lục mới · `+2,45 chrF++` toàn tuyến** |
-| **`Silence10` · Ảo giác khoảng lặng** | `1 / 10` | **`0 / 10`** | **Tuyệt đối sạch** |
-| **`ThaiKami80` · Giọng thật · Rỗng / E2E `chrF++`** | `0 / 80` · trung bình `5,44` từ | **`0 / 80` · `47,10 chrF++`** | Không rớt câu nào trên giọng đời thường |
-| **`PakornHmongDaw50` · Xuyên phương ngữ WER** | `64,23%` | **`40,98%`** | **Giảm sốc `23,25%` WER** nhờ dữ liệu đa phương ngữ |
-| **`Clean113` · Phát thanh VOV4 WER / CER** | **`8,28%` / `6,03%`** | `18,57%` / `11,46%` | Bản Large còn dẫn trước do đã chạy ~25 ep toàn bộ `120h` phát thanh |
-| **`Phone-Mic` / `Heavy-Reverb` WER** | **`10,99%` / `27,08%`** | `20,67%` / `34,00%` | Bản Small mới chạy 6 ep trên lát cắt `28h` Kaggle |
+| **Tốc độ PC CPU · `1T` RTF / chunk avg** | `0,0299` · `8,68 ms` | **`0,0233` · `6,74 ms`** | Bản Small **nhẹ hơn `2,61×`** · **nhanh hơn `28%`** |
+| **Tốc độ PC CPU · `4T` RTF / chunk avg** | `0,0388` · `11,22 ms` | **`0,0201` · `5,81 ms`** | Bản Small **nhanh hơn `93%`** · nhanh hơn cả ASR Việt |
+| **Phòng thu VOV4 · `Clean113` WER / CER** | **`8,28%` / `6,03%`** | `18,57%` / `11,46%` | Bản Large dẫn sâu vì đã học ~25 ep toàn bộ `120h` VOV4 |
+| **Phát thanh tỉnh · `BaoSonLa 28` WER** | **`18,23%`** | `30,87%` | Bản Small mới học 6 ep lát cắt `28h` Kaggle |
+| **Tổng hợp VITS · `Opening12` WER / E2E `chrF++`** | `14,89%` / `80,01` | **`10,64%` / `82,46`** | Bản Small bắt câu chào ngắn tốt hơn |
+| **Khoảng lặng · `Silence10` ảo giác** | `1 / 10` | **`0 / 10`** | Bản Small sạch tuyệt đối |
+| **Giọng thật ngoài hệ · `PakornHmongDaw50` WER** | `64,23%` | **`40,98%`** | **Bản Small vượt trội `-23,25%` WER** trên giọng Mông Trắng thật |
+| **Giọng đời thường · `ThaiKami80` Rỗng / E2E** | `0 / 80` · `5,44` từ/câu | **`0 / 80` · `47,10 chrF++`** | Không rớt câu trên hội thoại đời thường |
+| **Thực địa Cao Bằng · `ban-thu` rỗng (`71` wav)** | `3 / 71` rỗng | **`1 / 71` rỗng** | Người dân Cao Bằng tự diễn đạt theo tiếng địa phương nên không chấm cứng nguyên văn Mông Hoa; bản Small bắt đầy đủ từ hơn bản Large |
 
-**Khuyến nghị triển khai thực chiến**:
-- **Bản APK chủ lực hiện tại**: Tiếp tục giữ `Streaming Zipformer2-Large` cho kịch bản phát thanh/hành chính đòi hỏi `Clean113 ~8,3%` WER cho đến khi bản `Small 23M` chạy thêm 1 vòng miễn phí trên Kaggle tăng tỷ trọng hồi phóng phát thanh (`VOV4 replay`).
-- **Bản Language Bundle đa dân tộc**: Đóng gói sẵn `Streaming Zipformer2-Small 23M` (`25,94 MB` · `4T RTF 0,0201` · `0/10` ảo giác · `Opening12 E2E 82,46`) làm chuẩn mẫu cho mọi dân tộc tiếp theo.
+### 3.5. Công Thức 4 Đòn Bẩy Low-Resource Đưa `Small 23M` Tiệm Cận `Zipformer Việt`
+Để thu hẹp khoảng cách giữa một ngôn ngữ ít tài nguyên với mô hình `Zipformer Việt 6.000 giờ`, không thể chỉ lặp lại tập phát thanh phòng thu mà bắt buộc kết hợp đủ **4 đòn bẩy**:
+1. **Huấn luyện toàn kho `Full-Corpus` trên Kaggle (`120h+` chuẩn + đa phương ngữ)**: Nén `FLAC` toàn bộ dữ liệu phát thanh và địa phương (chỉ ~`5–8 GB`, nhỏ hơn nhiều giới hạn `100 GB` của Private Dataset Kaggle) để bản `Small 23M` đạt cùng độ chính xác phòng thu như bản Large nhưng vẫn giữ kích thước `~26 MB`.
+2. **Noisy Student Self-Training trên `50–100 giờ` giọng đời thường không cần phụ đề**: Crawl vlog bản làng, phỏng vấn bà con, phiên chợ vùng cao → dùng **đồng thuận đa Teacher** (`Large + Small`) lọc câu khớp cao (`WER_AB <= 0,12`, `0%` rò rỉ kiểm thử) → cho `Small 23M` học lại dưới nhiễu micro điện thoại & tiếng ồn thật.
+3. **Nhân ảo đa dạng người nói (`Speaker & Acoustic Augmentation`)**: Kết hợp `Speed Perturb (0,9 · 1,0 · 1,1)` + `VTLP` biến đổi đặc trưng thanh quản + mô phỏng dải tần micro điện thoại `8 kHz` + vang phòng `RT60 ~ 0,65s` + đệm khoảng lặng ngắn đầu câu cho lời chào `1–3` từ.
+4. **Cặp đôi `Small 23M ASR` + `NMT Chống Nhiễu ASR`**: Huấn luyện `Hy-MT3-1.8B` chịu lỗi lệch 1 ký tự thanh điệu của chính `Small 23M` để bản dịch tiếng Việt đầu ra đạt độ chính xác thực dụng cao nhất.
 
-### 3.5. Tối Ưu ASR Tiếng Việt Trong Base App Sang True Streaming INT8
+### 3.6. Tối Ưu ASR Tiếng Việt Trong Base App Sang True Streaming INT8
 - **Kết quả đo thực tế**: Giảm dung lượng `zipformer_vi` từ **`48,46 MB` FP16** xuống **`27,60 MB` INT8** (**tiết kiệm `43%` dung lượng Base App**), đồng thời tăng tốc suy luận **`+42–46%`** đạt **`2T RTF = 0,0209`** và giữ nguyên **100% kết quả phiên âm tiếng Việt giống hệt bản FP16**.
 - **Bẫy kỹ thuật bắt buộc tránh**: Không chạy `onnxruntime.quantization.quantize_dynamic` trực tiếp trên tệp `encoder.onnx` FP16 (sẽ báo lỗi kiểu `tensor(float16)` trong nút `DynamicQuantizeLinear`). Luôn xuất lại đồ thị Streaming ONNX Float32 từ checkpoint gốc `pretrained_vi6000h_small.pt` rồi mới lượng tử hóa sang `INT8`.
 

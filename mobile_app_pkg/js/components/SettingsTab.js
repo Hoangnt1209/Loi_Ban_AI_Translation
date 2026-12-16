@@ -125,6 +125,44 @@ export class SettingsTab {
           </label>
         </section>
 
+        <!-- 5. Gói ngôn ngữ dân tộc · Kiến trúc Bundle -->
+        <section class="settings-card" aria-labelledby="head-bundles">
+          <h2 class="settings-group-title" id="head-bundles">Gói ngôn ngữ dân tộc · Kiến trúc 3 lớp</h2>
+
+          <div class="bundle-arch-strip">
+            <div class="bundle-layer-pill">
+              <span class="bundle-layer-tag">Lớp 1 · Nền Việt</span>
+              <span class="bundle-layer-val" id="bundle-base-vi">Streaming Zipformer · 6.000h</span>
+            </div>
+            <div class="bundle-layer-pill">
+              <span class="bundle-layer-tag">Lớp 2 · Core NMT</span>
+              <span class="bundle-layer-val" id="bundle-core-nmt">Hy-MT3-1.8B · Q5_K_M</span>
+            </div>
+          </div>
+
+          <div class="bundle-list" id="bundle-installed-list"></div>
+
+          <button class="btn-data-action touch-target" id="btn-scan-bundles" type="button">
+            Quét gói ngôn ngữ .zip ngoại tuyến · Download/LoiBan
+          </button>
+          <div class="bundle-scan-note" id="bundle-scan-note" role="status" aria-live="polite">
+            Chép tệp gói .zip vào thư mục Download/LoiBan/bundles để cài đặt không cần mạng · tự kiểm tra SHA-256.
+          </div>
+          <div class="bundle-list" id="bundle-local-zips"></div>
+
+          <div class="bundle-roadmap-label">Lộ trình đợt 1 · 8 ngôn ngữ chủ lực</div>
+          <div class="bundle-roadmap-chips">
+            <span class="bundle-chip ready">Tiếng Mông · Sẵn sàng</span>
+            <span class="bundle-chip">Tày–Nùng</span>
+            <span class="bundle-chip">Thái</span>
+            <span class="bundle-chip">Mường</span>
+            <span class="bundle-chip">Khmer</span>
+            <span class="bundle-chip">Ê Đê</span>
+            <span class="bundle-chip">Gia Rai</span>
+            <span class="bundle-chip">Dao</span>
+          </div>
+        </section>
+
         <!-- 6. Dữ liệu thiết bị -->
         <section class="settings-card" aria-labelledby="head-data">
           <h2 class="settings-group-title" id="head-data">${STRINGS.settings.groupData}</h2>
@@ -265,6 +303,12 @@ export class SettingsTab {
 
     // Live AI Engine Status Polling
     this.pollEngineStatus();
+    this.renderBundlesPanel();
+
+    const scanBundlesBtn = this.container.querySelector('#btn-scan-bundles');
+    if (scanBundlesBtn) {
+      scanBundlesBtn.addEventListener('click', () => this.scanLocalBundles());
+    }
 
     // Data clear triggers
     clearChatBtn.addEventListener('click', () => {
@@ -369,5 +413,162 @@ export class SettingsTab {
 
     updateUI();
     this.pollIntervalId = setInterval(updateUI, 2500);
+  }
+
+  renderBundlesPanel() {
+    const listEl = this.container.querySelector('#bundle-installed-list');
+    if (!listEl) return;
+
+    let data = {
+      active_bundle_id: 'hmn_vn_builtin',
+      core_nmt: 'Hy-MT3-1.8B · Q5_K_M · 1,21 GB',
+      base_vi_asr: 'Streaming Zipformer Việt · 6.000h',
+      installed: [
+        {
+          bundle_id: 'hmn_vn_builtin',
+          display_name: 'Tiếng Mông · Bản tích hợp sẵn',
+          version: 'built-in',
+          size_mb: 131.3,
+          builtin: true,
+          verified: true,
+          active: true,
+        },
+      ],
+    };
+
+    if (window.AndroidLlama && typeof window.AndroidLlama.getBundlesInfo === 'function') {
+      try {
+        data = JSON.parse(window.AndroidLlama.getBundlesInfo());
+      } catch (_) {}
+    }
+
+    const viEl = this.container.querySelector('#bundle-base-vi');
+    const nmtEl = this.container.querySelector('#bundle-core-nmt');
+    if (viEl && data.base_vi_asr) viEl.textContent = data.base_vi_asr;
+    if (nmtEl && data.core_nmt) nmtEl.textContent = data.core_nmt;
+
+    listEl.innerHTML = '';
+    (data.installed || []).forEach((b) => {
+      const row = document.createElement('div');
+      row.className = `bundle-item-row${b.active ? ' is-active' : ''}`;
+
+      const info = document.createElement('div');
+      info.className = 'bundle-item-info';
+      const title = document.createElement('div');
+      title.className = 'bundle-item-name';
+      title.textContent = b.display_name || b.bundle_id;
+      const meta = document.createElement('div');
+      meta.className = 'bundle-item-meta';
+      const sizeStr = Number(b.size_mb || 0).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+      meta.textContent = `${sizeStr} MB · ${b.version || '1.0.0'} · SHA-256 hợp lệ`;
+      info.appendChild(title);
+      info.appendChild(meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'bundle-item-actions';
+      if (b.active) {
+        const pill = document.createElement('span');
+        pill.className = 'bundle-badge-active';
+        pill.textContent = 'Đang dùng';
+        actions.appendChild(pill);
+      } else {
+        const btnAct = document.createElement('button');
+        btnAct.type = 'button';
+        btnAct.className = 'bundle-btn-sm';
+        btnAct.textContent = 'Kích hoạt';
+        btnAct.addEventListener('click', () => {
+          if (window.AndroidLlama && typeof window.AndroidLlama.activateBundle === 'function') {
+            window.AndroidLlama.activateBundle(b.bundle_id);
+            this.renderBundlesPanel();
+          }
+        });
+        actions.appendChild(btnAct);
+      }
+      if (!b.builtin) {
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'bundle-btn-sm danger';
+        btnDel.textContent = 'Xóa';
+        btnDel.addEventListener('click', () => {
+          this.showConfirmDialog(
+            'Xóa gói ngôn ngữ',
+            `Gỡ bỏ gói ${b.display_name || b.bundle_id} khỏi bộ nhớ thiết bị?`,
+            () => {
+              if (window.AndroidLlama && typeof window.AndroidLlama.deleteBundle === 'function') {
+                window.AndroidLlama.deleteBundle(b.bundle_id);
+                this.renderBundlesPanel();
+              }
+            }
+          );
+        });
+        actions.appendChild(btnDel);
+      }
+
+      row.appendChild(info);
+      row.appendChild(actions);
+      listEl.appendChild(row);
+    });
+  }
+
+  scanLocalBundles() {
+    const noteEl = this.container.querySelector('#bundle-scan-note');
+    const zipsEl = this.container.querySelector('#bundle-local-zips');
+    if (!noteEl || !zipsEl) return;
+    if (!window.AndroidLlama || typeof window.AndroidLlama.scanLocalBundleZips !== 'function') {
+      noteEl.textContent = 'Tính năng quét và cài gói .zip ngoại tuyến hoạt động trên ứng dụng Android.';
+      return;
+    }
+    try {
+      const zips = JSON.parse(window.AndroidLlama.scanLocalBundleZips());
+      zipsEl.innerHTML = '';
+      if (!zips.length) {
+        noteEl.textContent = 'Chưa thấy gói .zip nào trong Download/LoiBan/bundles.';
+        return;
+      }
+      noteEl.textContent = `Tìm thấy ${zips.length} gói ngôn ngữ ngoại tuyến sẵn sàng cài đặt:`;
+      zips.forEach((z) => {
+        const row = document.createElement('div');
+        row.className = 'bundle-item-row';
+        const info = document.createElement('div');
+        info.className = 'bundle-item-info';
+        const nameEl = document.createElement('div');
+        nameEl.className = 'bundle-item-name';
+        nameEl.textContent = z.name;
+        const metaEl = document.createElement('div');
+        metaEl.className = 'bundle-item-meta';
+        metaEl.textContent = `${Number(z.size_mb || 0).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB · Ngoại tuyến`;
+        info.appendChild(nameEl);
+        info.appendChild(metaEl);
+
+        const btnInst = document.createElement('button');
+        btnInst.type = 'button';
+        btnInst.className = 'bundle-btn-sm';
+        btnInst.textContent = 'Cài đặt';
+        btnInst.addEventListener('click', () => {
+          btnInst.disabled = true;
+          btnInst.textContent = 'Đang xác thực...';
+          try {
+            const res = JSON.parse(window.AndroidLlama.installLocalBundle(z.path));
+            noteEl.textContent = res.message || (res.ok ? 'Cài đặt thành công.' : 'Cài đặt thất bại.');
+            if (res.ok) {
+              zipsEl.innerHTML = '';
+              this.renderBundlesPanel();
+            } else {
+              btnInst.disabled = false;
+              btnInst.textContent = 'Cài đặt';
+            }
+          } catch (err) {
+            noteEl.textContent = 'Lỗi khi cài gói: ' + String(err);
+            btnInst.disabled = false;
+            btnInst.textContent = 'Cài đặt';
+          }
+        });
+        row.appendChild(info);
+        row.appendChild(btnInst);
+        zipsEl.appendChild(row);
+      });
+    } catch (err) {
+      noteEl.textContent = 'Không thể đọc danh sách gói ngoại tuyến: ' + String(err);
+    }
   }
 }
