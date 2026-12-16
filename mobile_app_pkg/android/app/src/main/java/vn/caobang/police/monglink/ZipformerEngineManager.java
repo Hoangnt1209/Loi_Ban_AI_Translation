@@ -50,6 +50,14 @@ public class ZipformerEngineManager {
     public static volatile boolean hasError = false;
     public static volatile String statusMessage = "Chưa khởi tạo Streaming Zipformer ASR";
 
+    public static synchronized void reload(final Context context) {
+        isInitialized = false;
+        hasError = false;
+        isInitializing = false;
+        recognizer = null;
+        init(context);
+    }
+
     public static synchronized void init(final Context context) {
         if (isInitialized || isInitializing) return;
         isInitializing = true;
@@ -59,43 +67,62 @@ public class ZipformerEngineManager {
             try {
                 Log.i(TAG, "[*] Bắt đầu khởi tạo Streaming Zipformer ASR (Sherpa-ONNX)...");
 
-                String[] v2Assets = context.getAssets().list(V2_ASSETS);
-                String modelAssets = v2Assets != null && Arrays.asList(v2Assets).contains("encoder.int8.onnx")
-                        ? V2_ASSETS : DEFAULT_ASSETS;
-                File zipformerDir = new File(context.getFilesDir(), modelAssets);
-                if (!zipformerDir.exists()) {
-                    zipformerDir.mkdirs();
-                }
-
-                File encoderFile = new File(zipformerDir, "encoder.int8.onnx");
-                File decoderFile = new File(zipformerDir, "decoder.int8.onnx");
-                File joinerFile = new File(zipformerDir, "joiner.int8.onnx");
-                File tokensFile = new File(zipformerDir, "tokens.txt");
-                File lmFile = new File(zipformerDir, "mvn_rnn_lm_v2.int8.onnx");
-                File bpeVocabFile = new File(zipformerDir, "bpe.vocab");
-                File hotwordsFile = new File(zipformerDir, "hotwords.txt");
-                File oldStamp = new File(zipformerDir, "zipformer_v8_soup50_nolm.stamp");
-                File oldStamp9 = new File(zipformerDir, "zipformer_v9_soup50_nolm.stamp");
-                File versionStamp = new File(zipformerDir, "zipformer_v12_reverb_daw_soup50_nolm.stamp");
-
-                if (!versionStamp.exists()) {
-                    copyValidatedAsset(context, modelAssets + "/encoder.int8.onnx", encoderFile, 40000000L);
-                    copyValidatedAsset(context, modelAssets + "/decoder.int8.onnx", decoderFile, 150000L);
-                    copyValidatedAsset(context, modelAssets + "/joiner.int8.onnx", joinerFile, 80000L);
-                    copyValidatedAsset(context, modelAssets + "/tokens.txt", tokensFile, 1000L);
-                    if (lmFile.exists()) lmFile.delete();
-                    if (hotwordsFile.exists()) hotwordsFile.delete();
-                    if (bpeVocabFile.exists()) bpeVocabFile.delete();
-                    if (oldStamp.exists()) oldStamp.delete();
-                    if (oldStamp9.exists()) oldStamp9.delete();
-                    try (FileOutputStream out = new FileOutputStream(versionStamp)) {
-                        out.write("v12_reverb_daw_soup50_nolm".getBytes());
-                    }
+                File encoderFile;
+                File decoderFile;
+                File joinerFile;
+                File tokensFile;
+                String modelAssets;
+                File activeBundleAsr = LanguageBundleManager.resolveActiveAsrDir(context);
+                if (activeBundleAsr != null
+                        && new File(activeBundleAsr, "encoder.int8.onnx").isFile()
+                        && new File(activeBundleAsr, "decoder.int8.onnx").isFile()
+                        && new File(activeBundleAsr, "joiner.int8.onnx").isFile()
+                        && new File(activeBundleAsr, "tokens.txt").isFile()) {
+                    modelAssets = "bundle:" + LanguageBundleManager.getActiveBundleId(context);
+                    encoderFile = new File(activeBundleAsr, "encoder.int8.onnx");
+                    decoderFile = new File(activeBundleAsr, "decoder.int8.onnx");
+                    joinerFile = new File(activeBundleAsr, "joiner.int8.onnx");
+                    tokensFile = new File(activeBundleAsr, "tokens.txt");
+                    Log.i(TAG, "[✓] Nạp Streaming Zipformer ASR từ gói ngôn ngữ đang kích hoạt: " + activeBundleAsr.getAbsolutePath());
                 } else {
-                    copyAssetIfNeeded(context, modelAssets + "/encoder.int8.onnx", encoderFile, 40000000L);
-                    copyAssetIfNeeded(context, modelAssets + "/decoder.int8.onnx", decoderFile, 150000L);
-                    copyAssetIfNeeded(context, modelAssets + "/joiner.int8.onnx", joinerFile, 80000L);
-                    copyAssetIfNeeded(context, modelAssets + "/tokens.txt", tokensFile, 1000L);
+                    String[] v2Assets = context.getAssets().list(V2_ASSETS);
+                    modelAssets = v2Assets != null && Arrays.asList(v2Assets).contains("encoder.int8.onnx")
+                            ? V2_ASSETS : DEFAULT_ASSETS;
+                    File zipformerDir = new File(context.getFilesDir(), modelAssets);
+                    if (!zipformerDir.exists()) {
+                        zipformerDir.mkdirs();
+                    }
+
+                    encoderFile = new File(zipformerDir, "encoder.int8.onnx");
+                    decoderFile = new File(zipformerDir, "decoder.int8.onnx");
+                    joinerFile = new File(zipformerDir, "joiner.int8.onnx");
+                    tokensFile = new File(zipformerDir, "tokens.txt");
+                    File lmFile = new File(zipformerDir, "mvn_rnn_lm_v2.int8.onnx");
+                    File bpeVocabFile = new File(zipformerDir, "bpe.vocab");
+                    File hotwordsFile = new File(zipformerDir, "hotwords.txt");
+                    File oldStamp = new File(zipformerDir, "zipformer_v8_soup50_nolm.stamp");
+                    File oldStamp9 = new File(zipformerDir, "zipformer_v9_soup50_nolm.stamp");
+                    File versionStamp = new File(zipformerDir, "zipformer_v12_reverb_daw_soup50_nolm.stamp");
+
+                    if (!versionStamp.exists()) {
+                        copyValidatedAsset(context, modelAssets + "/encoder.int8.onnx", encoderFile, 15000000L);
+                        copyValidatedAsset(context, modelAssets + "/decoder.int8.onnx", decoderFile, 150000L);
+                        copyValidatedAsset(context, modelAssets + "/joiner.int8.onnx", joinerFile, 80000L);
+                        copyValidatedAsset(context, modelAssets + "/tokens.txt", tokensFile, 1000L);
+                        if (lmFile.exists()) lmFile.delete();
+                        if (hotwordsFile.exists()) hotwordsFile.delete();
+                        if (bpeVocabFile.exists()) bpeVocabFile.delete();
+                        if (oldStamp.exists()) oldStamp.delete();
+                        if (oldStamp9.exists()) oldStamp9.delete();
+                        try (FileOutputStream out = new FileOutputStream(versionStamp)) {
+                            out.write("v12_reverb_daw_soup50_nolm".getBytes());
+                        }
+                    } else {
+                        copyAssetIfNeeded(context, modelAssets + "/encoder.int8.onnx", encoderFile, 15000000L);
+                        copyAssetIfNeeded(context, modelAssets + "/decoder.int8.onnx", decoderFile, 150000L);
+                        copyAssetIfNeeded(context, modelAssets + "/joiner.int8.onnx", joinerFile, 80000L);
+                        copyAssetIfNeeded(context, modelAssets + "/tokens.txt", tokensFile, 1000L);
+                    }
                 }
 
                 // ASR V8 Soup50 (VTLN + Combo-Field-Hell) pure neural decoding: NO RNN-LM (1.8x faster, 0/20 silence halluc,
@@ -110,7 +137,8 @@ public class ZipformerEngineManager {
                 OnlineModelConfig modelConfig = new OnlineModelConfig();
                 modelConfig.setTransducer(transducerConfig);
                 modelConfig.setTokens(tokensFile.getAbsolutePath());
-                modelConfig.setNumThreads(4);
+                // Optimal 2 threads for 160ms streaming chunks (faster than 4T & avoids llama-server cache contention)
+                modelConfig.setNumThreads(2);
                 modelConfig.setProvider("cpu");
 
                 OnlineRecognizerConfig config = new OnlineRecognizerConfig();

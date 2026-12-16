@@ -1,0 +1,17 @@
+{
+  "id": "hoangnt1209/loiban-asr-small23m-v14-full-corpus-noisy-student",
+  "title": "LoiBan ASR Small23M V14 Full-Corpus Noisy Student",
+  "code_file": "train_asr_small23m_v14_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "hoangnt1209/loiban-asr-v14-full-pack"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

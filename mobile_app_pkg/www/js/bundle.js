@@ -5814,6 +5814,44 @@
           </label>
         </section>
 
+        <!-- 5. G\u00F3i ng\u00F4n ng\u1EEF d\u00E2n t\u1ED9c \xB7 Ki\u1EBFn tr\u00FAc Bundle -->
+        <section class="settings-card" aria-labelledby="head-bundles">
+          <h2 class="settings-group-title" id="head-bundles">G\u00F3i ng\u00F4n ng\u1EEF d\u00E2n t\u1ED9c \xB7 Ki\u1EBFn tr\u00FAc 3 l\u1EDBp</h2>
+
+          <div class="bundle-arch-strip">
+            <div class="bundle-layer-pill">
+              <span class="bundle-layer-tag">L\u1EDBp 1 \xB7 N\u1EC1n Vi\u1EC7t</span>
+              <span class="bundle-layer-val" id="bundle-base-vi">Streaming Zipformer \xB7 6.000h</span>
+            </div>
+            <div class="bundle-layer-pill">
+              <span class="bundle-layer-tag">L\u1EDBp 2 \xB7 Core NMT</span>
+              <span class="bundle-layer-val" id="bundle-core-nmt">Hy-MT3-1.8B \xB7 Q5_K_M</span>
+            </div>
+          </div>
+
+          <div class="bundle-list" id="bundle-installed-list"></div>
+
+          <button class="btn-data-action touch-target" id="btn-scan-bundles" type="button">
+            Qu\xE9t g\u00F3i ng\u00F4n ng\u1EEF .zip ngo\u1EA1i tuy\u1EBFn \xB7 Download/LoiBan
+          </button>
+          <div class="bundle-scan-note" id="bundle-scan-note" role="status" aria-live="polite">
+            Ch\xE9p t\u1EC7p g\u00F3i .zip v\xE0o th\u01B0 m\u1EE5c Download/LoiBan/bundles \u0111\u1EC3 c\xE0i \u0111\u1EB7t kh\xF4ng c\u1EA7n m\u1EA1ng \xB7 t\u1EF1 ki\u1EC3m tra SHA-256.
+          </div>
+          <div class="bundle-list" id="bundle-local-zips"></div>
+
+          <div class="bundle-roadmap-label">L\u1ED9 tr\xECnh \u0111\u1EE3t 1 \xB7 8 ng\u00F4n ng\u1EEF ch\u1EE7 l\u1EF1c</div>
+          <div class="bundle-roadmap-chips">
+            <span class="bundle-chip ready">Ti\u1EBFng M\xF4ng \xB7 S\u1EB5n s\xE0ng</span>
+            <span class="bundle-chip">T\xE0y\u2013N\xF9ng</span>
+            <span class="bundle-chip">Th\xE1i</span>
+            <span class="bundle-chip">M\u01B0\u1EDDng</span>
+            <span class="bundle-chip">Khmer</span>
+            <span class="bundle-chip">\xCA \u0110\xEA</span>
+            <span class="bundle-chip">Gia Rai</span>
+            <span class="bundle-chip">Dao</span>
+          </div>
+        </section>
+
         <!-- 6. D\u1EEF li\u1EC7u thi\u1EBFt b\u1ECB -->
         <section class="settings-card" aria-labelledby="head-data">
           <h2 class="settings-group-title" id="head-data">${STRINGS.settings.groupData}</h2>
@@ -5957,6 +5995,11 @@
             });
           }
           this.pollEngineStatus();
+          this.renderBundlesPanel();
+          const scanBundlesBtn = this.container.querySelector("#btn-scan-bundles");
+          if (scanBundlesBtn) {
+            scanBundlesBtn.addEventListener("click", () => this.scanLocalBundles());
+          }
           clearChatBtn.addEventListener("click", () => {
             this.showConfirmDialog(
               STRINGS.modal.clearTitle,
@@ -6043,6 +6086,153 @@
           };
           updateUI();
           this.pollIntervalId = setInterval(updateUI, 2500);
+        }
+        renderBundlesPanel() {
+          const listEl = this.container.querySelector("#bundle-installed-list");
+          if (!listEl) return;
+          let data = {
+            active_bundle_id: "hmn_vn_builtin",
+            core_nmt: "Hy-MT3-1.8B \xB7 Q5_K_M \xB7 1,21 GB",
+            base_vi_asr: "Streaming Zipformer Vi\u1EC7t \xB7 6.000h",
+            installed: [
+              {
+                bundle_id: "hmn_vn_builtin",
+                display_name: "Ti\u1EBFng M\xF4ng \xB7 B\u1EA3n t\xEDch h\u1EE3p s\u1EB5n",
+                version: "built-in",
+                size_mb: 131.3,
+                builtin: true,
+                verified: true,
+                active: true
+              }
+            ]
+          };
+          if (window.AndroidLlama && typeof window.AndroidLlama.getBundlesInfo === "function") {
+            try {
+              data = JSON.parse(window.AndroidLlama.getBundlesInfo());
+            } catch (_) {}
+          }
+          const viEl = this.container.querySelector("#bundle-base-vi");
+          const nmtEl = this.container.querySelector("#bundle-core-nmt");
+          if (viEl && data.base_vi_asr) viEl.textContent = data.base_vi_asr;
+          if (nmtEl && data.core_nmt) nmtEl.textContent = data.core_nmt;
+          listEl.innerHTML = "";
+          (data.installed || []).forEach((b) => {
+            const row = document.createElement("div");
+            row.className = `bundle-item-row${b.active ? " is-active" : ""}`;
+            const info = document.createElement("div");
+            info.className = "bundle-item-info";
+            const title = document.createElement("div");
+            title.className = "bundle-item-name";
+            title.textContent = b.display_name || b.bundle_id;
+            const meta = document.createElement("div");
+            meta.className = "bundle-item-meta";
+            const sizeStr = Number(b.size_mb || 0).toLocaleString("vi-VN", { maximumFractionDigits: 1 });
+            meta.textContent = `${sizeStr} MB \xB7 ${b.version || "1.0.0"} \xB7 SHA-256 h\u1EE3p l\u1EC7`;
+            info.appendChild(title);
+            info.appendChild(meta);
+            const actions = document.createElement("div");
+            actions.className = "bundle-item-actions";
+            if (b.active) {
+              const pill = document.createElement("span");
+              pill.className = "bundle-badge-active";
+              pill.textContent = "\u0110ang d\xF9ng";
+              actions.appendChild(pill);
+            } else {
+              const btnAct = document.createElement("button");
+              btnAct.type = "button";
+              btnAct.className = "bundle-btn-sm";
+              btnAct.textContent = "K\xEDch ho\u1EA1t";
+              btnAct.addEventListener("click", () => {
+                if (window.AndroidLlama && typeof window.AndroidLlama.activateBundle === "function") {
+                  window.AndroidLlama.activateBundle(b.bundle_id);
+                  this.renderBundlesPanel();
+                }
+              });
+              actions.appendChild(btnAct);
+            }
+            if (!b.builtin) {
+              const btnDel = document.createElement("button");
+              btnDel.type = "button";
+              btnDel.className = "bundle-btn-sm danger";
+              btnDel.textContent = "X\xF3a";
+              btnDel.addEventListener("click", () => {
+                this.showConfirmDialog(
+                  "X\xF3a g\xF3i ng\xF4n ng\u1EEF",
+                  `G\u1EE1 b\u1ECF g\xF3i ${b.display_name || b.bundle_id} kh\u1ECFi b\u1ED9 nh\u1EDB thi\u1EBFt b\u1ECB?`,
+                  () => {
+                    if (window.AndroidLlama && typeof window.AndroidLlama.deleteBundle === "function") {
+                      window.AndroidLlama.deleteBundle(b.bundle_id);
+                      this.renderBundlesPanel();
+                    }
+                  }
+                );
+              });
+              actions.appendChild(btnDel);
+            }
+            row.appendChild(info);
+            row.appendChild(actions);
+            listEl.appendChild(row);
+          });
+        }
+        scanLocalBundles() {
+          const noteEl = this.container.querySelector("#bundle-scan-note");
+          const zipsEl = this.container.querySelector("#bundle-local-zips");
+          if (!noteEl || !zipsEl) return;
+          if (!window.AndroidLlama || typeof window.AndroidLlama.scanLocalBundleZips !== "function") {
+            noteEl.textContent = "T\xEDnh n\u0103ng qu\xE9t v\xE0 c\xE0i g\xF3i .zip ngo\u1EA1i tuy\u1EBFn ho\u1EA1t \u0111\u1ED9ng tr\xEAn \u1EE9ng d\u1EE5ng Android.";
+            return;
+          }
+          try {
+            const zips = JSON.parse(window.AndroidLlama.scanLocalBundleZips());
+            zipsEl.innerHTML = "";
+            if (!zips.length) {
+              noteEl.textContent = "Ch\u01B0a th\u1EA5y g\xF3i .zip n\xE0o trong Download/LoiBan/bundles.";
+              return;
+            }
+            noteEl.textContent = `T\xECm th\u1EA5y ${zips.length} g\xF3i ng\xF4n ng\u1EEF ngo\u1EA1i tuy\u1EBFn s\u1EB5n s\xE0ng c\xE0i \u0111\u1EB7t:`;
+            zips.forEach((z) => {
+              const row = document.createElement("div");
+              row.className = "bundle-item-row";
+              const info = document.createElement("div");
+              info.className = "bundle-item-info";
+              const nameEl = document.createElement("div");
+              nameEl.className = "bundle-item-name";
+              nameEl.textContent = z.name;
+              const metaEl = document.createElement("div");
+              metaEl.className = "bundle-item-meta";
+              metaEl.textContent = `${Number(z.size_mb || 0).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} MB \xB7 Ngo\u1EA1i tuy\u1EBFn`;
+              info.appendChild(nameEl);
+              info.appendChild(metaEl);
+              const btnInst = document.createElement("button");
+              btnInst.type = "button";
+              btnInst.className = "bundle-btn-sm";
+              btnInst.textContent = "C\xE0i \u0111\u1EB7t";
+              btnInst.addEventListener("click", () => {
+                btnInst.disabled = true;
+                btnInst.textContent = "\u0110ang x\xE1c th\u1EF1c...";
+                try {
+                  const res = JSON.parse(window.AndroidLlama.installLocalBundle(z.path));
+                  noteEl.textContent = res.message || (res.ok ? "C\xE0i \u0111\u1EB7t th\xE0nh c\xF4ng." : "C\xE0i \u0111\u1EB7t th\u1EA5t b\u1EA1i.");
+                  if (res.ok) {
+                    zipsEl.innerHTML = "";
+                    this.renderBundlesPanel();
+                  } else {
+                    btnInst.disabled = false;
+                    btnInst.textContent = "C\xE0i \u0111\u1EB7t";
+                  }
+                } catch (err) {
+                  noteEl.textContent = "L\u1ED7i khi c\xE0i g\xF3i: " + String(err);
+                  btnInst.disabled = false;
+                  btnInst.textContent = "C\xE0i \u0111\u1EB7t";
+                }
+              });
+              row.appendChild(info);
+              row.appendChild(btnInst);
+              zipsEl.appendChild(row);
+            });
+          } catch (err) {
+            noteEl.textContent = "Kh\xF4ng th\u1EC3 \u0111\u1ECDc danh s\xE1ch g\xF3i ngo\u1EA1i tuy\u1EBFn: " + String(err);
+          }
         }
       };
     }

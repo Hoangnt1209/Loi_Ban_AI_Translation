@@ -372,6 +372,17 @@ public class VitsPiperEngineManager {
         return Normalizer.normalize(s.toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
     }
 
+    public static synchronized void reload(Context context) {
+        stop();
+        PRE_SYNTH_CACHE.clear();
+        PRE_SYNTH_ORDER.clear();
+        isInitialized = false;
+        hasError = false;
+        isInitializing = false;
+        vitsTts = null;
+        init(context);
+    }
+
     public static synchronized void init(Context context) {
         if (isInitialized || isInitializing) return;
         isInitializing = true;
@@ -381,44 +392,55 @@ public class VitsPiperEngineManager {
             try {
                 Log.i(TAG, "[*] Đang khởi tạo VITS Piper Voice-1 ONNX Engine (NFD text-phoneme, lengthScale=0.98)...");
 
-                File vitsDir = new File(context.getFilesDir(), "vits");
-                if (!vitsDir.exists()) {
-                    vitsDir.mkdirs();
-                }
-
-                File stampFile = new File(vitsDir, ASSET_VERSION_STAMP);
-                File modelFile = new File(vitsDir, "model.onnx");
-                File tokensFile = new File(vitsDir, "tokens.txt");
-
-                boolean needRefresh = !stampFile.exists();
-
-                // 1. Trích xuất model.onnx (~63.5 MB)
-                final long MIN_VITS_SIZE = 60000000L;
-                if (needRefresh || (modelFile.exists() && modelFile.length() < MIN_VITS_SIZE)) {
-                    if (modelFile.exists()) modelFile.delete();
-                    if (tokensFile.exists()) tokensFile.delete();
-                }
-                if (!modelFile.exists()) {
-                    Log.i(TAG, "[*] Trích xuất VITS Piper model.onnx (~63MB)...");
-                    File tempVits = new File(vitsDir, "model.onnx.tmp");
-                    copyAssetToFile(context, "vits/model.onnx", tempVits);
-                    if (tempVits.exists() && tempVits.length() >= MIN_VITS_SIZE) {
-                        tempVits.renameTo(modelFile);
-                        Log.i(TAG, "[✓] Trích xuất VITS model.onnx hoàn tất!");
-                    } else {
-                        tempVits.delete();
-                        throw new IllegalStateException("Trích xuất VITS model.onnx không đạt kích thước");
+                File modelFile;
+                File tokensFile;
+                File activeBundleTts = LanguageBundleManager.resolveActiveTtsDir(context);
+                if (activeBundleTts != null
+                        && new File(activeBundleTts, "voice.onnx").isFile()
+                        && new File(activeBundleTts, "tokens.txt").isFile()) {
+                    modelFile = new File(activeBundleTts, "voice.onnx");
+                    tokensFile = new File(activeBundleTts, "tokens.txt");
+                    Log.i(TAG, "[✓] Nạp Piper VITS TTS từ gói ngôn ngữ đang kích hoạt: " + activeBundleTts.getAbsolutePath());
+                } else {
+                    File vitsDir = new File(context.getFilesDir(), "vits");
+                    if (!vitsDir.exists()) {
+                        vitsDir.mkdirs();
                     }
-                }
 
-                // 2. Trích xuất tokens.txt (NFD text frontend — không cần espeak-ng)
-                if (!tokensFile.exists() || tokensFile.length() == 0) {
-                    copyAssetToFile(context, "vits/tokens.txt", tokensFile);
-                }
+                    File stampFile = new File(vitsDir, ASSET_VERSION_STAMP);
+                    modelFile = new File(vitsDir, "model.onnx");
+                    tokensFile = new File(vitsDir, "tokens.txt");
 
-                if (!stampFile.exists()) {
-                    try (FileOutputStream fos = new FileOutputStream(stampFile)) {
-                        fos.write("v2\n".getBytes());
+                    boolean needRefresh = !stampFile.exists();
+
+                    // 1. Trích xuất model.onnx (~63.5 MB)
+                    final long MIN_VITS_SIZE = 60000000L;
+                    if (needRefresh || (modelFile.exists() && modelFile.length() < MIN_VITS_SIZE)) {
+                        if (modelFile.exists()) modelFile.delete();
+                        if (tokensFile.exists()) tokensFile.delete();
+                    }
+                    if (!modelFile.exists()) {
+                        Log.i(TAG, "[*] Trích xuất VITS Piper model.onnx (~63MB)...");
+                        File tempVits = new File(vitsDir, "model.onnx.tmp");
+                        copyAssetToFile(context, "vits/model.onnx", tempVits);
+                        if (tempVits.exists() && tempVits.length() >= MIN_VITS_SIZE) {
+                            tempVits.renameTo(modelFile);
+                            Log.i(TAG, "[✓] Trích xuất VITS model.onnx hoàn tất!");
+                        } else {
+                            tempVits.delete();
+                            throw new IllegalStateException("Trích xuất VITS model.onnx không đạt kích thước");
+                        }
+                    }
+
+                    // 2. Trích xuất tokens.txt (NFD text frontend — không cần espeak-ng)
+                    if (!tokensFile.exists() || tokensFile.length() == 0) {
+                        copyAssetToFile(context, "vits/tokens.txt", tokensFile);
+                    }
+
+                    if (!stampFile.exists()) {
+                        try (FileOutputStream fos = new FileOutputStream(stampFile)) {
+                            fos.write("v2\n".getBytes());
+                        }
                     }
                 }
 

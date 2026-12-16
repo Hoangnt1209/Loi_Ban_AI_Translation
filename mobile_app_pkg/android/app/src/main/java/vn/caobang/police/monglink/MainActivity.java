@@ -601,6 +601,56 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         }
 
         @JavascriptInterface
+        public String getBundlesInfo() {
+            return LanguageBundleManager.getBundlesStatusJson(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public String scanLocalBundleZips() {
+            return LanguageBundleManager.scanLocalBundleZipsJson(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public String installLocalBundle(String zipPath) {
+            if (zipPath == null || zipPath.trim().isEmpty()) {
+                return new LanguageBundleManager.InstallResult(false, "", "", "Đường dẫn gói .zip trống").toJson();
+            }
+            java.io.File bundlesRoot = LanguageBundleManager.getBundlesRoot(getApplicationContext());
+            LanguageBundleManager.InstallResult res =
+                    LanguageBundleManager.installBundleFromZip(bundlesRoot, new java.io.File(zipPath));
+            if (res.ok) {
+                LanguageBundleManager.setActiveBundleId(bundlesRoot, res.bundleId);
+                ZipformerEngineManager.reload(getApplicationContext());
+                VitsPiperEngineManager.reload(MainActivity.this);
+            }
+            return res.toJson();
+        }
+
+        @JavascriptInterface
+        public boolean activateBundle(String bundleId) {
+            boolean ok = LanguageBundleManager.setActiveBundleId(
+                    LanguageBundleManager.getBundlesRoot(getApplicationContext()), bundleId);
+            if (ok) {
+                ZipformerEngineManager.reload(getApplicationContext());
+                VitsPiperEngineManager.reload(MainActivity.this);
+            }
+            return ok;
+        }
+
+        @JavascriptInterface
+        public boolean deleteBundle(String bundleId) {
+            boolean wasActive = bundleId != null
+                    && bundleId.equals(LanguageBundleManager.getActiveBundleId(getApplicationContext()));
+            boolean ok = LanguageBundleManager.deleteBundle(
+                    LanguageBundleManager.getBundlesRoot(getApplicationContext()), bundleId);
+            if (ok && wasActive) {
+                ZipformerEngineManager.reload(getApplicationContext());
+                VitsPiperEngineManager.reload(MainActivity.this);
+            }
+            return ok;
+        }
+
+        @JavascriptInterface
         public boolean playNativeAudioFile(String relativePath, String playbackId) {
             try {
                 String stoppedId = activeSpeechId;
