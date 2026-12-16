@@ -6,6 +6,19 @@
 
 ---
 
+## Checklist Khóa Thiết Kế Thực Nghiệm (8 Cổng Bắt Buộc · Khóa Trước Khi Train Thêm)
+
+- [ ] **1. Chốt phạm vi ngôn ngữ học & dữ liệu**: Phân biệt rõ 3 lớp *Orthographic / Phonological / Dialect variation* (`MVN 206-CP` Sa Pa Mông Hoa vs. `RPA` Mông Trắng), chốt số lượng parallel gốc (`< 100k`), monolingual, và quy trình lấy mẫu test độc lập.
+- [ ] **2. Baseline NMT sạch**: Không synthetic data, không KD (gồm cả `NLLB-200` / encoder-decoder ngoài lẫn `Hy-MT3-1.8B` `Authentic-Only` từ cùng gốc `V23-CPT`).
+- [ ] **3. So sánh Conventional KD vs. Asymmetric Cross-Orthographic Distillation**: Chứng minh định lượng cơ chế bất đối xứng (`completion_only_loss`) vượt trội KD đối xứng thông thường về cả `chrF++` lẫn tỷ lệ rò rỉ hệ chữ `RPA` ở đầu ra.
+- [ ] **4. Ablation Concordance-Gated vs. Ungated Synthetic Data**: Đo cả *precision / coverage* của cổng lọc (không dựa đơn thuần vào round-trip consistency!) lẫn chất lượng NMT sau lọc.
+- [ ] **5. Kiểm chứng đường cong nội suy Same-Basin Weight Merging**: Chạy quét 1D $\alpha \in \{0.0, 0.25, 0.35, 0.50, 0.65, 1.0\}$ từ cùng khởi tạo `V23-CPT`, đối chiếu với model đơn tốt nhất, `CPO`, và ensemble.
+- [ ] **6. Đánh giá lượng tử hóa trên đúng kiến trúc Decoder-Only NMT (`Hy-MT3-1.8B`)**: So sánh `BF16` vs. `Q4_K_M / Q5_K_M` không imatrix vs. `Plain-Text imatrix` vs. `Chat-Template imatrix`, xác minh không có lỗi tiền xử lý và chạy kiểm chứng chéo trên `FLORES-200`.
+- [ ] **7. Đo thực địa ngoại tuyến trên Android**: `TTFT`, `prefill tok/s`, `decode tok/s`, `RAM`, `model size`, mức tiêu thụ năng lượng/pin trên Xiaomi 15T Pro.
+- [ ] **8. Đánh giá người bản địa (`Human Eval`) & kiểm tra rò rỉ `RPA`**: Chấm tay `60–80` câu mù (Adequacy & Fluency `1–5`) + báo cáo `RPA leak rate` có kiểm chứng độc lập.
+
+---
+
 ## Tổng Quan 4 Thí Nghiệm Kiểm Chứng Bắt Buộc Phải Có (Khóa Chặt Reviewer #2)
 
 Để bài báo không bị chê *"thiếu ablation công bằng"* hay *"chỉ đo trên 1 ngôn ngữ"*, cần hoàn thành đúng **4 cụm thực nghiệm gọn** trong 2 tuần đầu:

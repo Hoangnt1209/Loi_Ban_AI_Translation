@@ -1,6 +1,17 @@
-# Tổng Hợp Các Phát Hiện Thực Nghiệm & Bằng Chứng Đã Kiểm Chứng
+# Tổng Hợp Các Quan Sát Thực Nghiệm Sơ Bộ & Bằng Chứng Trên Đĩa
 
-Tài liệu này gom toàn bộ **6 phát hiện khoa học có thật** đã đo được trong quá trình xây dựng hệ thống dịch máy ngoại tuyến `1,8B`, kèm đường dẫn tới tệp log/manifest gốc để đảm bảo **100% tái lập được (*reproducible*)** khi viết bài báo IJCNN 2027.
+> **Trạng thái học thuật**: Các con số trong tài liệu này là **kết quả thực nghiệm sơ bộ có thật trên đĩa** (*preliminary empirical evidence*, gắn nguyên đường dẫn tệp log/manifest để kiểm toán được). Chúng **chưa** được tuyên bố là chứng minh tổng quát cuối cùng cho đến khi vượt qua đầy đủ **8 cổng xác thực có kiểm soát** (controlled ablations + `FLORES-200` cross-check + Human Eval của người bản địa) trong [01_SIX_WEEK_PLAN.md](01_SIX_WEEK_PLAN.md).
+
+---
+
+## Bối Cảnh Kiến Trúc & Phạm Vi Ngôn Ngữ Học (Làm Rõ Ngay Từ Đầu)
+
+1. **Kiến trúc NMT lõi**: Toàn bộ mô hình dịch của chúng ta là **Decoder-Only Translation LLM (`Hy-MT3-1.8B` · `hunyuan-dense`)** huấn luyện bằng mẫu hội thoại có cấu trúc (*chat template*) và suy luận 100% qua `llama.cpp` GGUF — **không phải kiến trúc encoder-decoder cổ điển** (như `M2M100`/`NLLB`, vốn chỉ dùng làm external baseline so sánh). Điều này lý giải trực tiếp vì sao lượng tử hóa `imatrix` tác động lên toàn bộ mô hình NMT và cực kỳ nhạy cảm với phân phối token của chat template.
+2. **Phân tách 3 lớp biến thiên giữa `MVN 206-CP` và `RPA`** (không gộp chung thành "một khái niệm chính tả"):
+   - **Orthographic variation**: Khác quy ước ký tự trên cùng bảng chữ Latinh (ví dụ âm /tɕ/ viết `c`/`tx` trong MVN vs `c`/`tx` khác quy tắc thanh điệu).
+   - **Phonological variation**: Khác hệ thống nguyên âm, phụ âm đầu và thanh điệu (`8` ký hiệu thanh điệu cuối từ trong MVN vs. `7` thanh RPA + biến điệu `-d`).
+   - **Dialect variation**: `MVN 206-CP` (Nghị định 206-CP ngày 27/11/1961) lấy phương ngữ **Mông Hoa Sa Pa** làm chuẩn, trong khi `RPA` chủ yếu biểu diễn **Mông Trắng (*Hmong Daw*)** & Mông Xanh phổ biến tại Lào và cộng đồng Cao Bằng.
+   - Do đó, bài toán cốt lõi của paper là: **Cross-orthographic and dialect-sensitive representation learning under asymmetric supervision**.
 
 ---
 
@@ -32,7 +43,9 @@ Tài liệu này gom toàn bộ **6 phát hiện khoa học có thật** đã đ
 | `hâur` | rất cao | *"trong"* | *"ngoài"* | Đảo cực nghĩa (*antonym collapse*) |
 | `txơưk mêt` / `ntxuôr` | `0` nguồn web | Không tồn tại (chỉ có trong bản tổng hợp lỗi) | *"mệt"* / *"rửa"* (đúng phải là `nzuôr`) | Nhái hình thái từ tiếng Việt/RPA |
 
-- **Giải pháp tổng quát**: **Concordance-Grounded Synthesis + 2-Agent Independent Adversarial Audit** (tác nhân sinh dữ liệu không bao giờ tự duyệt mình; mọi từ nội dung tổng hợp phải đối chiếu nghĩa trong concordance song song thật; lọc cứu hộ *surgical rescue* loại bỏ chữ số & từ viết tắt khỏi mẫu số tỷ lệ copy tiếng Việt để tránh ẩn lỗi "súp tiếng Việt" sau số điện thoại/biển số).
+- **Giải pháp tổng quát (Cổng chất lượng đa tín hiệu — *Concordance-Gated Quality Gate*)**:
+  - **Không mặc định round-trip consistency đồng nghĩa với dịch đúng** (vì cả hai chiều `V→M` và `M→V` có thể mắc cùng một lỗi lệch nghĩa).
+  - Kết hợp đồng thời **5 tín hiệu kiểm soát độc lập**: (1) *Concordance semantic grounding* (đối chiếu từ vựng nội dung trên kho song song chính thống `VOV4`), (2) *Orthographic & phonological validity* (không pha chữ RPA/biến thể địa phương vào đích MVN), (3) *Structural & numeric invariants* (`100%` khớp đa tập chữ số, tách chữ số & viết tắt khỏi mẫu số copy ratio trong *Surgical Rescue*), (4) *Back-Converted LeakGuard* (`0%` rò rỉ ngay cả sau khi quy đổi ngược `RPA → MVN`), và (5) *2-Agent Independent Audit + Human-Verified Spot Checks* (đo *precision / coverage* của tập dữ liệu sau lọc trong Tuần 1–2).
 
 ---
 
@@ -48,12 +61,13 @@ Tài liệu này gom toàn bộ **6 phát hiện khoa học có thật** đã đ
 
 ---
 
-## Phát Hiện 4 · Trộn Trọng Số Cùng Lưu Vực (*Same-Basin Weight Merging*) Vượt Trội DPO/CPO Batch Nhỏ Trên 1,8B
+## Quan Sát 4 · Trộn Trọng Số Cùng Lưu Vực (*Same-Basin Weight Merging*) — Giả Thuyết Cần Kiểm Chứng Nội Suy
 
-- **Bằng chứng thực nghiệm đã quan sát**:
-  - Tinh chỉnh on-policy `CPO` (`model-004`) / `DPO` batch nhỏ trên mô hình `1,8B` ngôn ngữ ít tài nguyên gây **mất ổn định phân phối từ vựng và sụt điểm mạnh** (phải bỏ hẳn nhánh `V23-CPO` bị collapse).
-  - Ngược lại, **Same-Basin Weight Merging (Linear / WiSE-FT)** trộn trọng số ở độ chính xác `FP32` giữa các mô hình SFT có **cùng tổ tiên CPT (`V23-CPT`)** giúp dung hòa xuất sắc giữa độ chuẩn phát thanh (`VOV4Live15`) và độ bền thực địa (`PoliceField24`, `Adversarial80`, `Auditor2_60`) mà không cần thêm GPU huấn luyện.
-- **Kết quả đo xác thực của bản Champion hiện tại (`Hy-MT3-1.8B` Weight-Merged `Q5_K_M`, `1,21 GB`)**:
+- **Quan sát thực nghiệm sơ bộ** (cần khóa chứng minh bằng đường cong nội suy 1D trong Ablation A3):
+  - Tinh chỉnh on-policy `CPO` (`model-004`) / `DPO` batch nhỏ trên mô hình `1,8B` ngôn ngữ cực ít tài nguyên gây **mất ổn định phân phối từ vựng và sụt điểm mạnh** (nhánh `V23-CPO` bị collapse).
+  - Ngược lại, nội suy trọng số `FP32` giữa hai checkpoint fine-tune có **cùng khởi tạo `V23-CPT`** (*Same-Basin Weight Merging / WiSE-FT*) cho thấy sự cân bằng tốt giữa độ chuẩn phát thanh (`VOV4Live15`) và độ bền thực địa (`PoliceField24`, `Adversarial80`, `Auditor2_60`) mà không tăng chi phí suy luận.
+  - **Yêu cầu chứng minh chặt trong paper (không tuyên bố như phát minh mới)**: Bắt buộc báo cáo đầy đủ (i) cùng điểm khởi tạo `V23-CPT`, (ii) đường cong nội suy tuyến tính $\alpha \in \{0.0, 0.25, 0.35, 0.50, 0.65, 1.0\}$ trên Dev loss & Test chrF++, và (iii) so sánh trực diện với **checkpoint đơn tốt nhất**, `CPO`, và **ensemble**.
+- **Kết quả sơ bộ xác thực trên đĩa của bản Champion hiện tại (`Hy-MT3-1.8B` Weight-Merged `Q5_K_M`, `1,21 GB`)**:
   - Nguồn file: `evaluation/daily_qa_round/v44_wise52_q5km_*.json`, `adv80_v44_wise52_q5km.json`, `auditor2_60_v44_wise52_q5km.json`.
   - **`Raw324 MacroAvg12`**: **`56,74 chrF++`** (`VOV4Live15`: `M→V 66,67` / `V→M 70,62`; `Validation`: `M→V 58,44` / `V→M 59,92`; `Daily`: `M→V 66,99` / `V→M 61,24`; `Service`: `M→V 65,98` / `V→M 60,47`).
   - **2 Bộ Stress-Test Mù Độc Lập (2 Auditor khác nhau)**:
@@ -63,11 +77,14 @@ Tài liệu này gom toàn bộ **6 phát hiện khoa học có thật** đã đ
 
 ---
 
-## Phát Hiện 5 · Sụp Đổ Hiệu Chuẩn `imatrix` Do Lệch Định Dạng Prompt (*Template-Mismatch Calibration Collapse*)
+## Quan Sát 5 · Sụp Đổ Hiệu Chuẩn `imatrix` Trên Decoder-Only NMT (*Template-Mismatch Calibration Collapse*)
 
-- **Phát hiện cực hiếm cho lượng tử hóa cạnh (`GGUF`)**:
-  - Khi lượng tử hóa mô hình `1,8B` từ `BF16` xuống `Q4_K_M` / `Q5_K_M` bằng `llama-imatrix`, nếu dùng **tập hiệu chuẩn văn bản thô (*plain text*)** thay vì **đúng mẫu chat template thực tế của mô hình (`<｜hy_User｜>...<｜hy_Assistant｜>...`)**, điểm `chrF++` trên tập nghiệp vụ khó (`PoliceField24`) **tụt tới `-7,7 chrF++`**!
-  - Khi hiệu chuẩn bằng **đúng chat template**, `imatrix Q5_K_M` (`1,21 GB`) chỉ lệch **`~0,20 chrF++`** so với `BF16` (`3,42 GB`), trong khi giảm **`2,8×` dung lượng RAM/bộ nhớ**.
+- **Bản chất kiến trúc**: Vì mô hình NMT của ta là **decoder-only causal LLM (`Hy-MT3-1.8B`)** chạy lượng tử hóa GGUF qua `llama.cpp`, `llama-imatrix` áp dụng cho **100% tham số của mô hình NMT** (không phải module phụ trợ).
+- **Quan sát sơ bộ cực đáng chú ý** (cần tái kiểm chứng tách nguyên nhân trong Ablation A4):
+  - Lượng tử hóa `BF16 → Q4_K_M / Q5_K_M` bằng tập hiệu chuẩn **văn bản thô (*plain text*)** làm `PoliceField24` **tụt `-7,7 chrF++`** so với hiệu chuẩn bằng **đúng chat template thực tế (`<｜hy_User｜>...<｜hy_Assistant｜>...`)**.
+  - Khi hiệu chuẩn khớp chat template, `Q5_K_M` (`1,21 GB`) chỉ lệch **`~0,20 chrF++`** so với `BF16` (`3,42 GB`), giảm **`2,8×` dung lượng**.
+- **Kiểm chứng bắt buộc trong Tuần 1 (loại trừ lỗi tiền xử lý)**:
+  - So sánh 4 cấu hình trên **cùng 1 checkpoint BF16** và **cùng danh sách câu** (chỉ khác đúng wrapper chat template, kiểm chứng sạch tiền xử lý): `BF16` · `Un-calibrated Q4_K_M / Q5_K_M` · `Plain-Text imatrix` · `Chat-Template imatrix` (gồm phân phối token MVN + RPA) + kiểm chứng chéo trên `FLORES-200` (Việt ↔ Khmer/Lào).
 - **Hiệu năng đo thực trên thiết bị di động (Xiaomi 15T Pro · Dimensity 9400+ · 100% CPU offline)**:
   - Cấu hình `6` nhân lớn (`--cpu-mask 0xfc`, chừa 2 nhân cho ASR/TTS & UI): **Prefill `78,2 tok/s`** (`~320 ms` cho prompt 25 token), **Decode `25,0–27,0 tok/s`** (`~2,0s` trọn câu 43 token), phát giọng nói tức thì qua Streaming SSE + `StreamingSpeechQueue`.
 

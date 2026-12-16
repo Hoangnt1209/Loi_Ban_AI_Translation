@@ -4,9 +4,13 @@ Thư mục nghiên cứu độc lập cho bài báo mục tiêu **IJCNN 2027** (
 
 - **Hạn nộp Full Paper**: `31/01/2027` (`6` trang chuẩn `IEEEtran` 2 cột)
 - **Thông báo kết quả**: `15/03/2027` · **Hội nghị**: `14–18/06/2027` (Cape Town, South Africa)
-- **Tên bài đề xuất (đã tinh chỉnh học thuật)**:
-  > ***Quality-Gated Synthetic Data and Asymmetric Cross-Orthography Distillation for On-Device Extremely Low-Resource Neural Machine Translation***
-  *(Biến thể ngắn gọn nhấn cơ chế lọc đối chiếu: `Concordance-Gated Synthetic Data and Asymmetric Cross-Orthography Distillation for On-Device Extremely Low-Resource NMT` — tuyệt đối không dùng "Poison-Free" để tránh nhầm với adversarial security poisoning và dùng `Cross-Orthography` thay vì `Multi-Script` vì Tiếng Việt, MVN 206-CP và RPA đều dùng chữ cái Latinh!)*
+- **Tên bài chốt chính thức**:
+  > ***Concordance-Gated Synthetic Data and Asymmetric Cross-Orthographic Distillation for On-Device Extremely Low-Resource Neural Machine Translation***
+- **Phạm vi ngôn ngữ học cốt lõi**: Phân tách rõ 3 lớp biến thiên thay vì gộp chung:
+  1. **Orthographic variation**: khác quy ước chính tả trên cùng nền Latinh (`MVN 206-CP` vs. `RPA`).
+  2. **Phonological variation**: khác hệ thống nguyên âm, phụ âm đầu và thanh điệu (`8` ký hiệu thanh MVN vs. `7` thanh RPA + biến điệu `-d`).
+  3. **Dialect variation**: khác phương ngữ nền (`Mông Hoa Sa Pa` làm chuẩn MVN 206-CP vs. `Mông Trắng / Hmong Daw` phổ biến tại Cao Bằng & Lào trong RPA).
+- **Kiến trúc NMT lõi**: **Decoder-only Translation LLM (`Hy-MT3-1.8B` · `hunyuan-dense`)** vận hành qua `llama.cpp` GGUF — đây là lý do trực tiếp giải thích vì sao `imatrix` lượng tử hóa tác động lên 100% mô hình NMT và vì sao lệch chat template lúc hiệu chuẩn gây sụt giảm chất lượng nghiêm trọng.
 
 ---
 

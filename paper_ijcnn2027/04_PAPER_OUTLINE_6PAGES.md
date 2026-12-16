@@ -1,12 +1,13 @@
 # Khung Bài Báo 6 Trang Chuẩn IEEE (`IJCNN 2027`)
 
 - **Định dạng**: `\documentclass[conference]{IEEEtran}` · 2 cột · tối đa **6 trang** (tính cả tài liệu tham khảo).
-- **Tiêu đề chính thức đề xuất**:
-  > **Quality-Gated Synthetic Data and Asymmetric Cross-Orthography Distillation for On-Device Extremely Low-Resource Neural Machine Translation**
-- **Phân tầng đóng góp (không dàn trải 3 novelty ngang nhau)**:
-  - **Novelty chính**: *Asymmetric Cross-Orthography Distillation* (`completion_only_loss` — đầu vào đa chính tả `MVN + RPA + ASR noise`, đầu ra đơn chuẩn pháp quy `MVN 206-CP` với `0%` rò rỉ) kết hợp *Same-Basin Weight Merging*.
-  - **Novelty bổ trợ**: *Concordance-Grounded Quality-Gated Synthetic Data* + *2-Agent Adversarial Audit* (chống nhiễu giả nghĩa *False-Friend* mà bộ lọc PPL bỏ lọt).
-  - **Mục tiêu triển khai & phát hiện Edge**: *Chat-Template `imatrix` Quantization* (lượng hóa cú rơi `-7,7 chrF++` do lệch template) & đo thực tế trên điện thoại Android.
+- **Tiêu đề chính thức chốt**:
+  > **Concordance-Gated Synthetic Data and Asymmetric Cross-Orthographic Distillation for On-Device Extremely Low-Resource Neural Machine Translation**
+- **Câu chuyện nghiên cứu cốt lõi (Core Research Narrative)**: Không trình bày như một danh sách ghép nối nhiều kỹ thuật; bài báo chứng minh rằng **bài toán truyền tri thức xuyên chính tả và nhạy phương ngữ (*cross-orthographic & dialect-sensitive knowledge transfer*) tồn tại thực tế**, chỉ rõ **các phương pháp tổng hợp/KD đối xứng và lượng tử hóa thông thường thất bại ở đâu**, và chứng minh cơ chế của ta giải quyết trực diện các điểm gãy đó như thế nào.
+- **Phân tầng đóng góp rõ ràng**:
+  - **Novelty chính**: *Asymmetric Cross-Orthographic Distillation* (`completion_only_loss` — giải quyết đồng thời 3 lớp biến thiên *Orthographic / Phonological / Dialect* trên đầu vào `MVN + RPA + ASR noise`, chuẩn hóa 100% đầu ra `MVN 206-CP` với `0%` rò rỉ) + phân tích đường cong nội suy *Same-Basin Weight Merging*.
+  - **Novelty bổ trợ**: *Concordance-Gated Synthetic Data* (cổng chất lượng đa tín hiệu, không lệ thuộc round-trip consistency, đo precision/coverage sau lọc + kiểm toán độc lập).
+  - **Mục tiêu triển khai & đánh giá Edge**: Lượng tử hóa *Chat-Template `imatrix`* trên đúng kiến trúc **Decoder-Only Translation LLM (`Hy-MT3-1.8B`)** + đánh giá thực tế trên Android (`latency`, `RAM`, `model size`, `energy`) & *Human Evaluation*.
 
 ---
 
@@ -35,12 +36,13 @@
   - Định nghĩa hình thức lỗi *False-Friend Semantic Poisoning* (`freq(w) >> 0` nhưng `sense_aligned(w, target) = 0`).
   - Bộ lọc đa tầng: Tra đối chiếu song song trên kho chính thống, bộ lọc *Surgical Rescue* (tách chữ số & từ viết tắt ra khỏi mẫu số copy ratio), và `Back-Converted LeakGuard` (quy đổi ngược hệ chữ phụ về hệ chữ chuẩn trước khi kiểm tra `exact / 5-gram / Jaccard < 0,80`).
   - Tách biệt hoàn toàn tác nhân sinh dữ liệu và tác nhân kiểm toán độc lập.
-- **III-B. Asymmetric Multi-Script SFT (`completion_only_loss`)**:
-  - Công thức mục tiêu huấn luyện bất đối xứng: khóa mất mát chỉ trên phần trả lời đích `y` (`V→M` thuần 100% hệ chữ chuẩn `S_official`; `M→V` chấp nhận cả `S_official`, `S_community` và chuỗi nhiễu lệch thanh điệu ASR `S_asr`).
-- **III-C. Same-Basin Weight Merging**:
-  - Công thức nội suy tuyến tính / WiSE-FT ở FP32 giữa hai checkpoint cùng gốc CPT: $\theta_{\text{merge}} = (1 - \alpha)\theta_{\text{A}} + \alpha\theta_{\text{B}}$, phân tích vì sao giữ ổn định tốt hơn CPO/DPO batch nhỏ ở cỡ `1,8B`.
-- **III-D. Chat-Template Importance-Matrix (`imatrix`) Quantization**:
-  - Giải thích cơ chế tính trọng số tầm quan trọng kích hoạt $I_j = \mathbb{E}[x_j^2]$ trong `llama-imatrix`: khi tập hiệu chuẩn thiếu token điều khiển hội thoại của mô hình, phân phối kích hoạt tầng attention/FFN lệch mạnh khỏi lúc suy luận thật, làm suy giảm nặng nhóm câu ngắn/nghiệp vụ ở `Q4_K_M` và `Q5_K_M`.
+- **III-B. Asymmetric Cross-Orthographic & Dialect-Sensitive Distillation (`completion_only_loss`)**:
+  - Phân tách hình thức 3 lớp biến thiên (*Orthographic*, *Phonological*, *Dialect*: Sa Pa Mông Hoa vs. Hmong Daw).
+  - Công thức mục tiêu huấn luyện bất đối xứng: khóa mất mát chỉ trên phần trả lời đích `y` (`V→M` thuần 100% hệ chuẩn pháp quy `MVN 206-CP`; `M→V` chấp nhận `MVN`, `RPA`, biến thể địa phương và nhiễu thanh điệu ASR) — chứng minh vượt trội *Conventional Symmetric KD* (so sánh trực diện với khung của `de Gibert et al., NoDaLiDa 2025` & `Velayuthan et al., LoResMT 2025`).
+- **III-C. Same-Basin Weight Interpolation Analysis**:
+  - Nội suy tuyến tính $\theta(\alpha) = (1 - \alpha)\theta_{\text{A}} + \alpha\theta_{\text{B}}$ từ cùng khởi tạo `V23-CPT`; kiểm chứng thực nghiệm hành vi loss landscape qua 6 điểm $\alpha \in [0, 1]$, so sánh với model đơn tốt nhất, `CPO`, và ensemble.
+- **III-D. Chat-Template Importance-Matrix (`imatrix`) Quantization cho Decoder-Only NMT**:
+  - Làm rõ kiến trúc NMT lõi là **decoder-only causal LLM (`Hy-MT3-1.8B`)** nên `imatrix` áp dụng cho toàn bộ mô hình NMT; đối chiếu `Un-calibrated` vs. `Plain-Text imatrix` vs. `Chat-Template imatrix` (với phân phối token MVN + RPA, loại trừ lỗi tiền xử lý).
 
 ### Section IV · Experimental Setup (~1,5 cột + **Table 1**)
 - **Testbed & Dữ liệu** (**Table 1**: tách bạch *Public Bitext = 0*, *Curated Authentic Unique Pairs < 100k*, *Audited Augmented Bidirectional Instances*, *Disjoint Dev = 2.000*, *Protected Leakage Keys = 1.028+*).
