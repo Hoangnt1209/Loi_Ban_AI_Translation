@@ -10,7 +10,12 @@ Thư mục nghiên cứu độc lập cho bài báo mục tiêu **IJCNN 2027** (
   1. **Orthographic variation**: khác quy ước chính tả trên cùng nền Latinh (`MVN 206-CP` vs. `RPA`).
   2. **Phonological variation**: khác hệ thống nguyên âm, phụ âm đầu và thanh điệu (`8` ký hiệu thanh MVN vs. `7` thanh RPA + biến điệu `-d`).
   3. **Dialect variation**: khác phương ngữ nền (`Mông Hoa Sa Pa` làm chuẩn MVN 206-CP vs. `Mông Trắng / Hmong Daw` phổ biến tại Cao Bằng & Lào trong RPA).
-- **Kiến trúc NMT lõi**: **Decoder-only Translation LLM (`Hy-MT3-1.8B` · `hunyuan-dense`)** vận hành qua `llama.cpp` GGUF — đây là lý do trực tiếp giải thích vì sao `imatrix` lượng tử hóa tác động lên 100% mô hình NMT và vì sao lệch chat template lúc hiệu chuẩn gây sụt giảm chất lượng nghiêm trọng.
+- **Khóa phạm vi (Scope Lock cho 6 tuần — đúng 2 đóng góp chính)**:
+  - **Novelty chính**: *Asymmetric Cross-Orthographic Distillation* (đánh giá tách biệt trên 3 trục *Orthographic / Phonological / Dialectal*).
+  - **Novelty bổ trợ**: *Concordance-Gated Synthetic Data* (đo *precision / coverage* cổng lọc, bảo đảm không loại nhầm cấu trúc hợp lệ).
+  - **Ablation có điều kiện**: *Weight Merging* (chỉ giữ nếu đường cong nội suy 1D chứng minh vượt trội checkpoint đơn theo từng chiều dịch và không hy sinh phương ngữ).
+  - **Đánh giá kỹ thuật & triển khai**: *Importance-matrix-guided GGUF Quantization* (trên các tensor lượng tử hóa được hỗ trợ bởi `llama.cpp`) & đo thực tế Android (`size`, `peak RAM`, `prefill`, `decode tok/s`, `energy`).
+- **Kiến trúc NMT lõi**: **Decoder-only Translation LLM (`Hy-MT3-1.8B` · `AutoModelForCausalLM`)** vốn hỗ trợ 102 ngôn ngữ gồm Tiếng Việt nhưng **chưa hỗ trợ chính thức Tiếng Mông** → phải báo cáo đầy đủ **Zero-Shot Baseline** & **Tokenizer Fertility (`VI / MVN / RPA`)** trước khi CPT/SFT.
 
 ---
 

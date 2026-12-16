@@ -6,12 +6,14 @@
 
 ## Bối Cảnh Kiến Trúc & Phạm Vi Ngôn Ngữ Học (Làm Rõ Ngay Từ Đầu)
 
-1. **Kiến trúc NMT lõi**: Toàn bộ mô hình dịch của chúng ta là **Decoder-Only Translation LLM (`Hy-MT3-1.8B` · `hunyuan-dense`)** huấn luyện bằng mẫu hội thoại có cấu trúc (*chat template*) và suy luận 100% qua `llama.cpp` GGUF — **không phải kiến trúc encoder-decoder cổ điển** (như `M2M100`/`NLLB`, vốn chỉ dùng làm external baseline so sánh). Điều này lý giải trực tiếp vì sao lượng tử hóa `imatrix` tác động lên toàn bộ mô hình NMT và cực kỳ nhạy cảm với phân phối token của chat template.
-2. **Phân tách 3 lớp biến thiên giữa `MVN 206-CP` và `RPA`** (không gộp chung thành "một khái niệm chính tả"):
-   - **Orthographic variation**: Khác quy ước ký tự trên cùng bảng chữ Latinh (ví dụ âm /tɕ/ viết `c`/`tx` trong MVN vs `c`/`tx` khác quy tắc thanh điệu).
-   - **Phonological variation**: Khác hệ thống nguyên âm, phụ âm đầu và thanh điệu (`8` ký hiệu thanh điệu cuối từ trong MVN vs. `7` thanh RPA + biến điệu `-d`).
-   - **Dialect variation**: `MVN 206-CP` (Nghị định 206-CP ngày 27/11/1961) lấy phương ngữ **Mông Hoa Sa Pa** làm chuẩn, trong khi `RPA` chủ yếu biểu diễn **Mông Trắng (*Hmong Daw*)** & Mông Xanh phổ biến tại Lào và cộng đồng Cao Bằng.
-   - Do đó, bài toán cốt lõi của paper là: **Cross-orthographic and dialect-sensitive representation learning under asymmetric supervision**.
+1. **Kiến trúc NMT lõi & Trạng thái Zero-Shot của `Hy-MT3-1.8B`**:
+   - Mô hình nền là **Decoder-Only Translation LLM (`tencent/Hy-MT3-1.8B` · `AutoModelForCausalLM`)** tương thích trực tiếp với `llama.cpp` GGUF.
+   - **Điểm khoa học quan trọng (theo Model Card chính thức)**: `Hy-MT3-1.8B` hỗ trợ `102` ngôn ngữ (có Tiếng Việt) nhưng **KHÔNG liệt kê Tiếng Mông** trong danh sách hỗ trợ chính thức. Do đó, bài toán của ta là **thích nghi một mô hình dịch đa ngôn ngữ sang một ngôn ngữ `Class 0` chưa được hỗ trợ chính thức** (`Zero-Shot → CPT → Asymmetric SFT`), và **bắt buộc phải đo Zero-Shot baseline + Tokenizer Fertility (số subword/từ cho VI, MVN, RPA)** ngay Tuần 1 để tách rõ năng lực tiềm ẩn của mô hình gốc với đóng góp của CPT/SFT.
+2. **Phân tách 3 trục biến thiên ngôn ngữ học độc lập** (*không coi chuẩn hóa chính tả = giải quyết phương ngữ*):
+   - **Trục 1 · Orthographic variation**: Khác quy ước chính tả trên cùng nền Latinh (`MVN 206-CP` vs. `RPA`) → *Mô hình có xử lý chính xác cả hai quy ước mà không rò hệ chữ đích không?*
+   - **Trục 2 · Phonological variation**: Khác hệ thống nguyên âm, phụ âm và thanh điệu (`8` ký hiệu thanh MVN vs. `7` thanh RPA + biến điệu `-d`) → *Mô hình có bảo toàn khác biệt âm vị/thanh điệu tránh đảo nghĩa không?*
+   - **Trục 3 · Dialectal variation**: `MVN 206-CP` (Nghị định `206-CP`, 27/11/1961) dựa trên **Mông Hoa Sa Pa**, còn `RPA` chủ yếu phản ánh **Mông Trắng (*Hmong Daw*)** ở Lào & Cao Bằng → *Mô hình có dịch đúng từ vựng/cấu trúc đặc thù phương ngữ thay vì chỉ đổi mặt chữ không?*
+   - Bài toán cốt lõi: **Cross-orthographic and dialect-sensitive representation learning under asymmetric supervision**.
 
 ---
 
@@ -61,12 +63,13 @@
 
 ---
 
-## Quan Sát 4 · Trộn Trọng Số Cùng Lưu Vực (*Same-Basin Weight Merging*) — Giả Thuyết Cần Kiểm Chứng Nội Suy
+## Quan Sát 4 · Nội Suy / Trộn Trọng Số (*Weight Merging* — Ablation Có Điều Kiện)
 
-- **Quan sát thực nghiệm sơ bộ** (cần khóa chứng minh bằng đường cong nội suy 1D trong Ablation A3):
-  - Tinh chỉnh on-policy `CPO` (`model-004`) / `DPO` batch nhỏ trên mô hình `1,8B` ngôn ngữ cực ít tài nguyên gây **mất ổn định phân phối từ vựng và sụt điểm mạnh** (nhánh `V23-CPO` bị collapse).
-  - Ngược lại, nội suy trọng số `FP32` giữa hai checkpoint fine-tune có **cùng khởi tạo `V23-CPT`** (*Same-Basin Weight Merging / WiSE-FT*) cho thấy sự cân bằng tốt giữa độ chuẩn phát thanh (`VOV4Live15`) và độ bền thực địa (`PoliceField24`, `Adversarial80`, `Auditor2_60`) mà không tăng chi phí suy luận.
-  - **Yêu cầu chứng minh chặt trong paper (không tuyên bố như phát minh mới)**: Bắt buộc báo cáo đầy đủ (i) cùng điểm khởi tạo `V23-CPT`, (ii) đường cong nội suy tuyến tính $\alpha \in \{0.0, 0.25, 0.35, 0.50, 0.65, 1.0\}$ trên Dev loss & Test chrF++, và (iii) so sánh trực diện với **checkpoint đơn tốt nhất**, `CPO`, và **ensemble**.
+- **Vai trò trong paper**: **Chỉ đưa vào làm Ablation có điều kiện** (không mặc định gọi là *"Same-Basin"* nếu chưa chứng minh không có rào cản loss trên tập validation độc lập).
+- **Quan sát thực nghiệm sơ bộ**:
+  - Tinh chỉnh on-policy `CPO` (`model-004`) / `DPO` batch nhỏ trên `1,8B` gây mất ổn định phân phối (nhánh `V23-CPO` bị collapse).
+  - Nội suy trọng số `FP32` giữa hai checkpoint cùng khởi tạo `V23-CPT` cho kết quả cân bằng giữa miền phát thanh (`VOV4Live15`) và miền thực địa (`PoliceField24`, `Adversarial80`, `Auditor2_60`).
+  - **Điều kiện bắt buộc để giữ vào paper**: (i) kiểm tra **pairwise interpolation** theo $\alpha \in \{0.0, 0.25, 0.35, 0.50, 0.65, 1.0\}$ trên **validation loss độc lập**; (ii) tách kết quả **từng chiều dịch (`V→M` và `M→V`)**; (iii) kiểm tra xem có đánh đổi phương ngữ này lấy phương ngữ khác không (`VOV4` vs `SonLa` vs `TuyenQuang` vs `RPA`); và (iv) kiểm định có ý nghĩa thống kê so với **checkpoint đơn tốt nhất** và **ensemble**.
 - **Kết quả sơ bộ xác thực trên đĩa của bản Champion hiện tại (`Hy-MT3-1.8B` Weight-Merged `Q5_K_M`, `1,21 GB`)**:
   - Nguồn file: `evaluation/daily_qa_round/v44_wise52_q5km_*.json`, `adv80_v44_wise52_q5km.json`, `auditor2_60_v44_wise52_q5km.json`.
   - **`Raw324 MacroAvg12`**: **`56,74 chrF++`** (`VOV4Live15`: `M→V 66,67` / `V→M 70,62`; `Validation`: `M→V 58,44` / `V→M 59,92`; `Daily`: `M→V 66,99` / `V→M 61,24`; `Service`: `M→V 65,98` / `V→M 60,47`).
@@ -77,16 +80,16 @@
 
 ---
 
-## Quan Sát 5 · Sụp Đổ Hiệu Chuẩn `imatrix` Trên Decoder-Only NMT (*Template-Mismatch Calibration Collapse*)
+## Quan Sát 5 · Lượng Tử Hóa Hướng Dẫn Bởi Importance Matrix (`imatrix`) & Đánh Giá Triển Khai Android (*Engineering Evaluation*)
 
-- **Bản chất kiến trúc**: Vì mô hình NMT của ta là **decoder-only causal LLM (`Hy-MT3-1.8B`)** chạy lượng tử hóa GGUF qua `llama.cpp`, `llama-imatrix` áp dụng cho **100% tham số của mô hình NMT** (không phải module phụ trợ).
-- **Quan sát sơ bộ cực đáng chú ý** (cần tái kiểm chứng tách nguyên nhân trong Ablation A4):
-  - Lượng tử hóa `BF16 → Q4_K_M / Q5_K_M` bằng tập hiệu chuẩn **văn bản thô (*plain text*)** làm `PoliceField24` **tụt `-7,7 chrF++`** so với hiệu chuẩn bằng **đúng chat template thực tế (`<｜hy_User｜>...<｜hy_Assistant｜>...`)**.
-  - Khi hiệu chuẩn khớp chat template, `Q5_K_M` (`1,21 GB`) chỉ lệch **`~0,20 chrF++`** so với `BF16` (`3,42 GB`), giảm **`2,8×` dung lượng**.
-- **Kiểm chứng bắt buộc trong Tuần 1 (loại trừ lỗi tiền xử lý)**:
-  - So sánh 4 cấu hình trên **cùng 1 checkpoint BF16** và **cùng danh sách câu** (chỉ khác đúng wrapper chat template, kiểm chứng sạch tiền xử lý): `BF16` · `Un-calibrated Q4_K_M / Q5_K_M` · `Plain-Text imatrix` · `Chat-Template imatrix` (gồm phân phối token MVN + RPA) + kiểm chứng chéo trên `FLORES-200` (Việt ↔ Khmer/Lào).
-- **Hiệu năng đo thực trên thiết bị di động (Xiaomi 15T Pro · Dimensity 9400+ · 100% CPU offline)**:
-  - Cấu hình `6` nhân lớn (`--cpu-mask 0xfc`, chừa 2 nhân cho ASR/TTS & UI): **Prefill `78,2 tok/s`** (`~320 ms` cho prompt 25 token), **Decode `25,0–27,0 tok/s`** (`~2,0s` trọn câu 43 token), phát giọng nói tức thì qua Streaming SSE + `StreamingSpeechQueue`.
+- **Vai trò trong paper**: **Engineering & Deployment Evaluation** (không tuyên bố là phát minh thuật toán lượng tử hóa mới).
+- **Mô tả kỹ thuật chính xác theo tài liệu `llama.cpp`**:
+  - Vì `Hy-MT3-1.8B` là decoder-only causal LLM, ta áp dụng **importance-matrix-guided quantization across the model's supported quantizable tensors** (lưu ý: theo mặc định `llama.cpp` không áp `imatrix` lên một số tensor như `output.weight` và `token_embd.weight`).
+- **Quan sát sơ bộ cần kiểm chứng độc lập**:
+  - So sánh sơ bộ cho thấy hiệu chuẩn `Plain-Text imatrix` giảm mạnh (`-7,7 chrF++` trên `PoliceField24`) so với `Chat-Template imatrix`, trong khi `Q5_K_M` (`1,21 GB`) sát `BF16` (`~0,20 chrF++`).
+  - **Không mặc định chat template luôn thắng**: Tuần 1 phải chạy so sánh sạch (loại trừ lỗi tiền xử lý) giữa `BF16`, `Uncalibrated Q4_K_M / Q5_K_M`, `Plain-Text imatrix`, `Chat-Template imatrix`, và `MVN+RPA real-distribution calibration`, kèm kiểm tra độ phủ token (*calibration coverage*).
+- **Hiệu năng đo thực trên Android (Xiaomi 15T Pro · Dimensity 9400+ · 100% CPU offline)**:
+  - Lưu ý: `1,8B` không phải "siêu nhỏ" trên di động, nên paper sẽ báo cáo trung thực đủ **6 chỉ số triển khai** cho cả **`Q4_K_M` (`~1,08 GB`)** lẫn **`Q5_K_M` (`~1,21 GB`)**: *GGUF model size · Peak RAM · Prefill latency (`78,2 tok/s` sơ bộ) · Decode speed (`25,0–27,0 tok/s` sơ bộ) · Energy/battery consumption · Translation quality drop vs. BF16*, và đối chiếu trực diện với các lựa chọn gọn hơn (`Sailor2-1B`) và lớn hơn (`Qwen2.5-3B`).
 
 ---
 

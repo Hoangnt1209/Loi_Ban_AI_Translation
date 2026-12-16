@@ -4,10 +4,11 @@
 - **Tiêu đề chính thức chốt**:
   > **Concordance-Gated Synthetic Data and Asymmetric Cross-Orthographic Distillation for On-Device Extremely Low-Resource Neural Machine Translation**
 - **Câu chuyện nghiên cứu cốt lõi (Core Research Narrative)**: Không trình bày như một danh sách ghép nối nhiều kỹ thuật; bài báo chứng minh rằng **bài toán truyền tri thức xuyên chính tả và nhạy phương ngữ (*cross-orthographic & dialect-sensitive knowledge transfer*) tồn tại thực tế**, chỉ rõ **các phương pháp tổng hợp/KD đối xứng và lượng tử hóa thông thường thất bại ở đâu**, và chứng minh cơ chế của ta giải quyết trực diện các điểm gãy đó như thế nào.
-- **Phân tầng đóng góp rõ ràng**:
-  - **Novelty chính**: *Asymmetric Cross-Orthographic Distillation* (`completion_only_loss` — giải quyết đồng thời 3 lớp biến thiên *Orthographic / Phonological / Dialect* trên đầu vào `MVN + RPA + ASR noise`, chuẩn hóa 100% đầu ra `MVN 206-CP` với `0%` rò rỉ) + phân tích đường cong nội suy *Same-Basin Weight Merging*.
-  - **Novelty bổ trợ**: *Concordance-Gated Synthetic Data* (cổng chất lượng đa tín hiệu, không lệ thuộc round-trip consistency, đo precision/coverage sau lọc + kiểm toán độc lập).
-  - **Mục tiêu triển khai & đánh giá Edge**: Lượng tử hóa *Chat-Template `imatrix`* trên đúng kiến trúc **Decoder-Only Translation LLM (`Hy-MT3-1.8B`)** + đánh giá thực tế trên Android (`latency`, `RAM`, `model size`, `energy`) & *Human Evaluation*.
+- **Khóa phạm vi (Scope Lock — ĐÚNG 2 đóng góp chính để đủ độ sâu trong 6 trang & 6 tuần)**:
+  - **Novelty chính (Core #1)**: *Asymmetric Cross-Orthographic & Dialect-Sensitive Distillation* — đánh giá độc lập trên **3 trục** (*Orthographic · Phonological · Dialectal*), chứng minh vượt trội *Conventional Symmetric KD* và giữ `0%` rò rỉ chính tả cộng đồng ở chiều đích.
+  - **Novelty bổ trợ (Core #2)**: *Concordance-Gated Synthetic Data* — cổng chất lượng đa tín hiệu (không mặc định round-trip = đúng), đo *precision / coverage* và chứng minh không loại bỏ có hệ thống các cấu trúc ngôn ngữ hợp lệ.
+  - **Ablation có điều kiện**: *Checkpoint Selection / Weight Merging* (chỉ giữ nếu pairwise 1D interpolation $\alpha \in \{0, 0.25, 0.35, 0.50, 0.65, 1.0\}$ vượt checkpoint đơn có ý nghĩa thống kê trên từng chiều dịch và không hy sinh phương ngữ).
+  - **Đánh giá kỹ thuật & triển khai (Engineering / Deployment Eval)**: *Importance-matrix-guided GGUF Quantization* (trên các tensor lượng tử hóa được `llama.cpp` hỗ trợ: `BF16`, `Uncalibrated`, `Plain-Text`, `Chat-Template`, `MVN+RPA`) + đo toàn diện trên Xiaomi 15T Pro (`size`, `peak RAM`, `prefill`, `decode tok/s`, `energy`).
 
 ---
 
@@ -39,10 +40,10 @@
 - **III-B. Asymmetric Cross-Orthographic & Dialect-Sensitive Distillation (`completion_only_loss`)**:
   - Phân tách hình thức 3 lớp biến thiên (*Orthographic*, *Phonological*, *Dialect*: Sa Pa Mông Hoa vs. Hmong Daw).
   - Công thức mục tiêu huấn luyện bất đối xứng: khóa mất mát chỉ trên phần trả lời đích `y` (`V→M` thuần 100% hệ chuẩn pháp quy `MVN 206-CP`; `M→V` chấp nhận `MVN`, `RPA`, biến thể địa phương và nhiễu thanh điệu ASR) — chứng minh vượt trội *Conventional Symmetric KD* (so sánh trực diện với khung của `de Gibert et al., NoDaLiDa 2025` & `Velayuthan et al., LoResMT 2025`).
-- **III-C. Same-Basin Weight Interpolation Analysis**:
-  - Nội suy tuyến tính $\theta(\alpha) = (1 - \alpha)\theta_{\text{A}} + \alpha\theta_{\text{B}}$ từ cùng khởi tạo `V23-CPT`; kiểm chứng thực nghiệm hành vi loss landscape qua 6 điểm $\alpha \in [0, 1]$, so sánh với model đơn tốt nhất, `CPO`, và ensemble.
-- **III-D. Chat-Template Importance-Matrix (`imatrix`) Quantization cho Decoder-Only NMT**:
-  - Làm rõ kiến trúc NMT lõi là **decoder-only causal LLM (`Hy-MT3-1.8B`)** nên `imatrix` áp dụng cho toàn bộ mô hình NMT; đối chiếu `Un-calibrated` vs. `Plain-Text imatrix` vs. `Chat-Template imatrix` (với phân phối token MVN + RPA, loại trừ lỗi tiền xử lý).
+- **III-C. Conditional Weight Interpolation Analysis**:
+  - Nội suy từng cặp checkpoint $\theta(\alpha) = (1 - \alpha)\theta_{\text{A}} + \alpha\theta_{\text{B}}$ ($\alpha \in \{0, 0.25, 0.35, 0.50, 0.65, 1.0\}$) từ cùng khởi tạo `V23-CPT`; đo validation loss độc lập, hiệu năng tách từng chiều (`V→M`, `M→V`) và từng phương ngữ (`VOV4`, `SonLa`, `TuyenQuang`, `RPA`), so với checkpoint đơn tốt nhất, `CPO` và ensemble.
+- **III-D. Engineering Evaluation: GGUF Quantization & Android Profiling**:
+  - Áp dụng **importance-matrix-guided quantization across supported quantizable tensors** trên decoder-only `Hy-MT3-1.8B` (ghi rõ ngoại lệ mặc định `output.weight` / `token_embd.weight` của `llama.cpp`); đối chiếu `BF16` vs. `Uncalibrated Q4/Q5` vs. `Plain-Text imatrix` vs. `Chat-Template imatrix` vs. `MVN+RPA calibration`, kèm kiểm tra calibration coverage.
 
 ### Section IV · Experimental Setup (~1,5 cột + **Table 1**)
 - **Testbed & Dữ liệu** (**Table 1**: tách bạch *Public Bitext = 0*, *Curated Authentic Unique Pairs < 100k*, *Audited Augmented Bidirectional Instances*, *Disjoint Dev = 2.000*, *Protected Leakage Keys = 1.028+*).
@@ -69,13 +70,15 @@
 
 ---
 
-## Kịch Bản Chặn Trước 4 Câu Hỏi Gắt Nhất Của Reviewer #2
+## Kịch Bản Chặn Trước 5 Câu Hỏi Gắt Nhất Của Reviewer #2
 
-1. ***"Why MVN 206-CP? Isn't this an artificial/niche problem?"***
-   - Trả lời sẵn ngay ở Section I & II: Trích dẫn Nghị định `206-CP`, Thông tư `34/2020`, `VOV4/VTV5`, khảo sát dân tộc học (`Trần Trí Dõi 2020`, `Nguyễn Văn Hiệp 2024`) và đặt thẳng trong bài toán tổng quát *Digraphic / Statutory-vs-Community Script Low-Resource NMT* (tương tự Punjabi, Kurdish, Uzbek).
-2. ***"Your total dataset has 187k rows, so is it really 'Extremely Low-Resource'?"***
-   - Tách rõ 3 con số trong Table 1: `Public MVN bitext = 0` (`Joshi Class 0`), `Curated authentic unique pairs < 100k` (`Ranathunga Extremely Low-Resource`), và `187k` là tổng số lượt huấn luyện hai chiều sau khi tổng hợp có kiểm toán.
-3. ***"Do your quantization findings generalize beyond Hmong?"***
-   - Đưa thẳng kết quả kiểm chứng chéo `Plain vs. Chat-Template imatrix` trên `FLORES-200` (1–2 ngôn ngữ Đông Nam Á khác) ngay trong Table 4.
-4. ***"chrF++ on self-curated benchmarks might be biased."***
-   - Chặn bằng 3 lớp: (i) `0%` rò rỉ kể cả sau quy đổi ngược hệ chữ (`1.028+` chuỗi khóa); (ii) `2` bộ stress-test mù độc lập từ `2` Auditor (`Adversarial80`, `Auditor2_60`); và (iii) **Human Evaluation** có người Mông bản địa chấm điểm độc lập.
+1. ***"What is genuinely novel about asymmetric cross-orthographic distillation compared with conventional multilingual KD (e.g., NoDaLiDa 2025, LoResMT 2025)?"***
+   - Trả lời bằng **Table 3 (Ablation A2)**: Đối chứng trực tiếp *Conventional Symmetric KD* vs. *Asymmetric Cross-Orthographic Distillation* trên cùng teacher/student và ngân sách tính toán — chứng minh KD đối xứng làm phân mảnh dung lượng `1,8B` và rò rỉ chính tả `RPA` sang đầu ra, còn cơ chế bất đối xứng giữ `0%` rò rỉ đích trong khi vẫn hiểu đa chính tả ở đầu vào.
+2. ***"How do you distinguish orthographic normalization from dialect adaptation?"***
+   - Trả lời bằng **3 trục đánh giá độc lập** (*Orthographic · Phonological · Dialectal*): tách riêng câu chỉ khác quy ước mặt chữ (`MVN ↔ RPA`) với câu khác từ vựng/cấu trúc phương ngữ (`Mông Hoa Sa Pa` vs. `Mông Trắng / Sơn La / Tuyên Quang`) — không bao giờ đánh đồng chuẩn hóa chính tả với thích nghi phương ngữ.
+3. ***"How do you ensure that synthetic data quality gating does not systematically discard valid low-resource linguistic constructions?"***
+   - Trả lời bằng **bảng thống kê Precision / Recall / Coverage của cổng lọc** (kiểm tra mẫu bị loại theo từng lý do lọc + soi tay ngẫu nhiên nhóm bị loại bởi người bản địa) để chứng minh cổng lọc loại đúng lỗi *False-Friend* và sao chép tiếng Việt mà vẫn giữ đa dạng cấu trúc hợp lệ.
+4. ***"Does weight merging provide statistically meaningful improvements over selecting the best individual checkpoint?"***
+   - Trả lời bằng **Ablation A3 (1D interpolation + paired bootstrap significance test)** trên từng chiều dịch và từng phương ngữ — chỉ giữ weight merging nếu thực sự vượt checkpoint đơn có ý nghĩa thống kê mà không làm tụt phương ngữ nào.
+5. ***"Does the proposed method outperform simpler alternatives under the same on-device memory and computational budget — and what is the zero-shot baseline of Hy-MT3-1.8B?"***
+   - Trả lời bằng **Table 2 & Table 5**: Báo cáo đầy đủ **Zero-Shot `Hy-MT3-1.8B`** + **Tokenizer Fertility (`VI/MVN/RPA`)** + **`V23-CPT`** + **`NLLB-200`** + **`Sailor2-1B`** + **`Qwen2.5-3B`** cùng 6 chỉ số thực trên Xiaomi 15T Pro (`GGUF size`, `Peak RAM`, `Prefill`, `Decode tok/s`, `Energy`, `chrF++`).
