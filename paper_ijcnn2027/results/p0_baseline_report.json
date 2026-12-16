@@ -1,0 +1,529 @@
+{
+  "model_id": "tencent/Hy-MT3-1.8B",
+  "hf_revision": "3e6f986e50bc409f31168973183bf653b236174d",
+  "v23_cpt_file": "c:\\Users\\Admin\\Documents\\learn\\voice_recognition\\monglink_v23\\model-005.safetensors",
+  "decoding_config": {
+    "dtype": "bfloat16",
+    "do_sample": false,
+    "max_new_tokens": 160,
+    "eos_token_id": 120020,
+    "batch_size": 16
+  },
+  "test_counts": {
+    "raw324_total": 324,
+    "vi_to_mvn": 162,
+    "mvn_to_vi": 162,
+    "matched_rpa_to_vi": 162,
+    "pakorn_native_rpa_fertility": 50
+  },
+  "tokenizer_fertility": {
+    "vietnamese_raw162": {
+      "num_sentences": 162,
+      "num_words": 2556,
+      "fertility_seq": 1.683,
+      "fertility_wordwise": 1.678,
+      "pct_words_ge2_tokens": 54.81,
+      "pct_words_ge3_tokens": 11.07,
+      "unk_token_id": null,
+      "unk_count": 0,
+      "unk_rate_pct": 0.0,
+      "seq_len_mean": 26.56,
+      "seq_len_p50": 26.0,
+      "seq_len_p95": 50.9,
+      "seq_len_max": 91
+    },
+    "mvn_standard_117": {
+      "num_sentences": 117,
+      "num_words": 2127,
+      "fertility_seq": 2.431,
+      "fertility_wordwise": 2.424,
+      "pct_words_ge2_tokens": 84.39,
+      "pct_words_ge3_tokens": 42.6,
+      "unk_token_id": null,
+      "unk_count": 0,
+      "unk_rate_pct": 0.0,
+      "seq_len_mean": 44.2,
+      "seq_len_p50": 44.0,
+      "seq_len_p95": 77.6,
+      "seq_len_max": 87
+    },
+    "mvn_regional_45": {
+      "num_sentences": 45,
+      "num_words": 561,
+      "fertility_seq": 2.455,
+      "fertility_wordwise": 2.426,
+      "pct_words_ge2_tokens": 84.14,
+      "pct_words_ge3_tokens": 42.07,
+      "unk_token_id": null,
+      "unk_count": 0,
+      "unk_rate_pct": 0.0,
+      "seq_len_mean": 30.6,
+      "seq_len_p50": 21.0,
+      "seq_len_p95": 62.0,
+      "seq_len_max": 187
+    },
+    "rpa_converted_162": {
+      "num_sentences": 162,
+      "num_words": 2688,
+      "fertility_seq": 2.049,
+      "fertility_wordwise": 2.034,
+      "pct_words_ge2_tokens": 79.13,
+      "pct_words_ge3_tokens": 20.54,
+      "unk_token_id": null,
+      "unk_count": 0,
+      "unk_rate_pct": 0.0,
+      "seq_len_mean": 34.01,
+      "seq_len_p50": 33.0,
+      "seq_len_p95": 63.9,
+      "seq_len_max": 157
+    },
+    "rpa_native_pakorn50": {
+      "num_sentences": 50,
+      "num_words": 1918,
+      "fertility_seq": 2.052,
+      "fertility_wordwise": 2.051,
+      "pct_words_ge2_tokens": 76.07,
+      "pct_words_ge3_tokens": 21.17,
+      "unk_token_id": null,
+      "unk_count": 0,
+      "unk_rate_pct": 0.0,
+      "seq_len_mean": 78.7,
+      "seq_len_p50": 77.5,
+      "seq_len_p95": 96.0,
+      "seq_len_max": 121
+    }
+  },
+  "zero_shot_student_prompt": {
+    "elapsed_sec": 56.1,
+    "macro12_chrf_pp": 16.88,
+    "macro12_chrf": 17.65,
+    "macro12_bleu": 5.9,
+    "by_direction": {
+      "vi_to_mvn": {
+        "n": 162,
+        "blank": 0,
+        "chrf_pp": 15.92,
+        "chrf": 16.48,
+        "bleu": 7.02
+      },
+      "mvn_to_vi": {
+        "n": 162,
+        "blank": 0,
+        "chrf_pp": 19.42,
+        "chrf": 20.67,
+        "bleu": 6.47
+      }
+    },
+    "rpa_to_vi_162": {
+      "n": 162,
+      "blank": 0,
+      "chrf_pp": 20.92,
+      "chrf": 22.17,
+      "bleu": 7.55
+    },
+    "vov4live15_rpa_to_vi": {
+      "n": 15,
+      "blank": 0,
+      "chrf_pp": 17.28,
+      "chrf": 18.86,
+      "bleu": 4.66
+    },
+    "subgroups": {
+      "SonLa/mvn_to_vi": {
+        "n": 17,
+        "blank": 0,
+        "chrf_pp": 24.14,
+        "chrf": 25.24,
+        "bleu": 8.6
+      },
+      "SonLa/vi_to_mvn": {
+        "n": 17,
+        "blank": 0,
+        "chrf_pp": 19.44,
+        "chrf": 19.63,
+        "bleu": 9.21
+      },
+      "TuyenQuang/mvn_to_vi": {
+        "n": 28,
+        "blank": 0,
+        "chrf_pp": 10.38,
+        "chrf": 11.4,
+        "bleu": 1.07
+      },
+      "TuyenQuang/vi_to_mvn": {
+        "n": 28,
+        "blank": 0,
+        "chrf_pp": 6.26,
+        "chrf": 6.84,
+        "bleu": 0.44
+      },
+      "VOV4Live15/mvn_to_vi": {
+        "n": 15,
+        "blank": 0,
+        "chrf_pp": 16.58,
+        "chrf": 17.77,
+        "bleu": 4.54
+      },
+      "VOV4Live15/vi_to_mvn": {
+        "n": 15,
+        "blank": 0,
+        "chrf_pp": 12.99,
+        "chrf": 13.57,
+        "bleu": 5.15
+      },
+      "daily/mvn_to_vi": {
+        "n": 17,
+        "blank": 0,
+        "chrf_pp": 20.75,
+        "chrf": 21.67,
+        "bleu": 5.42
+      },
+      "daily/vi_to_mvn": {
+        "n": 17,
+        "blank": 0,
+        "chrf_pp": 19.3,
+        "chrf": 19.52,
+        "bleu": 7.71
+      },
+      "service/mvn_to_vi": {
+        "n": 20,
+        "blank": 0,
+        "chrf_pp": 20.64,
+        "chrf": 21.46,
+        "bleu": 8.02
+      },
+      "service/vi_to_mvn": {
+        "n": 20,
+        "blank": 0,
+        "chrf_pp": 16.52,
+        "chrf": 16.84,
+        "bleu": 6.28
+      },
+      "validation/mvn_to_vi": {
+        "n": 65,
+        "blank": 0,
+        "chrf_pp": 19.46,
+        "chrf": 20.93,
+        "bleu": 6.86
+      },
+      "validation/vi_to_mvn": {
+        "n": 65,
+        "blank": 0,
+        "chrf_pp": 16.14,
+        "chrf": 16.88,
+        "bleu": 7.47
+      }
+    }
+  },
+  "zero_shot_minimal_en_vov4live15": {
+    "vi_to_mvn": {
+      "n": 15,
+      "blank": 0,
+      "chrf_pp": 9.19,
+      "chrf": 9.39,
+      "bleu": 4.34
+    },
+    "mvn_to_vi": {
+      "n": 15,
+      "blank": 0,
+      "chrf_pp": 17.61,
+      "chrf": 18.75,
+      "bleu": 4.3
+    },
+    "rpa_to_vi": {
+      "n": 15,
+      "blank": 0,
+      "chrf_pp": 24.11,
+      "chrf": 25.61,
+      "bleu": 9.5
+    }
+  },
+  "v23_cpt_student_prompt": {
+    "elapsed_sec": 49.8,
+    "macro12_chrf_pp": 19.07,
+    "macro12_chrf": 19.68,
+    "macro12_bleu": 7.89,
+    "by_direction": {
+      "vi_to_mvn": {
+        "n": 162,
+        "blank": 0,
+        "chrf_pp": 17.67,
+        "chrf": 18.56,
+        "bleu": 7.34
+      },
+      "mvn_to_vi": {
+        "n": 162,
+        "blank": 0,
+        "chrf_pp": 23.37,
+        "chrf": 23.89,
+        "bleu": 10.98
+      }
+    },
+    "rpa_to_vi_162": {
+      "n": 162,
+      "blank": 0,
+      "chrf_pp": 15.54,
+      "chrf": 16.47,
+      "bleu": 5.48
+    },
+    "vov4live15_rpa_to_vi": {
+      "n": 15,
+      "blank": 0,
+      "chrf_pp": 12.09,
+      "chrf": 12.78,
+      "bleu": 3.24
+    },
+    "subgroups": {
+      "SonLa/mvn_to_vi": {
+        "n": 17,
+        "blank": 0,
+        "chrf_pp": 27.28,
+        "chrf": 27.3,
+        "bleu": 14.23
+      },
+      "SonLa/vi_to_mvn": {
+        "n": 17,
+        "blank": 0,
+        "chrf_pp": 20.54,
+        "chrf": 20.71,
+        "bleu": 10.21
+      },
+      "TuyenQuang/mvn_to_vi": {
+        "n": 28,
+        "blank": 0,
+        "chrf_pp": 10.37,
+        "chrf": 11.22,
+        "bleu": 1.23
+      },
+      "TuyenQuang/vi_to_mvn": {
+        "n": 28,
+        "blank": 0,
+        "chrf_pp": 6.91,
+        "chrf": 7.79,
+        "bleu": 0.43
+      },
+      "VOV4Live15/mvn_to_vi": {
+        "n": 15,
+        "blank": 0,
+        "chrf_pp": 23.67,
+        "chrf": 23.67,
+        "bleu": 10.61
+      },
+      "VOV4Live15/vi_to_mvn": {
+        "n": 15,
+        "blank": 0,
+        "chrf_pp": 15.08,
+        "chrf": 15.98,
+        "bleu": 4.66
+      },
+      "daily/mvn_to_vi": {
+        "n": 17,
+        "blank": 0,
+        "chrf_pp": 20.97,
+        "chrf": 21.43,
+        "bleu": 7.83
+      },
+      "daily/vi_to_mvn": {
+        "n": 17,
+        "blank": 0,
+        "chrf_pp": 22.72,
+        "chrf": 23.89,
+        "bleu": 8.42
+      },
+      "service/mvn_to_vi": {
+        "n": 20,
+        "blank": 0,
+        "chrf_pp": 21.93,
+        "chrf": 22.17,
+        "bleu": 11.78
+      },
+      "service/vi_to_mvn": {
+        "n": 20,
+        "blank": 0,
+        "chrf_pp": 16.49,
+        "chrf": 17.24,
+        "bleu": 5.9
+      },
+      "validation/mvn_to_vi": {
+        "n": 65,
+        "blank": 0,
+        "chrf_pp": 24.69,
+        "chrf": 25.46,
+        "bleu": 11.54
+      },
+      "validation/vi_to_mvn": {
+        "n": 65,
+        "blank": 0,
+        "chrf_pp": 18.24,
+        "chrf": 19.28,
+        "bleu": 7.87
+      }
+    }
+  },
+  "qualitative_samples": [
+    {
+      "id": "route-1",
+      "split": "daily",
+      "direction": "vi_to_mvn",
+      "source": "Đường đi từ Mây Nghiêng đến Suối Chàm có xa không?",
+      "reference": "Txox cêr ntơưv Mây Nghiêng muk trâu Suối Chàm puôk zos đêz?",
+      "zero_shot": "Đường từ Mây Nghiêng đến Suối Chàm xa không?",
+      "v23_cpt": "Đường từ Mây Nghiêng đến Suối Chàm có xa không?"
+    },
+    {
+      "id": "route-2",
+      "split": "daily",
+      "direction": "vi_to_mvn",
+      "source": "Đường đi từ Suối Chàm đến Mây Nghiêng có xa không?",
+      "reference": "Txox cêr ntơưv Suối Chàm muk trâu Mây Nghiêng puôk zos đêz?",
+      "zero_shot": "Đường từ Suối Chàm đến Mây Nghiêng xa không?",
+      "v23_cpt": "Đường Suối Chàm-Mây Nghiêng xa không?"
+    },
+    {
+      "id": "route-3",
+      "split": "daily",
+      "direction": "vi_to_mvn",
+      "source": "Tôi chưa đến Mây Nghiêng.",
+      "reference": "Cur tsik tâu txos Mây Nghiêng.",
+      "zero_shot": "Tôi chưa đến Mây Nghiêng.",
+      "v23_cpt": "Tâu txix Mây Nghiêng."
+    },
+    {
+      "id": "route-4",
+      "split": "daily",
+      "direction": "vi_to_mvn",
+      "source": "Tôi chưa đến Suối Chàm.",
+      "reference": "Cur tsik tâu txos Suối Chàm.",
+      "zero_shot": "Tôi chưa đến Suối Chàm.",
+      "v23_cpt": "Tâu zuôr txos Suối Chàm."
+    },
+    {
+      "id": "READ_CORE_097",
+      "split": "daily",
+      "direction": "vi_to_mvn",
+      "source": "Bác đi thẳng hai trăm mét nữa, qua cây cầu treo rẽ tay phải là tới trạm y tế xã ngay.",
+      "reference": "Côx muk ncang oz puôk mêr ntxir, hla chox hla đêx lơưv qơưx saz pêz chêk txos trạm y tế xã.",
+      "zero_shot": "Đi thẳng thêm hai trăm mét, qua cầu treo rẽ phải là đến trạm y tế xã ngay.",
+      "v23_cpt": "Bác đi thẳng 200 mét nữa, qua cầu treo rẽ tay phải là tới trạm y tế xã ngay."
+    },
+    {
+      "id": "market-1",
+      "split": "daily",
+      "direction": "vi_to_mvn",
+      "source": "Tôi muốn mua hai con lợn.",
+      "reference": "Cur xar zuôr oz tuk buô.",
+      "zero_shot": "Hai con lợn tôi muốn mua.",
+      "v23_cpt": "Hâur têx lơưr, muôz tsik txâuk hluôk."
+    },
+    {
+      "id": "route-1",
+      "split": "daily",
+      "direction": "mvn_to_vi",
+      "source": "Txox cêr ntơưv Mây Nghiêng muk trâu Suối Chàm puôk zos đêz?",
+      "reference": "Đường đi từ Mây Nghiêng đến Suối Chàm có xa không?",
+      "zero_shot": "Có chuyện gì vậy, Mây Nghiêng, con trâu Suối Chàm đã bị bắt rồi à?",
+      "v23_cpt": "Điểm sương ở Mây Nghiêng muôx đêz?"
+    },
+    {
+      "id": "route-2",
+      "split": "daily",
+      "direction": "mvn_to_vi",
+      "source": "Txox cêr ntơưv Suối Chàm muk trâu Mây Nghiêng puôk zos đêz?",
+      "reference": "Đường đi từ Suối Chàm đến Mây Nghiêng có xa không?",
+      "zero_shot": "Suối Chàm có trâu Mây Nghiêng ở đâu?",
+      "v23_cpt": "Điểm sương ở Suối Chàm đến Mây Nghiêng cao bao nhiêu?"
+    },
+    {
+      "id": "route-3",
+      "split": "daily",
+      "direction": "mvn_to_vi",
+      "source": "Cur tsik tâu txos Mây Nghiêng.",
+      "reference": "Tôi chưa đến Mây Nghiêng.",
+      "zero_shot": "Cô ấy đang ngồi ở Mây Nghiêng.",
+      "v23_cpt": "Cur tsik tâu txos Mây Nghiêng."
+    },
+    {
+      "id": "route-4",
+      "split": "daily",
+      "direction": "mvn_to_vi",
+      "source": "Cur tsik tâu txos Suối Chàm.",
+      "reference": "Tôi chưa đến Suối Chàm.",
+      "zero_shot": "Suối Chàm",
+      "v23_cpt": "Suối Chàm"
+    },
+    {
+      "id": "READ_CORE_097",
+      "split": "daily",
+      "direction": "mvn_to_vi",
+      "source": "Côx muk ncang oz puôk mêr ntxir, hla chox hla đêx lơưv qơưx saz pêz chêk txos trạm y tế xã.",
+      "reference": "Bác đi thẳng hai trăm mét nữa, qua cây cầu treo rẽ tay phải là tới trạm y tế xã ngay.",
+      "zero_shot": "Cô ấy đi khám bệnh ở phòng khám mắt, sau đó đến trạm y tế xã để kiểm tra.",
+      "v23_cpt": "Điểm muôs ntâu, hla chox hla đêx lơưv qơưx saz pêz chêk txos trạm y tế xã."
+    },
+    {
+      "id": "market-1",
+      "split": "daily",
+      "direction": "mvn_to_vi",
+      "source": "Cur xar zuôr oz tuk buô.",
+      "reference": "Tôi muốn mua hai con lợn.",
+      "zero_shot": "Có chuyện gì vậy?",
+      "v23_cpt": "Cur xar zuôr oz tuk buô."
+    }
+  ],
+  "rpa_qualitative_samples": [
+    {
+      "id": "READ_CORE_061",
+      "split": "service",
+      "mvn_source": "Nhoz jông pêx xênhv, pêz zos cán bộ công an xã tuôx luz jok uô hâux lưv hnuz no.",
+      "rpa_source": "Nyob zoo pej xeem, peb yog cán bộ công an xã tuaj lub zos ua hauj lwm hnub no.",
+      "reference": "Chào bà con, chúng tôi là cán bộ công an xã xuống bản làm việc hôm nay.",
+      "zero_shot_rpa": "Đang có lực lượng cảnh sát xã đang làm việc tại đây.",
+      "v23_cpt_rpa": "Có thể dịch tự nhiên như sau:"
+    },
+    {
+      "id": "READ_CORE_005",
+      "split": "service",
+      "mvn_source": "Thor nus côx bê hu li châus thiêz shông no muôx pêk tsơưs shông?",
+      "rpa_source": "Thov nug koj npe hu li caug thiab xyoo no muaj pes tsawg xyoo?",
+      "reference": "Xin hỏi bác tên đầy đủ là gì và năm nay bao nhiêu tuổi?",
+      "zero_shot_rpa": "Ngày nay bạn có thể đi làm việc này được trong bao lâu?",
+      "v23_cpt_rpa": "Đang học tập, công việc và sắp tới kỳ thi."
+    },
+    {
+      "id": "office-4",
+      "split": "service",
+      "mvn_source": "Cur bê hu uô Lâm An Nhi.",
+      "rpa_source": "Kuv npe hu ua Lâm An Nyi.",
+      "reference": "Tôi tên là Lâm An Nhi.",
+      "zero_shot_rpa": "Lâm An Nyi là người bạn của tôi.",
+      "v23_cpt_rpa": "Lênhx nênhs Lâm An Nyi hâur jok."
+    },
+    {
+      "id": "office-1",
+      "split": "service",
+      "mvn_source": "Cur li ntơưr khai sinh plox.",
+      "rpa_source": "Kuv li ntawv khai see ploj.",
+      "reference": "Tôi bị mất giấy khai sinh.",
+      "zero_shot_rpa": "Có vấn đề cần giải quyết.",
+      "v23_cpt_rpa": "Hồ sơ khai sinh đã nộp."
+    },
+    {
+      "id": "office-2",
+      "split": "service",
+      "mvn_source": "Cur tsuv chox ntâuz ntơưr tsi?",
+      "rpa_source": "Kuv tsum coj ntaub ntawv tsis?",
+      "reference": "Tôi cần mang giấy tờ gì?",
+      "zero_shot_rpa": "Có phải bạn đang tìm kiếm thông tin gì không?",
+      "v23_cpt_rpa": "Có thể hỏi câu hỏi đó không?"
+    },
+    {
+      "id": "READ_NEW_2141",
+      "split": "service",
+      "mvn_source": "Nak hnuz muk tov khơ huyện cur pôngz plox hnaz nhiêx, hâur muôx căn cước công dân thiêz giấy phép lái xe.",
+      "rpa_source": "Nas hnub mus tom khaw huyện kuv poob ploj hnab nyiaj, hauv muaj căn cước koo dân thiab giấy phép lái xe.",
+      "reference": "Hôm qua đi chợ huyện tôi bị rơi mất ví tiền, bên trong có căn cước công dân và giấy phép lái xe.",
+      "zero_shot_rpa": "Trong huyện này, cần có hộ chiếu và giấy phép lái xe.",
+      "v23_cpt_rpa": "Điểm danh sôr tưz muôx căn cước kror dân thiêz giấy phép lái xe."
+    }
+  ]
+}

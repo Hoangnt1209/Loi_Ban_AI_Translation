@@ -4,11 +4,13 @@
 
 ---
 
-## Bối Cảnh Kiến Trúc & Phạm Vi Ngôn Ngữ Học (Làm Rõ Ngay Từ Đầu)
+## Bối Cảnh Kiến Trúc & Kết Quả Thực Nghiệm P0 Đã Khóa (`Zero-Shot` · `Fertility` · `V23-CPT`)
 
-1. **Kiến trúc NMT lõi & Trạng thái Zero-Shot của `Hy-MT3-1.8B`**:
-   - Mô hình nền là **Decoder-Only Translation LLM (`tencent/Hy-MT3-1.8B` · `AutoModelForCausalLM`)** tương thích trực tiếp với `llama.cpp` GGUF.
-   - **Điểm khoa học quan trọng (theo Model Card chính thức)**: `Hy-MT3-1.8B` hỗ trợ `102` ngôn ngữ (có Tiếng Việt) nhưng **KHÔNG liệt kê Tiếng Mông** trong danh sách hỗ trợ chính thức. Do đó, bài toán của ta là **thích nghi một mô hình dịch đa ngôn ngữ sang một ngôn ngữ `Class 0` chưa được hỗ trợ chính thức** (`Zero-Shot → CPT → Asymmetric SFT`), và **bắt buộc phải đo Zero-Shot baseline + Tokenizer Fertility (số subword/từ cho VI, MVN, RPA)** ngay Tuần 1 để tách rõ năng lực tiềm ẩn của mô hình gốc với đóng góp của CPT/SFT.
+1. **Kiến trúc NMT lõi & Kết quả P0 xác thực (`paper_ijcnn2027/results/p0_baseline_report.md`)**:
+   - Mô hình nền là **Decoder-Only Translation LLM (`tencent/Hy-MT3-1.8B` · revision `3e6f986e50bc409f31168973183bf653b236174d`)** tương thích trực tiếp `llama.cpp` GGUF, hỗ trợ `102` ngôn ngữ (có Tiếng Việt) nhưng **KHÔNG hỗ trợ Tiếng Mông**.
+   - **Tokenizer Fertility (`vocab = 120.818`, `UNK = 0`)**: `VI = 1,683` (`>=3` tok: `11,1%`) · `RPA bản địa = 2,052` (`>=3` tok: `21,2%`) · **`MVN 206-CP = 2,431–2,455` (`>=3` tok: `42,1–42,6%` — phân mảnh nặng gấp đôi `RPA`!)**.
+   - **Zero-Shot `Hy-MT3-1.8B` (`Raw324`, BF16 Greedy)**: `MacroAvg12 chrF++ = 16,88` (`BLEU = 5,90`); `VI→MVN = 15,92` (thực chất sao chép/paraphrase Tiếng Việt; `VOV4Live15` chỉ `9,19–12,99`); `MVN→VI = 19,42` (ảo giác giả âm xuyên ngôn ngữ, ví dụ nhầm giới từ Mông `trâu` thành *"con trâu"*); `RPA→VI = 20,92` (riêng `VOV4Live15` prompt EN: `RPA→VI = 24,11` vs `MVN→VI = 17,61`).
+   - **Phát hiện *Catastrophic Cross-Orthographic Forgetting* sau `V23-CPT` (`MVN-only CPT`)**: `MVN→VI` tăng (`19,42 → 23,37`, `VOV4Live15: +7,09 chrF++`), **nhưng `RPA→VI` sụp đổ ngay lập tức (`20,92 → 15,54`, `-5,38 chrF++`; `VOV4Live15: 17,28 → 12,09`)** — tạo động lực khoa học trực tiếp cho *Asymmetric Cross-Orthographic Distillation*!
 2. **Phân tách 3 trục biến thiên ngôn ngữ học độc lập** (*không coi chuẩn hóa chính tả = giải quyết phương ngữ*):
    - **Trục 1 · Orthographic variation**: Khác quy ước chính tả trên cùng nền Latinh (`MVN 206-CP` vs. `RPA`) → *Mô hình có xử lý chính xác cả hai quy ước mà không rò hệ chữ đích không?*
    - **Trục 2 · Phonological variation**: Khác hệ thống nguyên âm, phụ âm và thanh điệu (`8` ký hiệu thanh MVN vs. `7` thanh RPA + biến điệu `-d`) → *Mô hình có bảo toàn khác biệt âm vị/thanh điệu tránh đảo nghĩa không?*
