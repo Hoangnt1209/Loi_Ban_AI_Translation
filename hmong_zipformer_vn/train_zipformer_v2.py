@@ -18,6 +18,7 @@ import logging
 import math
 import os
 import sys
+import time
 import warnings
 from pathlib import Path
 from shutil import copyfile
@@ -385,7 +386,7 @@ def apply_heavy_reverb_fbank_aug(feature: Tensor) -> Tensor:
 
 
 @torch.no_grad()
-def apply_v8_field_aug(feature: Tensor) -> Tensor:
+def apply_v8_field_aug(feature: Tensor, apply_prob: float = 0.72) -> Tensor:
     """V8 Real-World Field & Multi-Speaker Generalization Aug:
     - VTLN vocal-tract frequency warping (+/-9% mel warp) for unseen native Hmong speakers
     - Guaranteed simultaneous Combo-Field-Hell (heavy room reverb K=75 + phone-mic bandpass +
@@ -397,7 +398,7 @@ def apply_v8_field_aug(feature: Tensor) -> Tensor:
         B, T, D = feature.shape
         device = feature.device
         x = feature.float().clone()
-        apply_mask = torch.rand(B, device=device) < 0.72
+        apply_mask = torch.rand(B, device=device) < float(apply_prob)
         if not apply_mask.any():
             return feature
 
@@ -518,7 +519,8 @@ def compute_loss(
     device = next(model.parameters()).device
     feature = batch["inputs"].to(device)
     if is_training and getattr(params, "enable_v8_field_aug", False):
-        feature = apply_v8_field_aug(feature)
+        cur_p = float(getattr(params, "cur_field_aug_prob", getattr(params, "field_aug_prob", 0.72)))
+        feature = apply_v8_field_aug(feature, apply_prob=cur_p)
     elif is_training and getattr(params, "enable_heavy_reverb_aug", False):
         feature = apply_heavy_reverb_fbank_aug(feature)
     elif is_training and getattr(params, "enable_phonemic_aug", False):
@@ -741,6 +743,12 @@ def main():
                         help="Enable V7 heavy concrete room reverb (RT60~0.7s) + colored noise + phone-mic combo aug.")
     parser.add_argument("--enable-v8-field-aug", action="store_true",
                         help="Enable V8 VTLN speaker warp + guaranteed simultaneous Combo-Field-Hell + comb-filter notch aug.")
+    parser.add_argument("--field-aug-prob", type=float, default=0.72,
+                        help="Probability of applying V8 field augmentation per utterance (default 0.72; use 0.45 with real MUSAN).")
+    parser.add_argument("--polish-last-epochs", type=int, default=0,
+                        help="Reduce field_aug_prob to 0.25 during the final K epochs to sharpen clean/tone boundaries.")
+    parser.add_argument("--max-wall-minutes", type=float, default=0.0,
+                        help="Cleanly stop after finishing an epoch if elapsed wall time exceeds this limit (0 = unlimited).")
     parser.add_argument("--num-encoder-layers", type=str, default="2,2,3,4,3,2")
     parser.add_argument("--encoder-dim", type=str, default="192,256,384,512,384,256")
     parser.add_argument("--feedforward-dim", type=str, default="512,768,1024,1536,1024,768")
@@ -832,12 +840,19 @@ def main():
 
     scaler = create_grad_scaler(enabled=params.use_fp16, init_scale=1.0)
     tb_writer = SummaryWriter(log_dir=f"{params.exp_dir}/tensorboard")
+    train_wall_start = time.time()
 
     for epoch in range(params.start_epoch, params.num_epochs + 1):
         scheduler.step_epoch(epoch - 1)
         fix_random_seed(params.seed + epoch - 1)
         train_dl.sampler.set_epoch(epoch - 1)
         params.cur_epoch = epoch
+        polish_k = int(getattr(params, "polish_last_epochs", 0) or 0)
+        if polish_k > 0 and epoch > (params.num_epochs - polish_k):
+            params.cur_field_aug_prob = min(float(params.field_aug_prob), 0.25)
+            logging.info(f"[Polish Phase] Epoch {epoch}/{params.num_epochs}: field_aug_prob -> {params.cur_field_aug_prob:.2f}")
+        else:
+            params.cur_field_aug_prob = float(params.field_aug_prob)
 
         model.train()
         tot_loss = MetricsTracker()
@@ -949,6 +964,16 @@ def main():
                 torch.save({"model": model.state_dict()}, params.exp_dir / f"epoch-{epoch}.pt")
             logging.info("Smoke test complete!")
             break
+
+        max_wm = float(getattr(params, "max_wall_minutes", 0.0) or 0.0)
+        if max_wm > 0.0:
+            elapsed_m = (time.time() - train_wall_start) / 60.0
+            if elapsed_m >= max_wm and epoch < params.num_epochs:
+                logging.info(
+                    f"[Wall-Clock Safety Guard] Elapsed {elapsed_m:.1f}m >= {max_wm:.1f}m after epoch {epoch}. "
+                    "Stopping cleanly so checkpoint averaging & ONNX export succeed 100% GREEN!"
+                )
+                break
 
     logging.info("Streaming Zipformer ASR V2 Fine-tuning complete!")
 

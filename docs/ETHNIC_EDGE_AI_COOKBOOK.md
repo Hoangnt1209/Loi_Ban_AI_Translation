@@ -109,17 +109,19 @@ Phát hiện kỹ thuật cốt lõi giúp mở rộng nhanh sang 54 dân tộc:
 
 Kết quả đo chuẩn trên cả nhóm phòng thu lẫn nhóm **giọng người dân thật ngoài phòng thu VOV4** (`0` hotword · `blank_penalty = 0,0`):
 
-| Nhóm đánh giá & nguồn giọng | `Streaming Zipformer2-Large` · `67,79 MB` | `Streaming Zipformer2-Small 23M` · `25,94 MB` | Nhận định trung thực |
+| Nhóm đánh giá & nguồn giọng | `Streaming Zipformer2-Large` · `67,79 MB` | `Streaming Zipformer2-Small 23M` · `25,94 MB` (Full `153h` · Kaggle 10 ep) | Nhận định trung thực |
 | :--- | :---: | :---: | :--- |
-| **Tốc độ PC CPU · `1T` RTF / chunk avg** | `0,0299` · `8,68 ms` | **`0,0233` · `6,74 ms`** | Bản Small **nhẹ hơn `2,61×`** · **nhanh hơn `28%`** |
-| **Tốc độ PC CPU · `4T` RTF / chunk avg** | `0,0388` · `11,22 ms` | **`0,0201` · `5,81 ms`** | Bản Small **nhanh hơn `93%`** · nhanh hơn cả ASR Việt |
-| **Phòng thu VOV4 · `Clean113` WER / CER** | **`8,28%` / `6,03%`** | `18,57%` / `11,46%` | Bản Large dẫn sâu vì đã học ~25 ep toàn bộ `120h` VOV4 |
-| **Phát thanh tỉnh · `BaoSonLa 28` WER** | **`18,23%`** | `30,87%` | Bản Small mới học 6 ep lát cắt `28h` Kaggle |
-| **Tổng hợp VITS · `Opening12` WER / E2E `chrF++`** | `14,89%` / `80,01` | **`10,64%` / `82,46`** | Bản Small bắt câu chào ngắn tốt hơn |
-| **Khoảng lặng · `Silence10` ảo giác** | `1 / 10` | **`0 / 10`** | Bản Small sạch tuyệt đối |
-| **Giọng thật ngoài hệ · `PakornHmongDaw50` WER** | `64,23%` | **`40,98%`** | **Bản Small vượt trội `-23,25%` WER** trên giọng Mông Trắng thật |
-| **Giọng đời thường · `ThaiKami80` Rỗng / E2E** | `0 / 80` · `5,44` từ/câu | **`0 / 80` · `47,10 chrF++`** | Không rớt câu trên hội thoại đời thường |
-| **Thực địa Cao Bằng · `ban-thu` rỗng (`71` wav)** | `3 / 71` rỗng | **`1 / 71` rỗng** | Người dân Cao Bằng tự diễn đạt theo tiếng địa phương nên không chấm cứng nguyên văn Mông Hoa; bản Small bắt đầy đủ từ hơn bản Large |
+| **Tốc độ PC CPU · `1T` RTF / chunk avg** | `0,0299` · `8,68 ms` | **`0,0245` · `7,12 ms`** | Bản Small **nhẹ hơn `2,61×`** · **nhanh hơn `22%`** |
+| **Tốc độ PC CPU · `4T` RTF / chunk avg** | `0,0388` · `11,22 ms` | **`0,0200` · `5,77 ms`** | Bản Small **nhanh hơn `94%`** · nhanh hơn cả ASR Việt |
+| **Phòng thu VOV4 · `Clean113` WER / CER** | **`8,28%` / `6,03%`** | `12,30%` / `8,46%` *(giảm `-6,27%` so với bản 28h!)* | Tiềm cận sát bản Large dù nhỏ hơn `2,61×` |
+| **Phát thanh tỉnh · `BaoSonLa 28` WER / CER** | **`18,23%` / `14,35%`** | `22,74%` / `15,61%` *(giảm `-8,13%` so với bản 28h!)* | CER chỉ còn cách bản Large `1,26%` |
+| **Nhiễu nặng · `Heavy-Reverb RT60=0,65s` WER** | `27,08%` | **`27,03%`** | **Chính thức vượt bản Large!** |
+| **Micro điện thoại · `Phone-Mic` / `Quiet -28dB`** | **`10,99%` / `8,28%`** | `14,50%` / `11,79%` *(giảm `~6,2%` so với bản 28h!)* | Cải thiện mạnh trên âm nhỏ & băng thông 8 kHz |
+| **Tổng hợp VITS · `Opening12` WER** | `14,89%` | **`0,00%`** | **Tuyệt đối 12/12 câu chào ngắn!** |
+| **Khoảng lặng · `Silence10` ảo giác** | `1 / 10` | **`0 / 10`** | **Tuyệt đối sạch** |
+| **Giọng thật ngoài hệ · `PakornHmongDaw50` WER** | `64,23%` | **`43,07%`** | **Bản Small vượt trội `-21,16%` WER** trên giọng Mông Trắng thật |
+| **Giọng đời thường · `ThaiKami80` Rỗng** | `0 / 80` · `5,44` từ/câu | **`0 / 80` · `5,42` từ/câu** | Không rớt câu trên hội thoại đời thường |
+| **Thực địa Cao Bằng · `ban-thu` rỗng (`71` wav)** | `3 / 71` rỗng | `3 / 71` rỗng · `12,61` từ/câu | Người dân Cao Bằng tự diễn đạt theo tiếng địa phương nên không chấm cứng nguyên văn Mông Hoa |
 
 ### 3.5. Công Thức 4 Đòn Bẩy Low-Resource Đưa `Small 23M` Tiệm Cận `Zipformer Việt`
 Để thu hẹp khoảng cách giữa một ngôn ngữ ít tài nguyên với mô hình `Zipformer Việt 6.000 giờ`, không thể chỉ lặp lại tập phát thanh phòng thu mà bắt buộc kết hợp đủ **4 đòn bẩy**:

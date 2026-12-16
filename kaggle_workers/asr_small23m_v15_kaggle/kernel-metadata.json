@@ -1,0 +1,18 @@
+{
+  "id": "hoangnt1209/loiban-asr-small23m-v15-musan-polish",
+  "title": "loiban-asr-small23m-v15-musan-polish",
+  "code_file": "train_asr_small23m_v15_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "hoangnt1209/loiban-asr-v14-full-pack",
+    "hoangnt1209/loiban-asr-v15-boost-pack"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
